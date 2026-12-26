@@ -528,13 +528,13 @@
       const vMeta = VARIANTS[variant] || VARIANTS.normal;
       const displayOvr = getEffectiveOvr(p, variant);
       const statBars = p.stats.map(([lbl, val]) => `
-        <div class="bg-slate-950/75 rounded-md px-1 py-1 border border-white/10">
-          <div class="flex items-center justify-between text-[8px] font-bold leading-none mb-0.5">
-            <span class="text-slate-400">${lbl}</span>
-            <span class="text-white">${val}</span>
+        <div class="stat-pill">
+          <div class="stat-pill-top">
+            <span class="stat-pill-lbl">${lbl}</span>
+            <span class="stat-pill-val">${val}</span>
           </div>
-          <div class="w-full h-1 rounded-full bg-slate-800 overflow-hidden">
-            <div class="h-full rounded-full" style="width:${val}%; background: ${val >= 95 ? '#f5b942' : val >= 88 ? '#38bdf8' : '#10b981'};"></div>
+          <div class="stat-pill-track">
+            <div class="stat-pill-fill" style="width:${val}%; background: ${val >= 95 ? 'linear-gradient(90deg,#f59e0b,#fde047)' : val >= 88 ? 'linear-gradient(90deg,#0284c7,#38bdf8)' : 'linear-gradient(90deg,#059669,#34d399)'};"></div>
           </div>
         </div>
       `).join('');
@@ -744,6 +744,7 @@
       if (tab === 'play') renderLineup();
       if (tab === 'lab') renderLab();
       if (tab === 'trophies') renderTrophies();
+      start3DTrophyLoop();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -1307,7 +1308,7 @@
       saveState();
       closeSquadModal();
       renderLineup();
-      showToast(`Team updated to ${state.squadLogo} ${state.squadCity ? state.squadCity + ' ' : ''}${state.squadName}!`);
+      showToast(`Team updated to ${state.squadCity ? state.squadCity + ' ' : ''}${state.squadName}!`);
     }
 
     let activeMatch = null;
@@ -1639,6 +1640,7 @@
     function renderTrophies() {
       const grid = document.getElementById('trophyGrid');
       if (!grid) return;
+      start3DTrophyLoop();
       document.getElementById('trophyCountDisplay').textContent = state.claimedTrophies.length;
       const sp = document.getElementById('statPacksOpened'); if (sp) sp.textContent = state.packsOpened || 0;
       const sbO = document.getElementById('statBestOvr'); if (sbO) sbO.textContent = state.bestOvrPulled || '--';
@@ -1650,21 +1652,8 @@
           const claimed = state.claimedTrophies.includes(t.id);
           return `
             <div class="cabinet-slot ${claimed ? '' : 'is-locked'}">
-              <div class="trophy-3d-cube-scene">
-                <div class="trophy-3d-model ${claimed ? '' : 'is-locked'}">
-                  <div class="t3d-face t3d-face-front">${t.icon}</div>
-                  <div class="t3d-face t3d-face-back">${t.icon}</div>
-                  <div class="t3d-face t3d-face-left"></div>
-                  <div class="t3d-face t3d-face-right"></div>
-                  <div class="t3d-face t3d-face-top"></div>
-                  <div class="t3d-pillar"></div>
-                  <div class="t3d-pillar-cross"></div>
-                  <div class="t3d-pbase t3d-pbase-top"></div>
-                  <div class="t3d-pbase t3d-pbase-front"></div>
-                  <div class="t3d-pbase t3d-pbase-back"></div>
-                  <div class="t3d-pbase t3d-pbase-left"></div>
-                  <div class="t3d-pbase t3d-pbase-right"></div>
-                </div>
+              <div class="trophy-canvas-box">
+                <canvas class="trophy-3d-canvas" width="144" height="152" data-locked="${claimed ? '0' : '1'}" data-seed="${t.id}"></canvas>
               </div>
               <div class="cabinet-plaque">${claimed ? t.name : 'LOCKED'}</div>
             </div>
@@ -2105,4 +2094,107 @@
         <path d="${shield}" fill="url(#${gid})" stroke="#ffffff" stroke-opacity="0.85" stroke-width="2" stroke-linejoin="round" />
         ${icon}
       </svg>`;
+    }
+
+    /* =========================================================================
+       18. v1.8.0: REAL 3D ROTATING TROPHY RENDERER (CANVAS SURFACE OF REVOLUTION)
+       ========================================================================= */
+    let trophyAnimRunning = false;
+    function start3DTrophyLoop() {
+      if (trophyAnimRunning) return;
+      trophyAnimRunning = true;
+      let angle = 0;
+      // Smooth 3D cup profile: [radius, y] from top rim to base bottom
+      const profile = [
+        [24, -44], [24, -40], [22, -32], [19, -22], [14, -12], [9, -6],
+        [6, 0], [5, 10], [6, 16], [11, 20], [16, 24], [18, 28],
+        [22, 30], [22, 42], [24, 44], [0, 44]
+      ];
+      function drawTrophy(canvas, a) {
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width, h = canvas.height;
+        const cx = w / 2, cy = h / 2 + 4;
+        const locked = canvas.dataset.locked === '1';
+        ctx.clearRect(0, 0, w, h);
+
+        // Soft floor shadow
+        ctx.fillStyle = 'rgba(0,0,0,0.45)';
+        ctx.beginPath();
+        ctx.ellipse(cx, cy + 48, 26, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        const segs = 20;
+        const faces = [];
+        const light = { x: -0.45, y: -0.55, z: 0.7 };
+        const lLen = Math.hypot(light.x, light.y, light.z);
+        light.x /= lLen; light.y /= lLen; light.z /= lLen;
+
+        function rotY(p, ang) {
+          const ca = Math.cos(ang), sa = Math.sin(ang);
+          return { x: p.x * ca - p.z * sa, y: p.y, z: p.x * sa + p.z * ca };
+        }
+        function proj(p) {
+          const fov = 260;
+          const sc = fov / (fov + p.z + 40);
+          return { x: cx + p.x * sc, y: cy + p.y * sc, z: p.z };
+        }
+
+        // Build 3D quad faces around the Y axis
+        for (let i = 0; i < profile.length - 1; i++) {
+          const [r1, y1] = profile[i];
+          const [r2, y2] = profile[i + 1];
+          const isBase = y1 >= 26;
+          for (let j = 0; j < segs; j++) {
+            const t1 = (j / segs) * Math.PI * 2;
+            const t2 = ((j + 1) / segs) * Math.PI * 2;
+            const p1 = rotY({ x: r1 * Math.cos(t1), y: y1, z: r1 * Math.sin(t1) }, a);
+            const p2 = rotY({ x: r1 * Math.cos(t2), y: y1, z: r1 * Math.sin(t2) }, a);
+            const p3 = rotY({ x: r2 * Math.cos(t2), y: y2, z: r2 * Math.sin(t2) }, a);
+            const p4 = rotY({ x: r2 * Math.cos(t1), y: y2, z: r2 * Math.sin(t1) }, a);
+            // Face normal
+            const ux = p2.x - p1.x, uy = p2.y - p1.y, uz = p2.z - p1.z;
+            const vx = p4.x - p1.x, vy = p4.y - p1.y, vz = p4.z - p1.z;
+            let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+            const nLen = Math.hypot(nx, ny, nz) || 1;
+            nx /= nLen; ny /= nLen; nz /= nLen;
+            if (nz < -0.15) continue; // backface cull
+            const diff = Math.max(0, nx * light.x + ny * light.y + nz * light.z);
+            const spec = Math.pow(Math.max(0, nz * 0.8 + diff * 0.4), 10);
+            const avgZ = (p1.z + p2.z + p3.z + p4.z) / 4;
+            faces.push({ pts: [proj(p1), proj(p2), proj(p3), proj(p4)], z: avgZ, diff, spec, isBase });
+          }
+        }
+
+        // Painter's algorithm sort (back to front)
+        faces.sort((f1, f2) => f2.z - f1.z);
+        for (const f of faces) {
+          ctx.beginPath();
+          ctx.moveTo(f.pts[0].x, f.pts[0].y);
+          ctx.lineTo(f.pts[1].x, f.pts[1].y);
+          ctx.lineTo(f.pts[2].x, f.pts[2].y);
+          ctx.lineTo(f.pts[3].x, f.pts[3].y);
+          ctx.closePath();
+          if (locked) {
+            const g = Math.round(32 + f.diff * 45);
+            ctx.fillStyle = `rgb(${g},${g+4},${g+10})`;
+          } else if (f.isBase) {
+            const r = Math.round(45 + f.diff * 65 + f.spec * 40);
+            const g = Math.round(24 + f.diff * 32 + f.spec * 20);
+            const b = Math.round(12 + f.diff * 15);
+            ctx.fillStyle = `rgb(${Math.min(255,r)},${Math.min(255,g)},${Math.min(255,b)})`;
+          } else {
+            const r = Math.round(135 + f.diff * 105 + f.spec * 85);
+            const g = Math.round(92 + f.diff * 98 + f.spec * 78);
+            const b = Math.round(12 + f.diff * 45 + f.spec * 65);
+            ctx.fillStyle = `rgb(${Math.min(255,r)},${Math.min(255,g)},${Math.min(255,b)})`;
+          }
+          ctx.fill();
+        }
+      }
+      function frame() {
+        angle += 0.025;
+        document.querySelectorAll('canvas.trophy-3d-canvas').forEach(c => drawTrophy(c, angle));
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
     }

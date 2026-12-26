@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Gridiron Legends v1.5.1 — Ultimate Card Collector</title>
+  <title>Gridiron Legends — Ultimate Card Collector</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -35,7 +35,7 @@
             <div class="font-display text-2xl sm:text-3xl font-bold tracking-wider bg-gradient-to-r from-amber-300 via-white to-sky-300 bg-clip-text text-transparent">
               GRIDIRON LEGENDS
             </div>
-            <div class="text-[10px] sm:text-xs uppercase tracking-[0.22em] text-slate-400 font-semibold">Ultimate Card Collector <span class="ml-1 px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/40 text-sky-300 text-[9px] font-mono">v1.5.1</span></div>
+            <div class="text-[10px] sm:text-xs uppercase tracking-[0.22em] text-slate-400 font-semibold">Ultimate Card Collector</div>
           </div>
         </div>
 
@@ -91,7 +91,7 @@
           <div class="relative flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <div>
               <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/15 border border-red-400/40 text-red-300 text-xs font-bold uppercase tracking-wider mb-2">
-                2026 Vault Edition • 130 Real NFL Stars &amp; Legends • v1.5.1
+                2026 Vault Edition • 110 Real NFL Stars &amp; Legends
               </div>
               <h1 class="font-display text-4xl sm:text-6xl font-bold leading-none text-white">
                 RIP PACKS. PULL <span class="bg-gradient-to-r from-amber-300 via-yellow-200 to-red-400 bg-clip-text text-transparent">G.O.A.T.</span> CARDS.
@@ -102,7 +102,7 @@
             </div>
             <div class="flex flex-wrap items-center gap-2.5">
               <div class="px-3.5 py-2 rounded-xl bg-slate-900/90 border border-slate-700 text-xs text-slate-300">
-                Binder: <strong id="storeCollectionStat" class="text-sky-300">0/1430</strong>
+                Binder: <strong id="storeCollectionStat" class="text-sky-300">0/1210</strong>
               </div>
               <button type="button" onclick="openTriviaModal()" class="px-3.5 py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/50 text-indigo-200 text-xs font-bold transition">
                 🧠 Trivia (+50 🪙)
@@ -170,7 +170,7 @@
                 <p class="text-xs text-slate-400 mt-1">Click any owned card to inspect up close in 3D or quick-sell duplicates (scaled by rarity &amp; variant).</p>
               </div>
               <div class="text-right">
-                <div id="binderProgressText" class="font-display text-3xl text-amber-300 leading-none">0 / 1430</div>
+                <div id="binderProgressText" class="font-display text-3xl text-amber-300 leading-none">0 / 1210</div>
                 <div id="binderPercent" class="text-[11px] text-slate-400">0% Complete</div>
               </div>
             </div>
@@ -337,53 +337,16 @@
               <button type="button" onclick="callShowdownPlay('blitz')" class="py-2.5 px-3 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/60 text-rose-200 font-bold text-sm transition active:scale-95">🛡️ Blitz (DEF)</button>
             </div>
           </div>
-          <!-- Animated 100-Yard Field Bar (v1.5.1 Upgraded Stadium View) -->
-          <div id="fieldBarWrap" class="field-stadium-wrap rounded-2xl overflow-hidden border border-emerald-400/45 p-2.5 sm:p-3 space-y-1.5">
-            <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider px-1">
-              <span class="text-sky-300 flex items-center gap-1">🛡️ <span id="fieldUserTeamLabel">YOUR SIDE</span></span>
-              <span id="fieldBallStatus" class="px-2 py-0.5 rounded-full bg-slate-950/80 border border-amber-400/40 text-amber-300 font-mono text-[10px]">50 YD LINE • KICKOFF</span>
-              <span class="text-rose-300 flex items-center gap-1"><span id="fieldAiTeamLabel">OPPONENT</span> 🎯</span>
+          <!-- Animated 100-Yard Field Bar -->
+          <div id="fieldBarWrap" class="rounded-2xl overflow-hidden border border-emerald-400/35 bg-emerald-950/70 p-2">
+            <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-emerald-200/80 mb-1 px-1">
+              <span>OWN EZ</span><span>20</span><span>50</span><span>80</span><span>OPP EZ</span>
             </div>
-            <div class="field-turf relative h-16 sm:h-20 rounded-xl border-2 border-white/40 overflow-hidden shadow-inner">
-              <!-- Mowed turf stripes -->
-              <div class="field-stripes absolute inset-0"></div>
-              <!-- Yard lines & hash marks -->
-              <div class="field-lines absolute inset-0"></div>
-              <div class="field-hashes absolute inset-x-0 top-[30%] h-[1px]"></div>
-              <div class="field-hashes absolute inset-x-0 bottom-[30%] h-[1px]"></div>
-              <!-- Midfield logo ring -->
-              <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-10 h-10 sm:w-12 sm:h-12 rounded-full border-2 border-amber-300/40 bg-emerald-950/40 flex items-center justify-center pointer-events-none">
-                <span class="font-display text-sm sm:text-base text-amber-200/70 leading-none">GL</span>
-              </div>
-              <!-- Yard numbers -->
-              <div class="absolute inset-x-[9%] top-1 flex justify-between text-[9px] sm:text-[10px] font-display font-bold text-white/65 tracking-wider pointer-events-none select-none">
-                <span>10</span><span>20</span><span>30</span><span>40</span><span class="text-amber-200/80">50</span><span>40</span><span>30</span><span>20</span><span>10</span>
-              </div>
-              <div class="absolute inset-x-[9%] bottom-1 flex justify-between text-[9px] sm:text-[10px] font-display font-bold text-white/65 tracking-wider pointer-events-none select-none">
-                <span>10</span><span>20</span><span>30</span><span>40</span><span class="text-amber-200/80">50</span><span>40</span><span>30</span><span>20</span><span>10</span>
-              </div>
-              <!-- Endzones & Goalposts -->
-              <div class="absolute inset-y-0 left-0 w-[7%] bg-gradient-to-b from-sky-700 via-sky-600 to-sky-800 border-r-2 border-white/80 flex items-center justify-center">
-                <span class="font-display text-[10px] sm:text-xs font-bold text-white/90 tracking-widest -rotate-90 whitespace-nowrap">HOME</span>
-              </div>
-              <div class="absolute inset-y-0 right-0 w-[7%] bg-gradient-to-b from-rose-700 via-rose-600 to-rose-800 border-l-2 border-white/80 flex items-center justify-center">
-                <span class="font-display text-[10px] sm:text-xs font-bold text-white/90 tracking-widest rotate-90 whitespace-nowrap">AWAY</span>
-              </div>
-              <div class="absolute inset-y-2 left-[1.2%] w-1 rounded-full bg-amber-300/80 shadow-[0_0_8px_rgba(251,191,36,0.7)] pointer-events-none"></div>
-              <div class="absolute inset-y-2 right-[1.2%] w-1 rounded-full bg-amber-300/80 shadow-[0_0_8px_rgba(251,191,36,0.7)] pointer-events-none"></div>
-              <!-- Trail / Momentum Glow Bar -->
-              <div id="fieldTrailBar" class="absolute inset-y-0 left-1/2 w-0 bg-gradient-to-r from-emerald-400/0 via-amber-300/35 to-amber-400/55 transition-all duration-700 ease-out pointer-events-none"></div>
-              <!-- First-down style glowing line of scrimmage -->
-              <div id="fieldScrimmageLine" class="absolute inset-y-0 w-[2.5px] bg-amber-300 shadow-[0_0_10px_#fde047] transition-all duration-700 ease-out pointer-events-none" style="left: 50%;"></div>
-              <!-- Animated Football Marker -->
-              <div id="fieldBallMarker" class="field-ball-marker absolute top-1/2 -translate-y-1/2 -translate-x-1/2 transition-all duration-700 ease-out z-10 flex items-center justify-center" style="left: 50%;">
-                <span class="text-xl sm:text-2xl drop-shadow-[0_4px_10px_rgba(0,0,0,0.85)]">🏈</span>
-              </div>
-            </div>
-            <div class="flex items-center justify-between text-[9px] text-slate-400 font-semibold px-1">
-              <span>← OPP MOMENTUM</span>
-              <span id="fieldLastPlayTag" class="text-emerald-300 truncate max-w-[60%] text-center">Ready for snap</span>
-              <span>YOUR MOMENTUM →</span>
+            <div class="relative h-8 rounded-lg bg-gradient-to-r from-emerald-900 via-emerald-700 to-emerald-900 border border-white/25 overflow-hidden">
+              <div class="absolute inset-0 opacity-30" style="background: repeating-linear-gradient(90deg, transparent 0%, transparent 9.5%, rgba(255,255,255,0.6) 9.5%, rgba(255,255,255,0.6) 10%);"></div>
+              <div class="absolute inset-y-0 left-0 w-[6%] bg-sky-600/70 border-r border-white/40"></div>
+              <div class="absolute inset-y-0 right-0 w-[6%] bg-rose-600/70 border-l border-white/40"></div>
+              <div id="fieldBallMarker" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 transition-all duration-700 ease-out text-lg drop-shadow-lg" style="left: 50%;">🏈</div>
             </div>
           </div>
           <div id="playByPlay" class="space-y-2 max-h-64 overflow-y-auto pr-1 text-sm"></div>
@@ -420,10 +383,6 @@
         <div id="trophyGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </section>
     </main>
-
-    <footer class="max-w-7xl mx-auto px-3 sm:px-6 pt-8 pb-4 text-center text-[11px] text-slate-500 font-mono">
-      Gridiron Legends — Ultimate Card Collector • <span class="text-sky-400">v1.5.1</span> • GitHub Pages Release
-    </footer>
   </div>
 
   <!-- ==================== PACK OPENING MODAL ==================== -->

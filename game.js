@@ -1294,7 +1294,7 @@
       }
       const lg = document.getElementById('squadLogoGrid');
       if (lg) {
-        lg.innerHTML = TEAM_LOGOS.map(e => `<button type="button" onclick="selectedLogoDraft='${e}'; renderSquadPickerOptions();" class="text-xl p-1 rounded-lg ${selectedLogoDraft === e ? 'bg-amber-400/30 border border-amber-300' : 'hover:bg-slate-800 border border-transparent'}">${e}</button>`).join('');
+        lg.innerHTML = TEAM_LOGOS.map((e, i) => `<button type="button" onclick="selectedLogoDraft='${e}'; renderSquadPickerOptions();" class="logo-svg-btn ${selectedLogoDraft === e ? 'is-selected' : ''}" title="Logo #${i+1}">${buildTeamLogoSVG(e, i, selectedColorDraft)}</button>`).join('');
       }
     }
     function saveSquadCustomization() {
@@ -1650,10 +1650,21 @@
           const claimed = state.claimedTrophies.includes(t.id);
           return `
             <div class="cabinet-slot ${claimed ? '' : 'is-locked'}">
-              <div class="real-3d-trophy ${claimed ? '' : 'is-locked'}">
-                <div class="t3d-cup"><span class="t3d-icon-center">${t.icon}</span></div>
-                <div class="t3d-stem"></div>
-                <div class="t3d-base"></div>
+              <div class="trophy-3d-cube-scene">
+                <div class="trophy-3d-model ${claimed ? '' : 'is-locked'}">
+                  <div class="t3d-face t3d-face-front">${t.icon}</div>
+                  <div class="t3d-face t3d-face-back">${t.icon}</div>
+                  <div class="t3d-face t3d-face-left"></div>
+                  <div class="t3d-face t3d-face-right"></div>
+                  <div class="t3d-face t3d-face-top"></div>
+                  <div class="t3d-pillar"></div>
+                  <div class="t3d-pillar-cross"></div>
+                  <div class="t3d-pbase t3d-pbase-top"></div>
+                  <div class="t3d-pbase t3d-pbase-front"></div>
+                  <div class="t3d-pbase t3d-pbase-back"></div>
+                  <div class="t3d-pbase t3d-pbase-left"></div>
+                  <div class="t3d-pbase t3d-pbase-right"></div>
+                </div>
               </div>
               <div class="cabinet-plaque">${claimed ? t.name : 'LOCKED'}</div>
             </div>

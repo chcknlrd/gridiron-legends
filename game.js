@@ -193,10 +193,10 @@
     let currentEvent = SPECIAL_EVENTS[0];
     let eventEndsAt = 0;
 
-    function refreshSpecialEvent(forceNew = false) {
+    function refreshSpecialEvent() {
+      // Deterministic UTC 15-minute slot so EVERY player on EVERY device sees the exact same event!
       const slot = Math.floor(Date.now() / (15 * 60 * 1000));
-      const pool = SPECIAL_EVENTS.filter(ev => !currentEvent || ev.id !== currentEvent.id);
-      currentEvent = (forceNew || SPECIAL_EVENTS.length > 1) ? pool[Math.floor(Math.random() * pool.length)] : SPECIAL_EVENTS[0];
+      currentEvent = SPECIAL_EVENTS[slot % SPECIAL_EVENTS.length];
       eventEndsAt = (slot + 1) * 15 * 60 * 1000;
       const iconEl = document.getElementById('eventIcon');
       if (!iconEl) return;
@@ -1149,15 +1149,36 @@
           return `<div class="back-stat-cell"><div class="back-stat-head"><span class="text-slate-400">${lbl}</span><span class="text-white">${val}</span></div><div class="back-stat-bar"><div style="width:${val}%;background:${barCol};"></div></div></div>`;
         }).join('');
         backFace.innerHTML = `
-          <div class="inspect-back-stats">
-            <div class="text-center border-b border-white/10 pb-1.5">
-              <div class="font-display text-2xl text-amber-300 leading-none truncate">${dp.name}</div>
-              <div class="text-[9px] uppercase tracking-widest text-sky-300 font-bold mt-0.5">${p.era} • ${dp.team} • #${dp.num} • ${dp.pos}</div>
+          <div class="card-back-pro">
+            <div class="cb-top-stripe">
+              <div class="cb-num">#${dp.num}</div>
+              <div class="cb-title-group">
+                <div class="cb-name">${dp.name}</div>
+                <div class="cb-sub">${dp.pos} • ${dp.team} • ${p.era}</div>
+              </div>
+              <div class="cb-ovr">${getEffectiveOvr(p, variant)}</div>
             </div>
-            ${tags.length ? `<div class="back-tags-row">${tags.join('')}</div>` : ''}
-            <div class="back-stat-grid">${backStatsHTML}</div>
-            <p class="text-[10px] text-slate-200 leading-snug bg-slate-900/80 rounded-lg p-2 border border-white/10 flex-1 overflow-y-auto">${p.bio}</p>
-            <div class="text-center text-[9px] text-slate-400 font-semibold uppercase tracking-wider">Record: ${state.wins}W–${state.losses}L • ${p.rarity.toUpperCase()}</div>
+            <div class="cb-badges">
+              <span class="cb-pill cb-pill-rarity">${p.rarity.toUpperCase()}</span>
+              ${isStarter ? '<span class="cb-pill cb-pill-green">STARTER</span>' : ''}
+              ${isFav ? '<span class="cb-pill cb-pill-gold">PINNED</span>' : ''}
+              ${curGrade ? `<span class="cb-pill cb-pill-blue">PSA ${curGrade}</span>` : ''}
+            </div>
+            <div class="cb-stats-box">
+              ${dp.stats.map(([lbl, val]) => {
+                const col = val >= 95 ? '#fde047' : val >= 88 ? '#38bdf8' : '#34d399';
+                return `<div class="cb-stat-row">
+                  <span class="cb-stat-lbl">${lbl}</span>
+                  <div class="cb-stat-track"><div style="width:${val}%;background:${col};"></div></div>
+                  <span class="cb-stat-val">${val}</span>
+                </div>`;
+              }).join('')}
+            </div>
+            <div class="cb-bio">${p.bio}</div>
+            <div class="cb-footer">
+              <span>GRIDIRON LEGENDS • v2.0.0</span>
+              <span>${state.wins}W–${state.losses}L</span>
+            </div>
           </div>`;
       }
       document.getElementById('inspectModal').classList.remove('hidden');
@@ -2583,7 +2604,8 @@
           ctx.fillStyle = col;
           ctx.fill();
           ctx.strokeStyle = col;
-          ctx.lineWidth = 0.6;
+          ctx.lineWidth = locked ? 0.4 : 0.75;
+          ctx.strokeStyle = locked ? col : `rgba(255, 250, 220, ${Math.min(0.32, f.spec * 0.45)})`;
           ctx.stroke();
         }
       }
@@ -2781,3 +2803,223 @@
       vis.addEventListener('pointerup', () => { swiping = false; });
       vis.addEventListener('pointercancel', () => { swiping = false; });
     })();
+
+
+    /* =========================================================================
+       21. v2.1.0: FIREBASE FIRESTORE GLOBAL RANKINGS & LIVE 1v1 MULTIPLAYER
+       ========================================================================= */
+    function getPlayerDeviceId() {
+      let id = localStorage.getItem('gl_device_id');
+      if (!id) {
+        id = 'player_' + Math.random().toString(36).slice(2, 10);
+        localStorage.setItem('gl_device_id', id);
+      }
+      return id;
+    }
+
+    function computeRankScore() {
+      const cards = getUniqueOwnedCount();
+      return (cards * 25) + ((state.wins || 0) * 40) + ((state.rings || 0) * 500) + ((state.bestOvrPulled || 0) * 10);
+    }
+
+    function getRankTier(score) {
+      if (score >= 8000) return 'G.O.A.T. Tier';
+      if (score >= 4500) return 'Hall of Fame';
+      if (score >= 2000) return 'All-Pro';
+      if (score >= 750)  return 'Pro Contender';
+      return 'Rookie Collector';
+    }
+
+    async function submitGlobalScore() {
+      const fb = window.glFirebase;
+      if (!fb) return { ok: false, reason: 'Firebase SDK still loading...' };
+      try {
+        const score = computeRankScore();
+        const myName = `${state.squadCity ? state.squadCity + ' ' : ''}${state.squadName || 'GRIDIRON XI'}`;
+        const docId = getPlayerDeviceId();
+        await fb.setDoc(fb.doc(fb.collection(fb.db, 'leaderboard'), docId), {
+          squadName: state.squadName || 'GRIDIRON XI',
+          squadCity: state.squadCity || '',
+          displayName: myName,
+          score,
+          tier: getRankTier(score),
+          cards: getUniqueOwnedCount(),
+          wins: state.wins || 0,
+          rings: state.rings || 0,
+          updatedAt: Date.now()
+        }, { merge: true });
+        return { ok: true };
+      } catch (err) {
+        console.warn('Leaderboard submit failed:', err);
+        return { ok: false, reason: err.message };
+      }
+    }
+
+    async function openRankingsModal() {
+      const myScore = computeRankScore();
+      const myName = `${state.squadCity ? state.squadCity + ' ' : ''}${state.squadName || 'GRIDIRON XI'}`;
+      document.getElementById('myRankScore').textContent = `${myScore.toLocaleString()} PTS`;
+      document.getElementById('myRankTier').textContent = getRankTier(myScore);
+      document.getElementById('rankCardsStat').textContent = getUniqueOwnedCount();
+      document.getElementById('rankWinsStat').textContent = state.wins || 0;
+      document.getElementById('rankRingsStat').textContent = state.rings || 0;
+      document.getElementById('rankingsTable').innerHTML = '<div class="text-center py-4 text-slate-400">Syncing global leaderboard...</div>';
+      document.getElementById('rankingsModal').classList.remove('hidden');
+
+      await submitGlobalScore();
+      const fb = window.glFirebase;
+      if (!fb) return;
+      try {
+        const q = fb.query(fb.collection(fb.db, 'leaderboard'), fb.orderBy('score', 'desc'), fb.limit(15));
+        const snap = await fb.getDocs(q);
+        const myId = getPlayerDeviceId();
+        const rows = [];
+        snap.forEach(d => {
+          const data = d.data();
+          rows.push({
+            name: data.displayName || data.squadName || 'Player',
+            score: Number(data.score || 0),
+            tier: data.tier || getRankTier(Number(data.score || 0)),
+            isMe: d.id === myId
+          });
+        });
+        if (!rows.length) {
+          rows.push({ name: myName, score: myScore, tier: getRankTier(myScore), isMe: true });
+        }
+        document.getElementById('rankingsTable').innerHTML = rows.map((row, idx) => `
+          <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl border ${row.isMe ? 'bg-amber-400/15 border-amber-400/60 text-white' : 'bg-slate-900/80 border-slate-800 text-slate-300'}">
+            <div class="flex items-center gap-2.5">
+              <span class="font-display text-2xl ${idx === 0 ? 'text-amber-300' : 'text-slate-400'} w-6 text-center">#${idx + 1}</span>
+              <div>
+                <div class="font-bold text-xs">${row.name} ${row.isMe ? '<span class="ml-1 text-[9px] px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 font-black">YOU</span>' : ''}</div>
+                <div class="text-[10px] text-sky-300">${row.tier}</div>
+              </div>
+            </div>
+            <div class="font-display text-2xl text-amber-300">${row.score.toLocaleString()}</div>
+          </div>
+        `).join('');
+      } catch (err) {
+        document.getElementById('rankingsTable').innerHTML = `<div class="text-center py-4 text-rose-300">Could not load leaderboard (${err.message}). Check Firestore rules.</div>`;
+      }
+    }
+
+    function closeRankingsModal() {
+      document.getElementById('rankingsModal').classList.add('hidden');
+    }
+
+    // --- Live 1v1 Rooms in Firestore (`rooms` collection) ---
+    let mpUnsub = null;
+    let activeMpRoom = null;
+
+    function genRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      return code;
+    }
+
+    async function createFirebaseRoom() {
+      const fb = window.glFirebase;
+      if (!fb) { showToast('Firebase is still connecting...'); return; }
+      const code = genRoomCode();
+      const myName = `${state.squadCity ? state.squadCity + ' ' : ''}${state.squadName || 'GRIDIRON XI'}`;
+      activeMpRoom = { code, role: 'host' };
+      try {
+        await fb.setDoc(fb.doc(fb.collection(fb.db, 'rooms'), code), {
+          hostName: myName,
+          guestName: '',
+          quarter: 1,
+          status: 'waiting',
+          hostScore: 0,
+          guestScore: 0,
+          hostPlay: null,
+          guestPlay: null,
+          createdAt: Date.now()
+        });
+        subscribeMpRoom(code, 'host');
+        showToast(`Room ${code} created! Share code with your opponent.`);
+      } catch (err) {
+        showToast(`Room error: ${err.message}`);
+      }
+    }
+
+    async function joinFirebaseRoom() {
+      const fb = window.glFirebase;
+      if (!fb) { showToast('Firebase is still connecting...'); return; }
+      const code = (document.getElementById('joinRoomCodeInput').value || '').trim().toUpperCase();
+      if (code.length < 4) { showToast('Enter a 4-character room code.'); return; }
+      const myName = `${state.squadCity ? state.squadCity + ' ' : ''}${state.squadName || 'GRIDIRON XI'}`;
+      try {
+        const ref = fb.doc(fb.collection(fb.db, 'rooms'), code);
+        const snap = await fb.getDoc(ref);
+        if (!snap.exists()) { showToast('Room not found.'); return; }
+        await fb.updateDoc(ref, { guestName: myName, status: 'active' });
+        activeMpRoom = { code, role: 'guest' };
+        subscribeMpRoom(code, 'guest');
+        showToast(`Joined Room ${code}!`);
+      } catch (err) {
+        showToast(`Join error: ${err.message}`);
+      }
+    }
+
+    function subscribeMpRoom(code, role) {
+      const fb = window.glFirebase;
+      if (mpUnsub) { mpUnsub(); mpUnsub = null; }
+      document.getElementById('live1v1RoomPanel').classList.remove('hidden');
+      document.getElementById('mpActiveCode').textContent = code;
+      document.getElementById('mpRoleTag').textContent = role.toUpperCase();
+      document.getElementById('mpStatusBadge').textContent = `Room ${code} Live`;
+
+      mpUnsub = fb.onSnapshot(fb.doc(fb.collection(fb.db, 'rooms'), code), async (snap) => {
+        if (!snap.exists()) return;
+        const d = snap.data();
+        document.getElementById('mpHostName').textContent = d.hostName || 'Host';
+        document.getElementById('mpGuestName').textContent = d.guestName || 'Waiting...';
+        document.getElementById('mpHostPts').textContent = d.hostScore || 0;
+        document.getElementById('mpGuestPts').textContent = d.guestScore || 0;
+        document.getElementById('mpQuarterLabel').textContent = d.status === 'finished' ? 'FINAL' : `QUARTER ${d.quarter || 1}/4`;
+
+        if (d.status === 'waiting') {
+          document.getElementById('mpTurnPrompt').textContent = 'Waiting for a second player to join with your room code...';
+          return;
+        }
+        if (d.status === 'finished') {
+          document.getElementById('mpTurnPrompt').textContent = `Game Over! Final Score: ${d.hostScore} – ${d.guestScore}`;
+          return;
+        }
+
+        const myPlay = role === 'host' ? d.hostPlay : d.guestPlay;
+        const oppPlay = role === 'host' ? d.guestPlay : d.hostPlay;
+        if (myPlay && !oppPlay) {
+          document.getElementById('mpTurnPrompt').textContent = `You called ${myPlay.toUpperCase()} — waiting for opponent...`;
+        } else if (!myPlay) {
+          document.getElementById('mpTurnPrompt').textContent = 'Both players in! Pick your play for this quarter.';
+        }
+
+        // Only host resolves both plays once both are submitted
+        if (role === 'host' && d.hostPlay && d.guestPlay) {
+          const resolvePlay = (p) => p === 'pass' ? 7 : p === 'blitz' ? 6 : 3;
+          const hAdd = resolvePlay(d.hostPlay);
+          const gAdd = resolvePlay(d.guestPlay);
+          const nextQ = (d.quarter || 1) + 1;
+          const nextStatus = nextQ > 4 ? 'finished' : 'active';
+          await fb.updateDoc(fb.doc(fb.collection(fb.db, 'rooms'), code), {
+            hostScore: (d.hostScore || 0) + hAdd,
+            guestScore: (d.guestScore || 0) + gAdd,
+            quarter: Math.min(4, nextQ),
+            hostPlay: null,
+            guestPlay: null,
+            status: nextStatus
+          });
+        }
+      });
+    }
+
+    async function sendMpPlay(playType) {
+      const fb = window.glFirebase;
+      if (!fb || !activeMpRoom) { showToast('Create or join a room first!'); return; }
+      const ref = fb.doc(fb.collection(fb.db, 'rooms'), activeMpRoom.code);
+      const field = activeMpRoom.role === 'host' ? 'hostPlay' : 'guestPlay';
+      await fb.updateDoc(ref, { [field]: playType });
+      showToast(`Locked in ${playType.toUpperCase()}!`);
+    }

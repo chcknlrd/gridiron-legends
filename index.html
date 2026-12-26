@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Gridiron Legends v1.5.1 — Ultimate Card Collector</title>
+  <title>Gridiron Legends v1.6 — Ultimate Card Collector</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -35,7 +35,7 @@
             <div class="font-display text-2xl sm:text-3xl font-bold tracking-wider bg-gradient-to-r from-amber-300 via-white to-sky-300 bg-clip-text text-transparent">
               GRIDIRON LEGENDS
             </div>
-            <div class="text-[10px] sm:text-xs uppercase tracking-[0.22em] text-slate-400 font-semibold">Ultimate Card Collector <span class="ml-1 px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/40 text-sky-300 text-[9px] font-mono">v1.5.1</span></div>
+            <div class="text-[10px] sm:text-xs uppercase tracking-[0.22em] text-slate-400 font-semibold">Ultimate Card Collector <span class="ml-1 px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/40 text-sky-300 text-[9px] font-mono">v1.6</span></div>
           </div>
         </div>
 
@@ -72,6 +72,9 @@
           <button type="button" id="soundToggle" onclick="toggleSound()" title="Toggle Sound" class="p-2 rounded-xl bg-slate-900/90 border border-slate-700 text-slate-200 hover:border-amber-400 transition">
             <span id="soundIcon">🔊</span>
           </button>
+          <button type="button" id="soundPackToggle" onclick="toggleSoundPack()" title="Switch Synth vs Custom /sounds/ files" class="hidden sm:inline-flex px-2 py-2 rounded-xl bg-slate-900/90 border border-slate-700 text-[10px] font-bold text-slate-300 hover:border-sky-400 transition">
+            <span id="soundPackLabel">🎹 Synth</span>
+          </button>
           <button type="button" onclick="openBackupModal()" title="Export / Import Save" class="px-2.5 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/30 border border-sky-400/45 text-sky-300 text-xs font-bold transition">
             💾 Backup
           </button>
@@ -91,7 +94,7 @@
           <div class="relative flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <div>
               <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/15 border border-red-400/40 text-red-300 text-xs font-bold uppercase tracking-wider mb-2">
-                2026 Vault Edition • 130 Real NFL Stars &amp; Legends • v1.5.1
+                2026 Vault Edition • 130 Real NFL Stars &amp; Legends • v1.6
               </div>
               <h1 class="font-display text-4xl sm:text-6xl font-bold leading-none text-white">
                 RIP PACKS. PULL <span class="bg-gradient-to-r from-amber-300 via-yellow-200 to-red-400 bg-clip-text text-transparent">G.O.A.T.</span> CARDS.
@@ -227,6 +230,14 @@
           </select>
         </div>
 
+        <!-- Pinned Showcase / Favorites (Up to 5) -->
+        <div id="showcaseWrap" class="hidden glass rounded-2xl p-4 border border-amber-400/45 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div class="font-display text-2xl text-amber-300 leading-none">⭐ SHOWCASE FAVORITES (<span id="showcaseCount">0</span>/5)</div>
+            <span class="text-[11px] text-slate-400">Pin your best cards from the 3D Inspect modal</span>
+          </div>
+          <div id="showcaseGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3"></div>
+        </div>
         <div id="binderGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5 sm:gap-5"></div>
         <div id="binderLoadMoreWrap" class="hidden text-center pt-2">
           <button type="button" onclick="loadMoreBinderCards()" class="px-6 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-sky-400/50 text-sky-200 font-bold text-sm transition">
@@ -283,6 +294,24 @@
           </button>
         </div>
 
+        <!-- 2-Minute Drill / Quick Blitz Mode -->
+        <div class="glass rounded-2xl p-4 sm:p-5 border border-cyan-400/45 bg-gradient-to-r from-cyan-950/60 via-slate-900/85 to-indigo-950/60 flex flex-col md:flex-row items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <div class="text-4xl">⏱️</div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2 py-0.5 rounded-full bg-cyan-400/20 border border-cyan-300/60 text-[10px] font-extrabold uppercase tracking-wider text-cyan-200">NEW • 2-MINUTE DRILL</span>
+                <span class="text-xs font-bold text-amber-300">3 Plays • Score a TD</span>
+              </div>
+              <div class="font-display text-2xl sm:text-3xl text-white leading-tight">QUICK BLITZ MINI-GAME</div>
+              <div class="text-xs text-slate-300">Free to play! Call 3 fast plays down the field to reach the end zone for <strong class="text-amber-300">+250 Coins</strong>.</div>
+            </div>
+          </div>
+          <button type="button" onclick="openDrillModal()" class="w-full md:w-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-sky-400 text-slate-950 font-extrabold text-sm shadow-lg hover:brightness-110 transition active:scale-95 whitespace-nowrap">
+            START 2-MIN DRILL
+          </button>
+        </div>
+
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div class="glass rounded-2xl p-5 border border-emerald-400/30 flex flex-col justify-between gap-3">
             <div>
@@ -330,14 +359,19 @@
           <!-- Interactive Play Calling Bar with Defensive Look Hint -->
           <div id="playCallBar" class="hidden bg-slate-900/90 border border-sky-400/40 rounded-2xl p-4 text-center space-y-2.5">
             <div id="playCallPrompt" class="font-display text-2xl text-sky-300 tracking-wide">QUARTER 1 • CALL YOUR PLAY!</div>
-            <div id="opponentLookHint" class="text-xs text-amber-200 font-semibold">Scout Report: Opponent shows a balanced look.</div>
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              <div id="opponentLookHint" class="text-xs text-amber-200 font-semibold">Scout Report: Opponent shows a balanced look.</div>
+              <button type="button" id="audibleBtn" onclick="useAudible()" class="px-2.5 py-1 rounded-full bg-amber-400/20 hover:bg-amber-400/35 border border-amber-300/60 text-amber-200 text-[10px] font-extrabold transition">
+                👀 Audible (1 Left)
+              </button>
+            </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               <button type="button" onclick="callShowdownPlay('pass')" class="py-2.5 px-3 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/60 text-sky-200 font-bold text-sm transition active:scale-95">🎯 Deep Bomb (SPD/IQ)</button>
               <button type="button" onclick="callShowdownPlay('run')" class="py-2.5 px-3 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/60 text-emerald-200 font-bold text-sm transition active:scale-95">💪 Power Run (PWR)</button>
               <button type="button" onclick="callShowdownPlay('blitz')" class="py-2.5 px-3 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/60 text-rose-200 font-bold text-sm transition active:scale-95">🛡️ Blitz (DEF)</button>
             </div>
           </div>
-          <!-- Animated 100-Yard Field Bar (v1.5.1 Upgraded Stadium View) -->
+          <!-- Animated 100-Yard Field Bar (v1.6 Upgraded Stadium View) -->
           <div id="fieldBarWrap" class="field-stadium-wrap rounded-2xl overflow-hidden border border-emerald-400/45 p-2.5 sm:p-3 space-y-1.5">
             <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider px-1">
               <span class="text-sky-300 flex items-center gap-1">🛡️ <span id="fieldUserTeamLabel">YOUR SIDE</span></span>
@@ -401,6 +435,7 @@
             <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-emerald-300">3 Holo dupes → 1 Jersey Patch</span>
             <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-amber-300">3 Jersey dupes → 1 Gold Auto</span>
             <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-purple-500/50 text-purple-300">5 ANY Common dupes → 1 Random Rare+</span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-pink-500/50 text-pink-300">3 ANY Epic dupes → 1 Random Event Card</span>
           </div>
         </div>
         <div id="labGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
@@ -417,12 +452,24 @@
             Unlocked: <span id="trophyCountDisplay">0</span> / 8
           </div>
         </div>
+        <!-- 2D Wooden & Glass Trophy Cabinet with 3D Floating Trophies -->
+        <div class="trophy-cabinet glass rounded-3xl p-4 sm:p-6 border border-amber-400/40 space-y-3">
+          <div class="flex items-center justify-between px-1">
+            <span class="font-display text-2xl sm:text-3xl text-amber-300 tracking-wide">🏛️ TROPHY CABINET</span>
+            <span class="text-[11px] text-slate-300 font-semibold">Claimed trophies spin in 3D inside the display case</span>
+          </div>
+          <div class="cabinet-case rounded-2xl p-4 sm:p-5 border-2 border-amber-500/45 relative overflow-hidden">
+            <div class="cabinet-glass-glare"></div>
+            <div id="trophyCabinetShelves" class="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6 relative z-10"></div>
+          </div>
+        </div>
+
         <div id="trophyGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </section>
     </main>
 
     <footer class="max-w-7xl mx-auto px-3 sm:px-6 pt-8 pb-4 text-center text-[11px] text-slate-500 font-mono">
-      Gridiron Legends — Ultimate Card Collector • <span class="text-sky-400">v1.5.1</span> • GitHub Pages Release
+      Gridiron Legends — Ultimate Card Collector • <span class="text-sky-400">v1.6</span> • GitHub Pages Release
     </footer>
   </div>
 
@@ -469,6 +516,12 @@
           <span class="text-slate-400">Quick-Sell Value: <strong id="inspectValue" class="text-amber-300">10</strong> 🪙</span>
         </div>
         <div class="flex flex-wrap gap-2">
+          <button type="button" id="inspectFlipBtn" onclick="flipInspectedCard()" class="px-3.5 py-2.5 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/50 text-indigo-200 font-bold text-sm transition">
+            🔄 Flip
+          </button>
+          <button type="button" id="inspectFavBtn" onclick="toggleFavoriteCard()" class="px-3.5 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/30 border border-amber-400/45 text-amber-200 font-bold text-sm transition">
+            ☆ Pin
+          </button>
           <button type="button" id="inspectGradeBtn" onclick="gradeInspectedCard()" class="flex-1 py-2.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-sky-200 font-bold text-sm transition">
             💎 Grade Card (150 🪙)
           </button>
@@ -535,6 +588,49 @@
         <button type="button" onclick="copyBackupCode()" class="flex-1 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-sm transition">Copy Code</button>
         <button type="button" onclick="importBackupCode()" class="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm transition">Import Code</button>
       </div>
+    </div>
+  </div>
+
+
+  <!-- ==================== 2-MINUTE DRILL MODAL ==================== -->
+  <div id="drillModal" class="hidden fixed inset-0 z-[116] bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass rounded-3xl p-5 sm:p-6 max-w-lg w-full border border-cyan-400/50 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="px-2 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 text-[10px] font-extrabold uppercase">2-MINUTE DRILL</span>
+          <h3 class="font-display text-3xl text-white leading-none mt-1">MARCH FOR THE TOUCHDOWN</h3>
+        </div>
+        <button type="button" onclick="closeDrillModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-white font-bold">✕</button>
+      </div>
+      <div class="flex items-center justify-between text-xs font-mono bg-slate-900/90 border border-slate-700 rounded-xl px-3.5 py-2">
+        <span id="drillPlaysLeft" class="text-cyan-300 font-bold">Plays Left: 3</span>
+        <span id="drillYardLine" class="text-amber-300 font-bold">Ball on OWN 25</span>
+      </div>
+      <div class="relative h-10 rounded-xl bg-gradient-to-r from-emerald-900 via-emerald-700 to-rose-800 border border-white/30 overflow-hidden">
+        <div class="field-lines absolute inset-0"></div>
+        <div id="drillBall" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 transition-all duration-500 text-xl" style="left: 25%;">🏈</div>
+      </div>
+      <div id="drillLog" class="text-xs text-slate-300 bg-slate-950/80 border border-slate-800 rounded-xl p-3 min-h-[56px]">
+        You need to reach the 100-yard end zone in 3 plays to win +250 Coins!
+      </div>
+      <div id="drillButtons" class="grid grid-cols-3 gap-2">
+        <button type="button" onclick="playDrillMove('bomb')" class="py-2.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/50 text-sky-200 font-bold text-xs transition active:scale-95">🚀 Bomb (+35–55y)</button>
+        <button type="button" onclick="playDrillMove('slant')" class="py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/50 text-emerald-200 font-bold text-xs transition active:scale-95">⚡ Slant (+25–35y)</button>
+        <button type="button" onclick="playDrillMove('run')" class="py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 font-bold text-xs transition active:scale-95">💪 Run (+15–30y)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TROPHY CLAIM 3D CELEBRATION OVERLAY ==================== -->
+  <div id="trophyClaimOverlay" class="hidden fixed inset-0 z-[130] bg-slate-950/85 backdrop-blur-md flex flex-col items-center justify-center p-4 pointer-events-auto" onclick="closeTrophyClaimOverlay()">
+    <div class="trophy-claim-stage text-center space-y-4">
+      <div class="text-xs font-extrabold uppercase tracking-[0.28em] text-amber-300 animate-pulse">TROPHY UNLOCKED!</div>
+      <div class="trophy-3d-wrap mx-auto">
+        <div id="trophyClaimIcon" class="trophy-3d-object trophy-claim-pop">🏆</div>
+      </div>
+      <div id="trophyClaimName" class="font-display text-4xl sm:text-5xl text-white drop-shadow"></div>
+      <div id="trophyClaimReward" class="inline-block px-4 py-1.5 rounded-full bg-amber-400/20 border border-amber-300/60 text-amber-200 font-bold text-sm"></div>
+      <div class="text-[11px] text-slate-400 pt-2">Tap anywhere to place it in your Trophy Cabinet</div>
     </div>
   </div>
 

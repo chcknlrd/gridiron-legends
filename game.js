@@ -295,7 +295,9 @@
       squadName: 'GRIDIRON XI',
       squadColor: '#f5b942',
       grades: {},
-      lastDailyClaim: null
+      lastDailyClaim: null,
+      favorites: [],
+      soundPack: 'synth'
     };
 
     function loadState() {
@@ -308,6 +310,7 @@
         if (typeof state.playoffRound !== 'number') state.playoffRound = 0;
         if (typeof state.rings !== 'number') state.rings = 0;
         if (!state.grades || typeof state.grades !== 'object') state.grades = {};
+        if (!Array.isArray(state.favorites)) state.favorites = [];
       } catch (e) { console.warn('Load failed', e); }
     }
 
@@ -820,8 +823,12 @@
             <div class="text-xs font-semibold px-2" style="color:${pk.accent};">${pk.desc}</div>
             <div class="text-[10px] uppercase tracking-widest text-white/80 font-bold pt-1">Tap Pack to Open</div>
           </div>
-          <div class="relative z-10 px-4 pb-3">
+          <div class="relative z-10 px-4 pb-3 space-y-1.5">
             <div class="w-full py-2.5 rounded-xl bg-white/95 text-slate-950 font-extrabold text-sm shadow-lg flex items-center justify-center gap-1.5"><span>🪙</span><span>${pk.price.toLocaleString()}</span></div>
+            <div class="flex gap-1.5">
+              <button type="button" onclick="event.stopPropagation(); buyMultiPack('${pk.id}', 3)" class="flex-1 py-1 rounded-lg bg-black/55 hover:bg-black/80 border border-white/25 text-white text-[10px] font-bold transition">Open 3x</button>
+              <button type="button" onclick="event.stopPropagation(); buyMultiPack('${pk.id}', 5)" class="flex-1 py-1 rounded-lg bg-black/55 hover:bg-black/80 border border-white/25 text-amber-200 text-[10px] font-bold transition">Open 5x</button>
+            </div>
           </div>
           <div class="pack-teeth-bottom"></div>
         </div>
@@ -981,6 +988,7 @@
       document.getElementById('binderPercent').textContent = `${pct}% Complete`;
       document.getElementById('binderProgressBar').style.width = `${pct}%`;
       document.getElementById('dupeCountBadge').textContent = getDuplicateCount();
+      renderShowcase();
 
       const variantKeys = Object.keys(VARIANTS);
       let list = [];
@@ -1070,6 +1078,13 @@
         }
       }
       document.getElementById('inspectSellBtn').disabled = count <= 1;
+      const favBtn = document.getElementById('inspectFavBtn');
+      const isFav = Array.isArray(state.favorites) && state.favorites.includes(getCardKey(id, variant));
+      if (favBtn) favBtn.textContent = isFav ? '★ Pinned' : '☆ Pin';
+      const backFace = slot.querySelector('.card-back');
+      if (backFace) {
+        backFace.innerHTML = `<div class="inspect-back-stats"><div class="font-display text-2xl text-amber-300 leading-none">${p.name}</div><div class="text-[10px] uppercase tracking-widest text-sky-300 font-bold">${p.era} • ${p.team} • #${p.num}</div><p class="text-[11px] text-slate-200 leading-snug bg-slate-900/75 rounded-lg p-2 border border-white/10">${p.bio}</p><div class="text-[10px] text-amber-200 font-bold">Tap Flip to return</div></div>`;
+      }
       document.getElementById('inspectModal').classList.remove('hidden');
     }
 
@@ -1249,7 +1264,9 @@
       saveState();
 
       const look = rollQuarterLook();
-      activeMatch = { opp, ovr, isPlayoff, qtr: 1, uScore: 0, aScore: 0, look };
+      activeMatch = { opp, ovr, isPlayoff, qtr: 1, uScore: 0, aScore: 0, look, audibleUsed: false };
+      const audBtn = document.getElementById('audibleBtn');
+      if (audBtn) { audBtn.disabled = false; audBtn.textContent = '👀 Audible (1 Left)'; }
 
       const arena = document.getElementById('matchArena');
       arena.classList.remove('hidden');
@@ -1514,6 +1531,19 @@
         });
       });
 
+      const epicDupes = getEpicDupeCount();
+      cards.unshift(`
+        <div class="glass rounded-2xl p-4 border border-pink-400/50 flex items-center justify-between gap-3">
+          <div>
+            <div class="font-display text-2xl text-white leading-none">🌌 EVENT TRADE-UP</div>
+            <div class="text-xs text-slate-400 mt-1">3 ANY Epic dupes → 1 Random Event Card</div>
+            <div class="text-[11px] ${epicDupes >= 3 ? 'text-emerald-300' : 'text-slate-500'} mt-0.5">Epic dupes: ${epicDupes} / 3</div>
+          </div>
+          <button type="button" onclick="tradeEpicsForEvent()" ${epicDupes < 3 ? 'disabled' : ''} class="px-4 py-2 rounded-xl bg-gradient-to-r from-pink-400 to-purple-400 text-slate-950 font-extrabold text-xs shadow disabled:opacity-40 transition active:scale-95">
+            TRADE
+          </button>
+        </div>
+      `);
       grid.innerHTML = cards.join('');
     }
 
@@ -1539,6 +1569,18 @@
       const grid = document.getElementById('trophyGrid');
       if (!grid) return;
       document.getElementById('trophyCountDisplay').textContent = state.claimedTrophies.length;
+      const cab = document.getElementById('trophyCabinetShelves');
+      if (cab) {
+        cab.innerHTML = TROPHIES.map(t => {
+          const claimed = state.claimedTrophies.includes(t.id);
+          return `
+            <div class="cabinet-slot ${claimed ? '' : 'is-locked'}">
+              <div class="trophy-3d-pedestal ${claimed ? '' : 'is-locked'} text-4xl sm:text-5xl">${t.icon}</div>
+              <div class="cabinet-plaque">${claimed ? t.name : 'LOCKED'}</div>
+            </div>
+          `;
+        }).join('');
+      }
       grid.innerHTML = TROPHIES.map(t => {
         const done = t.check();
         const claimed = state.claimedTrophies.includes(t.id);
@@ -1572,7 +1614,7 @@
       saveState();
       sfxCoin();
       spawnBurst(window.innerWidth / 2, window.innerHeight / 2, ['#fbbf24', '#34d399', '#38bdf8'], 45);
-      showToast(`Trophy Claimed! +${t.rewardCoins} Coins${t.rewardPacks ? ` + ${t.rewardPacks} Free Pack` : ''}`);
+      showTrophyClaimOverlay(t);
       renderTrophies();
     }
 
@@ -1677,6 +1719,7 @@
         if (!parsed || typeof parsed !== 'object' || !parsed.collection) throw new Error('Invalid');
         state = { ...state, ...parsed };
         if (!state.grades || typeof state.grades !== 'object') state.grades = {};
+        if (!Array.isArray(state.favorites)) state.favorites = [];
         saveState();
         renderStore();
         resetAndRenderBinder();
@@ -1699,4 +1742,189 @@
         saveState();
         setTimeout(() => showToast('🎁 Daily Login Bonus: +150 Coins & +1 Free Pack!'), 600);
       }
+    }
+
+    /* =========================================================================
+       15. v1.6 UPDATES: MULTI-OPEN, SHOWCASE, AUDIBLE, 2-MIN DRILL, EVENT TRADE-UP,
+           SOUND PACK TOGGLE, FLIP CARD BACK & 3D TROPHY CLAIM ANIMATION
+       ========================================================================= */
+    function buyMultiPack(id, count) {
+      const pk = PACKS.find(p => p.id === id);
+      if (!pk) return;
+      const total = pk.price * count;
+      if (state.coins < total) { showToast(`Need ${total.toLocaleString()} Coins for ${count}x ${pk.name}!`); return; }
+      state.coins -= total;
+      let pulledNew = 0;
+      let bestCard = null;
+      for (let pIdx = 0; pIdx < count; pIdx++) {
+        for (let i = 0; i < pk.cards; i++) {
+          const minR = (i === pk.cards - 1) ? pk.guaranteedMin : null;
+          const rarity = rollRarity(pk.odds, minR);
+          const variant = rollVariant(pk.variantOdds, false);
+          const pool = PLAYERS.filter(p => p.rarity === rarity);
+          const player = pool[Math.floor(Math.random() * pool.length)];
+          const key = getCardKey(player.id, variant);
+          if ((state.collection[key] || 0) === 0) pulledNew++;
+          state.collection[key] = (state.collection[key] || 0) + 1;
+          if (!bestCard || RARITY_ORDER[rarity] > RARITY_ORDER[bestCard.rarity]) bestCard = { ...player, variant };
+        }
+      }
+      saveState();
+      sfxStadiumHype();
+      spawnBurst(window.innerWidth / 2, window.innerHeight / 2, ['#fbbf24', '#38bdf8', '#34d399'], 64);
+      showToast(`Opened ${count}x ${pk.name}! ${pulledNew} new card(s) • Best: ${bestCard ? bestCard.name : ''}`);
+      renderBinder();
+    }
+
+    function flipInspectedCard() {
+      const card3d = document.querySelector('#inspectCardSlot .card-3d');
+      if (!card3d) return;
+      card3d.style.transform = '';
+      card3d.classList.toggle('is-face-down');
+    }
+
+    function toggleFavoriteCard() {
+      if (!inspectedPlayerId) return;
+      const key = getCardKey(inspectedPlayerId, inspectedVariant);
+      if (!Array.isArray(state.favorites)) state.favorites = [];
+      const idx = state.favorites.indexOf(key);
+      if (idx !== -1) {
+        state.favorites.splice(idx, 1);
+        showToast('Removed from Showcase.');
+      } else {
+        if (state.favorites.length >= 5) { showToast('Showcase holds up to 5 cards! Unpin one first.'); return; }
+        state.favorites.push(key);
+        showToast('⭐ Pinned to Showcase Favorites!');
+      }
+      saveState();
+      const favBtn = document.getElementById('inspectFavBtn');
+      if (favBtn) favBtn.textContent = state.favorites.includes(key) ? '★ Pinned' : '☆ Pin';
+      renderShowcase();
+    }
+
+    function renderShowcase() {
+      const wrap = document.getElementById('showcaseWrap');
+      const grid = document.getElementById('showcaseGrid');
+      const cnt = document.getElementById('showcaseCount');
+      if (!wrap || !grid) return;
+      const favs = (state.favorites || []).filter(k => (state.collection[k] || 0) > 0);
+      if (!favs.length) { wrap.classList.add('hidden'); return; }
+      wrap.classList.remove('hidden');
+      if (cnt) cnt.textContent = favs.length;
+      grid.innerHTML = favs.map(key => {
+        const { playerId, variant } = parseCardKey(key);
+        const p = PLAYERS.find(x => x.id === playerId);
+        return p ? createCardHTML(p, { variant, count: state.collection[key] }) : '';
+      }).join('');
+      grid.querySelectorAll('.card-scene').forEach(sc => {
+        attachCardTilt(sc);
+        sc.addEventListener('click', () => openInspectModal(sc.dataset.playerId, sc.dataset.variant));
+      });
+    }
+
+    function useAudible() {
+      if (!activeMatch || activeMatch.audibleUsed) return;
+      activeMatch.audibleUsed = true;
+      const btn = document.getElementById('audibleBtn');
+      if (btn) { btn.disabled = true; btn.textContent = '👀 Audible Used'; }
+      const bestPlay = activeMatch.look.weakAgainst;
+      const label = bestPlay === 'pass' ? '🎯 Deep Bomb' : bestPlay === 'run' ? '💪 Power Run' : '🛡️ Blitz';
+      showToast(`Audible Scout: Opponent is weak to ${label}!`);
+    }
+
+    let drillState = { yard: 25, plays: 3 };
+    function openDrillModal() {
+      drillState = { yard: 25, plays: 3 };
+      document.getElementById('drillPlaysLeft').textContent = 'Plays Left: 3';
+      document.getElementById('drillYardLine').textContent = 'Ball on OWN 25';
+      document.getElementById('drillBall').style.left = '25%';
+      document.getElementById('drillLog').textContent = 'You need to reach the 100-yard end zone in 3 plays to win +250 Coins!';
+      document.getElementById('drillButtons').classList.remove('hidden');
+      document.getElementById('drillModal').classList.remove('hidden');
+    }
+    function closeDrillModal() { document.getElementById('drillModal').classList.add('hidden'); }
+    function playDrillMove(kind) {
+      if (drillState.plays <= 0) return;
+      drillState.plays--;
+      let gain = 0;
+      if (kind === 'bomb') gain = Math.random() < 0.65 ? 35 + Math.floor(Math.random() * 21) : 5;
+      else if (kind === 'slant') gain = 22 + Math.floor(Math.random() * 16);
+      else gain = 15 + Math.floor(Math.random() * 16);
+      drillState.yard = Math.min(100, drillState.yard + gain);
+      document.getElementById('drillBall').style.left = `${drillState.yard}%`;
+      document.getElementById('drillPlaysLeft').textContent = `Plays Left: ${drillState.plays}`;
+      document.getElementById('drillYardLine').textContent = drillState.yard >= 100 ? 'TOUCHDOWN!' : `Ball on ${drillState.yard} YD`;
+      if (drillState.yard >= 100) {
+        state.coins += 250;
+        saveState();
+        sfxStadiumHype();
+        spawnBurst(window.innerWidth / 2, window.innerHeight / 2, ['#34d399', '#fbbf24', '#38bdf8'], 56);
+        document.getElementById('drillLog').textContent = `TOUCHDOWN! +${gain} yards! You won +250 Coins!`;
+        document.getElementById('drillButtons').classList.add('hidden');
+      } else if (drillState.plays <= 0) {
+        document.getElementById('drillLog').textContent = `Gained +${gain} yds, stopped at the ${drillState.yard}. Try again!`;
+        document.getElementById('drillButtons').classList.add('hidden');
+      } else {
+        document.getElementById('drillLog').textContent = `Gained +${gain} yards! ${100 - drillState.yard} yards to go.`;
+      }
+    }
+
+    function getEpicDupeCount() {
+      let total = 0;
+      Object.entries(state.collection).forEach(([k, c]) => {
+        if (c > 1) {
+          const { playerId } = parseCardKey(k);
+          const p = PLAYERS.find(x => x.id === playerId);
+          if (p && p.rarity === 'epic') total += (c - 1);
+        }
+      });
+      return total;
+    }
+
+    function tradeEpicsForEvent() {
+      let needed = 3;
+      if (getEpicDupeCount() < needed) { showToast('Need 3 Epic duplicates!'); return; }
+      for (const [k, c] of Object.entries(state.collection)) {
+        if (needed <= 0) break;
+        if (c <= 1) continue;
+        const { playerId } = parseCardKey(k);
+        const p = PLAYERS.find(x => x.id === playerId);
+        if (p && p.rarity === 'epic') {
+          const take = Math.min(needed, c - 1);
+          state.collection[k] -= take;
+          needed -= take;
+        }
+      }
+      const evArr = Array.from(EVENT_ONLY_VARIANTS);
+      const evVar = evArr[Math.floor(Math.random() * evArr.length)];
+      const player = PLAYERS[Math.floor(Math.random() * PLAYERS.length)];
+      const key = getCardKey(player.id, evVar);
+      state.collection[key] = (state.collection[key] || 0) + 1;
+      saveState();
+      sfxStadiumHype();
+      spawnBurst(window.innerWidth / 2, window.innerHeight / 2, ['#e879f9', '#38bdf8', '#fde047'], 52);
+      showToast(`Traded 3 Epics → ${VARIANTS[evVar].label} ${player.name}!`);
+      renderLab();
+    }
+
+    function toggleSoundPack() {
+      state.soundPack = state.soundPack === 'custom' ? 'synth' : 'custom';
+      saveState();
+      const lbl = document.getElementById('soundPackLabel');
+      if (lbl) lbl.textContent = state.soundPack === 'custom' ? '🎵 Custom' : '🎹 Synth';
+      showToast(state.soundPack === 'custom' ? 'Sound Pack: Custom /sounds/ (fallback to Synth)' : 'Sound Pack: Built-in Synth');
+    }
+
+    function showTrophyClaimOverlay(t) {
+      document.getElementById('trophyClaimIcon').textContent = t.icon;
+      document.getElementById('trophyClaimName').textContent = t.name;
+      document.getElementById('trophyClaimReward').textContent = `+${t.rewardCoins} 🪙${t.rewardPacks ? ` + ${t.rewardPacks} Free Pack` : ''}`;
+      const ov = document.getElementById('trophyClaimOverlay');
+      ov.classList.remove('hidden');
+      sfxStadiumHype();
+      spawnBurst(window.innerWidth / 2, window.innerHeight / 2, ['#fbbf24', '#fef08a', '#38bdf8', '#34d399'], 72);
+    }
+
+    function closeTrophyClaimOverlay() {
+      document.getElementById('trophyClaimOverlay').classList.add('hidden');
     }

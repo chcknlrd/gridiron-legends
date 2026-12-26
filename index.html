@@ -72,6 +72,9 @@
           <button type="button" id="soundToggle" onclick="toggleSound()" title="Toggle Sound" class="p-2 rounded-xl bg-slate-900/90 border border-slate-700 text-slate-200 hover:border-amber-400 transition">
             <span id="soundIcon">🔊</span>
           </button>
+          <button type="button" onclick="openBackupModal()" title="Export / Import Save" class="px-2.5 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/30 border border-sky-400/45 text-sky-300 text-xs font-bold transition">
+            💾 Backup
+          </button>
           <button type="button" onclick="openResetModal()" title="Reset Progress" class="px-2.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/45 text-rose-300 text-xs font-bold transition">
             ↺ Reset
           </button>
@@ -164,7 +167,7 @@
             <div class="flex items-end justify-between mb-2">
               <div>
                 <h2 class="font-display text-3xl sm:text-4xl text-white leading-none">COLLECTION BINDER</h2>
-                <p class="text-xs text-slate-400 mt-1">Click any owned card to inspect up close in 3D or quick-sell duplicates (10 🪙 each).</p>
+                <p class="text-xs text-slate-400 mt-1">Click any owned card to inspect up close in 3D or quick-sell duplicates (scaled by rarity &amp; variant).</p>
               </div>
               <div class="text-right">
                 <div id="binderProgressText" class="font-display text-3xl text-amber-300 leading-none">0 / 1210</div>
@@ -252,6 +255,7 @@
             </div>
             <div class="px-3.5 py-2 rounded-xl bg-slate-900/90 border border-amber-400/40 text-xs">
               Squad OVR: <span id="squadOvrDisplay" class="font-display text-xl text-amber-300 align-middle ml-1">0</span>
+              <span id="chemistryBadge" class="hidden ml-1.5 px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-[10px] font-bold">+0 CHEM</span>
             </div>
             <button type="button" onclick="autoFillLineup()" class="px-4 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-sky-300 font-semibold text-xs sm:text-sm transition">
               ⚡ Auto-Fill Best
@@ -333,6 +337,18 @@
               <button type="button" onclick="callShowdownPlay('blitz')" class="py-2.5 px-3 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/60 text-rose-200 font-bold text-sm transition active:scale-95">🛡️ Blitz (DEF)</button>
             </div>
           </div>
+          <!-- Animated 100-Yard Field Bar -->
+          <div id="fieldBarWrap" class="rounded-2xl overflow-hidden border border-emerald-400/35 bg-emerald-950/70 p-2">
+            <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-emerald-200/80 mb-1 px-1">
+              <span>OWN EZ</span><span>20</span><span>50</span><span>80</span><span>OPP EZ</span>
+            </div>
+            <div class="relative h-8 rounded-lg bg-gradient-to-r from-emerald-900 via-emerald-700 to-emerald-900 border border-white/25 overflow-hidden">
+              <div class="absolute inset-0 opacity-30" style="background: repeating-linear-gradient(90deg, transparent 0%, transparent 9.5%, rgba(255,255,255,0.6) 9.5%, rgba(255,255,255,0.6) 10%);"></div>
+              <div class="absolute inset-y-0 left-0 w-[6%] bg-sky-600/70 border-r border-white/40"></div>
+              <div class="absolute inset-y-0 right-0 w-[6%] bg-rose-600/70 border-l border-white/40"></div>
+              <div id="fieldBallMarker" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 transition-all duration-700 ease-out text-lg drop-shadow-lg" style="left: 50%;">🏈</div>
+            </div>
+          </div>
           <div id="playByPlay" class="space-y-2 max-h-64 overflow-y-auto pr-1 text-sm"></div>
           <div id="matchResultBanner" class="hidden rounded-2xl p-4 text-center font-display text-3xl"></div>
         </div>
@@ -381,7 +397,7 @@
     <div id="packRevealStage" class="hidden w-full max-w-6xl reveal-mat rounded-3xl p-4 sm:p-7 space-y-5 my-auto">
       <div class="text-center">
         <h3 class="font-display text-4xl sm:text-5xl text-white leading-none tracking-wide">PACK OPENED</h3>
-        <p class="text-xs sm:text-sm text-slate-300 mt-1">Tap each glowing card to flip &amp; reveal! Duplicates quick-sell for 10 🪙 each.</p>
+        <p class="text-xs sm:text-sm text-slate-300 mt-1">Tap each glowing card to flip &amp; reveal! Duplicates quick-sell for coins scaled by rarity &amp; variant.</p>
       </div>
       <div id="revealCardsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3.5 sm:gap-5 justify-items-center items-center py-2"></div>
       <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
@@ -412,6 +428,9 @@
           <span class="text-slate-400">Quick-Sell Value: <strong id="inspectValue" class="text-amber-300">10</strong> 🪙</span>
         </div>
         <div class="flex flex-wrap gap-2">
+          <button type="button" id="inspectGradeBtn" onclick="gradeInspectedCard()" class="flex-1 py-2.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-sky-200 font-bold text-sm transition">
+            💎 Grade Card (150 🪙)
+          </button>
           <button type="button" id="inspectSellBtn" onclick="sellInspectDuplicate()" class="flex-1 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-300 font-bold text-sm transition disabled:opacity-40 disabled:cursor-not-allowed">
             Sell 1 Duplicate (+10 🪙)
           </button>
@@ -457,6 +476,23 @@
       <div class="flex gap-2.5 pt-1">
         <button type="button" onclick="closeResetModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm transition">Cancel</button>
         <button type="button" onclick="confirmResetSaveData()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-sm transition">Yes, Reset</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ==================== SAVE BACKUP MODAL ==================== -->
+  <div id="backupModal" class="hidden fixed inset-0 z-[115] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass rounded-3xl p-6 max-w-md w-full border border-sky-400/50 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-display text-3xl text-white leading-none">💾 SAVE BACKUP</h3>
+        <button type="button" onclick="closeBackupModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-white font-bold">✕</button>
+      </div>
+      <p class="text-xs text-slate-300">Copy this save code to back up your collection or move it between your phone, iPad, and computer.</p>
+      <textarea id="backupCodeBox" rows="4" class="w-full rounded-xl bg-slate-950 border border-slate-700 p-3 text-xs font-mono text-sky-200 focus:outline-none focus:border-sky-400" placeholder="Paste your save code here to import..."></textarea>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" onclick="copyBackupCode()" class="flex-1 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-sm transition">Copy Code</button>
+        <button type="button" onclick="importBackupCode()" class="flex-1 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm transition">Import Code</button>
       </div>
     </div>
   </div>

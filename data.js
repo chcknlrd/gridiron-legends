@@ -227,7 +227,7 @@ const TRIVIA_BANK = [
       { q: 'Who was the final pick ("Mr. Irrelevant") of the 2022 NFL Draft?', opts: ['Brock Purdy', 'Caleb Williams', 'Jordan Love', 'Bo Nix'], a: 0 },
       { q: 'Which team has a star logo on its helmet?', opts: ['New England Patriots', 'Dallas Cowboys', 'Tennessee Titans', 'Houston Texans'], a: 1 },
       { q: 'Who was the unanimous NFL MVP in 1986 as a linebacker?', opts: ['Ray Lewis', 'Lawrence Taylor', 'Mike Singletary', 'Luke Kuechly'], a: 1 },
-      { q: 'Which QB won Super Bowl LVI MVP as a WR? Wait — which WR won it?', opts: ['Cooper Kupp', 'Ja\'Marr Chase', 'Tyreek Hill', 'Justin Jefferson'], a: 0 },
+      { q: 'Which wide receiver won Super Bowl LVI MVP with the Los Angeles Rams?', opts: ['Cooper Kupp', 'Ja\'Marr Chase', 'Tyreek Hill', 'Justin Jefferson'], a: 0 },
       { q: 'What color are the penalty flags thrown by NFL referees?', opts: ['Red', 'Yellow', 'Blue', 'Orange'], a: 1 },
       { q: 'Which team is known as "The Monsters of the Midway"?', opts: ['Detroit Lions', 'Chicago Bears', 'Minnesota Vikings', 'Buffalo Bills'], a: 1 },
       { q: 'Who is the NFL\'s all-time leader in career sacks (official)?', opts: ['Reggie White', 'Bruce Smith', 'Kevin Greene', 'Julius Peppers'], a: 1 },

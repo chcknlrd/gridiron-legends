@@ -955,3 +955,33 @@
         font-size: 12px !important;
       }
     }
+
+    /* ========== GRADED CARD SLAB (PSA 7–10) ========== */
+    .graded-slab {
+      padding: 6px;
+      border-radius: 18px;
+      background: linear-gradient(145deg, rgba(226,232,240,0.32), rgba(15,23,42,0.88) 45%, rgba(56,189,248,0.28));
+      border: 1.5px solid rgba(255,255,255,0.55);
+      box-shadow: 0 0 18px rgba(56,189,248,0.25), inset 0 0 12px rgba(255,255,255,0.18);
+    }
+    .slab-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 7px;
+      margin-bottom: 5px;
+      border-radius: 8px;
+      background: linear-gradient(90deg, #0f172a, #1e293b);
+      border: 1px solid rgba(251,191,36,0.65);
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: #fde047;
+      text-transform: uppercase;
+    }
+    .slab-label.slab-10 {
+      background: linear-gradient(90deg, #7f1d1d, #b91c1c, #7f1d1d);
+      border-color: #fde047;
+      color: #fef08a;
+      box-shadow: 0 0 10px rgba(251,191,36,0.45);
+    }

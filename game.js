@@ -258,7 +258,11 @@
       return Object.entries(state.collection).reduce((sum, [k, c]) => parseCardKey(k).playerId === playerId ? sum + c : sum, 0);
     }
 
-    function getSellValue() { return DUPE_SELL_VALUE; }
+    function getSellValue(rarity = 'common', variant = 'normal') {
+      const base = { common: 10, rare: 25, epic: 60, legend: 120, goat: 250 }[rarity] || DUPE_SELL_VALUE;
+      const mult = (VARIANTS[variant]?.mult) || 1.0;
+      return Math.round(base * mult);
+    }
 
     function rollVariant(variantOdds = { normal: 0.72, holo: 0.18, jersey: 0.075, auto: 0.025 }, isEventPack = false) {
       const r = Math.random();
@@ -289,7 +293,9 @@
       rings: 0,
       claimedTrophies: [],
       squadName: 'GRIDIRON XI',
-      squadColor: '#f5b942'
+      squadColor: '#f5b942',
+      grades: {},
+      lastDailyClaim: null
     };
 
     function loadState() {
@@ -301,12 +307,14 @@
         if (!state.squadColor) state.squadColor = '#f5b942';
         if (typeof state.playoffRound !== 'number') state.playoffRound = 0;
         if (typeof state.rings !== 'number') state.rings = 0;
+        if (!state.grades || typeof state.grades !== 'object') state.grades = {};
       } catch (e) { console.warn('Load failed', e); }
     }
 
     function saveState() {
       try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) { console.warn('Save failed', e); }
       updateHUD();
+    checkDailyLoginBonus();
     }
 
     function resetSaveData() { openResetModal(); }
@@ -542,10 +550,14 @@
       const topBadge = isNew
         ? '<div class="new-badge">NEW!</div>'
         : showDupeBadge
-          ? `<div class="dupe-badge">DUPE +${DUPE_SELL_VALUE} 🪙</div>`
+          ? `<div class="dupe-badge">DUPE +${getSellValue(p.rarity, variant)} 🪙</div>`
           : '';
 
-      return `
+      const cardKey = getCardKey(p.id, variant);
+      const gradeScore = (!missing && state.grades && state.grades[cardKey]) ? state.grades[cardKey] : 0;
+      const slabOpen = gradeScore ? `<div class="graded-slab"><div class="slab-label ${gradeScore === 10 ? 'slab-10' : ''}"><span>GEM MINT</span><span>PSA ${gradeScore}</span></div>` : '';
+      const slabClose = gradeScore ? `</div>` : '';
+      return `${slabOpen}
         <div class="card-scene ${missing ? 'missing-card' : ''} ${extraClass}"
              data-player-id="${p.id}"
              data-variant="${variant}"
@@ -605,7 +617,7 @@
             </div>
           </div>
         </div>
-      `;
+      ${slabClose}`;
     }
 
     function attachCardTilt(sceneEl) {
@@ -672,13 +684,31 @@
       return { player, variant, key: getCardKey(player.id, variant) };
     }
 
+    function getSquadChemistry() {
+      const teamCounts = {};
+      const varCounts = {};
+      SLOTS.forEach(slot => {
+        const entry = getLineupEntry(slot);
+        if (!entry) return;
+        const t = entry.player.team;
+        teamCounts[t] = (teamCounts[t] || 0) + 1;
+        if (entry.variant !== 'normal') varCounts[entry.variant] = (varCounts[entry.variant] || 0) + 1;
+      });
+      let bonus = 0;
+      const reasons = [];
+      if (Object.values(teamCounts).some(c => c >= 2)) { bonus += 2; reasons.push('Team'); }
+      if (Object.values(varCounts).some(c => c >= 2)) { bonus += 1; reasons.push('Variant'); }
+      return { bonus, label: reasons.length ? `+${bonus} ${reasons.join('+')}` : '' };
+    }
+
     function getSquadOvr() {
       let sum = 0, count = 0;
       SLOTS.forEach(slot => {
         const entry = getLineupEntry(slot);
         if (entry) { sum += getEffectiveOvr(entry.player, entry.variant); count++; }
       });
-      return count ? Math.round(sum / count) : 0;
+      if (!count) return 0;
+      return Math.min(99, Math.round(sum / count) + getSquadChemistry().bonus);
     }
 
     function updateHUD() {
@@ -958,7 +988,21 @@
       document.getElementById('inspectMeta').textContent = `${p.pos} • #${p.num} • ${p.team} • ${getEffectiveOvr(p, variant)} OVR`;
       document.getElementById('inspectBio').textContent = p.bio;
       document.getElementById('inspectCount').textContent = count;
-      document.getElementById('inspectValue').textContent = DUPE_SELL_VALUE;
+      const sellVal = getSellValue(p.rarity, variant);
+      document.getElementById('inspectValue').textContent = sellVal;
+      const sellBtn = document.getElementById('inspectSellBtn');
+      sellBtn.textContent = `Sell 1 Duplicate (+${sellVal} 🪙)`;
+      const gradeBtn = document.getElementById('inspectGradeBtn');
+      const curGrade = (state.grades && state.grades[getCardKey(id, variant)]) || 0;
+      if (gradeBtn) {
+        if (curGrade) {
+          gradeBtn.textContent = `💎 Graded: PSA ${curGrade}`;
+          gradeBtn.disabled = true;
+        } else {
+          gradeBtn.textContent = '💎 Grade Card (150 🪙)';
+          gradeBtn.disabled = false;
+        }
+      }
       document.getElementById('inspectSellBtn').disabled = count <= 1;
       document.getElementById('inspectModal').classList.remove('hidden');
     }
@@ -971,19 +1015,23 @@
       if ((state.collection[key] || 0) <= 1) return;
       const p = PLAYERS.find(x => x.id === inspectedPlayerId);
       state.collection[key]--;
-      state.coins += DUPE_SELL_VALUE;
+      const val = getSellValue(p.rarity, inspectedVariant);
+      state.coins += val;
       saveState();
       sfxCoin();
       openInspectModal(inspectedPlayerId, inspectedVariant);
       renderBinder();
-      showToast(`Sold duplicate ${VARIANTS[inspectedVariant].label} ${p.name} for +${DUPE_SELL_VALUE} Coins!`);
+      showToast(`Sold duplicate ${VARIANTS[inspectedVariant].label} ${p.name} for +${val} Coins!`);
     }
 
     function quickSellAllDuplicates() {
       let earned = 0, sold = 0;
       for (const [k, c] of Object.entries(state.collection)) {
         if (c > 1) {
-          earned += (c - 1) * DUPE_SELL_VALUE;
+          const { playerId, variant } = parseCardKey(k);
+          const p = PLAYERS.find(x => x.id === playerId);
+          const val = getSellValue(p ? p.rarity : 'common', variant);
+          earned += (c - 1) * val;
           sold += (c - 1);
           state.collection[k] = 1;
         }
@@ -1005,6 +1053,12 @@
 
     function renderLineup() {
       document.getElementById('squadOvrDisplay').textContent = getSquadOvr() || '--';
+      const chem = getSquadChemistry();
+      const chemEl = document.getElementById('chemistryBadge');
+      if (chemEl) {
+        if (chem.bonus > 0) { chemEl.textContent = chem.label; chemEl.classList.remove('hidden'); }
+        else { chemEl.classList.add('hidden'); }
+      }
       document.getElementById('recordDisplay').textContent = `${state.wins}W`;
       document.getElementById('lossDisplay').textContent = `${state.losses}L`;
       const rIdx = Math.min(3, state.playoffRound || 0);
@@ -1140,6 +1194,8 @@
       document.getElementById('scoreUser').textContent = '0';
       document.getElementById('scoreAi').textContent = '0';
       document.getElementById('playByPlay').innerHTML = '';
+      const bm = document.getElementById('fieldBallMarker');
+      if (bm) bm.style.left = '50%';
       document.getElementById('matchResultBanner').classList.add('hidden');
       document.getElementById('playCallPrompt').textContent = `QUARTER 1 • CALL YOUR PLAY!`;
       document.getElementById('opponentLookHint').textContent = `Scout Report: Opponent shows ${look.label} — ${look.desc}.`;
@@ -1218,6 +1274,12 @@
       pbp.appendChild(line);
       pbp.scrollTop = pbp.scrollHeight;
       playTone(userWinsQtr ? 520 : 220, 0.14, 'triangle', 0.09);
+      const bm = document.getElementById('fieldBallMarker');
+      if (bm) {
+        const diff = activeMatch.uScore - activeMatch.aScore;
+        const pct = Math.max(8, Math.min(92, 50 + diff * 2.2));
+        bm.style.left = `${pct}%`;
+      }
 
       document.getElementById('scoreUser').textContent = activeMatch.uScore;
       document.getElementById('scoreAi').textContent = activeMatch.aScore;
@@ -1468,3 +1530,79 @@
     setInterval(updateEventTimer, 1000);
     renderStore();
     updateHUD();
+
+    /* =========================================================================
+       14. CARD GRADING (PSA 7–10), SAVE BACKUP & DAILY LOGIN BONUS
+       ========================================================================= */
+    function gradeInspectedCard() {
+      if (!inspectedPlayerId) return;
+      const key = getCardKey(inspectedPlayerId, inspectedVariant);
+      if (state.grades && state.grades[key]) { showToast('This card is already graded!'); return; }
+      const GRADE_COST = 150;
+      if (state.coins < GRADE_COST) { showToast(`Need ${GRADE_COST} Coins to grade a card!`); return; }
+      state.coins -= GRADE_COST;
+      const r = Math.random();
+      const score = r < 0.18 ? 10 : r < 0.48 ? 9 : r < 0.80 ? 8 : 7;
+      if (!state.grades) state.grades = {};
+      state.grades[key] = score;
+      saveState();
+      sfxStadiumHype();
+      spawnBurst(window.innerWidth / 2, window.innerHeight / 2, ['#38bdf8', '#fde047', '#ffffff'], 42);
+      openInspectModal(inspectedPlayerId, inspectedVariant);
+      renderBinder();
+      showToast(`Card graded PSA ${score}!`);
+    }
+
+    function openBackupModal() {
+      const box = document.getElementById('backupCodeBox');
+      if (box) box.value = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+      document.getElementById('backupModal').classList.remove('hidden');
+    }
+
+    function closeBackupModal() {
+      document.getElementById('backupModal').classList.add('hidden');
+    }
+
+    function copyBackupCode() {
+      const box = document.getElementById('backupCodeBox');
+      if (!box) return;
+      box.select();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(box.value).then(() => showToast('Save code copied!'));
+      } else {
+        document.execCommand('copy');
+        showToast('Save code copied!');
+      }
+    }
+
+    function importBackupCode() {
+      const box = document.getElementById('backupCodeBox');
+      if (!box || !box.value.trim()) { showToast('Paste a valid save code first.'); return; }
+      try {
+        const parsed = JSON.parse(decodeURIComponent(escape(atob(box.value.trim()))));
+        if (!parsed || typeof parsed !== 'object' || !parsed.collection) throw new Error('Invalid');
+        state = { ...state, ...parsed };
+        if (!state.grades || typeof state.grades !== 'object') state.grades = {};
+        saveState();
+        renderStore();
+        resetAndRenderBinder();
+        renderLineup();
+        renderLab();
+        renderTrophies();
+        closeBackupModal();
+        showToast('Save code imported successfully!');
+      } catch (e) {
+        showToast('Invalid save code — please double-check it.');
+      }
+    }
+
+    function checkDailyLoginBonus() {
+      const today = new Date().toISOString().slice(0, 10);
+      if (state.lastDailyClaim !== today) {
+        state.lastDailyClaim = today;
+        state.coins += 150;
+        state.freePacks = (state.freePacks || 0) + 1;
+        saveState();
+        setTimeout(() => showToast('🎁 Daily Login Bonus: +150 Coins & +1 Free Pack!'), 600);
+      }
+    }

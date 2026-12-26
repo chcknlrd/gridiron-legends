@@ -1653,7 +1653,7 @@
           return `
             <div class="cabinet-slot ${claimed ? '' : 'is-locked'}">
               <div class="trophy-canvas-box">
-                <canvas class="trophy-3d-canvas" width="144" height="152" data-locked="${claimed ? '0' : '1'}" data-seed="${t.id}"></canvas>
+                <canvas class="trophy-3d-canvas" width="192" height="212" data-locked="${claimed ? '0' : '1'}" data-seed="${t.id}"></canvas>
               </div>
               <div class="cabinet-plaque">${claimed ? t.name : 'LOCKED'}</div>
             </div>
@@ -2059,141 +2059,400 @@
     }
 
     /* =========================================================================
-       17. v1.7.5: PURE SVG PROCEDURAL TEAM LOGO GENERATOR (50 Unique Crests — No Emojis)
+       17. v1.8.1: 50 TRULY UNIQUE SVG TEAM LOGO CRESTS (NO REPEATS, NO EMOJIS)
        ========================================================================= */
     function buildTeamLogoSVG(emblemKey, idx = 0, accent = '#f5b942') {
+      const i = ((idx % 50) + 50) % 50;
       const shapes = [
         'M24 2 L44 10 L40 31 L24 46 L8 31 L4 10 Z',       // Classic Shield
-        'M24 2 L45 14 L45 34 L24 46 L3 34 L3 14 Z',       // Hexagon Crest
-        'M24 2 L44 24 L24 46 L4 24 Z',                     // Diamond Badge
-        'M8 4 L40 4 L44 24 L24 46 L4 24 Z',                // Pennant Shield
-        'M24 3 A21 21 0 1 1 23.9 3 Z'                      // Roundel
+        'M24 2 L45 13 L45 35 L24 46 L3 35 L3 13 Z',       // Hex Crest
+        'M24 2 L45 24 L24 46 L3 24 Z',                     // Diamond
+        'M6 5 L42 5 L44 24 L24 46 L4 24 Z',                // Heater Shield
+        'M24 3 A21 21 0 1 1 23.9 3 Z',                     // Roundel
+        'M24 2 L36 7 L45 18 L42 33 L24 46 L6 33 L3 18 L12 7 Z', // Octa-Shield
+        'M10 3 L38 3 L45 13 L39 36 L24 46 L9 36 L3 13 Z'   // Winged Crest
       ];
+      const shield = shapes[i % shapes.length];
+      const secondary = '#ffffff';
+      const inner = accent;
+
+      // 50 completely distinct geometric vector icons (index 0..49)
       const icons = [
-        '<path d="M27 9 L14 26 L23 26 L20 39 L34 22 L25 22 Z" fill="#fff"/>',
-        `<path d="M24 10 C32 18 35 26 30 34 C27 38 21 38 18 34 C13 26 16 18 24 10 Z" fill="#fff"/><path d="M24 20 C27 24 28 29 24 33 C20 29 21 24 24 20 Z" fill="${accent}"/>`,
-        '<polygon points="24,9 28.5,18.5 39,19.8 31.3,27.2 33.2,37.7 24,32.7 14.8,37.7 16.7,27.2 9,19.8 19.5,18.5" fill="#fff"/>',
-        '<path d="M12 31 L14 15 L20 22 L24 12 L28 22 L34 15 L36 31 Z" fill="#fff"/><rect x="12" y="33" width="24" height="3.5" rx="1.5" fill="#fff"/>',
-        `<polygon points="24,9 36,24 24,39 12,24" fill="#fff"/><polygon points="24,15 30,24 24,33 18,24" fill="${accent}"/>`,
-        '<path d="M12 35 L33 12 L36 15 L15 38 Z M36 35 L15 12 L12 15 L33 38 Z" fill="#fff"/>',
-        `<ellipse cx="24" cy="24" rx="14" ry="8.5" transform="rotate(-35 24 24)" fill="#fff"/><path d="M18 24 L30 24 M21 21 L21 27 M24 21 L24 27 M27 21 L27 27" transform="rotate(-35 24 24)" stroke="${accent}" stroke-width="1.8"/>`,
-        `<path d="M24 11 L37 35 L11 35 Z" fill="#fff"/><path d="M24 20 L30 31 L18 31 Z" fill="${accent}"/>`,
-        '<path d="M10 18 Q24 10 38 18 L34 34 Q24 40 14 34 Z" fill="none" stroke="#fff" stroke-width="3"/><circle cx="24" cy="24" r="5" fill="#fff"/>',
-        '<path d="M14 14 L24 14 Q36 14 36 24 Q36 34 24 34 L14 34 Z M20 20 L20 28 L24 28 Q29 28 29 24 Q29 20 24 20 Z" fill="#fff"/>'
+        // 0 Lightning Bolt
+        `<path d="M27 8 L13 26 L23 26 L19 40 L35 21 L25 21 Z" fill="${secondary}"/>`,
+        // 1 Twin Flame
+        `<path d="M24 8 C33 17 37 26 31 35 C28 39 20 39 17 35 C11 26 15 17 24 8 Z" fill="${secondary}"/><path d="M24 20 C28 24 29 30 24 34 C19 30 20 24 24 20 Z" fill="${inner}"/>`,
+        // 2 Classic 5-Point Star
+        `<polygon points="24,8 28.5,18 39.5,19.2 31.2,26.8 33.4,37.8 24,32.4 14.6,37.8 16.8,26.8 8.5,19.2 19.5,18" fill="${secondary}"/>`,
+        // 3 Royal Crown
+        `<path d="M11 32 L13 14 L20 22 L24 11 L28 22 L35 14 L37 32 Z" fill="${secondary}"/><rect x="11" y="34" width="26" height="3.5" rx="1.5" fill="${secondary}"/>`,
+        // 4 Cut Diamond
+        `<polygon points="24,9 37,24 24,39 11,24" fill="${secondary}"/><polygon points="24,15 31,24 24,33 17,24" fill="${inner}"/>`,
+        // 5 Crossed Swords
+        `<path d="M12 35 L33 12 L36 15 L15 38 Z M36 35 L15 12 L12 15 L33 38 Z" fill="${secondary}"/><circle cx="24" cy="24" r="3.5" fill="${inner}"/>`,
+        // 6 Pro Football
+        `<g transform="rotate(-35 24 24)"><ellipse cx="24" cy="24" rx="14.5" ry="9" fill="${secondary}"/><path d="M17 24 L31 24 M20 20.5 L20 27.5 M24 20.5 L24 27.5 M28 20.5 L28 27.5" stroke="${inner}" stroke-width="2" stroke-linecap="round"/></g>`,
+        // 7 Twin Mountain Peaks
+        `<path d="M9 34 L20 13 L26 24 L31 17 L39 34 Z" fill="${secondary}"/><path d="M17 18 L20 13 L23 18 Z" fill="${inner}"/>`,
+        // 8 Fierce Visor Eye
+        `<path d="M9 21 Q24 11 39 21 Q24 36 9 21 Z" fill="none" stroke="${secondary}" stroke-width="3"/><circle cx="24" cy="22" r="5" fill="${secondary}"/><circle cx="24" cy="22" r="2.2" fill="${inner}"/>`,
+        // 9 Armored Shield-D
+        `<path d="M14 12 L24 12 Q36 12 36 24 Q36 36 24 36 L14 36 Z M20 18 L20 30 L24 30 Q29.5 30 29.5 24 Q29.5 18 24 18 Z" fill="${secondary}"/>`,
+        // 10 Trident
+        `<path d="M22.5 10 H25.5 V38 H22.5 Z M14 13 H17 V22 Q17 25 22.5 25 V28 Q14 28 14 22 Z M34 13 H31 V22 Q31 25 25.5 25 V28 Q34 28 34 22 Z" fill="${secondary}"/>`,
+        // 11 Crescent Moon
+        `<path d="M29 11 A13 13 0 1 0 36 32 A10.5 10.5 0 1 1 29 11 Z" fill="${secondary}"/>`,
+        // 12 Radiant Sun
+        `<circle cx="24" cy="24" r="7.5" fill="${secondary}"/><g stroke="${secondary}" stroke-width="2.5" stroke-linecap="round"><line x1="24" y1="8" x2="24" y2="13"/><line x1="24" y1="35" x2="24" y2="40"/><line x1="8" y1="24" x2="13" y2="24"/><line x1="35" y1="24" x2="40" y2="24"/><line x1="13" y1="13" x2="16.5" y2="16.5"/><line x1="31.5" y1="31.5" x2="35" y2="35"/><line x1="35" y1="13" x2="31.5" y2="16.5"/><line x1="16.5" y1="31.5" x2="13" y2="35"/></g>`,
+        // 13 Triple Wing
+        `<path d="M9 17 H39 L34 22 H14 Z M12 24 H36 L32 29 H16 Z M16 31 H32 L28 36 H20 Z" fill="${secondary}"/>`,
+        // 14 Crossed Bars / Maltese Cross
+        `<path d="M20 9 H28 V20 H39 V28 H28 V39 H20 V28 H9 V20 H20 Z" fill="${secondary}"/>`,
+        // 15 Rising Chevron
+        `<path d="M11 32 L24 18 L37 32 L33 36 L24 26 L15 36 Z M11 22 L24 9 L37 22 L33 26 L24 16 L15 26 Z" fill="${secondary}"/>`,
+        // 16 Triple Claw Slash
+        `<path d="M12 13 L18 35 L21 34 L16 12 Z M21 10 L26 37 L29 36 L25 9 Z M30 13 L34 34 L37 33 L34 12 Z" fill="${secondary}"/>`,
+        // 17 Anchor
+        `<circle cx="24" cy="12" r="3.5" fill="none" stroke="${secondary}" stroke-width="2.5"/><path d="M22.5 15 H25.5 V35 H22.5 Z M15 20 H33 V23 H15 Z M12 28 Q14 38 24 38 Q34 38 36 28 L33 28 Q31.5 34.5 24 34.5 Q16.5 34.5 15 28 Z" fill="${secondary}"/>`,
+        // 18 Rocket
+        `<path d="M24 8 Q31 16 30 29 L35 34 L29 34 L24 39 L19 34 L13 34 L18 29 Q17 16 24 8 Z" fill="${secondary}"/><circle cx="24" cy="21" r="3.5" fill="${inner}"/>`,
+        // 19 Bull Horns
+        `<path d="M11 13 Q13 24 24 24 Q35 24 37 13 Q39 24 32 30 Q28 33 24 33 Q20 33 16 30 Q9 24 11 13 Z" fill="${secondary}"/>`,
+        // 20 Shark Fin
+        `<path d="M12 33 Q17 12 34 11 Q28 21 33 33 Z" fill="${secondary}"/>`,
+        // 21 Compass Rose
+        `<polygon points="24,8 28,20 40,24 28,28 24,40 20,28 8,24 20,20" fill="${secondary}"/><circle cx="24" cy="24" r="3.5" fill="${inner}"/>`,
+        // 22 Tornado Vortex
+        `<path d="M10 13 H38 L35 18 H13 Z M14 20 H34 L31 25 H17 Z M18 27 H30 L27 32 H21 Z M21 34 H27 L24 39 Z" fill="${secondary}"/>`,
+        // 23 Ocean Wave
+        `<path d="M9 28 Q16 14 24 22 Q30 28 39 18 Q36 33 24 34 Q13 35 9 28 Z" fill="${secondary}"/>`,
+        // 24 Hex Snowflake
+        `<g stroke="${secondary}" stroke-width="2.6" stroke-linecap="round"><line x1="24" y1="9" x2="24" y2="39"/><line x1="11" y1="16.5" x2="37" y2="31.5"/><line x1="37" y1="16.5" x2="11" y2="31.5"/></g><circle cx="24" cy="24" r="4" fill="${inner}"/>`,
+        // 25 Atomic Orbit
+        `<g fill="none" stroke="${secondary}" stroke-width="2.2"><ellipse cx="24" cy="24" rx="14" ry="5.5"/><ellipse cx="24" cy="24" rx="14" ry="5.5" transform="rotate(60 24 24)"/><ellipse cx="24" cy="24" rx="14" ry="5.5" transform="rotate(120 24 24)"/></g><circle cx="24" cy="24" r="3.5" fill="${secondary}"/>`,
+        // 26 Pyramid Eye
+        `<polygon points="24,10 39,35 9,35" fill="${secondary}"/><polygon points="24,17 31,30 17,30" fill="${inner}"/><circle cx="24" cy="25" r="2.8" fill="${secondary}"/>`,
+        // 27 Laurel Wreath
+        `<path d="M24 36 Q12 34 11 21 Q11 13 18 10 Q14 16 15 23 Q16 30 24 32 Q32 30 33 23 Q34 16 30 10 Q37 13 37 21 Q36 34 24 36 Z" fill="${secondary}"/>`,
+        // 28 Target Bullseye
+        `<circle cx="24" cy="24" r="13" fill="none" stroke="${secondary}" stroke-width="2.8"/><circle cx="24" cy="24" r="7.5" fill="none" stroke="${secondary}" stroke-width="2.4"/><circle cx="24" cy="24" r="3" fill="${secondary}"/>`,
+        // 29 Hex Core
+        `<polygon points="24,9 37,16.5 37,31.5 24,39 11,31.5 11,16.5" fill="none" stroke="${secondary}" stroke-width="3"/><polygon points="24,16 31,20 31,28 24,32 17,28 17,20" fill="${secondary}"/>`,
+        // 30 Shooting Comet
+        `<path d="M10 34 L27 17 L31 21 L14 38 Z" fill="${secondary}" opacity="0.65"/><circle cx="31" cy="17" r="6" fill="${secondary}"/>`,
+        // 31 Broad Arrow
+        `<path d="M24 9 L36 22 H29 V38 H19 V22 H12 Z" fill="${secondary}"/>`,
+        // 32 Castle Rook
+        `<path d="M12 11 H17 V15 H21.5 V11 H26.5 V15 H31 V11 H36 V19 L32 23 V33 L36 37 H12 L16 33 V23 L12 19 Z" fill="${secondary}"/>`,
+        // 33 Anvil
+        `<path d="M10 16 H36 Q39 22 30 23 L33 33 H37 V37 H11 V33 H15 L18 23 Q11 22 10 16 Z" fill="${secondary}"/>`,
+        // 34 Paw Print
+        `<circle cx="24" cy="28" r="7" fill="${secondary}"/><circle cx="14" cy="19" r="3.5" fill="${secondary}"/><circle cx="20.5" cy="13.5" r="3.5" fill="${secondary}"/><circle cx="27.5" cy="13.5" r="3.5" fill="${secondary}"/><circle cx="34" cy="19" r="3.5" fill="${secondary}"/>`,
+        // 35 Coiled Serpent S
+        `<path d="M32 13 H18 Q13 13 13 18 Q13 23 18 23 H30 Q35 23 35 28 Q35 33 30 33 H15" fill="none" stroke="${secondary}" stroke-width="5" stroke-linecap="round"/>`,
+        // 36 Hourglass
+        `<path d="M13 11 H35 V15 L27 24 L35 33 V37 H13 V33 L21 24 L13 15 Z" fill="${secondary}"/>`,
+        // 37 Infinity Loop
+        `<path d="M16 18 C11 18 11 30 16 30 C21 30 27 18 32 18 C37 18 37 30 32 30 C27 30 21 18 16 18 Z" fill="none" stroke="${secondary}" stroke-width="3.6"/>`,
+        // 38 Triple Diagonal Stripes
+        `<path d="M9 31 L25 11 H31 L15 31 Z M17 35 L33 15 H39 L23 35 Z" fill="${secondary}"/>`,
+        // 39 Stopwatch
+        `<rect x="20" y="7" width="8" height="3" rx="1" fill="${secondary}"/><circle cx="24" cy="26" r="12" fill="none" stroke="${secondary}" stroke-width="3"/><path d="M24 26 L24 19 M24 26 L29 29" stroke="${secondary}" stroke-width="2.6" stroke-linecap="round"/>`,
+        // 40 Pennant Flag
+        `<rect x="13" y="9" width="3.2" height="30" rx="1" fill="${secondary}"/><polygon points="16.2,10 38,18 16.2,26" fill="${secondary}"/>`,
+        // 41 Trophy Icon
+        `<path d="M15 11 H33 V20 Q33 28 24 28 Q15 28 15 20 Z M22 28 H26 V34 H22 Z M17 34 H31 V37.5 H17 Z" fill="${secondary}"/>`,
+        // 42 Globe Grid
+        `<circle cx="24" cy="24" r="13" fill="none" stroke="${secondary}" stroke-width="2.6"/><ellipse cx="24" cy="24" rx="6" ry="13" fill="none" stroke="${secondary}" stroke-width="2"/><line x1="11" y1="24" x2="37" y2="24" stroke="${secondary}" stroke-width="2"/>`,
+        // 43 Vortex Spiral
+        `<path d="M24 24 m0 -2 a2 2 0 1 1 0 4 a5 5 0 1 1 0 -10 a8.5 8.5 0 1 1 0 17 a12 12 0 1 1 0 -24" fill="none" stroke="${secondary}" stroke-width="2.5" stroke-linecap="round"/>`,
+        // 44 Twin Bolts
+        `<path d="M19 10 L11 25 H18 L15 38 L24 22 H17 Z M33 10 L25 25 H32 L29 38 L38 22 H31 Z" fill="${secondary}"/>`,
+        // 45 Wolf Fang
+        `<path d="M13 13 L18 35 L24 22 L30 35 L35 13 L29 19 L24 10 L19 19 Z" fill="${secondary}"/>`,
+        // 46 Checkered Flag
+        `<rect x="12" y="12" width="12" height="12" fill="${secondary}"/><rect x="24" y="24" width="12" height="12" fill="${secondary}"/><rect x="12" y="12" width="24" height="24" fill="none" stroke="${secondary}" stroke-width="2.2"/>`,
+        // 47 Geometric Skull Visor
+        `<path d="M13 20 Q13 10 24 10 Q35 10 35 20 L33 29 L29 29 L29 36 H19 L19 29 L15 29 Z" fill="${secondary}"/><rect x="16" y="19" width="6.5" height="4.5" rx="1" fill="${inner}"/><rect x="25.5" y="19" width="6.5" height="4.5" rx="1" fill="${inner}"/>`,
+        // 48 Double Peak M
+        `<path d="M10 36 V12 L24 26 L38 12 V36 H32 V23 L24 31 L16 23 V36 Z" fill="${secondary}"/>`,
+        // 49 Starburst Nova
+        `<polygon points="24,7 27,18 37,11 30,21 41,24 30,27 37,37 27,30 24,41 21,30 11,37 18,27 7,24 18,21 11,11 21,18" fill="${secondary}"/>`
       ];
-      const shield = shapes[idx % shapes.length];
-      const icon = icons[idx % icons.length];
-      const gid = `lg_${idx}_${String(accent).replace('#', '')}`;
+
+      const icon = icons[i];
+      const gid = `lg_${i}_${String(accent).replace('#', '')}`;
       return `<svg viewBox="0 0 48 48" class="w-9 h-9" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <linearGradient id="${gid}" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stop-color="${accent}" />
-            <stop offset="100%" stop-color="#090d16" />
+            <stop offset="55%" stop-color="#1e293b" />
+            <stop offset="100%" stop-color="#050814" />
           </linearGradient>
         </defs>
-        <path d="${shield}" fill="url(#${gid})" stroke="#ffffff" stroke-opacity="0.85" stroke-width="2" stroke-linejoin="round" />
+        <path d="${shield}" fill="url(#${gid})" stroke="#ffffff" stroke-opacity="0.88" stroke-width="2" stroke-linejoin="round" />
+        <path d="${shield}" fill="none" stroke="${accent}" stroke-opacity="0.55" stroke-width="0.9" transform="translate(24,24) scale(0.86) translate(-24,-24)" />
         ${icon}
       </svg>`;
     }
 
     /* =========================================================================
-       18. v1.8.0: REAL 3D ROTATING TROPHY RENDERER (CANVAS SURFACE OF REVOLUTION)
+       18. v1.8.1: MUSEUM-GRADE 3D CHAMPIONSHIP TROPHY RENDERER
+           (High-res smooth chalice + inner bowl + curved 3D handles + 2-tier base
+            + gold nameplate + 3-point metallic lighting + floor reflection)
        ========================================================================= */
     let trophyAnimRunning = false;
     function start3DTrophyLoop() {
       if (trophyAnimRunning) return;
       trophyAnimRunning = true;
       let angle = 0;
-      // Smooth 3D cup profile: [radius, y] from top rim to base bottom
-      const profile = [
-        [24, -44], [24, -40], [22, -32], [19, -22], [14, -12], [9, -6],
-        [6, 0], [5, 10], [6, 16], [11, 20], [16, 24], [18, 28],
-        [22, 30], [22, 42], [24, 44], [0, 44]
+
+      // Smooth high-detail championship chalice profile: [radius, y, material]
+      // material: 'gold', 'rim', 'dark', 'wood', 'trim'
+      const cupProfile = [
+        [27, -46, 'rim'],  [29, -44, 'gold'], [27, -41, 'gold'],
+        [26, -34, 'gold'], [24, -26, 'gold'], [20, -18, 'gold'],
+        [15, -12, 'gold'], [9.5, -7, 'gold'], [8, -4, 'rim'],
+        [10, -2, 'gold'],  [6.5, 1, 'gold'],  [5.2, 8, 'gold'],
+        [5.8, 13, 'gold'], [8.5, 15, 'rim'],  [6.8, 17, 'gold'],
+        [11, 21, 'gold'],  [15, 25, 'rim'],   [17, 27, 'trim'],
+        [21, 28, 'wood'],  [21, 35, 'wood'],  [24, 36, 'trim'],
+        [25, 38, 'wood'],  [25, 46, 'wood'],  [0, 46, 'wood']
       ];
-      function drawTrophy(canvas, a) {
-        const ctx = canvas.getContext('2d');
-        const w = canvas.width, h = canvas.height;
-        const cx = w / 2, cy = h / 2 + 4;
-        const locked = canvas.dataset.locked === '1';
-        ctx.clearRect(0, 0, w, h);
 
-        // Soft floor shadow
-        ctx.fillStyle = 'rgba(0,0,0,0.45)';
-        ctx.beginPath();
-        ctx.ellipse(cx, cy + 48, 26, 7, 0, 0, Math.PI * 2);
-        ctx.fill();
+      function buildTrophyMeshes() {
+        const segs = 32;
+        const quads = [];
 
-        const segs = 20;
-        const faces = [];
-        const light = { x: -0.45, y: -0.55, z: 0.7 };
-        const lLen = Math.hypot(light.x, light.y, light.z);
-        light.x /= lLen; light.y /= lLen; light.z /= lLen;
-
-        function rotY(p, ang) {
-          const ca = Math.cos(ang), sa = Math.sin(ang);
-          return { x: p.x * ca - p.z * sa, y: p.y, z: p.x * sa + p.z * ca };
-        }
-        function proj(p) {
-          const fov = 260;
-          const sc = fov / (fov + p.z + 40);
-          return { x: cx + p.x * sc, y: cy + p.y * sc, z: p.z };
-        }
-
-        // Build 3D quad faces around the Y axis
-        for (let i = 0; i < profile.length - 1; i++) {
-          const [r1, y1] = profile[i];
-          const [r2, y2] = profile[i + 1];
-          const isBase = y1 >= 26;
+        // 1. Turned chalice & stepped pedestal
+        for (let i = 0; i < cupProfile.length - 1; i++) {
+          const [r1, y1, m1] = cupProfile[i];
+          const [r2, y2] = cupProfile[i + 1];
           for (let j = 0; j < segs; j++) {
             const t1 = (j / segs) * Math.PI * 2;
             const t2 = ((j + 1) / segs) * Math.PI * 2;
-            const p1 = rotY({ x: r1 * Math.cos(t1), y: y1, z: r1 * Math.sin(t1) }, a);
-            const p2 = rotY({ x: r1 * Math.cos(t2), y: y1, z: r1 * Math.sin(t2) }, a);
-            const p3 = rotY({ x: r2 * Math.cos(t2), y: y2, z: r2 * Math.sin(t2) }, a);
-            const p4 = rotY({ x: r2 * Math.cos(t1), y: y2, z: r2 * Math.sin(t1) }, a);
-            // Face normal
-            const ux = p2.x - p1.x, uy = p2.y - p1.y, uz = p2.z - p1.z;
-            const vx = p4.x - p1.x, vy = p4.y - p1.y, vz = p4.z - p1.z;
-            let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
-            const nLen = Math.hypot(nx, ny, nz) || 1;
-            nx /= nLen; ny /= nLen; nz /= nLen;
-            if (nz < -0.15) continue; // backface cull
-            const diff = Math.max(0, nx * light.x + ny * light.y + nz * light.z);
-            const spec = Math.pow(Math.max(0, nz * 0.8 + diff * 0.4), 10);
-            const avgZ = (p1.z + p2.z + p3.z + p4.z) / 4;
-            faces.push({ pts: [proj(p1), proj(p2), proj(p3), proj(p4)], z: avgZ, diff, spec, isBase });
+            const p1 = { x: r1 * Math.cos(t1), y: y1, z: r1 * Math.sin(t1) };
+            const p2 = { x: r1 * Math.cos(t2), y: y1, z: r1 * Math.sin(t2) };
+            const p3 = { x: r2 * Math.cos(t2), y: y2, z: r2 * Math.sin(t2) };
+            const p4 = { x: r2 * Math.cos(t1), y: y2, z: r2 * Math.sin(t1) };
+            quads.push({ pts: [p1, p2, p3, p4], mat: m1 });
           }
         }
 
-        // Painter's algorithm sort (back to front)
-        faces.sort((f1, f2) => f2.z - f1.z);
-        for (const f of faces) {
+        // 2. Inner recessed dark gold bowl so top rim looks hollow and realistic
+        const bowlProfile = [[26.5, -45.5], [22, -37], [15, -28], [0, -25]];
+        for (let i = 0; i < bowlProfile.length - 1; i++) {
+          const [r1, y1] = bowlProfile[i];
+          const [r2, y2] = bowlProfile[i + 1];
+          for (let j = 0; j < segs; j++) {
+            const t1 = (j / segs) * Math.PI * 2;
+            const t2 = ((j + 1) / segs) * Math.PI * 2;
+            const p1 = { x: r1 * Math.cos(t1), y: y1, z: r1 * Math.sin(t1) };
+            const p2 = { x: r1 * Math.cos(t2), y: y1, z: r1 * Math.sin(t2) };
+            const p3 = { x: r2 * Math.cos(t2), y: y2, z: r2 * Math.sin(t2) };
+            const p4 = { x: r2 * Math.cos(t1), y: y2, z: r2 * Math.sin(t1) };
+            // Reversed winding for inward normal
+            quads.push({ pts: [p4, p3, p2, p1], mat: 'bowl' });
+          }
+        }
+
+        // 3. Curved 3D tubular side handles (left & right)
+        function addHandle(side) {
+          const steps = 14;
+          const tubeSegs = 8;
+          const tr = 2.6;
+          const centers = [];
+          for (let s = 0; s <= steps; s++) {
+            const u = s / steps; // 0 = top attach, 1 = bottom attach
+            // Classic sweeping S-curve handle
+            const x = side * (22 + Math.sin(u * Math.PI) * 18 - u * 4);
+            const y = -41 + u * 27 + Math.sin(u * Math.PI) * -4;
+            centers.push({ x, y, z: 0 });
+          }
+          for (let s = 0; s < steps; s++) {
+            const c1 = centers[s], c2 = centers[s + 1];
+            const tx = c2.x - c1.x, ty = c2.y - c1.y;
+            const tLen = Math.hypot(tx, ty) || 1;
+            const nx = -ty / tLen, ny = tx / tLen;
+            for (let k = 0; k < tubeSegs; k++) {
+              const a1 = (k / tubeSegs) * Math.PI * 2;
+              const a2 = ((k + 1) / tubeSegs) * Math.PI * 2;
+              const p1 = { x: c1.x + nx * tr * Math.cos(a1), y: c1.y + ny * tr * Math.cos(a1), z: tr * Math.sin(a1) };
+              const p2 = { x: c1.x + nx * tr * Math.cos(a2), y: c1.y + ny * tr * Math.cos(a2), z: tr * Math.sin(a2) };
+              const p3 = { x: c2.x + nx * tr * Math.cos(a2), y: c2.y + ny * tr * Math.cos(a2), z: tr * Math.sin(a2) };
+              const p4 = { x: c2.x + nx * tr * Math.cos(a1), y: c2.y + ny * tr * Math.cos(a1), z: tr * Math.sin(a1) };
+              quads.push({ pts: [p1, p2, p3, p4], mat: 'gold' });
+            }
+          }
+        }
+        addHandle(-1);
+        addHandle(1);
+
+        // 4. Gleaming gold nameplate on the front of the base
+        quads.push({
+          pts: [
+            { x: -13, y: 39, z: 25.4 },
+            { x:  13, y: 39, z: 25.4 },
+            { x:  13, y: 44.5, z: 25.4 },
+            { x: -13, y: 44.5, z: 25.4 }
+          ],
+          mat: 'plaque'
+        });
+
+        return quads;
+      }
+
+      const trophyMesh = buildTrophyMeshes();
+
+      function norm(v) {
+        const l = Math.hypot(v.x, v.y, v.z) || 1;
+        return { x: v.x / l, y: v.y / l, z: v.z / l };
+      }
+      const keyLight  = norm({ x: -0.48, y: -0.52, z: 0.72 });
+      const fillLight = norm({ x:  0.65, y:  0.10, z: 0.55 });
+      const rimLight  = norm({ x:  0.20, y: -0.80, z: -0.45 });
+
+      function drawTrophy(canvas, a) {
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width, h = canvas.height;
+        const scaleUnit = Math.min(w, h) / 138;
+        const cx = w / 2;
+        const cy = h / 2 + 4 * scaleUnit;
+        const locked = canvas.dataset.locked === '1';
+        ctx.clearRect(0, 0, w, h);
+
+        // Soft warm radial aura behind unlocked trophies
+        if (!locked) {
+          const glow = ctx.createRadialGradient(cx, cy - 12 * scaleUnit, 4 * scaleUnit, cx, cy - 6 * scaleUnit, 56 * scaleUnit);
+          glow.addColorStop(0, 'rgba(253, 224, 71, 0.34)');
+          glow.addColorStop(0.55, 'rgba(245, 158, 11, 0.10)');
+          glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(cx, cy - 6 * scaleUnit, 56 * scaleUnit, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Grounded pedestal shadow
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+        ctx.beginPath();
+        ctx.ellipse(cx, cy + 48 * scaleUnit, 29 * scaleUnit, 7.5 * scaleUnit, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        const tiltX = 0.22; // slight top-down angle so inner bowl & top rim show clearly
+        const ca = Math.cos(a), sa = Math.sin(a);
+        const ct = Math.cos(tiltX), st = Math.sin(tiltX);
+
+        function xform(p) {
+          const x1 = p.x * ca - p.z * sa;
+          const z1 = p.x * sa + p.z * ca;
+          const y2 = p.y * ct - z1 * st;
+          const z2 = p.y * st + z1 * ct;
+          return { x: x1, y: y2, z: z2 };
+        }
+        function proj(p) {
+          const fov = 260;
+          const sc = (fov / (fov + p.z + 55)) * scaleUnit * 1.15;
+          return { x: cx + p.x * sc, y: cy + p.y * sc };
+        }
+
+        const drawList = [];
+        for (const q of trophyMesh) {
+          const p0 = xform(q.pts[0]);
+          const p1 = xform(q.pts[1]);
+          const p2 = xform(q.pts[2]);
+          const p3 = xform(q.pts[3]);
+          const ux = p1.x - p0.x, uy = p1.y - p0.y, uz = p1.z - p0.z;
+          const vx = p3.x - p0.x, vy = p3.y - p0.y, vz = p3.z - p0.z;
+          const n = norm({
+            x: uy * vz - uz * vy,
+            y: uz * vx - ux * vz,
+            z: ux * vy - uy * vx
+          });
+          if (n.z < -0.18 && q.mat !== 'plaque') continue;
+          if (n.z < 0 && q.mat === 'plaque') continue;
+
+          const avgZ = (p0.z + p1.z + p2.z + p3.z) * 0.25;
+          const diffKey  = Math.max(0, n.x * keyLight.x + n.y * keyLight.y + n.z * keyLight.z);
+          const diffFill = Math.max(0, n.x * fillLight.x + n.y * fillLight.y + n.z * fillLight.z);
+          const diffRim  = Math.max(0, n.x * rimLight.x + n.y * rimLight.y + n.z * rimLight.z);
+          // Half-vector specular for gleaming gold reflection
+          const spec = Math.pow(Math.max(0, n.z * 0.72 + diffKey * 0.45), 14);
+          // Environment reflection band across vertical normal
+          const envBand = 0.5 + 0.5 * Math.sin(n.y * 5.2 + n.x * 2.5);
+
+          drawList.push({
+            pts: [proj(p0), proj(p1), proj(p2), proj(p3)],
+            z: avgZ,
+            mat: q.mat,
+            diffKey, diffFill, diffRim, spec, envBand
+          });
+        }
+
+        drawList.sort((a1, b1) => b1.z - a1.z);
+        for (const f of drawList) {
+          let r, g, b;
+          if (locked) {
+            const v = Math.round(28 + f.diffKey * 36 + f.diffRim * 18);
+            r = v; g = v + 5; b = v + 12;
+          } else if (f.mat === 'wood') {
+            r = 46 + f.diffKey * 62 + f.diffFill * 18 + f.spec * 28;
+            g = 22 + f.diffKey * 30 + f.diffFill * 10 + f.spec * 18;
+            b = 12 + f.diffKey * 14 + f.spec * 12;
+          } else if (f.mat === 'bowl') {
+            r = 68 + f.diffKey * 55;
+            g = 42 + f.diffKey * 34;
+            b = 8  + f.diffKey * 12;
+          } else if (f.mat === 'plaque') {
+            r = 238 + f.spec * 17;
+            g = 198 + f.spec * 45;
+            b = 72  + f.spec * 90;
+          } else if (f.mat === 'rim' || f.mat === 'trim') {
+            r = 195 + f.diffKey * 60 + f.spec * 60;
+            g = 150 + f.diffKey * 75 + f.spec * 75;
+            b = 35  + f.envBand * 35 + f.spec * 110;
+          } else {
+            // Polished championship 24k gold
+            r = 155 + f.diffKey * 95 + f.diffFill * 32 + f.envBand * 22 + f.spec * 95;
+            g = 110 + f.diffKey * 92 + f.diffFill * 28 + f.envBand * 18 + f.spec * 92;
+            b = 18  + f.diffKey * 28 + f.diffRim * 42  + f.spec * 135;
+          }
+          const col = `rgb(${Math.min(255, Math.round(r))},${Math.min(255, Math.round(g))},${Math.min(255, Math.round(b))})`;
           ctx.beginPath();
           ctx.moveTo(f.pts[0].x, f.pts[0].y);
           ctx.lineTo(f.pts[1].x, f.pts[1].y);
           ctx.lineTo(f.pts[2].x, f.pts[2].y);
           ctx.lineTo(f.pts[3].x, f.pts[3].y);
           ctx.closePath();
-          if (locked) {
-            const g = Math.round(32 + f.diff * 45);
-            ctx.fillStyle = `rgb(${g},${g+4},${g+10})`;
-          } else if (f.isBase) {
-            const r = Math.round(45 + f.diff * 65 + f.spec * 40);
-            const g = Math.round(24 + f.diff * 32 + f.spec * 20);
-            const b = Math.round(12 + f.diff * 15);
-            ctx.fillStyle = `rgb(${Math.min(255,r)},${Math.min(255,g)},${Math.min(255,b)})`;
-          } else {
-            const r = Math.round(135 + f.diff * 105 + f.spec * 85);
-            const g = Math.round(92 + f.diff * 98 + f.spec * 78);
-            const b = Math.round(12 + f.diff * 45 + f.spec * 65);
-            ctx.fillStyle = `rgb(${Math.min(255,r)},${Math.min(255,g)},${Math.min(255,b)})`;
-          }
+          ctx.fillStyle = col;
           ctx.fill();
+          ctx.strokeStyle = col; // eliminates hairline gaps between quads
+          ctx.lineWidth = 0.6;
+          ctx.stroke();
+        }
+
+        // Subtle rotating specular star glint on unlocked trophies
+        if (!locked) {
+          const glintX = cx + Math.cos(a * 1.4) * 16 * scaleUnit;
+          const glintY = cy - 30 * scaleUnit + Math.sin(a * 1.4) * 4 * scaleUnit;
+          const alpha = Math.max(0, Math.sin(a * 2.2) * 0.85);
+          if (alpha > 0.1) {
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = '#fffef0';
+            ctx.beginPath();
+            ctx.arc(glintX, glintY, 2.2 * scaleUnit, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
         }
       }
+
       function frame() {
-        angle += 0.025;
-        document.querySelectorAll('canvas.trophy-3d-canvas').forEach(c => drawTrophy(c, angle));
+        angle += 0.02;
+        document.querySelectorAll('canvas.trophy-3d-canvas').forEach(c => {
+          if (c.offsetParent !== null) drawTrophy(c, angle);
+        });
         requestAnimationFrame(frame);
       }
       requestAnimationFrame(frame);

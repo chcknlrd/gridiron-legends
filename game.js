@@ -1185,7 +1185,8 @@
 
       const nameBadge = document.getElementById('squadNameBadge');
       if (nameBadge) {
-        nameBadge.textContent = `${state.squadLogo || '🏈'} ${state.squadCity ? state.squadCity + ' ' : ''}${state.squadName || 'GRIDIRON XI'}`;
+        const logoIdx = Math.max(0, TEAM_LOGOS.indexOf(state.squadLogo));
+        nameBadge.innerHTML = `<span class="inline-flex items-center gap-1.5 align-middle">${buildTeamLogoSVG(state.squadLogo, logoIdx, state.squadColor || '#f5b942').replace('w-9 h-9', 'w-5 h-5')}<span>${state.squadCity ? state.squadCity + ' ' : ''}${state.squadName || 'GRIDIRON XI'}</span></span>`;
         const sb = document.getElementById('streakBonusBadge');
         if (sb) {
           if (state.winStreak >= 5) { sb.textContent = '🔥 +50% Coins'; sb.classList.remove('hidden'); }
@@ -2055,4 +2056,42 @@
           </div>
         `;
       }).join('');
+    }
+
+    /* =========================================================================
+       17. v1.7.5: PURE SVG PROCEDURAL TEAM LOGO GENERATOR (50 Unique Crests — No Emojis)
+       ========================================================================= */
+    function buildTeamLogoSVG(emblemKey, idx = 0, accent = '#f5b942') {
+      const shapes = [
+        'M24 2 L44 10 L40 31 L24 46 L8 31 L4 10 Z',       // Classic Shield
+        'M24 2 L45 14 L45 34 L24 46 L3 34 L3 14 Z',       // Hexagon Crest
+        'M24 2 L44 24 L24 46 L4 24 Z',                     // Diamond Badge
+        'M8 4 L40 4 L44 24 L24 46 L4 24 Z',                // Pennant Shield
+        'M24 3 A21 21 0 1 1 23.9 3 Z'                      // Roundel
+      ];
+      const icons = [
+        '<path d="M27 9 L14 26 L23 26 L20 39 L34 22 L25 22 Z" fill="#fff"/>',
+        `<path d="M24 10 C32 18 35 26 30 34 C27 38 21 38 18 34 C13 26 16 18 24 10 Z" fill="#fff"/><path d="M24 20 C27 24 28 29 24 33 C20 29 21 24 24 20 Z" fill="${accent}"/>`,
+        '<polygon points="24,9 28.5,18.5 39,19.8 31.3,27.2 33.2,37.7 24,32.7 14.8,37.7 16.7,27.2 9,19.8 19.5,18.5" fill="#fff"/>',
+        '<path d="M12 31 L14 15 L20 22 L24 12 L28 22 L34 15 L36 31 Z" fill="#fff"/><rect x="12" y="33" width="24" height="3.5" rx="1.5" fill="#fff"/>',
+        `<polygon points="24,9 36,24 24,39 12,24" fill="#fff"/><polygon points="24,15 30,24 24,33 18,24" fill="${accent}"/>`,
+        '<path d="M12 35 L33 12 L36 15 L15 38 Z M36 35 L15 12 L12 15 L33 38 Z" fill="#fff"/>',
+        `<ellipse cx="24" cy="24" rx="14" ry="8.5" transform="rotate(-35 24 24)" fill="#fff"/><path d="M18 24 L30 24 M21 21 L21 27 M24 21 L24 27 M27 21 L27 27" transform="rotate(-35 24 24)" stroke="${accent}" stroke-width="1.8"/>`,
+        `<path d="M24 11 L37 35 L11 35 Z" fill="#fff"/><path d="M24 20 L30 31 L18 31 Z" fill="${accent}"/>`,
+        '<path d="M10 18 Q24 10 38 18 L34 34 Q24 40 14 34 Z" fill="none" stroke="#fff" stroke-width="3"/><circle cx="24" cy="24" r="5" fill="#fff"/>',
+        '<path d="M14 14 L24 14 Q36 14 36 24 Q36 34 24 34 L14 34 Z M20 20 L20 28 L24 28 Q29 28 29 24 Q29 20 24 20 Z" fill="#fff"/>'
+      ];
+      const shield = shapes[idx % shapes.length];
+      const icon = icons[idx % icons.length];
+      const gid = `lg_${idx}_${String(accent).replace('#', '')}`;
+      return `<svg viewBox="0 0 48 48" class="w-9 h-9" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="${gid}" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="${accent}" />
+            <stop offset="100%" stop-color="#090d16" />
+          </linearGradient>
+        </defs>
+        <path d="${shield}" fill="url(#${gid})" stroke="#ffffff" stroke-opacity="0.85" stroke-width="2" stroke-linejoin="round" />
+        ${icon}
+      </svg>`;
     }

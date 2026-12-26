@@ -852,3 +852,106 @@
       white-space: nowrap;
       pointer-events: none;
     }
+
+    /* ========== PHONE-ONLY RESPONSIVE POLISH (<= 639px) ========== */
+    /* Desktop & iPad (>= 640px) remain completely unchanged */
+    @media (max-width: 639px) {
+      /* Tighter sticky header so it doesn't eat half the screen */
+      header.app-header > div {
+        padding: 8px 10px !important;
+        gap: 8px !important;
+      }
+      header.app-header .font-display.text-2xl {
+        font-size: 1.35rem !important;
+      }
+      /* Horizontally scrollable nav pills instead of cramped 5-way squeeze */
+      header.app-header nav {
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        justify-content: flex-start !important;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding-bottom: 2px;
+        gap: 6px !important;
+      }
+      header.app-header nav::-webkit-scrollbar {
+        display: none;
+      }
+      header.app-header nav .nav-btn {
+        flex: 0 0 auto !important;
+        white-space: nowrap !important;
+        padding: 6px 10px !important;
+        font-size: 11px !important;
+        border-radius: 10px !important;
+      }
+      /* More compact hero & glass panels on phone */
+      main {
+        padding-left: 10px !important;
+        padding-right: 10px !important;
+        padding-top: 12px !important;
+      }
+      main .glass.rounded-3xl {
+        padding: 14px !important;
+        border-radius: 18px !important;
+      }
+      /* Keep cards crisp and legible in 2-column phone grids */
+      .card-scene {
+        aspect-ratio: 2.5 / 3.75;
+      }
+      .card-front {
+        padding: 7px !important;
+      }
+      .card-front .ovr-shield {
+        width: 30px !important;
+        height: 30px !important;
+        border-radius: 8px !important;
+      }
+      .card-front .ovr-shield span {
+        font-size: 1.25rem !important;
+      }
+      .card-front .font-cond.text-sm {
+        font-size: 12px !important;
+      }
+      .jersey-swatch {
+        width: 30px;
+        height: 22px;
+        font-size: 5.5px;
+      }
+      .auto-signature {
+        font-size: 10.5px;
+      }
+      /* Make booster packs fit nicely on phone without feeling oversized */
+      #packsGrid .pack-wrapper {
+        min-height: 250px !important;
+      }
+      /* Comfortable modal sizing on phone */
+      #packModal,
+      #inspectModal,
+      #pickerModal,
+      #triviaModal {
+        padding: 10px !important;
+      }
+      #inspectModal > div {
+        padding: 16px !important;
+        gap: 14px !important;
+        max-height: 92vh;
+        overflow-y: auto;
+      }
+      #inspectCardSlot {
+        max-width: 190px !important;
+      }
+      #packRevealStage {
+        padding: 14px !important;
+      }
+      #revealCardsGrid {
+        gap: 10px !important;
+      }
+      /* Keep toast cleanly above bottom edge */
+      #toast {
+        bottom: 14px !important;
+        width: calc(100% - 28px);
+        max-width: 340px;
+        text-align: center;
+        font-size: 12px !important;
+      }
+    }

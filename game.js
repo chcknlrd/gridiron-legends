@@ -1347,23 +1347,31 @@
       const winProb = Math.min(0.90, Math.max(0.18, 0.5 + (keyStat - opp.aiOvr) * 0.032 + matchupBonus));
       const userWinsQtr = Math.random() < winProb;
 
+      const qtrPts = Math.random() < 0.72 ? 7 : 3;
+      const isTD = qtrPts === 7;
       let playText = '';
       if (playType === 'pass') {
         playText = userWinsQtr
-          ? `Q${qtr} • DEEP BOMB! ${qb} hits ${wr} for a TD!${matchupNote}`
-          : `Q${qtr} • Deep pass defended — opponent scores on the counter.${matchupNote}`;
+          ? (isTD
+              ? `Q${qtr} • DEEP BOMB! ${qb} hits ${wr} for a 7-pt TD!${matchupNote}`
+              : `Q${qtr} • DEEP BOMB! ${qb} hits ${wr} to set up a 3-pt FG!${matchupNote}`)
+          : `Q${qtr} • Deep pass defended — opponent scores ${qtrPts} pts on the counter.${matchupNote}`;
       } else if (playType === 'run') {
         playText = userWinsQtr
-          ? `Q${qtr} • POWER RUN! ${rb} barrels through for 7!${matchupNote}`
-          : `Q${qtr} • Stuffed at the line — opponent drives down.${matchupNote}`;
+          ? (isTD
+              ? `Q${qtr} • POWER RUN! ${rb} barrels into the end zone for 7!${matchupNote}`
+              : `Q${qtr} • POWER RUN! ${rb} moves the chains for a 3-pt FG!${matchupNote}`)
+          : `Q${qtr} • Stuffed at the line — opponent scores ${qtrPts} pts.${matchupNote}`;
       } else {
         playText = userWinsQtr
-          ? `Q${qtr} • BLITZ! ${def} forces a sack-fumble score!${matchupNote}`
-          : `Q${qtr} • Opponent beats the blitz for points.${matchupNote}`;
+          ? (isTD
+              ? `Q${qtr} • BLITZ! ${def} forces a sack-fumble TD (+7)!${matchupNote}`
+              : `Q${qtr} • BLITZ! ${def} forces a stop & sets up a 3-pt FG!${matchupNote}`)
+          : `Q${qtr} • Opponent beats the blitz for ${qtrPts} pts.${matchupNote}`;
       }
 
-      if (userWinsQtr) activeMatch.uScore += (Math.random() < 0.72 ? 7 : 3);
-      else activeMatch.aScore += (Math.random() < 0.72 ? 7 : 3);
+      if (userWinsQtr) activeMatch.uScore += qtrPts;
+      else activeMatch.aScore += qtrPts;
 
       const line = document.createElement('div');
       line.className = `rounded-xl px-3.5 py-2 border deal-in ${userWinsQtr ? 'bg-emerald-950/60 border-emerald-500/40 text-emerald-200' : 'bg-rose-950/60 border-rose-500/40 text-rose-200'}`;
@@ -1378,7 +1386,7 @@
       const bs = document.getElementById('fieldBallStatus');
       const lp = document.getElementById('fieldLastPlayTag');
       const diff = activeMatch.uScore - activeMatch.aScore;
-      const pct = Math.max(10, Math.min(90, 50 + diff * 2.4));
+      const pct = Math.max(7, Math.min(93, 50 + diff * 3.0));
       if (bm) bm.style.left = `${pct}%`;
       if (sl) sl.style.left = `${pct}%`;
       if (tb) {
@@ -1387,8 +1395,8 @@
       }
       if (bs) {
         const yard = Math.round(pct);
-        const side = yard === 50 ? 'MIDFIELD' : yard > 50 ? `OPP ${100 - yard}` : `OWN ${yard}`;
-        bs.textContent = `Q${qtr} • ${side} YD LINE`;
+        const side = yard >= 90 ? 'OPP GOAL LINE' : yard <= 10 ? 'OWN GOAL LINE' : yard === 50 ? 'MIDFIELD' : yard > 50 ? `OPP ${100 - yard}` : `OWN ${yard}`;
+        bs.textContent = `Q${qtr} • ${side} (+${qtrPts} ${userWinsQtr ? 'YOU' : 'OPP'})`;
       }
       if (lp) lp.textContent = userWinsQtr ? '🔥 BIG PLAY! Momentum shifted!' : '⚠️ Opponent pushed back';
 

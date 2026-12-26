@@ -133,7 +133,22 @@ const PLAYERS = [
       { id: 'djmoore', name: 'DJ Moore', num: 2, pos: 'WR', team: 'CHI', era: '2026', ovr: 85, rarity: 'rare', c1: '#0B162A', c2: '#C83803', stats: [['SPD',90],['PWR',82],['IQ',86],['CLU',85]], bio: 'Smooth run-after-catch weapon leading Chicago\'s passing attack.' },
       { id: 'hockenson', name: 'T.J. Hockenson', num: 87, pos: 'TE', team: 'MIN', era: '2026', ovr: 85, rarity: 'rare', c1: '#4F2683', c2: '#FFC62F', stats: [['SPD',82],['PWR',86],['IQ',87],['CLU',86]], bio: 'Reliable chain-moving tight end over the middle in Minnesota.' },
       { id: 'kyler', name: 'Kyler Murray', num: 1, pos: 'QB', team: 'ARI', era: '2026', ovr: 84, rarity: 'rare', c1: '#97233F', c2: '#000000', stats: [['SPD',94],['PWR',76],['IQ',85],['CLU',84]], bio: 'Elusive dual-threat passer with quick-release deep ball accuracy.' },
-      { id: 'chuba', name: 'Chuba Hubbard', num: 30, pos: 'RB', team: 'CAR', era: '2026', ovr: 79, rarity: 'common', c1: '#0085CA', c2: '#101820', stats: [['SPD',88],['PWR',79],['IQ',78],['CLU',78]], bio: 'Hard-running downhill back with strong burst through the hole.' }
+      { id: 'chuba', name: 'Chuba Hubbard', num: 30, pos: 'RB', team: 'CAR', era: '2026', ovr: 79, rarity: 'common', c1: '#0085CA', c2: '#101820', stats: [['SPD',88],['PWR',79],['IQ',78],['CLU',78]], bio: 'Hard-running downhill back with strong burst through the hole.' },
+      { id: 'cwoodson_d', name: 'Joe Thomas', num: 73, pos: 'DEF', team: 'CLE', era: 'LEGEND', ovr: 93, rarity: 'legend', c1: '#311D00', c2: '#FF3C00', stats: [['SPD',74],['PWR',98],['IQ',96],['CLU',95]], bio: 'Hall of Fame ironman who never missed a snap for 10,363 straight plays.' },
+      { id: 'dware', name: 'DeMarcus Ware', num: 94, pos: 'DEF', team: 'DAL / DEN', era: 'LEGEND', ovr: 94, rarity: 'legend', c1: '#041E42', c2: '#869397', stats: [['SPD',89],['PWR',94],['IQ',93],['CLU',94]], bio: 'Super Bowl 50 champion with 138.5 career sacks off the edge.' },
+      { id: 'jjwatt', name: 'J.J. Watt', num: 99, pos: 'DEF', team: 'HOU', era: 'LEGEND', ovr: 95, rarity: 'legend', c1: '#03202F', c2: '#A71930', stats: [['SPD',86],['PWR',97],['IQ',95],['CLU',96]], bio: 'Three-time Defensive Player of the Year who batted down passes at will.' },
+      { id: 'strhan', name: 'Michael Strahan', num: 92, pos: 'DEF', team: 'NYG', era: 'LEGEND', ovr: 94, rarity: 'legend', c1: '#0B2265', c2: '#A71930', stats: [['SPD',84],['PWR',95],['IQ',94],['CLU',95]], bio: 'Super Bowl XLII champion and former single-season sack record holder.' },
+      { id: 'harrison', name: 'Marvin Harrison', num: 88, pos: 'WR', team: 'IND', era: 'LEGEND', ovr: 94, rarity: 'legend', c1: '#002C5F', c2: '#A2AAAD', stats: [['SPD',93],['PWR',80],['IQ',96],['CLU',95]], bio: 'Hall of Fame route master with 1,102 career receptions.' },
+      { id: 'faulk', name: 'Marshall Faulk', num: 28, pos: 'RB', team: 'STL', era: 'LEGEND', ovr: 95, rarity: 'legend', c1: '#003594', c2: '#FFA300', stats: [['SPD',93],['PWR',86],['IQ',97],['CLU',96]], bio: 'MVP dual-threat legend who rushed and caught for 1,000+ yards in 1999.' },
+      { id: 'sanders_d', name: 'Deion Branch', num: 83, pos: 'WR', team: 'NE', era: 'LEGEND', ovr: 87, rarity: 'epic', c1: '#002244', c2: '#C60C30', stats: [['SPD',89],['PWR',79],['IQ',88],['CLU',92]], bio: 'Super Bowl XXXIX MVP who thrived on clutch third-down catches.' },
+      { id: 'vick', name: 'Michael Vick', num: 7, pos: 'QB', team: 'ATL', era: 'LEGEND', ovr: 92, rarity: 'epic', c1: '#A71930', c2: '#000000', stats: [['SPD',99],['PWR',93],['IQ',86],['CLU',90]], bio: 'Revolutionary left-handed dual-threat QB with electrifying speed.' },
+      { id: 'cam', name: 'Cam Newton', num: 1, pos: 'QB', team: 'CAR', era: 'LEGEND', ovr: 91, rarity: 'epic', c1: '#0085CA', c2: '#101820', stats: [['SPD',91],['PWR',96],['IQ',87],['CLU',90]], bio: '2015 NFL MVP who dominated through the air and on the goal line.' },
+      { id: 'alvin', name: 'Alvin Kamara', num: 41, pos: 'RB', team: 'NO', era: '2026', ovr: 86, rarity: 'rare', c1: '#D3BC8D', c2: '#101820', stats: [['SPD',89],['PWR',82],['IQ',88],['CLU',87]], bio: 'Elusive balance-back famous for catching passes out of the backfield.' },
+      { id: 'olave', name: 'Chris Olave', num: 12, pos: 'WR', team: 'NO', era: '2026', ovr: 85, rarity: 'rare', c1: '#D3BC8D', c2: '#101820', stats: [['SPD',92],['PWR',76],['IQ',86],['CLU',84]], bio: 'Smooth deep threat who tracks the football effortlessly downfield.' },
+      { id: 'pitts', name: 'Kyle Pitts', num: 8, pos: 'TE', team: 'ATL', era: '2026', ovr: 84, rarity: 'rare', c1: '#A71930', c2: '#000000', stats: [['SPD',89],['PWR',86],['IQ',81],['CLU',82]], bio: 'Freakish wingspan tight end who creates mismatches down the seam.' },
+      { id: 'trevor', name: 'Trevor Lawrence', num: 16, pos: 'QB', team: 'JAX', era: '2026', ovr: 84, rarity: 'rare', c1: '#006778', c2: '#D7A22A', stats: [['SPD',82],['PWR',86],['IQ',85],['CLU',83]], bio: 'Tall franchise passer with arm strength to hit every window.' },
+      { id: 'rashee', name: 'Rashee Rice', num: 4, pos: 'WR', team: 'KC', era: '2026', ovr: 79, rarity: 'common', c1: '#E31837', c2: '#FFB81C', stats: [['SPD',87],['PWR',82],['IQ',79],['CLU',80]], bio: 'Physical young playmaker who thrives after the catch in KC.' },
+      { id: 'rhamondre', name: 'Rhamondre Stevenson', num: 38, pos: 'RB', team: 'NE', era: '2026', ovr: 78, rarity: 'common', c1: '#002244', c2: '#C60C30', stats: [['SPD',82],['PWR',86],['IQ',79],['CLU',78]], bio: 'Tough downhill runner who breaks tackles in tight spaces.' }
     ];
 
 const PACKS = [
@@ -154,7 +169,8 @@ const VARIANTS = {
       neon:   { label: 'Neon', mult: 2.8, ovrBonus: 1, eventOnly: true },
       ice:    { label: 'Ice', mult: 2.8, ovrBonus: 1, eventOnly: true },
       toxic:  { label: 'Toxic', mult: 2.8, ovrBonus: 1, eventOnly: true },
-      pixel:  { label: 'Pixel', mult: 2.8, ovrBonus: 1, eventOnly: true }
+      pixel:  { label: 'Pixel', mult: 2.8, ovrBonus: 1, eventOnly: true },
+      custom: { label: 'CUSTOM', mult: 4.0, ovrBonus: 2 }
     };
 
 const EVENT_ONLY_VARIANTS = new Set(['galaxy', 'flames', 'iron', 'neon', 'ice', 'toxic', 'pixel']);
@@ -254,3 +270,12 @@ const TRIVIA_BANK = [
       { q: 'Which team won the first ever Super Bowl?', opts: ['Green Bay Packers', 'Kansas City Chiefs', 'New York Jets', 'Dallas Cowboys'], a: 0 },
       { q: 'What is the area at each end of the football field called?', opts: ['Red zone', 'End zone', 'Sideline', 'Goal post'], a: 1 }
     ];
+
+const TEAM_LOGOS = [
+  '🏈','⚡','🔥','🦅','🦁','🐻','🐺','🐯','🐆','🦈',
+  '🐉','👑','🛡️','⚔️','🏆','⭐','💎','☄️','🌪️','🌊',
+  '❄️','☢️','👾','🤖','🚀','🎯','💪','🦾','🧠','💥',
+  '🔱','🏛️','🗽','🌵','🌋','🏔️','🌙','☀️','🦅','🦇',
+  '🦖','🦂','🐍','🦏','🦍','🐎','🐂','🦌','🐏','⚓'
+];
+const SQUAD_COLORS = ['#f5b942','#38bdf8','#ef4444','#10b981','#a855f7','#fb923c','#ec4899','#22d3ee','#e2e8f0','#84cc16'];

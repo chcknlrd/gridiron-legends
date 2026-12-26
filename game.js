@@ -297,7 +297,13 @@
       grades: {},
       lastDailyClaim: null,
       favorites: [],
-      soundPack: 'synth'
+      soundPack: 'synth',
+      squadCity: '',
+      squadLogo: '🏈',
+      claimedMilestones: [],
+      packsOpened: 0,
+      bestOvrPulled: 0,
+      totalCoinsEarned: 500
     };
 
     function loadState() {
@@ -311,6 +317,12 @@
         if (typeof state.rings !== 'number') state.rings = 0;
         if (!state.grades || typeof state.grades !== 'object') state.grades = {};
         if (!Array.isArray(state.favorites)) state.favorites = [];
+        if (!Array.isArray(state.claimedMilestones)) state.claimedMilestones = [];
+        if (typeof state.squadCity !== 'string') state.squadCity = '';
+        if (!state.squadLogo) state.squadLogo = '🏈';
+        if (typeof state.packsOpened !== 'number') state.packsOpened = 0;
+        if (typeof state.bestOvrPulled !== 'number') state.bestOvrPulled = 0;
+        if (typeof state.totalCoinsEarned !== 'number') state.totalCoinsEarned = 500;
       } catch (e) { console.warn('Load failed', e); }
     }
 
@@ -329,7 +341,8 @@
       localStorage.removeItem(SAVE_KEY);
       state = { coins: 500, freePacks: 2, collection: {}, lineup: { QB: null, RB: null, WR: null, TE: null, DEF: null }, wins: 0, losses: 0, winStreak: 0, bestStreak: 0, playoffRound: 0, rings: 0, claimedTrophies: [], squadName: 'GRIDIRON XI', squadColor: '#f5b942' };
       saveState();
-      renderStore();
+      populateTeamFilter();
+    renderStore();
       resetAndRenderBinder();
       renderLineup();
       renderLab();
@@ -616,7 +629,9 @@
           </div>`;
       }
 
-      const topBadge = isNew
+      const topBadge = variant === 'custom'
+        ? '<div class="custom-top-banner">CUSTOM</div>'
+        : isNew
         ? '<div class="new-badge">NEW!</div>'
         : showDupeBadge
           ? `<div class="dupe-badge">DUPE +${getSellValue(p.rarity, variant)} 🪙</div>`
@@ -659,7 +674,7 @@
 
               <div class="relative z-10 flex-1 my-1.5 flex items-center justify-center rounded-xl overflow-hidden"
                    style="background: radial-gradient(circle at 50% 58%, ${p.c2}48, ${p.c1}88 68%, #040710 100%); border: 1px solid rgba(255,255,255,0.16);">
-                ${buildPlayerSVG(p)}
+                ${variant === 'custom' ? '<div class="custom-question-mark">?</div>' : buildPlayerSVG(p)}
                 ${variant === 'jersey' ? `<div class="jersey-swatch" style="background-color:${p.c1};">PATCH</div>` : ''}
                 ${variant === 'auto' ? `<div class="auto-signature">${shortSig} #${p.num}</div>` : ''}
                 ${count > 1 ? `<span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-slate-950/90 border border-amber-400/60 text-amber-300 text-[9px] font-extrabold">x${count}</span>` : ''}
@@ -889,19 +904,30 @@
       setTimeout(() => {
         vis.classList.remove('shaking');
         triggerFlash();
-        spawnBurst(window.innerWidth / 2, window.innerHeight / 2, ['#fbbf24', '#38bdf8', '#ef4444', '#34d399', '#ffffff'], 78);
+        const pkId = activePack.id || '';
+        const burstPalette = pkId.includes('galaxy') ? ['#a855f7','#ec4899','#38bdf8','#ffffff'] :
+          pkId.includes('flames') ? ['#ef4444','#f97316','#fde047','#ffffff'] :
+          pkId.includes('toxic') ? ['#84cc16','#bef264','#10b981','#ffffff'] :
+          pkId.includes('ice') ? ['#e0f2fe','#38bdf8','#bae6fd','#ffffff'] :
+          pkId.includes('iron') ? ['#e2e8f0','#94a3b8','#475569','#ffffff'] :
+          pkId.includes('neon') ? ['#22d3ee','#f472b6','#cffafe','#ffffff'] :
+          ['#fbbf24', '#38bdf8', '#ef4444', '#34d399', '#ffffff'];
+        spawnBurst(window.innerWidth / 2, window.innerHeight / 2, burstPalette, 78);
 
+        state.packsOpened = (state.packsOpened || 0) + 1;
         currentPulledCards = [];
         for (let i = 0; i < activePack.cards; i++) {
           const minR = (i === activePack.cards - 1) ? activePack.guaranteedMin : null;
           const rarity = rollRarity(activePack.odds, minR);
           const isEventPack = activePack.id && activePack.id.startsWith('event_');
-          const variant = rollVariant(activePack.variantOdds, isEventPack);
+          const variant = Math.random() < 0.02 ? 'custom' : rollVariant(activePack.variantOdds, isEventPack);
           const pool = PLAYERS.filter(p => p.rarity === rarity);
           const player = pool[Math.floor(Math.random() * pool.length)];
           const key = getCardKey(player.id, variant);
           const isNew = (state.collection[key] || 0) === 0;
           currentPulledCards.push({ ...player, variant, isNew });
+          const effOvr = getEffectiveOvr(player, variant);
+          if (effOvr > (state.bestOvrPulled || 0)) state.bestOvrPulled = effOvr;
           state.collection[key] = (state.collection[key] || 0) + 1;
         }
         saveState();
@@ -977,6 +1003,7 @@
       const search = document.getElementById('searchInput').value.trim().toLowerCase();
       const rF = document.getElementById('filterRarity').value;
       const pF = document.getElementById('filterPos').value;
+      const tF = document.getElementById('filterTeam') ? document.getElementById('filterTeam').value : 'all';
       const vF = document.getElementById('filterVariant').value;
       const oF = document.getElementById('filterOwned').value;
       const sort = document.getElementById('sortBy').value;
@@ -989,6 +1016,7 @@
       document.getElementById('binderProgressBar').style.width = `${pct}%`;
       document.getElementById('dupeCountBadge').textContent = getDuplicateCount();
       renderShowcase();
+      renderMilestones();
 
       const variantKeys = Object.keys(VARIANTS);
       let list = [];
@@ -999,6 +1027,7 @@
           if (search && !p.name.toLowerCase().includes(search) && !p.team.toLowerCase().includes(search)) return;
           if (rF !== 'all' && p.rarity !== rF) return;
           if (pF !== 'all' && p.pos !== pF) return;
+          if (tF !== 'all' && p.team !== tF) return;
           if (vF !== 'all' && variant !== vF) return;
           if (oF === 'owned' && count === 0) return;
           if (oF === 'missing' && count > 0) return;
@@ -1156,7 +1185,13 @@
 
       const nameBadge = document.getElementById('squadNameBadge');
       if (nameBadge) {
-        nameBadge.textContent = state.squadName || 'GRIDIRON XI';
+        nameBadge.textContent = `${state.squadLogo || '🏈'} ${state.squadCity ? state.squadCity + ' ' : ''}${state.squadName || 'GRIDIRON XI'}`;
+        const sb = document.getElementById('streakBonusBadge');
+        if (sb) {
+          if (state.winStreak >= 5) { sb.textContent = '🔥 +50% Coins'; sb.classList.remove('hidden'); }
+          else if (state.winStreak >= 3) { sb.textContent = '🔥 +25% Coins'; sb.classList.remove('hidden'); }
+          else { sb.classList.add('hidden'); }
+        }
         nameBadge.style.borderColor = state.squadColor || '#f5b942';
         nameBadge.style.color = state.squadColor || '#f5b942';
       }
@@ -1240,14 +1275,38 @@
 
     function closePickerModal() { document.getElementById('pickerModal').classList.add('hidden'); }
 
+    let selectedLogoDraft = '🏈';
+    let selectedColorDraft = '#f5b942';
     function customizeSquad() {
-      const name = prompt('Enter your custom squad name:', state.squadName || 'GRIDIRON XI');
-      if (name && name.trim()) state.squadName = name.trim().slice(0, 20).toUpperCase();
-      const colors = ['#f5b942', '#38bdf8', '#ef4444', '#10b981', '#a855f7', '#fb923c'];
-      state.squadColor = colors[(colors.indexOf(state.squadColor) + 1) % colors.length];
+      selectedLogoDraft = state.squadLogo || '🏈';
+      selectedColorDraft = state.squadColor || '#f5b942';
+      document.getElementById('squadCityInput').value = state.squadCity || '';
+      document.getElementById('squadNameInput').value = state.squadName || 'GRIDIRON XI';
+      renderSquadPickerOptions();
+      document.getElementById('squadModal').classList.remove('hidden');
+    }
+    function closeSquadModal() { document.getElementById('squadModal').classList.add('hidden'); }
+    function renderSquadPickerOptions() {
+      const sw = document.getElementById('squadColorSwatches');
+      if (sw) {
+        sw.innerHTML = SQUAD_COLORS.map(c => `<button type="button" onclick="selectedColorDraft='${c}'; renderSquadPickerOptions();" class="w-7 h-7 rounded-full border-2 ${selectedColorDraft === c ? 'border-white scale-110' : 'border-transparent'}" style="background:${c};"></button>`).join('');
+      }
+      const lg = document.getElementById('squadLogoGrid');
+      if (lg) {
+        lg.innerHTML = TEAM_LOGOS.map(e => `<button type="button" onclick="selectedLogoDraft='${e}'; renderSquadPickerOptions();" class="text-xl p-1 rounded-lg ${selectedLogoDraft === e ? 'bg-amber-400/30 border border-amber-300' : 'hover:bg-slate-800 border border-transparent'}">${e}</button>`).join('');
+      }
+    }
+    function saveSquadCustomization() {
+      const city = document.getElementById('squadCityInput').value.trim().slice(0, 18);
+      const name = document.getElementById('squadNameInput').value.trim().slice(0, 20).toUpperCase();
+      state.squadCity = city;
+      if (name) state.squadName = name;
+      state.squadColor = selectedColorDraft;
+      state.squadLogo = selectedLogoDraft;
       saveState();
+      closeSquadModal();
       renderLineup();
-      showToast(`Squad updated to ${state.squadName}!`);
+      showToast(`Team updated to ${state.squadLogo} ${state.squadCity ? state.squadCity + ' ' : ''}${state.squadName}!`);
     }
 
     let activeMatch = null;
@@ -1418,7 +1477,10 @@
           state.wins++;
           state.winStreak = (state.winStreak || 0) + 1;
           state.bestStreak = Math.max(state.bestStreak || 0, state.winStreak);
-          state.coins += opp.reward;
+          const streakMult = state.winStreak >= 5 ? 1.5 : state.winStreak >= 3 ? 1.25 : 1.0;
+          const finalReward = Math.round(opp.reward * streakMult);
+          state.coins += finalReward;
+          state.totalCoinsEarned = (state.totalCoinsEarned || 0) + finalReward;
           let extraMsg = '';
           if (activeMatch.isPlayoff) {
             if (state.playoffRound >= 3) {
@@ -1438,7 +1500,7 @@
           sfxStadiumHype();
           spawnBurst(window.innerWidth / 2, window.innerHeight * 0.6, ['#34d399', '#fbbf24', '#38bdf8'], 64);
           banner.className = 'rounded-2xl p-4 text-center font-display text-3xl bg-emerald-500/20 border border-emerald-400/60 text-emerald-300';
-          banner.textContent = `VICTORY ${activeMatch.uScore}–${activeMatch.aScore}! +${opp.reward.toLocaleString()} Coins${extraMsg}`;
+          banner.textContent = `VICTORY ${activeMatch.uScore}–${activeMatch.aScore}! +${finalReward.toLocaleString()} Coins${streakMult > 1 ? ` (${Math.round((streakMult - 1) * 100)}% Streak!)` : ''}${extraMsg}`;
         } else {
           state.losses++;
           state.winStreak = 0;
@@ -1577,13 +1639,21 @@
       const grid = document.getElementById('trophyGrid');
       if (!grid) return;
       document.getElementById('trophyCountDisplay').textContent = state.claimedTrophies.length;
+      const sp = document.getElementById('statPacksOpened'); if (sp) sp.textContent = state.packsOpened || 0;
+      const sbO = document.getElementById('statBestOvr'); if (sbO) sbO.textContent = state.bestOvrPulled || '--';
+      const sbS = document.getElementById('statBestStreak'); if (sbS) sbS.textContent = state.bestStreak || 0;
+      const stC = document.getElementById('statTotalCoins'); if (stC) stC.textContent = (state.totalCoinsEarned || state.coins).toLocaleString();
       const cab = document.getElementById('trophyCabinetShelves');
       if (cab) {
         cab.innerHTML = TROPHIES.map(t => {
           const claimed = state.claimedTrophies.includes(t.id);
           return `
             <div class="cabinet-slot ${claimed ? '' : 'is-locked'}">
-              <div class="trophy-3d-pedestal ${claimed ? '' : 'is-locked'} text-4xl sm:text-5xl">${t.icon}</div>
+              <div class="real-3d-trophy ${claimed ? '' : 'is-locked'}">
+                <div class="t3d-cup"><span class="t3d-icon-center">${t.icon}</span></div>
+                <div class="t3d-stem"></div>
+                <div class="t3d-base"></div>
+              </div>
               <div class="cabinet-plaque">${claimed ? t.name : 'LOCKED'}</div>
             </div>
           `;
@@ -1728,6 +1798,12 @@
         state = { ...state, ...parsed };
         if (!state.grades || typeof state.grades !== 'object') state.grades = {};
         if (!Array.isArray(state.favorites)) state.favorites = [];
+        if (!Array.isArray(state.claimedMilestones)) state.claimedMilestones = [];
+        if (typeof state.squadCity !== 'string') state.squadCity = '';
+        if (!state.squadLogo) state.squadLogo = '🏈';
+        if (typeof state.packsOpened !== 'number') state.packsOpened = 0;
+        if (typeof state.bestOvrPulled !== 'number') state.bestOvrPulled = 0;
+        if (typeof state.totalCoinsEarned !== 'number') state.totalCoinsEarned = 500;
         saveState();
         renderStore();
         resetAndRenderBinder();
@@ -1795,6 +1871,12 @@
       if (!inspectedPlayerId) return;
       const key = getCardKey(inspectedPlayerId, inspectedVariant);
       if (!Array.isArray(state.favorites)) state.favorites = [];
+        if (!Array.isArray(state.claimedMilestones)) state.claimedMilestones = [];
+        if (typeof state.squadCity !== 'string') state.squadCity = '';
+        if (!state.squadLogo) state.squadLogo = '🏈';
+        if (typeof state.packsOpened !== 'number') state.packsOpened = 0;
+        if (typeof state.bestOvrPulled !== 'number') state.bestOvrPulled = 0;
+        if (typeof state.totalCoinsEarned !== 'number') state.totalCoinsEarned = 500;
       const idx = state.favorites.indexOf(key);
       if (idx !== -1) {
         state.favorites.splice(idx, 1);
@@ -1808,6 +1890,7 @@
       const favBtn = document.getElementById('inspectFavBtn');
       if (favBtn) favBtn.textContent = state.favorites.includes(key) ? '★ Pinned' : '☆ Pin';
       renderShowcase();
+      renderMilestones();
     }
 
     function renderShowcase() {
@@ -1935,4 +2018,41 @@
 
     function closeTrophyClaimOverlay() {
       document.getElementById('trophyClaimOverlay').classList.add('hidden');
+    }
+
+    /* =========================================================================
+       16. v1.7 HELPERS: TEAM FILTER & RARITY COMPLETION MILESTONES
+       ========================================================================= */
+    function populateTeamFilter() {
+      const sel = document.getElementById('filterTeam');
+      if (!sel) return;
+      const teams = Array.from(new Set(PLAYERS.map(p => p.team))).sort();
+      sel.innerHTML = '<option value="all">All Teams</option>' + teams.map(t => `<option value="${t}">${t}</option>`).join('');
+    }
+
+    function renderMilestones() {
+      const grid = document.getElementById('milestonesGrid');
+      if (!grid) return;
+      const tiers = ['common', 'rare', 'epic', 'legend', 'goat'];
+      grid.innerHTML = tiers.map(r => {
+        const total = PLAYERS.filter(p => p.rarity === r).length;
+        const owned = PLAYERS.filter(p => p.rarity === r && getPlayerTotalOwned(p.id) > 0).length;
+        const pct = total ? Math.round((owned / total) * 100) : 0;
+        const nextStep = [25, 50, 75, 100].find(s => !state.claimedMilestones.includes(`${r}_${s}`));
+        if (nextStep && pct >= nextStep) {
+          state.claimedMilestones.push(`${r}_${nextStep}`);
+          const bonus = nextStep * 5;
+          state.coins += bonus;
+          state.totalCoinsEarned = (state.totalCoinsEarned || 0) + bonus;
+          saveState();
+          setTimeout(() => showToast(`🎯 Milestone! ${r.toUpperCase()} ${nextStep}% complete! +${bonus} Coins`), 300);
+        }
+        return `
+          <div class="bg-slate-900/90 border border-slate-700/70 rounded-xl p-2 text-center">
+            <div class="font-bold uppercase text-[10px] text-amber-300">${r}</div>
+            <div class="font-display text-xl text-white leading-tight">${pct}%</div>
+            <div class="text-[9px] text-slate-400">${owned}/${total}</div>
+          </div>
+        `;
+      }).join('');
     }

@@ -1503,25 +1503,25 @@
 
     /* ========== v1.8.0: TRUE 3D CANVAS TROPHY (WEBGL-STYLE SHADING) ========== */
     .trophy-canvas-box {
-      width: 96px;
-      height: 106px;
+      width: 112px;
+      height: 122px;
       display: flex;
       align-items: center;
       justify-content: center;
       margin-bottom: 2px;
     }
     .trophy-canvas-box canvas {
-      width: 96px;
-      height: 106px;
+      width: 112px;
+      height: 122px;
       display: block;
     }
     .trophy-claim-canvas-wrap {
-      width: 190px;
-      height: 210px;
+      width: 220px;
+      height: 240px;
     }
     .trophy-claim-canvas-wrap canvas {
-      width: 190px;
-      height: 210px;
+      width: 220px;
+      height: 240px;
       display: block;
     }
 

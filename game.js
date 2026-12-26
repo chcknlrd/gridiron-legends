@@ -1176,7 +1176,7 @@
             </div>
             <div class="cb-bio">${p.bio}</div>
             <div class="cb-footer">
-              <span>GRIDIRON LEGENDS • v2.0.0</span>
+              <span>GRIDIRON LEGENDS • v2.1.2</span>
               <span>${state.wins}W–${state.losses}L</span>
             </div>
           </div>`;
@@ -2273,7 +2273,7 @@
     }
 
     /* =========================================================================
-       18. v1.9.0: UNIQUE 3D TROPHY MODELS PER ACHIEVEMENT + DRAG-TO-SPIN
+       18. v2.1.2: HIGH-DETAIL SMOOTH-SHADED 3D TROPHIES + DRAG-TO-SPIN
        ========================================================================= */
     let trophyAnimRunning = false;
     const trophyAngles = new WeakMap();
@@ -2281,7 +2281,7 @@
     function getTrophyState(canvas) {
       let st = trophyAngles.get(canvas);
       if (!st) {
-        st = { yaw: 0, pitch: 0.22, dragging: false, lastX: 0, lastY: 0, velYaw: 0.018 };
+        st = { yaw: 0.35, pitch: 0.24, dragging: false, lastX: 0, lastY: 0, velYaw: 0.016 };
         trophyAngles.set(canvas, st);
         bindTrophyDrag(canvas, st);
       }
@@ -2309,7 +2309,7 @@
       const endDrag = () => {
         if (!st.dragging) return;
         st.dragging = false;
-        if (Math.abs(st.velYaw) < 0.015) st.velYaw = 0.018;
+        if (Math.abs(st.velYaw) < 0.015) st.velYaw = 0.016;
       };
       canvas.addEventListener('pointerup', endDrag);
       canvas.addEventListener('pointercancel', endDrag);
@@ -2320,28 +2320,50 @@
       if (trophyAnimRunning) return;
       trophyAnimRunning = true;
 
-      function addLathe(quads, profile, segs, matOverride) {
-        for (let i = 0; i < profile.length - 1; i++) {
-          const [r1, y1, m1] = profile[i];
-          const [r2, y2] = profile[i + 1];
-          const mat = matOverride || m1 || 'gold';
+      function vNorm(v) {
+        const l = Math.hypot(v.x, v.y, v.z) || 1;
+        return { x: v.x / l, y: v.y / l, z: v.z / l };
+      }
+
+      function addSmoothLathe(tris, profile, segs, mat) {
+        const rings = profile.length;
+        const grid = [];
+        for (let i = 0; i < rings; i++) {
+          const r = profile[i][0], y = profile[i][1];
+          const prev = profile[Math.max(0, i - 1)];
+          const next = profile[Math.min(rings - 1, i + 1)];
+          const dr = next[0] - prev[0];
+          const dy = next[1] - prev[1];
+          const nr = dy, ny = -dr;
+          const nLen = Math.hypot(nr, ny) || 1;
+          const un = nr / nLen, uy = ny / nLen;
+          const row = [];
           for (let j = 0; j < segs; j++) {
-            const t1 = (j / segs) * Math.PI * 2;
-            const t2 = ((j + 1) / segs) * Math.PI * 2;
-            quads.push({
-              pts: [
-                { x: r1 * Math.cos(t1), y: y1, z: r1 * Math.sin(t1) },
-                { x: r1 * Math.cos(t2), y: y1, z: r1 * Math.sin(t2) },
-                { x: r2 * Math.cos(t2), y: y2, z: r2 * Math.sin(t2) },
-                { x: r2 * Math.cos(t1), y: y2, z: r2 * Math.sin(t1) }
-              ],
-              mat
-            });
+            const t = (j / segs) * Math.PI * 2;
+            const ct = Math.cos(t), st = Math.sin(t);
+            row.push({ pos: { x: r * ct, y: y, z: r * st }, nrm: vNorm({ x: un * ct, y: uy, z: un * st }) });
+          }
+          grid.push(row);
+        }
+        for (let i = 0; i < rings - 1; i++) {
+          for (let j = 0; j < segs; j++) {
+            const j2 = (j + 1) % segs;
+            const a = grid[i][j], b = grid[i][j2], c = grid[i + 1][j2], d = grid[i + 1][j];
+            tris.push({ pts: [a.pos, b.pos, c.pos], nrms: [a.nrm, b.nrm, c.nrm], mat });
+            tris.push({ pts: [a.pos, c.pos, d.pos], nrms: [a.nrm, c.nrm, d.nrm], mat });
           }
         }
       }
 
-      function addBox(quads, cx, cy, cz, w, h, d, mat) {
+      function addFacetedQuad(tris, p0, p1, p2, p3, mat) {
+        const ux = p1.x - p0.x, uy = p1.y - p0.y, uz = p1.z - p0.z;
+        const vx = p3.x - p0.x, vy = p3.y - p0.y, vz = p3.z - p0.z;
+        const n = vNorm({ x: uy * vz - uz * vy, y: uz * vx - ux * vz, z: ux * vy - uy * vx });
+        tris.push({ pts: [p0, p1, p2], nrms: [n, n, n], mat });
+        tris.push({ pts: [p0, p2, p3], nrms: [n, n, n], mat });
+      }
+
+      function addFacetedBox(tris, cx, cy, cz, w, h, d, mat) {
         const hw = w / 2, hh = h / 2, hd = d / 2;
         const v = [
           { x: cx - hw, y: cy - hh, z: cz + hd }, { x: cx + hw, y: cy - hh, z: cz + hd },
@@ -2349,126 +2371,114 @@
           { x: cx - hw, y: cy - hh, z: cz - hd }, { x: cx + hw, y: cy - hh, z: cz - hd },
           { x: cx + hw, y: cy + hh, z: cz - hd }, { x: cx - hw, y: cy + hh, z: cz - hd }
         ];
-        quads.push({ pts: [v[0], v[1], v[2], v[3]], mat });
-        quads.push({ pts: [v[5], v[4], v[7], v[6]], mat });
-        quads.push({ pts: [v[4], v[0], v[3], v[7]], mat });
-        quads.push({ pts: [v[1], v[5], v[6], v[2]], mat });
-        quads.push({ pts: [v[4], v[5], v[1], v[0]], mat });
-        quads.push({ pts: [v[3], v[2], v[6], v[7]], mat });
+        addFacetedQuad(tris, v[0], v[1], v[2], v[3], mat);
+        addFacetedQuad(tris, v[5], v[4], v[7], v[6], mat);
+        addFacetedQuad(tris, v[4], v[0], v[3], v[7], mat);
+        addFacetedQuad(tris, v[1], v[5], v[6], v[2], mat);
+        addFacetedQuad(tris, v[4], v[5], v[1], v[0], mat);
+        addFacetedQuad(tris, v[3], v[2], v[6], v[7], mat);
       }
 
-      function buildWoodBase(quads) {
-        addLathe(quads, [
-          [19, 27, 'trim'], [22, 28, 'wood'], [22, 35, 'wood'],
-          [24, 36, 'trim'], [25, 38, 'wood'], [25, 45, 'wood'], [0, 45, 'wood']
-        ], 24);
-        quads.push({
-          pts: [{ x: -12, y: 39, z: 25.4 }, { x: 12, y: 39, z: 25.4 }, { x: 12, y: 44, z: 25.4 }, { x: -12, y: 44, z: 25.4 }],
-          mat: 'plaque'
-        });
+      function addPedestal(tris) {
+        addSmoothLathe(tris, [
+          [17, 26], [21, 27], [21.5, 29], [20.5, 34],
+          [24, 35], [25.5, 37], [25.5, 45], [0, 45]
+        ], 36, 'wood');
+        addSmoothLathe(tris, [[18, 26.2], [21.2, 27.2], [21.2, 28.4], [18, 27.4]], 36, 'gold');
+        addFacetedQuad(tris,
+          { x: -11, y: 38.5, z: 25.8 }, { x: 11, y: 38.5, z: 25.8 },
+          { x: 11, y: 43.5, z: 25.8 }, { x: -11, y: 43.5, z: 25.8 },
+          'gold'
+        );
       }
 
       function buildMeshForTrophy(seed) {
-        const quads = [];
-        buildWoodBase(quads);
+        const tris = [];
+        addPedestal(tris);
 
         if (seed === 'sb_ring') {
-          // 3D Championship Ring standing upright on pedestal with gleaming diamond
-          const R = 19, tr = 5.5, segs = 24, tSegs = 10;
-          for (let i = 0; i < segs; i++) {
-            const a1 = (i / segs) * Math.PI * 2;
-            const a2 = ((i + 1) / segs) * Math.PI * 2;
+          const R = 18.5, tr = 5.2, segs = 36, tSegs = 14;
+          const ringGrid = [];
+          for (let i = 0; i <= segs; i++) {
+            const a = (i / segs) * Math.PI * 2;
+            const ca = Math.cos(a), sa = Math.sin(a);
+            const row = [];
             for (let j = 0; j < tSegs; j++) {
-              const b1 = (j / tSegs) * Math.PI * 2;
-              const b2 = ((j + 1) / tSegs) * Math.PI * 2;
-              const pt = (a, b) => ({
-                x: (R + tr * Math.cos(b)) * Math.cos(a),
-                y: -4 + (R + tr * Math.cos(b)) * Math.sin(a),
-                z: tr * Math.sin(b) * 1.4
+              const b = (j / tSegs) * Math.PI * 2;
+              const cb = Math.cos(b), sb = Math.sin(b);
+              const rad = R + tr * cb;
+              row.push({
+                pos: { x: rad * ca, y: -4 + rad * sb, z: tr * sb * 1.35 },
+                nrm: vNorm({ x: cb * ca, y: cb * sb, z: sb * 1.35 })
               });
-              quads.push({ pts: [pt(a1, b1), pt(a2, b1), pt(a2, b2), pt(a1, b2)], mat: 'gold' });
+            }
+            ringGrid.push(row);
+          }
+          for (let i = 0; i < segs; i++) {
+            for (let j = 0; j < tSegs; j++) {
+              const j2 = (j + 1) % tSegs;
+              const a = ringGrid[i][j], b = ringGrid[i + 1][j], c = ringGrid[i + 1][j2], d = ringGrid[i][j2];
+              tris.push({ pts: [a.pos, b.pos, c.pos], nrms: [a.nrm, b.nrm, c.nrm], mat: 'gold' });
+              tris.push({ pts: [a.pos, c.pos, d.pos], nrms: [a.nrm, c.nrm, d.nrm], mat: 'gold' });
             }
           }
-          // Top crown & sparkling diamond
-          addBox(quads, 0, -25, 0, 16, 6, 14, 'rim');
-          addLathe(quads, [[0, -35, 'gem'], [9, -28, 'gem'], [0, -24, 'gem']], 8, 'gem');
+          addFacetedBox(tris, 0, -24.5, 0, 15, 5, 13, 'gold');
+          addSmoothLathe(tris, [[0, -35], [8.5, -28], [0, -24.5]], 12, 'gem');
         } else if (seed === 'first_goat') {
-          // 3D Royal Crown with 5 spires
-          addLathe(quads, [[21, 8, 'gold'], [23, 22, 'rim'], [0, 22, 'wood']], 20);
+          addSmoothLathe(tris, [[21, 9], [23.5, 11], [22.5, 25.5], [0, 25.5]], 36, 'gold');
           for (let k = 0; k < 5; k++) {
             const ang = (k / 5) * Math.PI * 2;
-            const bx = Math.cos(ang) * 19, bz = Math.sin(ang) * 19;
-            const tipX = Math.cos(ang) * 23, tipZ = Math.sin(ang) * 23;
-            const sideX = -Math.sin(ang) * 7, sideZ = Math.cos(ang) * 7;
-            quads.push({
-              pts: [
-                { x: bx - sideX, y: 8, z: bz - sideZ },
-                { x: bx + sideX, y: 8, z: bz + sideZ },
-                { x: tipX, y: -26, z: tipZ },
-                { x: tipX, y: -26, z: tipZ }
-              ],
-              mat: 'gold'
-            });
-            addLathe(quads, [[0, -31, 'gem'], [3.8, -27, 'gem'], [0, -23, 'gem']], 8, 'gem');
+            const ca = Math.cos(ang), sa = Math.sin(ang);
+            const px = -sa * 6.5, pz = ca * 6.5;
+            const b1 = { x: ca * 20 - px, y: 9.5, z: sa * 20 - pz };
+            const b2 = { x: ca * 20 + px, y: 9.5, z: sa * 20 + pz };
+            const tip = { x: ca * 23, y: -25, z: sa * 23 };
+            const n = vNorm({ x: ca, y: -0.25, z: sa });
+            tris.push({ pts: [b1, b2, tip], nrms: [n, n, n], mat: 'gold' });
           }
         } else if (seed === 'ten_holo') {
-          // 3D Floating Faceted Diamond Gem
-          addLathe(quads, [[0, -38, 'gem'], [15, -24, 'gem'], [24, -8, 'gem'], [0, 18, 'gem']], 8, 'gem');
-          addLathe(quads, [[6, 16, 'rim'], [6, 26, 'gold']], 12);
+          addSmoothLathe(tris, [[0, -38], [15, -24], [24, -8], [0, 17]], 12, 'gem');
+          addSmoothLathe(tris, [[6.5, 16], [5, 20], [5, 26]], 24, 'gold');
         } else if (seed === 'all_qbs') {
-          // 3D Football balanced on a gold kicking tee
-          addLathe(quads, [[12, 22, 'gold'], [8, 12, 'rim'], [4, 6, 'gold']], 14);
+          addSmoothLathe(tris, [[11, 25.5], [7, 15], [3.5, 8], [7, 6]], 24, 'gold');
           const fbProf = [];
-          for (let s = 0; s <= 12; s++) {
-            const u = s / 12;
-            const y = -34 + u * 44;
-            const r = Math.sin(u * Math.PI) * 15;
-            fbProf.push([r, y, 'leather']);
+          for (let s = 0; s <= 18; s++) {
+            const u = s / 18;
+            fbProf.push([Math.sin(u * Math.PI) * 14.5, -35 + u * 43]);
           }
-          addLathe(quads, fbProf, 20, 'leather');
-          // White laces on front of football
-          addBox(quads, 0, -12, 15.2, 2.5, 16, 1.8, 'white');
-          for (let ly = -18; ly <= -6; ly += 4) addBox(quads, 0, ly, 15.8, 7, 1.5, 1.5, 'white');
+          addSmoothLathe(tris, fbProf, 28, 'leather');
+          addFacetedBox(tris, 0, -13, 14.8, 2.2, 14, 1.5, 'white');
+          for (let ly = -18; ly <= -8; ly += 3.5) addFacetedBox(tris, 0, ly, 15.2, 6.5, 1.3, 1.4, 'white');
         } else if (seed === 'collector_100') {
-          // 3D Star Medallion on Pedestal
-          addLathe(quads, [[5, 8, 'gold'], [5, 26, 'gold']], 12);
-          const ptsOuter = 10, R1 = 26, R2 = 11;
+          addSmoothLathe(tris, [[5, 10], [5, 26]], 20, 'gold');
+          const ptsOuter = 10, R1 = 25, R2 = 10.5;
           for (let k = 0; k < ptsOuter; k++) {
             const a1 = (k / ptsOuter) * Math.PI * 2 - Math.PI / 2;
             const a2 = ((k + 1) / ptsOuter) * Math.PI * 2 - Math.PI / 2;
-            const r1 = k % 2 === 0 ? R1 : R2;
-            const r2 = (k + 1) % 2 === 0 ? R1 : R2;
-            const x1 = r1 * Math.cos(a1), y1 = -10 + r1 * Math.sin(a1);
-            const x2 = r2 * Math.cos(a2), y2 = -10 + r2 * Math.sin(a2);
-            quads.push({ pts: [{ x: 0, y: -10, z: 7 }, { x: x1, y: y1, z: 2 }, { x: x2, y: y2, z: 2 }, { x: 0, y: -10, z: 7 }], mat: 'gold' });
-            quads.push({ pts: [{ x: 0, y: -10, z: -7 }, { x: x2, y: y2, z: -2 }, { x: x1, y: y1, z: -2 }, { x: 0, y: -10, z: -7 }], mat: 'rim' });
+            const r1 = k % 2 === 0 ? R1 : R2, r2 = (k + 1) % 2 === 0 ? R1 : R2;
+            const x1 = r1 * Math.cos(a1), y1 = -11 + r1 * Math.sin(a1);
+            const x2 = r2 * Math.cos(a2), y2 = -11 + r2 * Math.sin(a2);
+            const nF = vNorm({ x: x1 * 0.2, y: y1 * 0.2, z: 1 });
+            tris.push({ pts: [{ x: 0, y: -11, z: 6.5 }, { x: x1, y: y1, z: 2.2 }, { x: x2, y: y2, z: 2.2 }], nrms: [nF, nF, nF], mat: 'gold' });
           }
         } else if (seed === 'win_streak_3') {
-          // 3D Olympic Flame Torch
-          addLathe(quads, [[4, 26, 'gold'], [6, 12, 'gold'], [11, -2, 'rim'], [16, -8, 'gold'], [0, -10, 'bowl']], 20);
-          addLathe(quads, [[0, -40, 'flame'], [10, -26, 'flame'], [14, -14, 'flame'], [6, -8, 'gold']], 14, 'flame');
+          addSmoothLathe(tris, [[4.5, 26], [6, 12], [11.5, -2], [16, -8], [0, -10]], 28, 'gold');
+          addSmoothLathe(tris, [[0, -41], [10.5, -26], [14, -14], [7, -8]], 18, 'flame');
         } else if (seed === 'collector_25') {
-          // 3D Gold Card Binder / Championship Slab Stack
-          addBox(quads, 0, -4, 0, 26, 36, 9, 'gold');
-          addBox(quads, 0, -4, 4.8, 20, 28, 1.5, 'gem');
-          addBox(quads, -13.5, -4, 0, 3, 36, 10, 'rim');
+          addFacetedBox(tris, 0, -4, 0, 26, 36, 9, 'gold');
+          addFacetedBox(tris, 0, -4, 4.8, 19, 27, 1.5, 'gem');
         } else if (seed === 'first_auto') {
-          // 3D Autograph Pen / Championship Shield
-          addBox(quads, 0, -2, 0, 26, 28, 6, 'gold');
-          addBox(quads, 0, -2, 3.2, 20, 22, 1, 'plaque');
-          addBox(quads, 0, -12, 0, 6, 44, 6, 'gem');
+          addFacetedBox(tris, 0, -2, 0, 27, 29, 6, 'gold');
+          addFacetedBox(tris, 0, -2, 3.2, 21, 23, 1.2, 'plaque');
+          addFacetedBox(tris, 0, -11, 0, 5.5, 44, 5.5, 'gem');
         } else {
-          // Default classic championship chalice
-          addLathe(quads, [
-            [27, -46, 'rim'], [29, -44, 'gold'], [27, -41, 'gold'],
-            [26, -34, 'gold'], [24, -26, 'gold'], [20, -18, 'gold'],
-            [15, -12, 'gold'], [9.5, -7, 'gold'], [8, -4, 'rim'],
-            [10, -2, 'gold'], [6.5, 1, 'gold'], [5.2, 8, 'gold'],
-            [5.8, 13, 'gold'], [8.5, 15, 'rim'], [6.8, 17, 'gold'],
-            [11, 21, 'gold'], [15, 25, 'rim']
-          ], 26);
+          addSmoothLathe(tris, [
+            [27, -46], [29, -44], [27, -41], [26, -34], [23.5, -26],
+            [19.5, -18], [14.5, -12], [9, -7], [7.5, -4], [9.5, -2],
+            [6.2, 1], [5, 8], [5.6, 13], [8.5, 15], [6.5, 17], [11, 21], [15, 25]
+          ], 36, 'gold');
         }
-        return quads;
+        return tris;
       }
 
       const meshCache = {};
@@ -2477,40 +2487,35 @@
         return meshCache[seed];
       }
 
-      function norm(v) {
-        const l = Math.hypot(v.x, v.y, v.z) || 1;
-        return { x: v.x / l, y: v.y / l, z: v.z / l };
-      }
-      const keyLight  = norm({ x: -0.48, y: -0.52, z: 0.72 });
-      const fillLight = norm({ x:  0.65, y:  0.10, z: 0.55 });
-      const rimLight  = norm({ x:  0.20, y: -0.80, z: -0.45 });
+      const keyLight  = vNorm({ x: -0.52, y: -0.58, z: 0.62 });
+      const fillLight = vNorm({ x:  0.65, y:  0.15, z: 0.45 });
+      const rimLight  = vNorm({ x:  0.15, y: -0.75, z: -0.60 });
 
       function drawTrophy(canvas) {
         const st = getTrophyState(canvas);
         if (!st.dragging) st.yaw += st.velYaw;
         const a = st.yaw, tiltX = st.pitch;
-
         const ctx = canvas.getContext('2d');
         const w = canvas.width, h = canvas.height;
         const scaleUnit = Math.min(w, h) / 138;
-        const cx = w / 2, cy = h / 2 + 6 * scaleUnit;
+        const cx = w / 2, cy = h / 2 + 5 * scaleUnit;
         const locked = canvas.dataset.locked === '1';
-        const mesh = getMesh(canvas.dataset.seed || 'default');
+        const seed = canvas.dataset.seed || 'default';
+        const mesh = getMesh(seed);
         ctx.clearRect(0, 0, w, h);
 
-        const seed = canvas.dataset.seed || 'default';
         const auraMap = {
-          first_goat:    'rgba(239, 68, 68, 0.38)',
-          ten_holo:      'rgba(56, 189, 248, 0.42)',
-          first_auto:    'rgba(251, 191, 36, 0.42)',
-          collector_25:  'rgba(168, 85, 247, 0.38)',
-          collector_100: 'rgba(236, 72, 153, 0.40)',
-          win_streak_3:  'rgba(249, 115, 22, 0.44)',
-          all_qbs:       'rgba(59, 130, 246, 0.40)',
-          sb_ring:       'rgba(16, 185, 129, 0.42)'
+          first_goat:    'rgba(239, 68, 68, 0.36)',
+          ten_holo:      'rgba(56, 189, 248, 0.40)',
+          first_auto:    'rgba(251, 191, 36, 0.40)',
+          collector_25:  'rgba(168, 85, 247, 0.36)',
+          collector_100: 'rgba(236, 72, 153, 0.38)',
+          win_streak_3:  'rgba(249, 115, 22, 0.42)',
+          all_qbs:       'rgba(59, 130, 246, 0.38)',
+          sb_ring:       'rgba(16, 185, 129, 0.40)'
         };
         if (!locked) {
-          const glow = ctx.createRadialGradient(cx, cy - 10 * scaleUnit, 4 * scaleUnit, cx, cy - 6 * scaleUnit, 58 * scaleUnit);
+          const glow = ctx.createRadialGradient(cx, cy - 10 * scaleUnit, 3 * scaleUnit, cx, cy - 6 * scaleUnit, 58 * scaleUnit);
           glow.addColorStop(0, auraMap[seed] || 'rgba(253, 224, 71, 0.34)');
           glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
           ctx.fillStyle = glow;
@@ -2519,17 +2524,17 @@
           ctx.fill();
         }
 
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.58)';
         ctx.beginPath();
-        ctx.ellipse(cx, cy + 48 * scaleUnit, 28 * scaleUnit, 7 * scaleUnit, 0, 0, Math.PI * 2);
+        ctx.ellipse(cx, cy + 47 * scaleUnit, 28 * scaleUnit, 7 * scaleUnit, 0, 0, Math.PI * 2);
         ctx.fill();
 
         const ca = Math.cos(a), sa = Math.sin(a);
         const ct = Math.cos(tiltX), stx = Math.sin(tiltX);
-        function xform(p) {
-          const x1 = p.x * ca - p.z * sa;
-          const z1 = p.x * sa + p.z * ca;
-          return { x: x1, y: p.y * ct - z1 * stx, z: p.y * stx + z1 * ct };
+        function xformVec(v) {
+          const x1 = v.x * ca - v.z * sa;
+          const z1 = v.x * sa + v.z * ca;
+          return { x: x1, y: v.y * ct - z1 * stx, z: v.y * stx + z1 * ct };
         }
         function proj(p) {
           const fov = 260;
@@ -2538,74 +2543,57 @@
         }
 
         const drawList = [];
-        for (const q of mesh) {
-          const p0 = xform(q.pts[0]), p1 = xform(q.pts[1]), p2 = xform(q.pts[2]), p3 = xform(q.pts[3]);
-          const ux = p1.x - p0.x, uy = p1.y - p0.y, uz = p1.z - p0.z;
-          const vx = p3.x - p0.x, vy = p3.y - p0.y, vz = p3.z - p0.z;
-          const n = norm({ x: uy * vz - uz * vy, y: uz * vx - ux * vz, z: ux * vy - uy * vx });
-          if (n.z < -0.25 && q.mat !== 'plaque') continue;
-          const diffKey = Math.max(0, n.x * keyLight.x + n.y * keyLight.y + n.z * keyLight.z);
-          const diffFill = Math.max(0, n.x * fillLight.x + n.y * fillLight.y + n.z * fillLight.z);
-          const diffRim = Math.max(0, n.x * rimLight.x + n.y * rimLight.y + n.z * rimLight.z);
-          const spec = Math.pow(Math.max(0, n.z * 0.72 + diffKey * 0.45), 14);
-          drawList.push({ pts: [proj(p0), proj(p1), proj(p2), proj(p3)], z: (p0.z + p1.z + p2.z + p3.z) * 0.25, mat: q.mat, diffKey, diffFill, diffRim, spec });
+        for (const t of mesh) {
+          const p0 = xformVec(t.pts[0]), p1 = xformVec(t.pts[1]), p2 = xformVec(t.pts[2]);
+          const n0 = xformVec(t.nrms[0]), n1 = xformVec(t.nrms[1]), n2 = xformVec(t.nrms[2]);
+          const avgN = vNorm({ x: (n0.x + n1.x + n2.x) / 3, y: (n0.y + n1.y + n2.y) / 3, z: (n0.z + n1.z + n2.z) / 3 });
+          if (avgN.z < -0.22) continue;
+          const diffKey  = Math.max(0, avgN.x * keyLight.x + avgN.y * keyLight.y + avgN.z * keyLight.z);
+          const diffFill = Math.max(0, avgN.x * fillLight.x + avgN.y * fillLight.y + avgN.z * fillLight.z);
+          const diffRim  = Math.max(0, avgN.x * rimLight.x + avgN.y * rimLight.y + avgN.z * rimLight.z);
+          const spec     = Math.pow(Math.max(0, avgN.z * 0.75 + diffKey * 0.42), 18);
+          drawList.push({ pts: [proj(p0), proj(p1), proj(p2)], z: (p0.z + p1.z + p2.z) / 3, mat: t.mat, diffKey, diffFill, diffRim, spec });
         }
 
         drawList.sort((a1, b1) => b1.z - a1.z);
         for (const f of drawList) {
           let r, g, b;
           if (locked) {
-            const v = Math.round(30 + f.diffKey * 36);
-            r = v; g = v + 5; b = v + 12;
+            const v = Math.round(28 + f.diffKey * 38);
+            r = v; g = v + 4; b = v + 10;
           } else if (f.mat === 'wood') {
-            r = 46 + f.diffKey * 62; g = 22 + f.diffKey * 30; b = 12 + f.diffKey * 14;
+            r = 42 + f.diffKey * 58 + f.spec * 20;
+            g = 20 + f.diffKey * 28 + f.spec * 12;
+            b = 10 + f.diffKey * 12;
           } else if (f.mat === 'gem') {
-            r = 40 + f.diffKey * 90 + f.spec * 125; g = 185 + f.diffKey * 65 + f.spec * 65; b = 250;
+            r = 35 + f.diffKey * 85 + f.spec * 155;
+            g = 180 + f.diffKey * 65 + f.spec * 75;
+            b = 250;
           } else if (f.mat === 'flame') {
-            r = 245 + f.spec * 10; g = 90 + f.diffKey * 145; b = 15 + f.spec * 90;
+            r = 250;
+            g = 85 + f.diffKey * 155;
+            b = 12 + f.spec * 110;
           } else if (f.mat === 'leather') {
-            r = 115 + f.diffKey * 75 + f.spec * 35; g = 58 + f.diffKey * 42 + f.spec * 20; b = 24 + f.diffKey * 18;
+            r = 120 + f.diffKey * 75 + f.spec * 30;
+            g = 62 + f.diffKey * 42 + f.spec * 18;
+            b = 25 + f.diffKey * 16;
           } else if (f.mat === 'white') {
-            r = 225 + f.spec * 30; g = 225 + f.spec * 30; b = 230 + f.spec * 25;
-          } else if (f.mat === 'plaque') {
-            r = 238 + f.spec * 17; g = 198 + f.spec * 45; b = 72 + f.spec * 90;
-          } else if (seed === 'first_goat') {
-            // Obsidian & Crimson metallic finish
-            r = 85 + f.diffKey * 145 + f.spec * 65;
-            g = 18 + f.diffKey * 24 + f.spec * 25;
-            b = 24 + f.diffKey * 30 + f.spec * 35;
-          } else if (seed === 'ten_holo') {
-            // Prismatic Cyan/Ice finish
-            r = 35 + f.diffKey * 85 + f.spec * 115;
-            g = 155 + f.diffKey * 85 + f.spec * 85;
-            b = 210 + f.diffKey * 45 + f.spec * 45;
-          } else if (seed === 'collector_25') {
-            // Royal Amethyst finish
-            r = 115 + f.diffKey * 95 + f.spec * 85;
-            g = 55 + f.diffKey * 55 + f.spec * 75;
-            b = 185 + f.diffKey * 65 + f.spec * 65;
-          } else if (seed === 'sb_ring') {
-            // Emerald & Gold Championship finish
-            r = 25 + f.diffKey * 75 + f.spec * 115;
-            g = 145 + f.diffKey * 95 + f.spec * 85;
-            b = 85 + f.diffKey * 55 + f.spec * 75;
+            r = 235 + f.spec * 20; g = 235 + f.spec * 20; b = 240 + f.spec * 15;
           } else {
-            r = 160 + f.diffKey * 90 + f.diffFill * 28 + f.spec * 85;
-            g = 115 + f.diffKey * 90 + f.diffFill * 26 + f.spec * 80;
-            b = 20 + f.diffKey * 28 + f.diffRim * 40 + f.spec * 120;
+            r = 165 + f.diffKey * 88 + f.diffFill * 25 + f.spec * 95;
+            g = 120 + f.diffKey * 88 + f.diffFill * 24 + f.spec * 90;
+            b = 18 + f.diffKey * 26 + f.diffRim * 38 + f.spec * 135;
           }
           const col = `rgb(${Math.min(255, Math.round(r))},${Math.min(255, Math.round(g))},${Math.min(255, Math.round(b))})`;
           ctx.beginPath();
           ctx.moveTo(f.pts[0].x, f.pts[0].y);
           ctx.lineTo(f.pts[1].x, f.pts[1].y);
           ctx.lineTo(f.pts[2].x, f.pts[2].y);
-          ctx.lineTo(f.pts[3].x, f.pts[3].y);
           ctx.closePath();
           ctx.fillStyle = col;
           ctx.fill();
           ctx.strokeStyle = col;
-          ctx.lineWidth = locked ? 0.4 : 0.75;
-          ctx.strokeStyle = locked ? col : `rgba(255, 250, 220, ${Math.min(0.32, f.spec * 0.45)})`;
+          ctx.lineWidth = 0.55;
           ctx.stroke();
         }
       }

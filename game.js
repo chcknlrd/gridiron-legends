@@ -1176,7 +1176,7 @@
             </div>
             <div class="cb-bio">${p.bio}</div>
             <div class="cb-footer">
-              <span>GRIDIRON LEGENDS • v2.2.0</span>
+              <span>GRIDIRON LEGENDS • v2.2.1</span>
               <span>${state.wins}W–${state.losses}L</span>
             </div>
           </div>`;
@@ -2273,7 +2273,7 @@
     }
 
     /* =========================================================================
-       18. v2.1.2: HIGH-DETAIL SMOOTH-SHADED 3D TROPHIES + DRAG-TO-SPIN
+       18. v2.2.1: SCULPTURAL MULTI-PART 3D TROPHIES + DRAG-TO-SPIN
        ========================================================================= */
     let trophyAnimRunning = false;
     const trophyAngles = new WeakMap();
@@ -2281,7 +2281,7 @@
     function getTrophyState(canvas) {
       let st = trophyAngles.get(canvas);
       if (!st) {
-        st = { yaw: 0.35, pitch: 0.24, dragging: false, lastX: 0, lastY: 0, velYaw: 0.016 };
+        st = { yaw: 0.42, pitch: 0.22, dragging: false, lastX: 0, lastY: 0, velYaw: 0.015 };
         trophyAngles.set(canvas, st);
         bindTrophyDrag(canvas, st);
       }
@@ -2309,7 +2309,7 @@
       const endDrag = () => {
         if (!st.dragging) return;
         st.dragging = false;
-        if (Math.abs(st.velYaw) < 0.015) st.velYaw = 0.016;
+        if (Math.abs(st.velYaw) < 0.015) st.velYaw = 0.015;
       };
       canvas.addEventListener('pointerup', endDrag);
       canvas.addEventListener('pointercancel', endDrag);
@@ -2334,14 +2334,16 @@
           const next = profile[Math.min(rings - 1, i + 1)];
           const dr = next[0] - prev[0];
           const dy = next[1] - prev[1];
-          const nr = dy, ny = -dr;
-          const nLen = Math.hypot(nr, ny) || 1;
-          const un = nr / nLen, uy = ny / nLen;
+          const nLen = Math.hypot(dy, -dr) || 1;
+          const un = dy / nLen, uy = -dr / nLen;
           const row = [];
           for (let j = 0; j < segs; j++) {
             const t = (j / segs) * Math.PI * 2;
             const ct = Math.cos(t), st = Math.sin(t);
-            row.push({ pos: { x: r * ct, y: y, z: r * st }, nrm: vNorm({ x: un * ct, y: uy, z: un * st }) });
+            row.push({
+              pos: { x: r * ct, y: y, z: r * st },
+              nrm: vNorm({ x: un * ct, y: uy, z: un * st })
+            });
           }
           grid.push(row);
         }
@@ -2379,15 +2381,48 @@
         addFacetedQuad(tris, v[3], v[2], v[6], v[7], mat);
       }
 
+      function addCurvedHandles(tris, topY, botY, topR, botR) {
+        for (const side of [-1, 1]) {
+          const steps = 16, tubeSegs = 10, tr = 2.3;
+          const pts = [];
+          for (let s = 0; s <= steps; s++) {
+            const u = s / steps;
+            const rBase = topR * (1 - u) + botR * u;
+            const arch = Math.sin(u * Math.PI) * 15;
+            pts.push({
+              x: side * (rBase + arch),
+              y: topY + u * (botY - topY) - Math.sin(u * Math.PI) * 3,
+              z: 0
+            });
+          }
+          for (let s = 0; s < steps; s++) {
+            const c1 = pts[s], c2 = pts[s + 1];
+            const dx = c2.x - c1.x, dy = c2.y - c1.y;
+            const len = Math.hypot(dx, dy) || 1;
+            const nx = -dy / len, ny = dx / len;
+            for (let k = 0; k < tubeSegs; k++) {
+              const a1 = (k / tubeSegs) * Math.PI * 2;
+              const a2 = ((k + 1) / tubeSegs) * Math.PI * 2;
+              const p1 = { x: c1.x + nx * tr * Math.cos(a1), y: c1.y + ny * tr * Math.cos(a1), z: tr * Math.sin(a1) };
+              const p2 = { x: c1.x + nx * tr * Math.cos(a2), y: c1.y + ny * tr * Math.cos(a2), z: tr * Math.sin(a2) };
+              const p3 = { x: c2.x + nx * tr * Math.cos(a2), y: c2.y + ny * tr * Math.cos(a2), z: tr * Math.sin(a2) };
+              const p4 = { x: c2.x + nx * tr * Math.cos(a1), y: c2.y + ny * tr * Math.cos(a1), z: tr * Math.sin(a1) };
+              addFacetedQuad(tris, p1, p2, p3, p4, 'gold');
+            }
+          }
+        }
+      }
+
       function addPedestal(tris) {
         addSmoothLathe(tris, [
-          [17, 26], [21, 27], [21.5, 29], [20.5, 34],
-          [24, 35], [25.5, 37], [25.5, 45], [0, 45]
-        ], 36, 'wood');
-        addSmoothLathe(tris, [[18, 26.2], [21.2, 27.2], [21.2, 28.4], [18, 27.4]], 36, 'gold');
+          [16, 25.5], [21.5, 26.8], [21.5, 28.5], [20.5, 34],
+          [24.5, 35.2], [26, 37.2], [26, 45.5], [0, 45.5]
+        ], 40, 'wood');
+        addSmoothLathe(tris, [[17.5, 25.8], [21.8, 27.0], [21.8, 28.2], [17.5, 27.0]], 40, 'gold');
+        addSmoothLathe(tris, [[22, 34.8], [25, 35.6], [25, 36.6], [22, 35.8]], 40, 'gold');
         addFacetedQuad(tris,
-          { x: -11, y: 38.5, z: 25.8 }, { x: 11, y: 38.5, z: 25.8 },
-          { x: 11, y: 43.5, z: 25.8 }, { x: -11, y: 43.5, z: 25.8 },
+          { x: -11.5, y: 38.5, z: 26.3 }, { x: 11.5, y: 38.5, z: 26.3 },
+          { x: 11.5, y: 43.8, z: 26.3 }, { x: -11.5, y: 43.8, z: 26.3 },
           'gold'
         );
       }
@@ -2397,7 +2432,7 @@
         addPedestal(tris);
 
         if (seed === 'sb_ring') {
-          const R = 18.5, tr = 5.2, segs = 36, tSegs = 14;
+          const R = 19, tr = 5.4, segs = 40, tSegs = 16;
           const ringGrid = [];
           for (let i = 0; i <= segs; i++) {
             const a = (i / segs) * Math.PI * 2;
@@ -2422,48 +2457,50 @@
               tris.push({ pts: [a.pos, c.pos, d.pos], nrms: [a.nrm, c.nrm, d.nrm], mat: 'gold' });
             }
           }
-          addFacetedBox(tris, 0, -24.5, 0, 15, 5, 13, 'gold');
-          addSmoothLathe(tris, [[0, -35], [8.5, -28], [0, -24.5]], 12, 'gem');
+          addFacetedBox(tris, 0, -25, 0, 16, 5.5, 14, 'gold');
+          addSmoothLathe(tris, [[0, -37], [9, -29], [0, -25]], 16, 'gem');
         } else if (seed === 'first_goat') {
-          addSmoothLathe(tris, [[21, 9], [23.5, 11], [22.5, 25.5], [0, 25.5]], 36, 'gold');
+          // Royal Crown with 5 sculpted spires + velvet cushion
+          addSmoothLathe(tris, [[21, 10], [23.5, 12], [22.5, 25.5], [0, 25.5]], 40, 'gold');
+          addSmoothLathe(tris, [[0, 11], [19.5, 11], [19.5, 16]], 32, 'crimson');
           for (let k = 0; k < 5; k++) {
             const ang = (k / 5) * Math.PI * 2;
             const ca = Math.cos(ang), sa = Math.sin(ang);
-            const px = -sa * 6.5, pz = ca * 6.5;
-            const b1 = { x: ca * 20 - px, y: 9.5, z: sa * 20 - pz };
-            const b2 = { x: ca * 20 + px, y: 9.5, z: sa * 20 + pz };
-            const tip = { x: ca * 23, y: -25, z: sa * 23 };
+            const px = -sa * 6.8, pz = ca * 6.8;
+            const b1 = { x: ca * 20.5 - px, y: 10.5, z: sa * 20.5 - pz };
+            const b2 = { x: ca * 20.5 + px, y: 10.5, z: sa * 20.5 + pz };
+            const tip = { x: ca * 23.5, y: -27, z: sa * 23.5 };
             const n = vNorm({ x: ca, y: -0.25, z: sa });
             tris.push({ pts: [b1, b2, tip], nrms: [n, n, n], mat: 'gold' });
           }
         } else if (seed === 'ten_holo') {
-          addSmoothLathe(tris, [[0, -38], [15, -24], [24, -8], [0, 17]], 12, 'gem');
-          addSmoothLathe(tris, [[6.5, 16], [5, 20], [5, 26]], 24, 'gold');
+          addSmoothLathe(tris, [[0, -39], [16, -25], [25, -8], [0, 17]], 16, 'gem');
+          addSmoothLathe(tris, [[7, 16], [5, 20], [5, 25.5]], 28, 'gold');
         } else if (seed === 'all_qbs') {
-          addSmoothLathe(tris, [[11, 25.5], [7, 15], [3.5, 8], [7, 6]], 24, 'gold');
+          addSmoothLathe(tris, [[11, 25.5], [7.5, 15], [3.5, 8], [7.5, 6]], 28, 'gold');
           const fbProf = [];
-          for (let s = 0; s <= 18; s++) {
-            const u = s / 18;
-            fbProf.push([Math.sin(u * Math.PI) * 14.5, -35 + u * 43]);
+          for (let s = 0; s <= 20; s++) {
+            const u = s / 20;
+            fbProf.push([Math.sin(u * Math.PI) * 15, -36 + u * 44]);
           }
-          addSmoothLathe(tris, fbProf, 28, 'leather');
-          addFacetedBox(tris, 0, -13, 14.8, 2.2, 14, 1.5, 'white');
-          for (let ly = -18; ly <= -8; ly += 3.5) addFacetedBox(tris, 0, ly, 15.2, 6.5, 1.3, 1.4, 'white');
+          addSmoothLathe(tris, fbProf, 32, 'leather');
+          addFacetedBox(tris, 0, -13.5, 15.2, 2.2, 14, 1.5, 'white');
+          for (let ly = -19; ly <= -8; ly += 3.5) addFacetedBox(tris, 0, ly, 15.6, 6.8, 1.3, 1.4, 'white');
         } else if (seed === 'collector_100') {
-          addSmoothLathe(tris, [[5, 10], [5, 26]], 20, 'gold');
-          const ptsOuter = 10, R1 = 25, R2 = 10.5;
+          addSmoothLathe(tris, [[5.5, 10], [5.5, 25.5]], 24, 'gold');
+          const ptsOuter = 10, R1 = 26, R2 = 11;
           for (let k = 0; k < ptsOuter; k++) {
             const a1 = (k / ptsOuter) * Math.PI * 2 - Math.PI / 2;
             const a2 = ((k + 1) / ptsOuter) * Math.PI * 2 - Math.PI / 2;
             const r1 = k % 2 === 0 ? R1 : R2, r2 = (k + 1) % 2 === 0 ? R1 : R2;
-            const x1 = r1 * Math.cos(a1), y1 = -11 + r1 * Math.sin(a1);
-            const x2 = r2 * Math.cos(a2), y2 = -11 + r2 * Math.sin(a2);
+            const x1 = r1 * Math.cos(a1), y1 = -11.5 + r1 * Math.sin(a1);
+            const x2 = r2 * Math.cos(a2), y2 = -11.5 + r2 * Math.sin(a2);
             const nF = vNorm({ x: x1 * 0.2, y: y1 * 0.2, z: 1 });
-            tris.push({ pts: [{ x: 0, y: -11, z: 6.5 }, { x: x1, y: y1, z: 2.2 }, { x: x2, y: y2, z: 2.2 }], nrms: [nF, nF, nF], mat: 'gold' });
+            tris.push({ pts: [{ x: 0, y: -11.5, z: 7 }, { x: x1, y: y1, z: 2.2 }, { x: x2, y: y2, z: 2.2 }], nrms: [nF, nF, nF], mat: 'gold' });
           }
         } else if (seed === 'win_streak_3') {
-          addSmoothLathe(tris, [[4.5, 26], [6, 12], [11.5, -2], [16, -8], [0, -10]], 28, 'gold');
-          addSmoothLathe(tris, [[0, -41], [10.5, -26], [14, -14], [7, -8]], 18, 'flame');
+          addSmoothLathe(tris, [[4.5, 25.5], [6, 12], [12, -2], [16.5, -8], [0, -10]], 32, 'gold');
+          addSmoothLathe(tris, [[0, -42], [11, -27], [14.5, -14], [7, -8]], 22, 'flame');
         } else if (seed === 'collector_25') {
           addFacetedBox(tris, 0, -4, 0, 26, 36, 9, 'gold');
           addFacetedBox(tris, 0, -4, 4.8, 19, 27, 1.5, 'gem');
@@ -2472,11 +2509,13 @@
           addFacetedBox(tris, 0, -2, 3.2, 21, 23, 1.2, 'plaque');
           addFacetedBox(tris, 0, -11, 0, 5.5, 44, 5.5, 'gem');
         } else {
+          // Championship Trophy Cup with curved handles & stem
           addSmoothLathe(tris, [
-            [27, -46], [29, -44], [27, -41], [26, -34], [23.5, -26],
+            [27.5, -46], [29.5, -44], [27.5, -41], [26, -34], [23.5, -26],
             [19.5, -18], [14.5, -12], [9, -7], [7.5, -4], [9.5, -2],
-            [6.2, 1], [5, 8], [5.6, 13], [8.5, 15], [6.5, 17], [11, 21], [15, 25]
-          ], 36, 'gold');
+            [6.2, 1], [5, 8], [5.6, 13], [8.5, 15], [6.5, 17], [11, 21], [15, 25.5]
+          ], 40, 'gold');
+          addCurvedHandles(tris, -41, -15, 26, 16);
         }
         return tris;
       }
@@ -2505,14 +2544,14 @@
         ctx.clearRect(0, 0, w, h);
 
         const auraMap = {
-          first_goat:    'rgba(239, 68, 68, 0.36)',
-          ten_holo:      'rgba(56, 189, 248, 0.40)',
-          first_auto:    'rgba(251, 191, 36, 0.40)',
-          collector_25:  'rgba(168, 85, 247, 0.36)',
-          collector_100: 'rgba(236, 72, 153, 0.38)',
-          win_streak_3:  'rgba(249, 115, 22, 0.42)',
-          all_qbs:       'rgba(59, 130, 246, 0.38)',
-          sb_ring:       'rgba(16, 185, 129, 0.40)'
+          first_goat:    'rgba(239, 68, 68, 0.38)',
+          ten_holo:      'rgba(56, 189, 248, 0.42)',
+          first_auto:    'rgba(251, 191, 36, 0.42)',
+          collector_25:  'rgba(168, 85, 247, 0.38)',
+          collector_100: 'rgba(236, 72, 153, 0.40)',
+          win_streak_3:  'rgba(249, 115, 22, 0.44)',
+          all_qbs:       'rgba(59, 130, 246, 0.40)',
+          sb_ring:       'rgba(16, 185, 129, 0.42)'
         };
         if (!locked) {
           const glow = ctx.createRadialGradient(cx, cy - 10 * scaleUnit, 3 * scaleUnit, cx, cy - 6 * scaleUnit, 58 * scaleUnit);
@@ -2565,6 +2604,10 @@
             r = 42 + f.diffKey * 58 + f.spec * 20;
             g = 20 + f.diffKey * 28 + f.spec * 12;
             b = 10 + f.diffKey * 12;
+          } else if (f.mat === 'crimson') {
+            r = 135 + f.diffKey * 95 + f.spec * 40;
+            g = 16 + f.diffKey * 20;
+            b = 28 + f.diffKey * 26;
           } else if (f.mat === 'gem') {
             r = 35 + f.diffKey * 85 + f.spec * 155;
             g = 180 + f.diffKey * 65 + f.spec * 75;
@@ -2794,7 +2837,7 @@
 
 
     /* =========================================================================
-       21. v2.1.0: FIREBASE FIRESTORE GLOBAL RANKINGS & LIVE 1v1 MULTIPLAYER
+       21. v2.2.1: TOP-3 PEDESTAL + 3 ABOVE / 3 BELOW SCROLLABLE RANKINGS
        ========================================================================= */
     function getPlayerDeviceId() {
       let id = localStorage.getItem('gl_device_id');
@@ -2818,6 +2861,25 @@
       return 'Rookie Collector';
     }
 
+    function renderPodiumSlot(elId, row, place) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      if (!row) {
+        el.innerHTML = `<div class="podium-cap text-slate-500">#${place}<div class="text-[10px]">OPEN</div></div>`;
+        return;
+      }
+      const logoIdx = Math.max(0, TEAM_LOGOS.indexOf(row.logo || '🏈'));
+      const accent = row.color || (place === 1 ? '#fde047' : place === 2 ? '#cbd5e1' : '#f59e0b');
+      const logoSVG = buildTeamLogoSVG(row.logo || '🏈', logoIdx, accent).replace('w-9 h-9', place === 1 ? 'w-11 h-11' : 'w-9 h-9');
+      const medal = place === 1 ? '👑 #1' : place === 2 ? '#2' : '#3';
+      el.innerHTML = `
+        <div class="podium-avatar ${row.isMe ? 'ring-2 ring-amber-300' : ''}">${logoSVG}</div>
+        <div class="podium-name">${row.name}</div>
+        <div class="podium-pts">${row.score.toLocaleString()}</div>
+        <div class="podium-cap"><span>${medal}</span></div>
+      `;
+    }
+
     async function submitGlobalScore() {
       const fb = window.glFirebase;
       if (!fb) return { ok: false, reason: 'Firebase SDK still loading...' };
@@ -2828,6 +2890,8 @@
         await fb.setDoc(fb.doc(fb.collection(fb.db, 'leaderboard'), docId), {
           squadName: state.squadName || 'GRIDIRON XI',
           squadCity: state.squadCity || '',
+          squadLogo: state.squadLogo || '🏈',
+          squadColor: state.squadColor || '#f5b942',
           displayName: myName,
           score,
           tier: getRankTier(score),
@@ -2846,6 +2910,11 @@
     async function openRankingsModal() {
       const myScore = computeRankScore();
       const myName = `${state.squadCity ? state.squadCity + ' ' : ''}${state.squadName || 'GRIDIRON XI'}`;
+      const myLogoIdx = Math.max(0, TEAM_LOGOS.indexOf(state.squadLogo || '🏈'));
+      const myLogoBox = document.getElementById('myRankLogoBox');
+      if (myLogoBox) {
+        myLogoBox.innerHTML = buildTeamLogoSVG(state.squadLogo || '🏈', myLogoIdx, state.squadColor || '#f5b942');
+      }
       document.getElementById('myRankScore').textContent = `${myScore.toLocaleString()} PTS`;
       document.getElementById('myRankTier').textContent = getRankTier(myScore);
       document.getElementById('rankCardsStat').textContent = getUniqueOwnedCount();
@@ -2858,36 +2927,69 @@
       const fb = window.glFirebase;
       if (!fb) return;
       try {
-        const q = fb.query(fb.collection(fb.db, 'leaderboard'), fb.orderBy('score', 'desc'), fb.limit(15));
+        const q = fb.query(fb.collection(fb.db, 'leaderboard'), fb.orderBy('score', 'desc'), fb.limit(100));
         const snap = await fb.getDocs(q);
         const myId = getPlayerDeviceId();
         const rows = [];
         snap.forEach(d => {
           const data = d.data();
           rows.push({
+            id: d.id,
             name: data.displayName || data.squadName || 'Player',
+            logo: data.squadLogo || '🏈',
+            color: data.squadColor || '#f5b942',
             score: Number(data.score || 0),
             tier: data.tier || getRankTier(Number(data.score || 0)),
             isMe: d.id === myId
           });
         });
-        if (!rows.length) {
-          rows.push({ name: myName, score: myScore, tier: getRankTier(myScore), isMe: true });
+        if (!rows.some(r => r.isMe)) {
+          rows.push({
+            id: myId,
+            name: myName,
+            logo: state.squadLogo || '🏈',
+            color: state.squadColor || '#f5b942',
+            score: myScore,
+            tier: getRankTier(myScore),
+            isMe: true
+          });
         }
-        document.getElementById('rankingsTable').innerHTML = rows.map((row, idx) => `
-          <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl border ${row.isMe ? 'bg-amber-400/15 border-amber-400/60 text-white' : 'bg-slate-900/80 border-slate-800 text-slate-300'}">
-            <div class="flex items-center gap-2.5">
-              <span class="font-display text-2xl ${idx === 0 ? 'text-amber-300' : 'text-slate-400'} w-6 text-center">#${idx + 1}</span>
-              <div>
-                <div class="font-bold text-xs">${row.name} ${row.isMe ? '<span class="ml-1 text-[9px] px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 font-black">YOU</span>' : ''}</div>
-                <div class="text-[10px] text-sky-300">${row.tier}</div>
+        rows.sort((a, b) => b.score - a.score);
+        rows.forEach((r, idx) => { r.rank = idx + 1; });
+
+        const meRow = rows.find(r => r.isMe) || rows[0];
+        const posEl = document.getElementById('myRankPosLabel');
+        if (posEl && meRow) posEl.textContent = `#${meRow.rank} of ${rows.length}`;
+
+        renderPodiumSlot('podiumSlot1', rows[0], 1);
+        renderPodiumSlot('podiumSlot2', rows[1], 2);
+        renderPodiumSlot('podiumSlot3', rows[2], 3);
+
+        // Slice 3 above you + you + 3 below you
+        const myIdx = Math.max(0, rows.findIndex(r => r.isMe));
+        const startIdx = Math.max(0, myIdx - 3);
+        const endIdx = Math.min(rows.length, myIdx + 4);
+        const nearby = rows.slice(startIdx, endIdx);
+
+        document.getElementById('rankingsTable').innerHTML = nearby.map(row => {
+          const lIdx = Math.max(0, TEAM_LOGOS.indexOf(row.logo || '🏈'));
+          const miniLogo = buildTeamLogoSVG(row.logo || '🏈', lIdx, row.color || '#f5b942').replace('w-9 h-9', 'w-7 h-7');
+          return `
+            <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl border ${row.isMe ? 'bg-amber-400/15 border-amber-400/65 text-white shadow-[0_0_16px_rgba(251,191,36,0.16)]' : 'bg-slate-900/80 border-slate-800/90 text-slate-300'}">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="font-display text-2xl ${row.rank === 1 ? 'text-amber-300' : row.rank === 2 ? 'text-slate-200' : row.rank === 3 ? 'text-amber-500' : 'text-slate-400'} w-8 text-center shrink-0">#${row.rank}</span>
+                <div class="shrink-0">${miniLogo}</div>
+                <div class="min-w-0">
+                  <div class="font-bold text-xs truncate">${row.name} ${row.isMe ? '<span class="ml-1 text-[9px] px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 font-black">YOU</span>' : ''}</div>
+                  <div class="text-[10px] text-sky-300">${row.tier}</div>
+                </div>
               </div>
+              <div class="font-display text-2xl text-amber-300 shrink-0 ml-2">${row.score.toLocaleString()}</div>
             </div>
-            <div class="font-display text-2xl text-amber-300">${row.score.toLocaleString()}</div>
-          </div>
-        `).join('');
+          `;
+        }).join('');
       } catch (err) {
-        document.getElementById('rankingsTable').innerHTML = `<div class="text-center py-4 text-rose-300">Could not load leaderboard (${err.message}). Check Firestore rules.</div>`;
+        document.getElementById('rankingsTable').innerHTML = `<div class="text-center py-4 text-rose-300">Could not load leaderboard (${err.message}).</div>`;
       }
     }
 
@@ -2984,7 +3086,6 @@
           document.getElementById('mpTurnPrompt').textContent = 'Both players in! Pick your play for this quarter.';
         }
 
-        // Only host resolves both plays once both are submitted
         if (role === 'host' && d.hostPlay && d.guestPlay) {
           const resolvePlay = (p) => p === 'pass' ? 7 : p === 'blitz' ? 6 : 3;
           const hAdd = resolvePlay(d.hostPlay);

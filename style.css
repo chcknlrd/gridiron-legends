@@ -985,3 +985,148 @@
       color: #fef08a;
       box-shadow: 0 0 10px rgba(251,191,36,0.45);
     }
+
+    /* ========== v1.5.1: iPAD & SAFARI OVERSCROLL / BLANK WHITE FIX ========== */
+    html, body {
+      background-color: #040710 !important;
+      overscroll-behavior-y: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* ========== v1.5.1: UPGRADED ANIMATED STADIUM FIELD ========== */
+    .field-stadium-wrap {
+      background: linear-gradient(180deg, rgba(6, 24, 18, 0.92), rgba(4, 12, 22, 0.96));
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55), inset 0 0 24px rgba(16, 185, 129, 0.14);
+    }
+    .field-stripes {
+      background: repeating-linear-gradient(
+        90deg,
+        rgba(6, 78, 59, 0.85) 0%,
+        rgba(6, 78, 59, 0.85) 5%,
+        rgba(4, 120, 87, 0.85) 5%,
+        rgba(4, 120, 87, 0.85) 10%
+      );
+    }
+    .field-lines {
+      background: repeating-linear-gradient(
+        90deg,
+        transparent 0%,
+        transparent 9.6%,
+        rgba(255, 255, 255, 0.68) 9.6%,
+        rgba(255, 255, 255, 0.68) 10%
+      );
+    }
+    .field-hashes {
+      background: repeating-linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.45) 0px,
+        rgba(255, 255, 255, 0.45) 3px,
+        transparent 3px,
+        transparent 10px
+      );
+    }
+    .field-ball-marker {
+      animation: ballFloat 1.6s ease-in-out infinite alternate;
+    }
+    @keyframes ballFloat {
+      0% { transform: translate(-50%, -56%) scale(1); }
+      100% { transform: translate(-50%, -44%) scale(1.08); }
+    }
+
+    /* ========== v1.5.1: UPGRADED GALAXY STORM CARD ========== */
+    .variant-galaxy .variant-badge {
+      background: linear-gradient(90deg, #4f46e5, #a855f7, #ec4899, #38bdf8);
+      background-size: 260% 260%;
+      animation: rainbowFlow 3.2s linear infinite;
+      color: #ffffff;
+      border: 1px solid #f5d0fe;
+      box-shadow: 0 0 14px rgba(192, 132, 252, 0.95);
+    }
+    .variant-galaxy .card-front {
+      border: 2.5px solid #e879f9 !important;
+      background:
+        radial-gradient(ellipse at 25% 18%, rgba(99, 102, 241, 0.48), transparent 55%),
+        radial-gradient(ellipse at 78% 82%, rgba(236, 72, 153, 0.42), transparent 52%),
+        linear-gradient(155deg, #070316 0%, #1e1042 48%, #04091b 100%) !important;
+      box-shadow:
+        0 0 0 1.5px rgba(56, 189, 248, 0.55),
+        0 0 30px rgba(168, 85, 247, 0.62),
+        inset 0 0 32px rgba(88, 28, 135, 0.65) !important;
+    }
+    .variant-galaxy .card-front::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 16;
+      background:
+        radial-gradient(circle at 14% 20%, #ffffff 0 1.3px, transparent 2.2px),
+        radial-gradient(circle at 86% 14%, #e9d5ff 0 1.6px, transparent 2.6px),
+        radial-gradient(circle at 74% 72%, #f472b6 0 1.4px, transparent 2.4px),
+        radial-gradient(circle at 26% 78%, #7dd3fc 0 1.3px, transparent 2.2px),
+        radial-gradient(circle at 52% 40%, #fef08a 0 1.1px, transparent 2px),
+        conic-gradient(from 180deg at 50% 50%, rgba(168,85,247,0.16), transparent 90deg, rgba(56,189,248,0.16), transparent 210deg, rgba(236,72,153,0.16), transparent);
+      mix-blend-mode: screen;
+    }
+    .galaxy-orbit-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 20;
+      overflow: hidden;
+      border-radius: 14px;
+    }
+    .galaxy-orbit-overlay svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* ========== v1.5.1: UPGRADED IRON CURTAIN CARD ========== */
+    .variant-iron .variant-badge {
+      background: linear-gradient(90deg, #1e293b, #e2e8f0, #64748b, #f8fafc);
+      background-size: 220% 220%;
+      animation: goldShimmer 3.8s linear infinite;
+      color: #020617;
+      border: 1px solid #ffffff;
+      box-shadow: 0 0 10px rgba(226, 232, 240, 0.8);
+    }
+    .variant-iron .card-front {
+      border: 3px solid #cbd5e1 !important;
+      background:
+        linear-gradient(135deg, #334155 0%, #0f172a 38%, #1e293b 52%, #020617 100%) !important;
+      box-shadow:
+        0 0 0 1.5px rgba(248, 250, 252, 0.52),
+        0 14px 30px rgba(0, 0, 0, 0.88),
+        inset 0 0 26px rgba(148, 163, 184, 0.32) !important;
+    }
+    .variant-iron .card-front::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 16;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.04) 0px,
+          rgba(255, 255, 255, 0.04) 1px,
+          rgba(0, 0, 0, 0.16) 1px,
+          rgba(0, 0, 0, 0.16) 3px
+        ),
+        linear-gradient(125deg, rgba(255,255,255,0.22) 0%, transparent 32%, transparent 66%, rgba(148,163,184,0.22) 100%);
+      mix-blend-mode: overlay;
+    }
+    .iron-armor-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 20;
+      border-radius: 13px;
+      overflow: hidden;
+    }
+    .iron-armor-overlay svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }

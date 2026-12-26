@@ -343,35 +343,58 @@
       const strokeAccent = p.rarity === 'goat' ? '#fde047' : p.rarity === 'legend' ? '#38bdf8' : p.c2;
 
       return `
-        <svg viewBox="0 0 180 180" class="w-full h-full drop-shadow-[0_10px_18px_rgba(0,0,0,0.65)]" xmlns="http://www.w3.org/2000/svg">
+        <svg viewBox="0 0 180 180" class="w-full h-full drop-shadow-[0_12px_20px_rgba(0,0,0,0.72)]" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <linearGradient id="j_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
               <stop offset="0%" stop-color="${p.c1}" />
-              <stop offset="100%" stop-color="#090d16" />
+              <stop offset="55%" stop-color="${p.c1}" />
+              <stop offset="100%" stop-color="#060912" />
             </linearGradient>
-            <linearGradient id="h_${uid}" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.45" />
-              <stop offset="45%" stop-color="${p.c1}" />
-              <stop offset="100%" stop-color="#05080f" />
+            <linearGradient id="h_${uid}" x1="15%" y1="0%" x2="85%" y2="100%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.6" />
+              <stop offset="28%" stop-color="${p.c1}" />
+              <stop offset="100%" stop-color="#04070e" />
             </linearGradient>
-            <radialGradient id="glow_${uid}" cx="50%" cy="40%" r="55%">
-              <stop offset="0%" stop-color="${strokeAccent}" stop-opacity="${isMythic ? '0.55' : '0.28'}" />
+            <linearGradient id="visor_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.72" />
+              <stop offset="45%" stop-color="#090d16" />
+              <stop offset="100%" stop-color="${p.c2}" stop-opacity="0.55" />
+            </linearGradient>
+            <radialGradient id="glow_${uid}" cx="50%" cy="38%" r="58%">
+              <stop offset="0%" stop-color="${strokeAccent}" stop-opacity="${isMythic ? '0.68' : '0.36'}" />
+              <stop offset="65%" stop-color="${p.c1}" stop-opacity="0.2" />
               <stop offset="100%" stop-color="transparent" stop-opacity="0" />
             </radialGradient>
           </defs>
-          <circle cx="90" cy="82" r="76" fill="url(#glow_${uid})" />
-          <path d="M22 150 L90 18 L158 150" fill="none" stroke="${strokeAccent}" stroke-opacity="0.18" stroke-width="2" />
-          <path d="M28 180 L38 118 Q58 98 90 98 Q122 98 142 118 L152 180 Z" fill="url(#j_${uid})" stroke="${strokeAccent}" stroke-width="2.5" stroke-linejoin="round" />
-          <path d="M35 130 L58 106 M145 130 L122 106" stroke="${p.c2}" stroke-width="7" stroke-linecap="round" opacity="0.9" />
-          <path d="M38 139 L62 114 M142 139 L118 114" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.65" />
-          <path d="M68 101 L90 124 L112 101" fill="none" stroke="${p.c2}" stroke-width="4" stroke-linejoin="round" />
-          <text x="90" y="160" text-anchor="middle" fill="#ffffff" font-family="'Teko','Oswald',sans-serif" font-size="46" font-weight="700" letter-spacing="1" stroke="${p.c2}" stroke-width="1.2">${p.num}</text>
-          <ellipse cx="90" cy="64" rx="34" ry="32" fill="url(#h_${uid})" stroke="${strokeAccent}" stroke-width="2" />
-          <path d="M84 32 Q90 30 96 32 L98 62 Q90 60 82 62 Z" fill="${p.c2}" opacity="0.95" />
-          <path d="M64 52 Q72 38 86 38" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.45" />
-          <path d="M62 66 Q90 60 118 66 Q116 86 90 88 Q64 86 62 66 Z" fill="#05080f" stroke="${strokeAccent}" stroke-width="1.5" />
-          <path d="M67 69 Q90 65 113 69" fill="none" stroke="#38bdf8" stroke-width="2" stroke-opacity="0.65" />
-          <path d="M62 72 Q90 80 118 72 M64 80 Q90 88 116 80 M76 68 L78 88 M90 68 L90 90 M104 68 L102 88" fill="none" stroke="#cbd5e1" stroke-width="2.6" stroke-linecap="round" />
+          <!-- Stadium Spotlight Burst -->
+          <circle cx="90" cy="78" r="78" fill="url(#glow_${uid})" />
+          <polygon points="10,180 90,12 170,180" fill="${strokeAccent}" fill-opacity="${isMythic ? '0.09' : '0.05'}" />
+          <!-- Athletic Shoulder Pads & Jersey -->
+          <path d="M18 180 L30 122 Q44 102 68 99 L90 96 L112 99 Q136 102 150 122 L162 180 Z" fill="url(#j_${uid})" stroke="${strokeAccent}" stroke-width="2.5" stroke-linejoin="round" />
+          <!-- Chest depth & collar shadow -->
+          <path d="M52 104 Q90 126 128 104" fill="none" stroke="#000000" stroke-opacity="0.38" stroke-width="6" />
+          <path d="M64 100 L90 128 L116 100" fill="none" stroke="${p.c2}" stroke-width="5" stroke-linejoin="round" />
+          <path d="M68 99 L90 122 L112 99" fill="none" stroke="#ffffff" stroke-opacity="0.55" stroke-width="1.6" stroke-linejoin="round" />
+          <!-- Shoulder stripes -->
+          <path d="M27 136 L54 108 M153 136 L126 108" stroke="${p.c2}" stroke-width="9" stroke-linecap="round" />
+          <path d="M30 144 L58 116 M150 144 L122 116" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.72" />
+          <!-- Bold Jersey Number with outer keyline -->
+          <text x="90" y="162" text-anchor="middle" fill="#ffffff" font-family="'Teko','Oswald',sans-serif" font-size="48" font-weight="700" letter-spacing="1" stroke="#000000" stroke-width="3.2" paint-order="stroke">${p.num}</text>
+          <text x="90" y="162" text-anchor="middle" fill="#ffffff" font-family="'Teko','Oswald',sans-serif" font-size="48" font-weight="700" letter-spacing="1" stroke="${p.c2}" stroke-width="1.2">${p.num}</text>
+          <!-- Neck & chin guard -->
+          <rect x="74" y="88" width="32" height="14" rx="5" fill="#090d16" />
+          <!-- Sculpted Helmet Shell -->
+          <ellipse cx="90" cy="60" rx="36" ry="33" fill="url(#h_${uid})" stroke="${strokeAccent}" stroke-width="2.2" />
+          <!-- Center Helmet Stripe -->
+          <path d="M82 28 Q90 25 98 28 L100 58 Q90 55 80 58 Z" fill="${p.c2}" />
+          <path d="M88 27 L92 27 L93 56 L87 56 Z" fill="#ffffff" opacity="0.4" />
+          <!-- Specular Helmet Glint -->
+          <path d="M62 48 Q70 33 85 33" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" opacity="0.55" />
+          <!-- Tinted Pro Visor -->
+          <path d="M60 63 Q90 56 120 63 Q118 85 90 88 Q62 85 60 63 Z" fill="url(#visor_${uid})" stroke="${strokeAccent}" stroke-width="1.8" />
+          <path d="M66 66 Q88 61 112 66" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="1.8" stroke-linecap="round" />
+          <!-- Pro Facemask Cage -->
+          <path d="M61 70 Q90 78 119 70 M63 79 Q90 87 117 79 M75 66 L77 88 M90 66 L90 90 M105 66 L103 88" fill="none" stroke="#e2e8f0" stroke-width="2.7" stroke-linecap="round" />
         </svg>
       `;
     }
@@ -529,11 +552,54 @@
         eventOverlayHTML = `<div class="flames-edge-overlay"></div>`;
       } else if (variant === 'galaxy') {
         eventOverlayHTML = `
+          <div class="galaxy-orbit-overlay">
+            <svg viewBox="0 0 200 288" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="neb_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.85" />
+                  <stop offset="50%" stop-color="#e879f9" stop-opacity="0.7" />
+                  <stop offset="100%" stop-color="#f472b6" stop-opacity="0.85" />
+                </linearGradient>
+              </defs>
+              <ellipse cx="100" cy="130" rx="86" ry="30" transform="rotate(-18 100 130)" fill="none" stroke="url(#neb_${uid})" stroke-width="1.4" stroke-dasharray="6 4" opacity="0.65" />
+              <ellipse cx="100" cy="130" rx="96" ry="38" transform="rotate(14 100 130)" fill="none" stroke="#c084fc" stroke-width="0.9" opacity="0.45" />
+              <g fill="#ffffff">
+                <circle cx="22" cy="48" r="1.8" /><circle cx="176" cy="52" r="1.5" />
+                <circle cx="16" cy="196" r="1.6" /><circle cx="184" cy="212" r="2" />
+                <circle cx="148" cy="28" r="1.3" /><circle cx="48" cy="242" r="1.4" />
+              </g>
+            </svg>
+          </div>
           <div class="galaxy-stars-overlay">
-            <span class="galaxy-star" style="top:18%; left:8px;">✦</span>
-            <span class="galaxy-star" style="top:34%; right:10px; animation-delay:-1s;">✧</span>
-            <span class="galaxy-star" style="bottom:28%; left:10px; animation-delay:-2s;">✦</span>
+            <span class="galaxy-star" style="top:16%; left:8px;">✦</span>
+            <span class="galaxy-star" style="top:32%; right:10px; animation-delay:-1s;">✧</span>
+            <span class="galaxy-star" style="bottom:30%; left:10px; animation-delay:-2s;">✦</span>
             <span class="galaxy-star" style="bottom:18%; right:12px; animation-delay:-0.5s;">✦</span>
+          </div>`;
+      } else if (variant === 'iron') {
+        eventOverlayHTML = `
+          <div class="iron-armor-overlay">
+            <svg viewBox="0 0 200 288" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="steel_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#f8fafc" stop-opacity="0.9" />
+                  <stop offset="50%" stop-color="#94a3b8" stop-opacity="0.7" />
+                  <stop offset="100%" stop-color="#334155" stop-opacity="0.9" />
+                </linearGradient>
+              </defs>
+              <!-- Corner armor plates -->
+              <polygon points="0,0 32,0 0,32" fill="url(#steel_${uid})" opacity="0.82" />
+              <polygon points="200,0 168,0 200,32" fill="url(#steel_${uid})" opacity="0.82" />
+              <polygon points="0,288 32,288 0,256" fill="url(#steel_${uid})" opacity="0.82" />
+              <polygon points="200,288 168,288 200,256" fill="url(#steel_${uid})" opacity="0.82" />
+              <!-- Rivets -->
+              <g fill="#e2e8f0" stroke="#0f172a" stroke-width="0.9">
+                <circle cx="9" cy="9" r="2.6" /><circle cx="191" cy="9" r="2.6" />
+                <circle cx="9" cy="279" r="2.6" /><circle cx="191" cy="279" r="2.6" />
+                <circle cx="9" cy="144" r="2.2" /><circle cx="191" cy="144" r="2.2" />
+              </g>
+              <rect x="3" y="3" width="194" height="282" rx="11" fill="none" stroke="#e2e8f0" stroke-opacity="0.4" stroke-width="1.2" />
+            </svg>
           </div>`;
       } else if (variant === 'neon') {
         eventOverlayHTML = `
@@ -1187,7 +1253,10 @@
 
       const arena = document.getElementById('matchArena');
       arena.classList.remove('hidden');
-      arena.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => {
+        const y = arena.getBoundingClientRect().top + window.pageYOffset - 88;
+        window.scrollTo({ top: Math.max(0, y), behavior: IS_TOUCH_DEVICE ? 'auto' : 'smooth' });
+      }, 40);
       document.getElementById('matchSquadName').textContent = state.squadName || 'GRIDIRON XI';
       document.getElementById('matchUserOvr').textContent = `(${ovr})`;
       document.getElementById('matchAiName').textContent = `${opp.name} (${opp.aiOvr})`;
@@ -1196,6 +1265,18 @@
       document.getElementById('playByPlay').innerHTML = '';
       const bm = document.getElementById('fieldBallMarker');
       if (bm) bm.style.left = '50%';
+      const sl = document.getElementById('fieldScrimmageLine');
+      if (sl) sl.style.left = '50%';
+      const tb = document.getElementById('fieldTrailBar');
+      if (tb) { tb.style.left = '50%'; tb.style.width = '0%'; }
+      const fu = document.getElementById('fieldUserTeamLabel');
+      if (fu) fu.textContent = (state.squadName || 'YOUR SIDE').slice(0, 14);
+      const fa = document.getElementById('fieldAiTeamLabel');
+      if (fa) fa.textContent = opp.name.slice(0, 14);
+      const bs = document.getElementById('fieldBallStatus');
+      if (bs) bs.textContent = '50 YD LINE • KICKOFF';
+      const lp = document.getElementById('fieldLastPlayTag');
+      if (lp) lp.textContent = 'Ready for snap';
       document.getElementById('matchResultBanner').classList.add('hidden');
       document.getElementById('playCallPrompt').textContent = `QUARTER 1 • CALL YOUR PLAY!`;
       document.getElementById('opponentLookHint').textContent = `Scout Report: Opponent shows ${look.label} — ${look.desc}.`;
@@ -1275,11 +1356,24 @@
       pbp.scrollTop = pbp.scrollHeight;
       playTone(userWinsQtr ? 520 : 220, 0.14, 'triangle', 0.09);
       const bm = document.getElementById('fieldBallMarker');
-      if (bm) {
-        const diff = activeMatch.uScore - activeMatch.aScore;
-        const pct = Math.max(8, Math.min(92, 50 + diff * 2.2));
-        bm.style.left = `${pct}%`;
+      const sl = document.getElementById('fieldScrimmageLine');
+      const tb = document.getElementById('fieldTrailBar');
+      const bs = document.getElementById('fieldBallStatus');
+      const lp = document.getElementById('fieldLastPlayTag');
+      const diff = activeMatch.uScore - activeMatch.aScore;
+      const pct = Math.max(10, Math.min(90, 50 + diff * 2.4));
+      if (bm) bm.style.left = `${pct}%`;
+      if (sl) sl.style.left = `${pct}%`;
+      if (tb) {
+        if (pct >= 50) { tb.style.left = '50%'; tb.style.width = `${pct - 50}%`; }
+        else { tb.style.left = `${pct}%`; tb.style.width = `${50 - pct}%`; }
       }
+      if (bs) {
+        const yard = Math.round(pct);
+        const side = yard === 50 ? 'MIDFIELD' : yard > 50 ? `OPP ${100 - yard}` : `OWN ${yard}`;
+        bs.textContent = `Q${qtr} • ${side} YD LINE`;
+      }
+      if (lp) lp.textContent = userWinsQtr ? '🔥 BIG PLAY! Momentum shifted!' : '⚠️ Opponent pushed back';
 
       document.getElementById('scoreUser').textContent = activeMatch.uScore;
       document.getElementById('scoreAi').textContent = activeMatch.aScore;

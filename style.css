@@ -160,8 +160,7 @@
       .yard-grid {
         display: none;
       }
-      .pack-wrapper::before,
-      .foil-sweep {
+      .pack-wrapper::before {
         animation: none !important;
       }
       .card-glare {
@@ -327,16 +326,25 @@
       94% { background-position: -160% 0%; opacity: 0.45; }
       100% { background-position: -160% 0%; opacity: 0; }
     }
+    /* ========== v1.9.2: ALWAYS-VISIBLE SMOOTH FOIL SHINE IN BINDER ========== */
     #binderGrid .foil-sweep {
-      animation: binderCalmShimmer 15s ease-in-out infinite !important;
-      opacity: 0;
+      opacity: 0.68 !important;
+      animation: binderVisibleSweep 5.5s ease-in-out infinite !important;
     }
-    #binderGrid .rarity-epic .foil-sweep { animation-delay: -2s; }
-    #binderGrid .rarity-legend .foil-sweep { animation-duration: 16s; animation-delay: -6s; }
-    #binderGrid .rarity-goat .foil-sweep { animation-duration: 14s; animation-delay: -9s; }
-    #binderGrid .card-scene:hover .foil-sweep {
-      opacity: 0.75;
-      animation-duration: 3.6s !important;
+    #binderGrid .rarity-epic .foil-sweep { animation-duration: 6.2s !important; animation-delay: -1s; }
+    #binderGrid .rarity-legend .foil-sweep { animation-duration: 5.0s !important; animation-delay: -2.4s; }
+    #binderGrid .rarity-goat .foil-sweep { animation-duration: 4.2s !important; animation-delay: -3.1s; opacity: 0.82 !important; }
+    @keyframes binderVisibleSweep {
+      0% { background-position: 180% 0%; }
+      50% { background-position: -140% 0%; }
+      100% { background-position: 180% 0%; }
+    }
+    @keyframes goatRimPulse {
+      0%, 100% { box-shadow: 0 0 0 1.5px rgba(251,191,36,0.72), 0 0 22px rgba(239,68,68,0.55), inset 0 0 28px rgba(239,68,68,0.34); }
+      50% { box-shadow: 0 0 0 2px rgba(254,240,138,0.95), 0 0 34px rgba(239,68,68,0.85), 0 0 52px rgba(245,158,11,0.45), inset 0 0 34px rgba(239,68,68,0.48); }
+    }
+    .rarity-goat .card-front {
+      animation: goatRimPulse 3s ease-in-out infinite;
     }
 
     .missing-card { filter: grayscale(1) brightness(0.45); opacity: 0.72; }
@@ -1531,4 +1539,143 @@
       background: linear-gradient(90deg, rgba(250, 204, 21, 0.25), rgba(56, 189, 248, 0.25));
       border-color: rgba(250, 204, 21, 0.75);
       color: #fde047;
+    }
+
+    /* ========== v1.9.2: ONE-TAP BINDER FILTER PILLS ========== */
+    .qf-pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      color: #cbd5e1;
+      font-size: 11px;
+      font-weight: 700;
+      transition: all 0.16s ease;
+    }
+    .qf-pill:hover {
+      border-color: rgba(251, 191, 36, 0.65);
+      color: #ffffff;
+    }
+    .qf-pill.is-active {
+      background: linear-gradient(90deg, rgba(245, 185, 66, 0.25), rgba(56, 189, 248, 0.25));
+      border-color: rgba(253, 224, 71, 0.85);
+      color: #fef08a;
+      box-shadow: 0 0 12px rgba(245, 185, 66, 0.22);
+    }
+
+    /* ========== v1.9.2: LIVE CHEMISTRY BADGE ON CARDS ========== */
+    .chem-link-badge {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      z-index: 24;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: rgba(6, 78, 59, 0.92);
+      border: 1px solid rgba(52, 211, 153, 0.85);
+      color: #6ee7b7;
+      font-size: 8px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      pointer-events: none;
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.6);
+    }
+
+    /* ========== v1.9.2: MUSEUM SPOTLIGHT BEAM & RISING SPARKLES IN TROPHY CABINET ========== */
+    .cabinet-slot:not(.is-locked)::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 68%;
+      height: 100%;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(253, 224, 71, 0.16) 0%, rgba(251, 191, 36, 0.04) 58%, transparent 100%);
+      clip-path: polygon(22% 0%, 78% 0%, 100% 100%, 0% 100%);
+      z-index: 0;
+    }
+    .cabinet-sparkles {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+    .cabinet-sparkle {
+      position: absolute;
+      bottom: 8px;
+      width: 3px;
+      height: 3px;
+      border-radius: 999px;
+      background: #fef08a;
+      box-shadow: 0 0 6px #fde047;
+      opacity: 0;
+      animation: riseSparkle 3.4s ease-in-out infinite;
+    }
+    @keyframes riseSparkle {
+      0% { transform: translateY(0) scale(0.5); opacity: 0; }
+      35% { opacity: 0.9; }
+      100% { transform: translateY(-76px) scale(1.1); opacity: 0; }
+    }
+
+    /* ========== v1.9.2: CLEAN, READABLE FLIPPED CARD BACK STATS ========== */
+    .inspect-back-stats {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px 11px;
+      gap: 7px;
+      text-align: left;
+      background: radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.14), rgba(4, 7, 16, 0.96) 70%);
+    }
+    .back-tags-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      justify-content: center;
+    }
+    .back-tag {
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 8px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+    .back-tag-starter { background: rgba(16, 185, 129, 0.2); border-color: rgba(52, 211, 153, 0.65); color: #6ee7b7; }
+    .back-tag-pinned  { background: rgba(245, 158, 11, 0.2); border-color: rgba(253, 224, 71, 0.65); color: #fde047; }
+    .back-tag-psa     { background: rgba(56, 189, 248, 0.2); border-color: rgba(125, 211, 252, 0.65); color: #bae6fd; }
+    .back-stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+    }
+    .back-stat-cell {
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      border-radius: 7px;
+      padding: 4px 6px;
+    }
+    .back-stat-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 8.5px;
+      font-weight: 800;
+      margin-bottom: 3px;
+    }
+    .back-stat-bar {
+      width: 100%;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(30, 41, 59, 0.95);
+      overflow: hidden;
+    }
+    .back-stat-bar > div {
+      height: 100%;
+      border-radius: 999px;
     }

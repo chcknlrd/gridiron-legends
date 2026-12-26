@@ -645,6 +645,8 @@
           </div>`;
       }
 
+      const chemMatch = (!missing && typeof hasSquadChemMatch === 'function') ? hasSquadChemMatch(p, variant) : false;
+      const chemBadgeHTML = chemMatch ? '<div class="chem-link-badge">🔗 CHEM</div>' : '';
       const topBadge = variant === 'custom'
         ? '<div class="custom-top-banner">CUSTOM</div>'
         : isNew
@@ -666,6 +668,7 @@
              data-revealed="${faceDown ? 'false' : 'true'}">
           <div class="card-3d rarity-${p.rarity} variant-${variant} ${faceDown ? 'is-face-down' : ''}">
             <div class="card-face card-front p-2 sm:p-2.5 text-white">
+              ${chemBadgeHTML}
               ${topBadge}
               ${eventOverlayHTML}
               ${(p.rarity === 'epic' || p.rarity === 'legend' || p.rarity === 'goat' || ['holo','auto','galaxy','flames','iron','neon','ice','toxic','pixel'].includes(variant)) ? '<div class="foil-sweep"></div>' : ''}
@@ -1025,6 +1028,7 @@
       const vF = document.getElementById('filterVariant').value;
       const oF = document.getElementById('filterOwned').value;
       const sort = document.getElementById('sortBy').value;
+      const onlyGraded = (window.__quickFilterMode === 'graded');
 
       const totalCards = getTotalCardVariantsCount();
       const owned = getUniqueOwnedCount();
@@ -1049,6 +1053,7 @@
           if (vF !== 'all' && variant !== vF) return;
           if (oF === 'owned' && count === 0) return;
           if (oF === 'missing' && count > 0) return;
+          if (onlyGraded && !(state.grades && state.grades[key])) return;
           list.push({ player: p, variant, count });
         });
       });
@@ -1115,7 +1120,7 @@
       const sellVal = getSellValue(p.rarity, variant);
       document.getElementById('inspectValue').textContent = sellVal;
       const sellBtn = document.getElementById('inspectSellBtn');
-      sellBtn.textContent = `Sell 1 Duplicate (+${sellVal} 🪙)`;
+      sellBtn.textContent = `Sell Dupe (+${sellVal} 🪙)`;
       const gradeBtn = document.getElementById('inspectGradeBtn');
       const curGrade = (state.grades && state.grades[getCardKey(id, variant)]) || 0;
       if (gradeBtn) {
@@ -1123,7 +1128,7 @@
           gradeBtn.textContent = `💎 Graded: PSA ${curGrade}`;
           gradeBtn.disabled = true;
         } else {
-          gradeBtn.textContent = '💎 Grade Card (150 🪙)';
+          gradeBtn.textContent = '💎 Grade (150 🪙)';
           gradeBtn.disabled = false;
         }
       }
@@ -1133,7 +1138,27 @@
       if (favBtn) favBtn.textContent = isFav ? '★ Pinned' : '☆ Pin';
       const backFace = slot.querySelector('.card-back');
       if (backFace) {
-        backFace.innerHTML = `<div class="inspect-back-stats"><div class="font-display text-2xl text-amber-300 leading-none">${p.name}</div><div class="text-[10px] uppercase tracking-widest text-sky-300 font-bold">${p.era} • ${p.team} • #${p.num}</div><p class="text-[11px] text-slate-200 leading-snug bg-slate-900/75 rounded-lg p-2 border border-white/10">${p.bio}</p><div class="text-[10px] text-amber-200 font-bold">Tap Flip to return</div></div>`;
+        const cardKey = getCardKey(id, variant);
+        const isStarter = Object.values(state.lineup || {}).includes(cardKey);
+        const tags = [];
+        if (isStarter) tags.push('<span class="back-tag back-tag-starter">STARTER</span>');
+        if (isFav) tags.push('<span class="back-tag back-tag-pinned">PINNED</span>');
+        if (curGrade) tags.push(`<span class="back-tag back-tag-psa">PSA ${curGrade}</span>`);
+        const backStatsHTML = dp.stats.map(([lbl, val]) => {
+          const barCol = val >= 95 ? 'linear-gradient(90deg,#f59e0b,#fde047)' : val >= 88 ? 'linear-gradient(90deg,#0284c7,#38bdf8)' : 'linear-gradient(90deg,#059669,#34d399)';
+          return `<div class="back-stat-cell"><div class="back-stat-head"><span class="text-slate-400">${lbl}</span><span class="text-white">${val}</span></div><div class="back-stat-bar"><div style="width:${val}%;background:${barCol};"></div></div></div>`;
+        }).join('');
+        backFace.innerHTML = `
+          <div class="inspect-back-stats">
+            <div class="text-center border-b border-white/10 pb-1.5">
+              <div class="font-display text-2xl text-amber-300 leading-none truncate">${dp.name}</div>
+              <div class="text-[9px] uppercase tracking-widest text-sky-300 font-bold mt-0.5">${p.era} • ${dp.team} • #${dp.num} • ${dp.pos}</div>
+            </div>
+            ${tags.length ? `<div class="back-tags-row">${tags.join('')}</div>` : ''}
+            <div class="back-stat-grid">${backStatsHTML}</div>
+            <p class="text-[10px] text-slate-200 leading-snug bg-slate-900/80 rounded-lg p-2 border border-white/10 flex-1 overflow-y-auto">${p.bio}</p>
+            <div class="text-center text-[9px] text-slate-400 font-semibold uppercase tracking-wider">Record: ${state.wins}W–${state.losses}L • ${p.rarity.toUpperCase()}</div>
+          </div>`;
       }
       document.getElementById('inspectModal').classList.remove('hidden');
     }
@@ -1672,7 +1697,8 @@
           const claimed = state.claimedTrophies.includes(t.id);
           return `
             <div class="cabinet-slot ${claimed ? '' : 'is-locked'}">
-              <div class="trophy-canvas-box">
+              ${claimed ? `<div class="cabinet-sparkles"><span class="cabinet-sparkle" style="left:22%;animation-delay:0s;"></span><span class="cabinet-sparkle" style="left:52%;animation-delay:-1.2s;"></span><span class="cabinet-sparkle" style="left:78%;animation-delay:-2.3s;"></span></div>` : ''}
+              <div class="trophy-canvas-box relative z-10">
                 <canvas class="trophy-3d-canvas" width="192" height="212" data-locked="${claimed ? '0' : '1'}" data-seed="${t.id}"></canvas>
               </div>
               <div class="cabinet-plaque">${claimed ? t.name : 'LOCKED'}</div>
@@ -2034,7 +2060,8 @@
     }
 
     function showTrophyClaimOverlay(t) {
-      document.getElementById('trophyClaimIcon').textContent = t.icon;
+      const icEl = document.getElementById('trophyClaimIcon');
+      if (icEl) icEl.textContent = '';
       const claimCanvas = document.getElementById('trophyClaimCanvas');
       if (claimCanvas) claimCanvas.dataset.seed = t.id;
       document.getElementById('trophyClaimName').textContent = t.name;
@@ -2450,9 +2477,20 @@
         const mesh = getMesh(canvas.dataset.seed || 'default');
         ctx.clearRect(0, 0, w, h);
 
+        const seed = canvas.dataset.seed || 'default';
+        const auraMap = {
+          first_goat:    'rgba(239, 68, 68, 0.38)',
+          ten_holo:      'rgba(56, 189, 248, 0.42)',
+          first_auto:    'rgba(251, 191, 36, 0.42)',
+          collector_25:  'rgba(168, 85, 247, 0.38)',
+          collector_100: 'rgba(236, 72, 153, 0.40)',
+          win_streak_3:  'rgba(249, 115, 22, 0.44)',
+          all_qbs:       'rgba(59, 130, 246, 0.40)',
+          sb_ring:       'rgba(16, 185, 129, 0.42)'
+        };
         if (!locked) {
-          const glow = ctx.createRadialGradient(cx, cy - 10 * scaleUnit, 4 * scaleUnit, cx, cy - 6 * scaleUnit, 56 * scaleUnit);
-          glow.addColorStop(0, 'rgba(253, 224, 71, 0.32)');
+          const glow = ctx.createRadialGradient(cx, cy - 10 * scaleUnit, 4 * scaleUnit, cx, cy - 6 * scaleUnit, 58 * scaleUnit);
+          glow.addColorStop(0, auraMap[seed] || 'rgba(253, 224, 71, 0.34)');
           glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
           ctx.fillStyle = glow;
           ctx.beginPath();
@@ -2510,6 +2548,26 @@
             r = 225 + f.spec * 30; g = 225 + f.spec * 30; b = 230 + f.spec * 25;
           } else if (f.mat === 'plaque') {
             r = 238 + f.spec * 17; g = 198 + f.spec * 45; b = 72 + f.spec * 90;
+          } else if (seed === 'first_goat') {
+            // Obsidian & Crimson metallic finish
+            r = 85 + f.diffKey * 145 + f.spec * 65;
+            g = 18 + f.diffKey * 24 + f.spec * 25;
+            b = 24 + f.diffKey * 30 + f.spec * 35;
+          } else if (seed === 'ten_holo') {
+            // Prismatic Cyan/Ice finish
+            r = 35 + f.diffKey * 85 + f.spec * 115;
+            g = 155 + f.diffKey * 85 + f.spec * 85;
+            b = 210 + f.diffKey * 45 + f.spec * 45;
+          } else if (seed === 'collector_25') {
+            // Royal Amethyst finish
+            r = 115 + f.diffKey * 95 + f.spec * 85;
+            g = 55 + f.diffKey * 55 + f.spec * 75;
+            b = 185 + f.diffKey * 65 + f.spec * 65;
+          } else if (seed === 'sb_ring') {
+            // Emerald & Gold Championship finish
+            r = 25 + f.diffKey * 75 + f.spec * 115;
+            g = 145 + f.diffKey * 95 + f.spec * 85;
+            b = 85 + f.diffKey * 55 + f.spec * 75;
           } else {
             r = 160 + f.diffKey * 90 + f.diffFill * 28 + f.spec * 85;
             g = 115 + f.diffKey * 90 + f.diffFill * 26 + f.spec * 80;
@@ -2597,3 +2655,129 @@
       const sl = document.getElementById('volumeSlider');
       if (sl) sl.value = Math.round((state.volume ?? 1.0) * 100);
     }
+
+    /* =========================================================================
+       20. v1.9.2: QUICK FILTER PILLS, LIVE CHEM BADGE, COMPARE TOOL & SWIPE-TO-RIP
+       ========================================================================= */
+    window.__quickFilterMode = 'all';
+    let compareList = [];
+
+    function applyQuickFilter(mode) {
+      window.__quickFilterMode = mode;
+      const rSel = document.getElementById('filterRarity');
+      const vSel = document.getElementById('filterVariant');
+      if (mode === 'all' || mode === 'graded') {
+        if (rSel) rSel.value = 'all';
+        if (vSel) vSel.value = 'all';
+      } else if (mode === 'goat' || mode === 'legend') {
+        if (rSel) rSel.value = mode;
+        if (vSel) vSel.value = 'all';
+      } else if (mode === 'custom') {
+        if (rSel) rSel.value = 'all';
+        if (vSel) vSel.value = 'custom';
+      }
+      document.querySelectorAll('#quickFilterPills .qf-pill').forEach(btn => {
+        btn.classList.toggle('is-active', btn.dataset.qf === mode);
+      });
+      resetAndRenderBinder();
+    }
+
+    function hasSquadChemMatch(player, variant) {
+      const lineupKeys = Object.values(state.lineup || {}).filter(Boolean);
+      if (!lineupKeys.length) return false;
+      const cardKey = getCardKey(player.id, variant);
+      if (lineupKeys.includes(cardKey)) return false;
+      for (const lk of lineupKeys) {
+        const { playerId, variant: lv } = parseCardKey(lk);
+        const lp = PLAYERS.find(x => x.id === playerId);
+        if (!lp) continue;
+        if (lp.team === player.team) return true;
+        if (variant !== 'normal' && lv === variant) return true;
+      }
+      return false;
+    }
+
+    function addCardToCompare() {
+      if (!inspectedPlayerId) return;
+      const key = getCardKey(inspectedPlayerId, inspectedVariant);
+      if (compareList.includes(key)) {
+        showToast('Already added to Compare!');
+        openCompareModal();
+        return;
+      }
+      if (compareList.length >= 2) compareList.shift();
+      compareList.push(key);
+      const btn = document.getElementById('openCompareBarBtn');
+      const cnt = document.getElementById('compareCountBadge');
+      if (btn && cnt) {
+        cnt.textContent = compareList.length;
+        btn.classList.remove('hidden');
+      }
+      showToast(`Added to Compare (${compareList.length}/2)`);
+      if (compareList.length === 2) {
+        closeInspectModal();
+        openCompareModal();
+      }
+    }
+
+    function openCompareModal() {
+      const wrap = document.getElementById('compareContent');
+      if (!wrap) return;
+      if (!compareList.length) { showToast('Pick a card in Inspect to compare!'); return; }
+      wrap.innerHTML = compareList.map(key => {
+        const { playerId, variant } = parseCardKey(key);
+        const rawP = PLAYERS.find(x => x.id === playerId);
+        if (!rawP) return '';
+        const p = getDisplayPlayer(rawP, variant);
+        const ovr = getEffectiveOvr(rawP, variant);
+        const rows = p.stats.map(([lbl, val]) => `
+          <div class="space-y-0.5">
+            <div class="flex justify-between text-xs font-bold"><span class="text-slate-400">${lbl}</span><span class="text-white">${val}</span></div>
+            <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden"><div class="h-full rounded-full" style="width:${val}%;background:${val>=95?'#f5b942':val>=88?'#38bdf8':'#10b981'};"></div></div>
+          </div>
+        `).join('');
+        return `
+          <div class="glass rounded-2xl p-4 border border-slate-700 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="font-display text-3xl text-white leading-none">${p.name}</div>
+                <div class="text-xs text-amber-300 font-bold">${p.pos} • ${p.team} • ${VARIANTS[variant]?.label || variant}</div>
+              </div>
+              <div class="font-display text-4xl text-sky-300 leading-none">${ovr}</div>
+            </div>
+            <div class="space-y-2">${rows}</div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('compareModal').classList.remove('hidden');
+    }
+
+    function closeCompareModal() {
+      document.getElementById('compareModal').classList.add('hidden');
+    }
+
+    function clearCompareList() {
+      compareList = [];
+      const btn = document.getElementById('openCompareBarBtn');
+      if (btn) btn.classList.add('hidden');
+      closeCompareModal();
+    }
+
+    // Swipe-to-rip listener on the booster pack visual
+    (function initSwipeToRip() {
+      const vis = document.getElementById('ripPackVisual');
+      if (!vis) return;
+      let startX = 0, startY = 0, swiping = false;
+      vis.addEventListener('pointerdown', (e) => {
+        startX = e.clientX; startY = e.clientY; swiping = true;
+      });
+      vis.addEventListener('pointermove', (e) => {
+        if (!swiping) return;
+        if (Math.abs(e.clientX - startX) > 70 && Math.abs(e.clientY - startY) < 60) {
+          swiping = false;
+          ripOpenPack();
+        }
+      });
+      vis.addEventListener('pointerup', () => { swiping = false; });
+      vis.addEventListener('pointercancel', () => { swiping = false; });
+    })();

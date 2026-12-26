@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Gridiron Legends v1.9.0 — Ultimate Card Collector</title>
+  <title>Gridiron Legends v1.9.2 — Ultimate Card Collector</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700&family=Inter:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&family=Teko:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=1.9.0" />
+  <link rel="stylesheet" href="style.css?v=1.9.2" />
 </head>
 <body class="pb-20">
   <div class="stadium-bg">
@@ -35,7 +35,7 @@
             <div class="font-display text-2xl sm:text-3xl font-bold tracking-wider bg-gradient-to-r from-amber-300 via-white to-sky-300 bg-clip-text text-transparent">
               GRIDIRON LEGENDS
             </div>
-            <div class="text-[10px] sm:text-xs uppercase tracking-[0.22em] text-slate-400 font-semibold">Ultimate Card Collector <span class="ml-1 px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/40 text-sky-300 text-[9px] font-mono">v1.9.0</span></div>
+            <div class="text-[10px] sm:text-xs uppercase tracking-[0.22em] text-slate-400 font-semibold">Ultimate Card Collector <span class="ml-1 px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/40 text-sky-300 text-[9px] font-mono">v1.9.2</span></div>
           </div>
         </div>
 
@@ -94,7 +94,7 @@
           <div class="relative flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <div>
               <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/15 border border-red-400/40 text-red-300 text-xs font-bold uppercase tracking-wider mb-2">
-                2026 Vault Edition • 145 Real NFL Stars &amp; Legends • v1.9.0
+                2026 Vault Edition • 145 Real NFL Stars &amp; Legends • v1.9.2
               </div>
               <h1 class="font-display text-4xl sm:text-6xl font-bold leading-none text-white">
                 RIP PACKS. PULL <span class="bg-gradient-to-r from-amber-300 via-yellow-200 to-red-400 bg-clip-text text-transparent">G.O.A.T.</span> CARDS.
@@ -257,6 +257,19 @@
           </div>
           <div id="showcaseGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3"></div>
         </div>
+        <!-- One-Tap Quick Filter Pills -->
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div id="quickFilterPills" class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="applyQuickFilter('all')" data-qf="all" class="qf-pill is-active">All</button>
+            <button type="button" onclick="applyQuickFilter('goat')" data-qf="goat" class="qf-pill">G.O.A.T.</button>
+            <button type="button" onclick="applyQuickFilter('legend')" data-qf="legend" class="qf-pill">Legend</button>
+            <button type="button" onclick="applyQuickFilter('custom')" data-qf="custom" class="qf-pill">Custom</button>
+            <button type="button" onclick="applyQuickFilter('graded')" data-qf="graded" class="qf-pill">Graded</button>
+          </div>
+          <button type="button" id="openCompareBarBtn" onclick="openCompareModal()" class="hidden px-3 py-1.5 rounded-full bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/60 text-emerald-200 text-xs font-bold transition">
+            ⚖️ Compare (<span id="compareCountBadge">0</span>/2)
+          </button>
+        </div>
         <div id="binderGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5 sm:gap-5"></div>
         <div id="binderLoadMoreWrap" class="hidden text-center pt-2">
           <button type="button" onclick="loadMoreBinderCards()" class="px-6 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-sky-400/50 text-sky-200 font-bold text-sm transition">
@@ -390,7 +403,7 @@
               <button type="button" onclick="callShowdownPlay('blitz')" class="py-2.5 px-3 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/60 text-rose-200 font-bold text-sm transition active:scale-95">🛡️ Blitz (DEF)</button>
             </div>
           </div>
-          <!-- Animated 100-Yard Field Bar (v1.9.0 Upgraded Stadium View) -->
+          <!-- Animated 100-Yard Field Bar (v1.9.2 Upgraded Stadium View) -->
           <div id="fieldBarWrap" class="field-stadium-wrap rounded-2xl overflow-hidden border border-emerald-400/45 p-2.5 sm:p-3 space-y-1.5">
             <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider px-1">
               <span class="text-sky-300 flex items-center gap-1">🛡️ <span id="fieldUserTeamLabel">YOUR SIDE</span></span>
@@ -507,7 +520,7 @@
     </main>
 
     <footer class="max-w-7xl mx-auto px-3 sm:px-6 pt-8 pb-4 text-center text-[11px] text-slate-500 font-mono">
-      Gridiron Legends — Ultimate Card Collector • <span class="text-sky-400">v1.9.0</span> • GitHub Pages Release
+      Gridiron Legends — Ultimate Card Collector • <span class="text-sky-400">v1.9.2</span> • GitHub Pages Release
     </footer>
   </div>
 
@@ -516,7 +529,7 @@
     <div id="packRipStage" class="text-center space-y-6 max-w-md w-full">
       <div class="font-display text-4xl sm:text-5xl text-amber-300 tracking-wide" id="packModalTitle">PRO PACK</div>
       <div id="ripPackVisual" onclick="ripOpenPack()" class="mx-auto w-64 h-96 pack-wrapper cursor-pointer flex flex-col justify-between shadow-2xl border-2"></div>
-      <p class="text-slate-200 text-sm sm:text-base animate-pulse">👆 Tap the pack to <strong class="text-amber-300">TEAR IT OPEN!</strong></p>
+      <p class="text-slate-200 text-sm sm:text-base animate-pulse">👆 Tap or <strong class="text-sky-300">swipe across the top</strong> to <strong class="text-amber-300">TEAR IT OPEN!</strong></p>
       <button type="button" onclick="closePackModal()" class="text-xs text-slate-400 hover:text-white underline">Cancel</button>
     </div>
 
@@ -566,13 +579,16 @@
             </button>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <button type="button" id="inspectGradeBtn" onclick="gradeInspectedCard()" class="py-2.5 px-3 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-sky-200 font-bold text-xs sm:text-sm whitespace-nowrap transition disabled:opacity-50">
-              💎 Grade Card (150 🪙)
+            <button type="button" id="inspectGradeBtn" onclick="gradeInspectedCard()" class="w-full py-2.5 px-2.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-sky-200 font-bold text-xs leading-tight text-center transition disabled:opacity-50">
+              💎 Grade (150 🪙)
             </button>
-            <button type="button" id="inspectSellBtn" onclick="sellInspectDuplicate()" class="py-2.5 px-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-300 font-bold text-xs sm:text-sm whitespace-nowrap transition disabled:opacity-40 disabled:cursor-not-allowed">
-              Sell Duplicate (+10 🪙)
+            <button type="button" id="inspectSellBtn" onclick="sellInspectDuplicate()" class="w-full py-2.5 px-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-300 font-bold text-xs leading-tight text-center transition disabled:opacity-40 disabled:cursor-not-allowed">
+              Sell Dupe (+10 🪙)
             </button>
           </div>
+          <button type="button" id="inspectCompareBtn" onclick="addCardToCompare()" class="w-full py-2 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/45 text-emerald-200 font-bold text-xs transition">
+            ⚖️ Compare Card
+          </button>
           <button type="button" onclick="closeInspectModal()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/60 text-white font-semibold text-sm transition">
             Close
           </button>
@@ -672,7 +688,6 @@
       <div class="text-xs font-extrabold uppercase tracking-[0.28em] text-amber-300 animate-pulse">TROPHY UNLOCKED!</div>
       <div class="trophy-claim-canvas-wrap mx-auto relative flex items-center justify-center">
         <canvas id="trophyClaimCanvas" class="trophy-3d-canvas" width="380" height="420" data-locked="0" data-seed="claim"></canvas>
-        <div id="trophyClaimIcon" class="absolute bottom-3 right-3 text-3xl drop-shadow-[0_4px_10px_rgba(0,0,0,0.85)]">🏆</div>
       </div>
       <div id="trophyClaimName" class="font-display text-4xl sm:text-5xl text-white drop-shadow"></div>
       <div id="trophyClaimReward" class="inline-block px-4 py-1.5 rounded-full bg-amber-400/20 border border-amber-300/60 text-amber-200 font-bold text-sm"></div>
@@ -713,7 +728,7 @@
   </div>
 
 
-  <!-- ==================== CUSTOM CARD BUILDER MODAL (v1.9.0) ==================== -->
+  <!-- ==================== CUSTOM CARD BUILDER MODAL (v1.9.2) ==================== -->
   <div id="customCardModal" class="hidden fixed inset-0 z-[125] bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass rounded-3xl p-5 sm:p-6 max-w-md w-full border border-yellow-400/60 space-y-4">
       <div class="flex items-center justify-between">
@@ -760,7 +775,26 @@
     </div>
   </div>
 
-  <script src="data.js?v=1.9.0"></script>
-  <script src="game.js?v=1.9.0"></script>
+
+  <!-- ==================== CARD COMPARISON MODAL (v1.9.2) ==================== -->
+  <div id="compareModal" class="hidden fixed inset-0 z-[126] bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass rounded-3xl p-5 sm:p-6 max-w-3xl w-full border border-emerald-400/50 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-[10px] font-extrabold uppercase tracking-wider">SIDE-BY-SIDE</span>
+          <h3 class="font-display text-3xl text-white leading-none mt-1">⚖️ CARD COMPARISON</h3>
+        </div>
+        <button type="button" onclick="closeCompareModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-white font-bold">✕</button>
+      </div>
+      <div id="compareContent" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      <div class="flex gap-2">
+        <button type="button" onclick="clearCompareList()" class="flex-1 py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/50 text-rose-200 font-bold text-xs transition">Clear Selection</button>
+        <button type="button" onclick="closeCompareModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs transition">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js?v=1.9.2"></script>
+  <script src="game.js?v=1.9.2"></script>
 </body>
 </html>

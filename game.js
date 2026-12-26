@@ -335,8 +335,9 @@
     function saveState() {
       try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) { console.warn('Save failed', e); }
       updateHUD();
-    syncSettingsUI();
-    checkDailyLoginBonus();
+      syncSettingsUI();
+      if (typeof renderDailyMissions === 'function') renderDailyMissions();
+      checkDailyLoginBonus();
     }
 
     function resetSaveData() { openResetModal(); }
@@ -762,6 +763,7 @@
       if (tab === 'binder') renderBinder();
       if (tab === 'play') renderLineup();
       if (tab === 'lab') renderLab();
+      if (tab === 'store') renderDailyMissions();
       if (tab === 'trophies') renderTrophies();
       start3DTrophyLoop();
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1176,7 +1178,7 @@
             </div>
             <div class="cb-bio">${p.bio}</div>
             <div class="cb-footer">
-              <span>GRIDIRON LEGENDS • v2.3.0</span>
+              <span>GRIDIRON LEGENDS • v2.3.1</span>
               <span>${state.wins}W–${state.losses}L</span>
             </div>
           </div>`;
@@ -1811,6 +1813,7 @@
     updateEventTimer();
     setInterval(updateEventTimer, 1000);
     renderStore();
+    if (typeof renderDailyMissions === 'function') renderDailyMissions();
     updateHUD();
 
     /* =========================================================================
@@ -3441,3 +3444,145 @@
     window.onFirebaseReady = function() {
       if (currentLeagueId) subscribeCurrentLeague(currentLeagueId);
     };
+
+    /* =========================================================================
+       24. v2.3.1: GLOBAL & LEAGUE CHAT TOGGLE, BRAG TO CHAT & DAILY MISSIONS FIX
+       ========================================================================= */
+    window.__chatEnabled = localStorage.getItem('gl_chat_enabled') !== 'false';
+    window.__chatChannel = window.__chatChannel || 'global';
+    let chatUnsub = null;
+
+    function syncChatUI() {
+      const lbl = document.getElementById('chatEnabledLabel');
+      if (lbl) {
+        lbl.textContent = window.__chatEnabled ? 'ON' : 'OFF';
+        lbl.className = window.__chatEnabled ? 'text-emerald-300' : 'text-rose-300';
+      }
+      const sec = document.getElementById('glChatSection');
+      if (sec) sec.classList.toggle('hidden', !window.__chatEnabled);
+    }
+
+    function toggleChatEnabled() {
+      window.__chatEnabled = !window.__chatEnabled;
+      localStorage.setItem('gl_chat_enabled', String(window.__chatEnabled));
+      syncChatUI();
+      showToast(window.__chatEnabled ? 'Global & League Chat ON' : 'Global & League Chat OFF');
+      if (window.__chatEnabled) subscribeChatFeed();
+      else if (chatUnsub) { chatUnsub(); chatUnsub = null; }
+    }
+
+    function setChatChannel(ch) {
+      window.__chatChannel = ch;
+      const gBtn = document.getElementById('chatTabGlobal');
+      const lBtn = document.getElementById('chatTabLeague');
+      if (gBtn && lBtn) {
+        gBtn.className = ch === 'global'
+          ? 'px-2.5 py-1 rounded-lg bg-fuchsia-500/25 border border-fuchsia-400/60 text-fuchsia-200 text-[10px] font-bold'
+          : 'px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 text-[10px] font-bold';
+        lBtn.className = ch === 'league'
+          ? 'px-2.5 py-1 rounded-lg bg-amber-400/25 border border-amber-300/65 text-amber-200 text-[10px] font-bold'
+          : 'px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 text-[10px] font-bold';
+      }
+      subscribeChatFeed();
+    }
+
+    function getChatCollectionPath() {
+      if (window.__chatChannel === 'league' && currentLeagueId) {
+        return ['leagues', currentLeagueId, 'chat'];
+      }
+      return ['global_chat'];
+    }
+
+    async function postMessageToChat(text) {
+      if (!window.__chatEnabled) { showToast('Chat is turned OFF in More > Game Settings.'); return; }
+      const fb = window.glFirebase;
+      if (!fb) { showToast('Firebase is connecting...'); return; }
+      const clean = (text || '').trim().slice(0, 140);
+      if (!clean) return;
+      const myName = `${state.squadCity ? state.squadCity + ' ' : ''}${state.squadName || 'GRIDIRON XI'}`;
+      const msgId = `msg_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      try {
+        const path = getChatCollectionPath();
+        const colRef = path.length === 3
+          ? fb.collection(fb.db, path[0], path[1], path[2])
+          : fb.collection(fb.db, path[0]);
+        await fb.setDoc(fb.doc(colRef, msgId), {
+          sender: myName,
+          logo: state.squadLogo || '🏈',
+          text: clean,
+          createdAt: Date.now()
+        });
+        showToast(window.__chatChannel === 'league' ? 'Posted to League Chat!' : 'Posted to Global Chat!');
+      } catch (err) {
+        showToast(`Chat error: ${err.message}`);
+      }
+    }
+
+    async function postPullToChat() {
+      if (!currentPulledCards || !currentPulledCards.length) {
+        await postMessageToChat('Ripping packs in Gridiron Legends!');
+        return;
+      }
+      const best = [...currentPulledCards].sort((a, b) => getEffectiveOvr(b, b.variant) - getEffectiveOvr(a, a.variant))[0];
+      await postMessageToChat(`PULLED ${best.name} (${getEffectiveOvr(best, best.variant)} OVR • ${best.rarity.toUpperCase()})!`);
+    }
+
+    async function sendCustomChatMessage() {
+      const inp = document.getElementById('glChatInput');
+      if (!inp || !inp.value.trim()) return;
+      const val = inp.value.trim();
+      inp.value = '';
+      await postMessageToChat(val);
+    }
+
+    function subscribeChatFeed() {
+      syncChatUI();
+      if (!window.__chatEnabled) return;
+      const fb = window.glFirebase;
+      const feedEl = document.getElementById('glChatFeed');
+      const hintEl = document.getElementById('chatStatusHint');
+      if (!fb || !feedEl) return;
+      if (chatUnsub) { chatUnsub(); chatUnsub = null; }
+
+      if (window.__chatChannel === 'league' && !currentLeagueId) {
+        if (hintEl) hintEl.textContent = 'Join a league to use League Chat';
+        feedEl.innerHTML = '<div class="text-slate-400 text-[11px]">Join or create a league in Showdown to chat with league members.</div>';
+        return;
+      }
+      if (hintEl) hintEl.textContent = window.__chatChannel === 'league' ? `League (${currentLeagueId})` : 'Global Chat';
+
+      const path = getChatCollectionPath();
+      const colRef = path.length === 3
+        ? fb.collection(fb.db, path[0], path[1], path[2])
+        : fb.collection(fb.db, path[0]);
+      const q = fb.query(colRef, fb.orderBy('createdAt', 'desc'), fb.limit(8));
+      chatUnsub = fb.onSnapshot(q, (snap) => {
+        const msgs = [];
+        snap.forEach(d => msgs.push(d.data()));
+        msgs.reverse();
+        if (!msgs.length) {
+          feedEl.innerHTML = '<div class="text-slate-500 text-[11px]">No messages yet. Tap Brag Pull or send one below!</div>';
+          return;
+        }
+        feedEl.innerHTML = msgs.map(m => `
+          <div class="px-2.5 py-1.5 rounded-lg bg-slate-900/90 border border-slate-800/90 flex items-center justify-between gap-2">
+            <span class="text-[11px] text-slate-200"><strong class="text-amber-300">${m.sender || 'Player'}:</strong> ${m.text}</span>
+          </div>
+        `).join('');
+      });
+    }
+
+    const __origOpenRankings = openRankingsModal;
+    openRankingsModal = async function() {
+      await __origOpenRankings();
+      subscribeChatFeed();
+    };
+
+    const __origOnFirebaseReady = window.onFirebaseReady;
+    window.onFirebaseReady = function() {
+      if (typeof __origOnFirebaseReady === 'function') __origOnFirebaseReady();
+      syncChatUI();
+      if (window.__chatEnabled) subscribeChatFeed();
+    };
+
+    syncChatUI();

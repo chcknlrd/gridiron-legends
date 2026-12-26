@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Gridiron Legends — Ultimate Card Collector</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700&family=Inter:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&family=Teko:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="pb-20">
+  <div class="stadium-bg">
+    <div class="floodlight floodlight-left"></div>
+    <div class="floodlight floodlight-right"></div>
+    <div class="yard-grid"></div>
+  </div>
+  <canvas id="ambientCanvas"></canvas>
+  <canvas id="fxCanvas"></canvas>
+  <div id="screenFlash"></div>
+
+  <div class="app-layer">
+    <!-- Top Header (iPad Sticky Tap Fix) -->
+    <header class="app-header glass border-b border-slate-700/60">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <!-- Brand -->
+        <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('store')">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 via-red-500 to-sky-500 flex items-center justify-center shadow-lg shadow-amber-500/25">
+            <svg class="w-6 h-6 text-white drop-shadow" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm0 14.5l-4-2.2V9.7l4-1.8 4 1.8v4.6l-4 2.2z"/>
+            </svg>
+          </div>
+          <div class="leading-none">
+            <div class="font-display text-2xl sm:text-3xl font-bold tracking-wider bg-gradient-to-r from-amber-300 via-white to-sky-300 bg-clip-text text-transparent">
+              GRIDIRON LEGENDS
+            </div>
+            <div class="text-[10px] sm:text-xs uppercase tracking-[0.22em] text-slate-400 font-semibold">Ultimate Card Collector</div>
+          </div>
+        </div>
+
+        <!-- Nav -->
+        <nav class="flex items-center gap-1.5 sm:gap-2 order-3 sm:order-2 w-full sm:w-auto justify-center">
+          <button type="button" data-tab="store" onclick="switchTab('store')" class="nav-btn active flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-xl border border-slate-700/70 text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition flex items-center justify-center gap-1.5">
+            <span>📦</span> <span>Pack Shop</span>
+            <span id="navFreePackBadge" class="hidden ml-1 px-1.5 py-0.5 text-[10px] rounded-full bg-emerald-400 text-slate-950 font-extrabold">2</span>
+          </button>
+          <button type="button" data-tab="binder" onclick="switchTab('binder')" class="nav-btn flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-xl border border-slate-700/70 text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition flex items-center justify-center gap-1.5">
+            <span>🗂️</span> <span>Binder</span>
+          </button>
+          <button type="button" data-tab="play" onclick="switchTab('play')" class="nav-btn flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-xl border border-slate-700/70 text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition flex items-center justify-center gap-1.5">
+            <span>🏈</span> <span>Showdown</span>
+          </button>
+          <button type="button" data-tab="lab" onclick="switchTab('lab')" class="nav-btn flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-xl border border-slate-700/70 text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition flex items-center justify-center gap-1.5">
+            <span>🔄</span> <span>Lab</span>
+          </button>
+          <button type="button" data-tab="trophies" onclick="switchTab('trophies')" class="nav-btn flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-xl border border-slate-700/70 text-xs sm:text-sm font-semibold text-slate-300 hover:text-white transition flex items-center justify-center gap-1.5">
+            <span>🏆</span> <span>Trophies</span>
+          </button>
+        </nav>
+
+        <!-- HUD Economy -->
+        <div class="flex items-center gap-2 order-2 sm:order-3">
+          <div class="flex items-center gap-1.5 bg-slate-900/90 border border-amber-400/45 rounded-xl px-3 py-1.5 shadow-inner">
+            <span class="text-amber-400 text-sm">🪙</span>
+            <span id="coinDisplay" class="font-display text-xl sm:text-2xl text-amber-300 leading-none">500</span>
+          </div>
+          <div class="hidden md:flex items-center gap-1.5 bg-slate-900/90 border border-sky-400/35 rounded-xl px-3 py-1.5">
+            <span class="text-sky-400 text-xs font-bold">OVR</span>
+            <span id="headerOvr" class="font-display text-xl text-white leading-none">--</span>
+          </div>
+          <button type="button" id="soundToggle" onclick="toggleSound()" title="Toggle Sound" class="p-2 rounded-xl bg-slate-900/90 border border-slate-700 text-slate-200 hover:border-amber-400 transition">
+            <span id="soundIcon">🔊</span>
+          </button>
+          <button type="button" onclick="openResetModal()" title="Reset Progress" class="px-2.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/45 text-rose-300 text-xs font-bold transition">
+            ↺ Reset
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-3 sm:px-6 pt-5 sm:pt-7">
+      <!-- ==================== TAB 1: PACK SHOP ==================== -->
+      <section id="tab-store" class="space-y-6">
+        <div class="glass rounded-3xl p-5 sm:p-7 relative overflow-hidden border border-amber-400/25">
+          <div class="absolute -right-12 -top-12 w-72 h-72 bg-amber-500/15 rounded-full blur-3xl pointer-events-none"></div>
+          <div class="absolute -left-10 -bottom-10 w-72 h-72 bg-sky-500/15 rounded-full blur-3xl pointer-events-none"></div>
+          <div class="relative flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div>
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/15 border border-red-400/40 text-red-300 text-xs font-bold uppercase tracking-wider mb-2">
+                2026 Vault Edition • 110 Real NFL Stars &amp; Legends
+              </div>
+              <h1 class="font-display text-4xl sm:text-6xl font-bold leading-none text-white">
+                RIP PACKS. PULL <span class="bg-gradient-to-r from-amber-300 via-yellow-200 to-red-400 bg-clip-text text-transparent">G.O.A.T.</span> CARDS.
+              </h1>
+              <p class="text-slate-300 text-sm sm:text-base mt-2 max-w-2xl">
+                Collect metallic Bronze, Silver, Gold, Prismatic <span class="text-sky-300 font-semibold">Legend</span>, and Obsidian <span class="text-red-400 font-semibold">G.O.A.T.</span> cards with real-time 3D foil glare and custom SVG portraits.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <div class="px-3.5 py-2 rounded-xl bg-slate-900/90 border border-slate-700 text-xs text-slate-300">
+                Binder: <strong id="storeCollectionStat" class="text-sky-300">0/1210</strong>
+              </div>
+              <button type="button" onclick="openTriviaModal()" class="px-3.5 py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/50 text-indigo-200 text-xs font-bold transition">
+                🧠 Trivia (+50 🪙)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live 15-Minute Special Event Banner -->
+        <div id="specialEventBanner" class="glass rounded-2xl p-4 sm:p-5 border border-purple-400/50 bg-gradient-to-r from-indigo-950/75 via-slate-900/85 to-purple-950/75 flex flex-col md:flex-row items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <div id="eventIcon" class="text-4xl">🌌</div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2 py-0.5 rounded-full bg-white/15 border border-white/30 text-[10px] font-extrabold uppercase tracking-wider text-amber-200">LIVE 15-MIN EVENT</span>
+                <span id="eventTimerDisplay" class="text-xs font-mono font-bold text-sky-300">15:00</span>
+              </div>
+              <div id="eventTitle" class="font-display text-3xl text-white leading-tight">GALAXY STORM</div>
+              <div id="eventDesc" class="text-xs text-slate-300">Boosted odds for exclusive <strong class="text-purple-300">Galaxy</strong> cards!</div>
+            </div>
+          </div>
+          <button type="button" onclick="buyEventPack()" class="w-full md:w-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-purple-400 via-pink-400 to-amber-300 text-slate-950 font-extrabold text-sm shadow-lg hover:brightness-110 transition active:scale-95 whitespace-nowrap">
+            OPEN EVENT PACK (🪙 450)
+          </button>
+        </div>
+
+        <!-- Free Starter Packs Banner -->
+        <div id="freePacksBanner" class="hidden glass rounded-2xl p-4 border border-emerald-400/50 bg-gradient-to-r from-emerald-950/65 via-slate-900/85 to-sky-950/65 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="text-3xl animate-bounce">🎉</div>
+            <div>
+              <div class="font-display text-2xl sm:text-3xl text-emerald-300 leading-none">
+                <span id="freePackCount">2</span> FREE BOOSTER PACK(S) READY!
+              </div>
+              <div class="text-xs text-slate-300">Tap below to rip your free Starter Pack.</div>
+            </div>
+          </div>
+          <button type="button" onclick="openFreePack()" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-sky-400 text-slate-950 font-extrabold text-sm shadow-lg hover:brightness-110 transition active:scale-95">
+            OPEN FREE PACK
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5" id="packsGrid"></div>
+
+        <div class="glass rounded-2xl p-4 text-xs text-slate-400 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-3 font-medium">
+            <span class="text-slate-200 font-bold">Card Tiers:</span>
+            <span style="color:#cd7f32">● Common (Bronze)</span>
+            <span class="text-slate-300">● Rare (Silver)</span>
+            <span class="text-amber-300">● Epic (Gold)</span>
+            <span class="text-sky-400">● Legend (Prismatic)</span>
+            <span class="text-red-400">● G.O.A.T. (Obsidian)</span>
+          </div>
+          <button type="button" onclick="resetSaveData()" class="text-rose-400 hover:text-rose-300 underline">Reset Save Data</button>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: COLLECTION BINDER ==================== -->
+      <section id="tab-binder" class="hidden space-y-5">
+        <div class="glass rounded-3xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="flex-1">
+            <div class="flex items-end justify-between mb-2">
+              <div>
+                <h2 class="font-display text-3xl sm:text-4xl text-white leading-none">COLLECTION BINDER</h2>
+                <p class="text-xs text-slate-400 mt-1">Click any owned card to inspect up close in 3D or quick-sell duplicates (10 🪙 each).</p>
+              </div>
+              <div class="text-right">
+                <div id="binderProgressText" class="font-display text-3xl text-amber-300 leading-none">0 / 1210</div>
+                <div id="binderPercent" class="text-[11px] text-slate-400">0% Complete</div>
+              </div>
+            </div>
+            <div class="w-full h-3 rounded-full bg-slate-900 overflow-hidden border border-slate-700/80">
+              <div id="binderProgressBar" class="h-full bg-gradient-to-r from-amber-500 via-sky-400 to-emerald-400 transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+          <button type="button" onclick="quickSellAllDuplicates()" class="px-4 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/50 text-amber-300 font-bold text-xs sm:text-sm transition whitespace-nowrap">
+            🪙 Quick-Sell Dupes (<span id="dupeCountBadge">0</span>)
+          </button>
+        </div>
+
+        <div class="glass rounded-2xl p-3.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
+          <input id="searchInput" oninput="resetAndRenderBinder()" type="text" placeholder="Search player or team..." class="bg-slate-900/90 border border-slate-700 rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400" />
+          <select id="filterRarity" onchange="resetAndRenderBinder()" class="bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-sky-400">
+            <option value="all">All Tiers</option>
+            <option value="goat">G.O.A.T. (Obsidian)</option>
+            <option value="legend">Legend (Prismatic)</option>
+            <option value="epic">Epic (Gold)</option>
+            <option value="rare">Rare (Silver)</option>
+            <option value="common">Common (Bronze)</option>
+          </select>
+          <select id="filterPos" onchange="resetAndRenderBinder()" class="bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-sky-400">
+            <option value="all">All Positions</option>
+            <option value="QB">Quarterback (QB)</option>
+            <option value="RB">Running Back (RB)</option>
+            <option value="WR">Wide Receiver (WR)</option>
+            <option value="TE">Tight End (TE)</option>
+            <option value="DEF">Defense (DEF)</option>
+          </select>
+          <select id="filterVariant" onchange="resetAndRenderBinder()" class="bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-sky-400">
+            <option value="all">All Variants</option>
+            <option value="normal">Normal</option>
+            <option value="holo">Holo Foil</option>
+            <option value="jersey">Jersey Patch</option>
+            <option value="auto">Gold Auto</option>
+            <option value="galaxy">Galaxy (Event)</option>
+            <option value="flames">Flames (Event)</option>
+            <option value="iron">Iron (Event)</option>
+            <option value="neon">Neon (Event)</option>
+            <option value="ice">Ice (Event)</option>
+            <option value="toxic">Toxic (Event)</option>
+            <option value="pixel">Pixel (Event)</option>
+          </select>
+          <select id="filterOwned" onchange="resetAndRenderBinder()" class="bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-sky-400">
+            <option value="all">Owned &amp; Missing</option>
+            <option value="owned">Owned Only</option>
+            <option value="missing">Missing Only</option>
+          </select>
+          <select id="sortBy" onchange="resetAndRenderBinder()" class="bg-slate-900/90 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-sky-400">
+            <option value="ovr-desc">Sort: Highest OVR</option>
+            <option value="rarity-desc">Sort: Tier</option>
+            <option value="name-asc">Sort: Name (A–Z)</option>
+          </select>
+        </div>
+
+        <div id="binderGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3.5 sm:gap-5"></div>
+        <div id="binderLoadMoreWrap" class="hidden text-center pt-2">
+          <button type="button" onclick="loadMoreBinderCards()" class="px-6 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-sky-400/50 text-sky-200 font-bold text-sm transition">
+            Load More Cards (<span id="binderRemainingCount">0</span> remaining)
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 3: GRIDIRON SHOWDOWN ==================== -->
+      <section id="tab-play" class="hidden space-y-6">
+        <div class="glass rounded-3xl p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="font-display text-3xl sm:text-4xl text-white leading-none">GRIDIRON SHOWDOWN</h2>
+              <span id="squadNameBadge" class="px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/50 text-amber-200 text-xs font-bold">GRIDIRON XI</span>
+              <span id="ringBadge" class="hidden px-2.5 py-0.5 rounded-full bg-yellow-400/25 border border-yellow-300 text-yellow-200 text-xs font-extrabold">💍 x<span id="ringCountDisplay">0</span></span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1">Entry Fee: <strong class="text-amber-300">100 🪙 per game</strong>. Your exact card variants play on the field with their +1 OVR &amp; stat bonuses!</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button type="button" onclick="customizeSquad()" class="px-3 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-600 text-slate-200 text-xs font-semibold transition">
+              🎨 Customize Squad
+            </button>
+            <div class="px-3.5 py-2 rounded-xl bg-slate-900/90 border border-slate-700 text-xs">
+              Record: <span id="recordDisplay" class="font-bold text-emerald-400">0W</span> – <span id="lossDisplay" class="font-bold text-rose-400">0L</span>
+            </div>
+            <div class="px-3.5 py-2 rounded-xl bg-slate-900/90 border border-amber-400/40 text-xs">
+              Squad OVR: <span id="squadOvrDisplay" class="font-display text-xl text-amber-300 align-middle ml-1">0</span>
+            </div>
+            <button type="button" onclick="autoFillLineup()" class="px-4 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-sky-300 font-semibold text-xs sm:text-sm transition">
+              ⚡ Auto-Fill Best
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4" id="lineupSlots"></div>
+
+        <!-- Playoff Bracket Banner -->
+        <div class="glass rounded-2xl p-4 sm:p-5 border border-yellow-400/45 bg-gradient-to-r from-amber-950/60 via-slate-900/85 to-yellow-950/50 flex flex-col md:flex-row items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <div class="text-4xl">💍</div>
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/60 text-[10px] font-extrabold uppercase tracking-wider text-amber-200">4-GAME PLAYOFF BRACKET</span>
+                <span id="playoffStageText" class="text-xs font-bold text-sky-300">Round 1 of 4 • Wild Card</span>
+              </div>
+              <div class="font-display text-2xl sm:text-3xl text-white leading-tight">ROAD TO THE SUPER BOWL RING</div>
+              <div class="text-xs text-slate-300">Win 4 straight playoff games (100 🪙 entry each) to earn a <strong class="text-yellow-300">Super Bowl Ring</strong> + <strong class="text-purple-300">1 Bonus Event Pack</strong>!</div>
+            </div>
+          </div>
+          <button type="button" onclick="startPlayoffGame()" class="w-full md:w-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-300 to-orange-400 text-slate-950 font-extrabold text-sm shadow-lg hover:brightness-110 transition active:scale-95 whitespace-nowrap">
+            PLAY ROUND <span id="playoffRoundNum">1</span> (100 🪙)
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="glass rounded-2xl p-5 border border-emerald-400/30 flex flex-col justify-between gap-3">
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wider text-emerald-400">Tier 1 • Warmup</div>
+              <div class="font-display text-3xl text-white">ROOKIE SQUAD</div>
+              <div class="text-xs text-slate-400">Target OVR: ~77 • Entry: 100 🪙 • Reward: <span class="text-amber-300 font-semibold">300 Coins</span></div>
+            </div>
+            <button type="button" onclick="startShowdown('rookie')" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm transition active:scale-95">PLAY ROOKIE (100 🪙)</button>
+          </div>
+          <div class="glass rounded-2xl p-5 border border-sky-400/35 flex flex-col justify-between gap-3">
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wider text-sky-400">Tier 2 • Competitive</div>
+              <div class="font-display text-3xl text-white">PRO BOWLERS</div>
+              <div class="text-xs text-slate-400">Target OVR: ~87 • Entry: 100 🪙 • Reward: <span class="text-amber-300 font-semibold">650 Coins</span></div>
+            </div>
+            <button type="button" onclick="startShowdown('pro')" class="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-sm transition active:scale-95">PLAY PRO (100 🪙)</button>
+          </div>
+          <div class="glass rounded-2xl p-5 border border-red-400/45 flex flex-col justify-between gap-3">
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wider text-red-400">Tier 3 • Championship</div>
+              <div class="font-display text-3xl text-white">ALL-MADDEN G.O.A.T.S</div>
+              <div class="text-xs text-slate-400">Target OVR: ~95 • Entry: 100 🪙 • Reward: <span class="text-amber-300 font-semibold">1,250 Coins + Free Pack</span></div>
+            </div>
+            <button type="button" onclick="startShowdown('madden')" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-red-500 hover:brightness-110 text-white font-extrabold text-sm transition active:scale-95">PLAY ALL-MADDEN (100 🪙)</button>
+          </div>
+        </div>
+
+        <div id="matchArena" class="hidden glass rounded-3xl p-5 sm:p-6 border border-amber-400/40 space-y-4">
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-4 bg-slate-950/80 rounded-2xl p-4 border border-slate-800">
+            <div class="text-center sm:text-left">
+              <div class="text-xs text-sky-400 font-bold uppercase">Your Squad</div>
+              <div class="font-display text-3xl text-white"><span id="matchSquadName">GRIDIRON XI</span> <span id="matchUserOvr" class="text-amber-300">(0)</span></div>
+            </div>
+            <div class="flex items-center gap-4">
+              <span id="scoreUser" class="font-display text-5xl text-emerald-400">0</span>
+              <span class="text-slate-500 font-display text-2xl">VS</span>
+              <span id="scoreAi" class="font-display text-5xl text-rose-400">0</span>
+            </div>
+            <div class="text-center sm:text-right">
+              <div class="text-xs text-rose-400 font-bold uppercase">Opponent</div>
+              <div id="matchAiName" class="font-display text-3xl text-white">PRO BOWLERS (87)</div>
+            </div>
+          </div>
+
+          <!-- Interactive Play Calling Bar with Defensive Look Hint -->
+          <div id="playCallBar" class="hidden bg-slate-900/90 border border-sky-400/40 rounded-2xl p-4 text-center space-y-2.5">
+            <div id="playCallPrompt" class="font-display text-2xl text-sky-300 tracking-wide">QUARTER 1 • CALL YOUR PLAY!</div>
+            <div id="opponentLookHint" class="text-xs text-amber-200 font-semibold">Scout Report: Opponent shows a balanced look.</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <button type="button" onclick="callShowdownPlay('pass')" class="py-2.5 px-3 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/60 text-sky-200 font-bold text-sm transition active:scale-95">🎯 Deep Bomb (SPD/IQ)</button>
+              <button type="button" onclick="callShowdownPlay('run')" class="py-2.5 px-3 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/60 text-emerald-200 font-bold text-sm transition active:scale-95">💪 Power Run (PWR)</button>
+              <button type="button" onclick="callShowdownPlay('blitz')" class="py-2.5 px-3 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/60 text-rose-200 font-bold text-sm transition active:scale-95">🛡️ Blitz (DEF)</button>
+            </div>
+          </div>
+          <div id="playByPlay" class="space-y-2 max-h-64 overflow-y-auto pr-1 text-sm"></div>
+          <div id="matchResultBanner" class="hidden rounded-2xl p-4 text-center font-display text-3xl"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 4: FUSION LAB ==================== -->
+      <section id="tab-lab" class="hidden space-y-5">
+        <div class="glass rounded-3xl p-5 space-y-2">
+          <h2 class="font-display text-3xl sm:text-4xl text-white leading-none">🔄 FUSION LAB (CRAFT UP!)</h2>
+          <p class="text-xs sm:text-sm text-slate-300">Trade in duplicate cards to craft rarer variants or recycle Commons into a random Rare+ pull!</p>
+          <div class="flex flex-wrap gap-2 text-xs pt-1">
+            <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-sky-300">5 Normal dupes → 1 Holo Foil</span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-emerald-300">3 Holo dupes → 1 Jersey Patch</span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-amber-300">3 Jersey dupes → 1 Gold Auto</span>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-purple-500/50 text-purple-300">5 ANY Common dupes → 1 Random Rare+</span>
+          </div>
+        </div>
+        <div id="labGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- ==================== TAB 5: TROPHY ROOM ==================== -->
+      <section id="tab-trophies" class="hidden space-y-5">
+        <div class="glass rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-display text-3xl sm:text-4xl text-white leading-none">🏆 TROPHY ROOM</h2>
+            <p class="text-xs sm:text-sm text-slate-300">Unlock achievements by collecting cards and winning Showdowns to claim bonus Coins &amp; Free Packs!</p>
+          </div>
+          <div class="px-4 py-2 rounded-xl bg-slate-900 border border-amber-400/40 text-xs text-amber-200 font-bold">
+            Unlocked: <span id="trophyCountDisplay">0</span> / 8
+          </div>
+        </div>
+        <div id="trophyGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== PACK OPENING MODAL ==================== -->
+  <div id="packModal" class="hidden fixed inset-0 z-[90] bg-slate-950/92 backdrop-blur-xl flex flex-col items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <div id="packRipStage" class="text-center space-y-6 max-w-md w-full">
+      <div class="font-display text-4xl sm:text-5xl text-amber-300 tracking-wide" id="packModalTitle">PRO PACK</div>
+      <div id="ripPackVisual" onclick="ripOpenPack()" class="mx-auto w-64 h-96 pack-wrapper cursor-pointer flex flex-col justify-between shadow-2xl border-2"></div>
+      <p class="text-slate-200 text-sm sm:text-base animate-pulse">👆 Tap the pack to <strong class="text-amber-300">TEAR IT OPEN!</strong></p>
+      <button type="button" onclick="closePackModal()" class="text-xs text-slate-400 hover:text-white underline">Cancel</button>
+    </div>
+
+    <div id="packRevealStage" class="hidden w-full max-w-6xl reveal-mat rounded-3xl p-4 sm:p-7 space-y-5 my-auto">
+      <div class="text-center">
+        <h3 class="font-display text-4xl sm:text-5xl text-white leading-none tracking-wide">PACK OPENED</h3>
+        <p class="text-xs sm:text-sm text-slate-300 mt-1">Tap each glowing card to flip &amp; reveal! Duplicates quick-sell for 10 🪙 each.</p>
+      </div>
+      <div id="revealCardsGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3.5 sm:gap-5 justify-items-center items-center py-2"></div>
+      <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+        <button type="button" id="revealAllBtn" onclick="revealAllCards()" class="px-8 py-3 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-300 to-orange-400 hover:brightness-110 text-slate-950 font-display text-2xl tracking-wider shadow-lg shadow-amber-500/30 transition active:scale-95">
+          ✨ REVEAL ALL
+        </button>
+        <button type="button" onclick="closePackModal()" class="px-7 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-500/70 text-white font-display text-2xl tracking-wider transition active:scale-95">
+          DONE &amp; SAVE
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 3D INSPECT MODAL ==================== -->
+  <div id="inspectModal" class="hidden fixed inset-0 z-[94] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass rounded-3xl p-5 sm:p-7 max-w-2xl w-full grid grid-cols-1 md:grid-cols-2 gap-6 items-center border border-slate-600/60 relative">
+      <button type="button" onclick="closeInspectModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center font-bold">✕</button>
+      <div id="inspectCardSlot" class="max-w-[260px] w-full mx-auto"></div>
+      <div class="space-y-4">
+        <div>
+          <span id="inspectRarityPill" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider"></span>
+          <h3 id="inspectName" class="font-display text-4xl text-white mt-2 leading-none"></h3>
+          <div id="inspectMeta" class="text-sm text-slate-400 mt-1"></div>
+        </div>
+        <p id="inspectBio" class="text-sm text-slate-300 leading-relaxed bg-slate-900/70 rounded-xl p-3 border border-slate-800"></p>
+        <div class="flex items-center justify-between text-xs bg-slate-900/70 rounded-xl px-3.5 py-2.5 border border-slate-800">
+          <span class="text-slate-400">Copies Owned: <strong id="inspectCount" class="text-white">1</strong></span>
+          <span class="text-slate-400">Quick-Sell Value: <strong id="inspectValue" class="text-amber-300">10</strong> 🪙</span>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" id="inspectSellBtn" onclick="sellInspectDuplicate()" class="flex-1 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-300 font-bold text-sm transition disabled:opacity-40 disabled:cursor-not-allowed">
+            Sell 1 Duplicate (+10 🪙)
+          </button>
+          <button type="button" onclick="closeInspectModal()" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-sm transition">
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== LINEUP PICKER MODAL ==================== -->
+  <div id="pickerModal" class="hidden fixed inset-0 z-[90] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass rounded-3xl p-5 max-w-4xl w-full max-h-[85vh] flex flex-col border border-slate-600/60">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-700">
+        <h3 id="pickerTitle" class="font-display text-3xl text-white">SELECT PLAYER</h3>
+        <button type="button" onclick="closePickerModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-white font-bold">✕</button>
+      </div>
+      <div id="pickerGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5 overflow-y-auto pt-4 pb-2"></div>
+    </div>
+  </div>
+
+  <!-- ==================== TRIVIA MODAL ==================== -->
+  <div id="triviaModal" class="hidden fixed inset-0 z-[96] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass rounded-3xl p-6 max-w-md w-full border border-indigo-400/50 space-y-4">
+      <div class="flex items-center justify-between">
+        <span class="px-2.5 py-0.5 rounded-full bg-indigo-500/20 border border-indigo-400/50 text-indigo-200 text-xs font-bold">NFL TRIVIA • +50 🪙</span>
+        <button type="button" onclick="closeTriviaModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-white font-bold">✕</button>
+      </div>
+      <h3 id="triviaQuestion" class="font-display text-2xl sm:text-3xl text-white leading-tight"></h3>
+      <div id="triviaOptions" class="space-y-2"></div>
+      <div id="triviaFeedback" class="hidden text-center text-sm font-bold pt-1"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[120] hidden px-5 py-2.5 rounded-2xl bg-slate-900 border border-amber-400/65 text-white text-sm font-semibold shadow-2xl"></div>
+
+  <div id="resetModal" class="hidden fixed inset-0 z-[110] bg-slate-950/90 flex items-center justify-center p-4">
+    <div class="glass rounded-3xl p-6 max-w-sm w-full border border-rose-400/50 text-center space-y-4">
+      <div class="text-4xl">⚠️</div>
+      <h3 class="font-display text-3xl text-white leading-none">RESET ALL PROGRESS?</h3>
+      <p class="text-xs text-slate-300">This will clear all coins, cards, trophies, rings, and your lineup back to the starter save (500 Coins &amp; 2 Free Packs).</p>
+      <div class="flex gap-2.5 pt-1">
+        <button type="button" onclick="closeResetModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm transition">Cancel</button>
+        <button type="button" onclick="confirmResetSaveData()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-sm transition">Yes, Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

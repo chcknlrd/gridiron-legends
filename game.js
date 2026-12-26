@@ -1,0 +1,1470 @@
+/* =========================================================================
+       1. WEB AUDIO SYNTH ENGINE
+       ========================================================================= */
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
+      showToast(soundEnabled ? 'Sound Effects ON' : 'Sound Effects OFF');
+    }
+
+    function playTone(freq, dur = 0.16, type = 'sine', vol = 0.12, delay = 0) {
+      if (!soundEnabled) return;
+      initAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(vol, now + 0.014);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.03);
+    }
+
+    function sfxPackRip() {
+      if (!soundEnabled) return;
+      initAudio();
+      if (!audioCtx) return;
+      const len = audioCtx.sampleRate * 0.3;
+      const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      const src = audioCtx.createBufferSource();
+      src.buffer = buf;
+      const bp = audioCtx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(1400, audioCtx.currentTime);
+      bp.frequency.exponentialRampToValueAtTime(4800, audioCtx.currentTime + 0.28);
+      const g = audioCtx.createGain();
+      g.gain.setValueAtTime(0.24, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
+      src.connect(bp); bp.connect(g); g.connect(audioCtx.destination);
+      src.start();
+      playTone(130, 0.38, 'triangle', 0.2, 0.04);
+      playTone(330, 0.26, 'sine', 0.12, 0.12);
+    }
+
+    function sfxCardReveal(rarity) {
+      if (rarity === 'goat') {
+        [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98].forEach((f, i) => playTone(f, 0.42, 'triangle', 0.14, i * 0.06));
+      } else if (rarity === 'legend') {
+        [440, 554.37, 659.25, 880, 1108.73].forEach((f, i) => playTone(f, 0.34, 'triangle', 0.13, i * 0.055));
+      } else if (rarity === 'epic') {
+        [392, 493.88, 587.33, 783.99].forEach((f, i) => playTone(f, 0.26, 'sine', 0.11, i * 0.05));
+      } else if (rarity === 'rare') {
+        playTone(440, 0.18, 'sine', 0.1, 0);
+        playTone(587.33, 0.24, 'sine', 0.1, 0.05);
+      } else {
+        playTone(330, 0.13, 'sine', 0.08, 0);
+      }
+    }
+
+    function sfxCoin() {
+      playTone(987.77, 0.1, 'sine', 0.1, 0);
+      playTone(1318.51, 0.22, 'sine', 0.1, 0.07);
+    }
+
+    function sfxStadiumHype() {
+      if (!soundEnabled) return;
+      initAudio();
+      if (!audioCtx) return;
+      playTone(146.83, 0.65, 'sawtooth', 0.12, 0);
+      playTone(220.00, 0.65, 'sawtooth', 0.1, 0.02);
+      playTone(293.66, 0.65, 'sawtooth', 0.09, 0.04);
+      [587.33, 739.99, 880, 1174.66].forEach((f, i) => playTone(f, 0.55, 'triangle', 0.14, 0.18 + i * 0.07));
+    }
+
+    /* =========================================================================
+       2. STADIUM AMBIENT EMBERS & CONFETTI FX CANVASES
+       ========================================================================= */
+    const ambCanvas = document.getElementById('ambientCanvas');
+    const ambCtx = ambCanvas.getContext('2d');
+    const fxCanvas = document.getElementById('fxCanvas');
+    const fxCtx = fxCanvas.getContext('2d');
+    let embers = [];
+    let confetti = [];
+
+    function resizeCanvases() {
+      ambCanvas.width = fxCanvas.width = window.innerWidth;
+      ambCanvas.height = fxCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvases);
+    resizeCanvases();
+
+    const IS_TOUCH_DEVICE = window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+    const EMBER_COUNT = IS_TOUCH_DEVICE ? 12 : 42;
+    for (let i = 0; i < EMBER_COUNT; i++) {
+      embers.push({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        r: 1 + Math.random() * 2.2,
+        vx: (Math.random() - 0.5) * 0.35,
+        vy: -0.25 - Math.random() * 0.55,
+        a: 0.18 + Math.random() * 0.45,
+        c: Math.random() > 0.5 ? '#fde047' : '#bae6fd'
+      });
+    }
+
+    function spawnBurst(x, y, colors, count = 48) {
+      const scaledCount = IS_TOUCH_DEVICE ? Math.min(20, Math.ceil(count * 0.4)) : count;
+      for (let i = 0; i < scaledCount; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 2.8 + Math.random() * 9.5;
+        confetti.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 2.6,
+          s: 3 + Math.random() * 6,
+          c: colors[Math.floor(Math.random() * colors.length)],
+          a: 1,
+          life: 0.75 + Math.random() * 0.7,
+          rot: Math.random() * Math.PI * 2,
+          vr: (Math.random() - 0.5) * 0.28
+        });
+      }
+    }
+
+    function animateCanvases() {
+      ambCtx.clearRect(0, 0, ambCanvas.width, ambCanvas.height);
+      for (const e of embers) {
+        e.x += e.vx; e.y += e.vy;
+        if (e.y < -10) { e.y = ambCanvas.height + 10; e.x = Math.random() * ambCanvas.width; }
+        if (e.x < -10) e.x = ambCanvas.width + 10;
+        if (e.x > ambCanvas.width + 10) e.x = -10;
+        ambCtx.globalAlpha = e.a;
+        ambCtx.fillStyle = e.c;
+        ambCtx.beginPath();
+        ambCtx.arc(e.x, e.y, e.r, 0, Math.PI * 2);
+        ambCtx.fill();
+      }
+
+      fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+      for (let i = confetti.length - 1; i >= 0; i--) {
+        const p = confetti[i];
+        p.x += p.vx; p.y += p.vy; p.vy += 0.22; p.vx *= 0.985; p.rot += p.vr;
+        p.a -= 0.015 / p.life;
+        if (p.a <= 0) { confetti.splice(i, 1); continue; }
+        fxCtx.save();
+        fxCtx.globalAlpha = p.a;
+        fxCtx.translate(p.x, p.y);
+        fxCtx.rotate(p.rot);
+        fxCtx.fillStyle = p.c;
+        fxCtx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.62);
+        fxCtx.restore();
+      }
+      requestAnimationFrame(animateCanvases);
+    }
+    requestAnimationFrame(animateCanvases);
+
+    function triggerFlash() {
+      const el = document.getElementById('screenFlash');
+      el.classList.remove('flash-active');
+      void el.offsetWidth;
+      el.classList.add('flash-active');
+    }
+
+    /* =========================================================================
+       3. ROSTER — 110 REAL NFL LEGENDS & SUPERSTARS
+       ========================================================================= */
+    
+
+    
+
+    
+
+    
+
+    
+    let currentEvent = SPECIAL_EVENTS[0];
+    let eventEndsAt = 0;
+
+    function refreshSpecialEvent(forceNew = false) {
+      const slot = Math.floor(Date.now() / (15 * 60 * 1000));
+      const pool = SPECIAL_EVENTS.filter(ev => !currentEvent || ev.id !== currentEvent.id);
+      currentEvent = (forceNew || SPECIAL_EVENTS.length > 1) ? pool[Math.floor(Math.random() * pool.length)] : SPECIAL_EVENTS[0];
+      eventEndsAt = (slot + 1) * 15 * 60 * 1000;
+      const iconEl = document.getElementById('eventIcon');
+      if (!iconEl) return;
+      iconEl.textContent = currentEvent.icon;
+      document.getElementById('eventTitle').textContent = currentEvent.name;
+      document.getElementById('eventDesc').innerHTML = currentEvent.desc;
+    }
+
+    function updateEventTimer() {
+      const rem = Math.max(0, eventEndsAt - Date.now());
+      if (rem <= 0) { refreshSpecialEvent(true); return; }
+      const mins = String(Math.floor(rem / 60000)).padStart(2, '0');
+      const secs = String(Math.floor((rem % 60000) / 1000)).padStart(2, '0');
+      const el = document.getElementById('eventTimerDisplay');
+      if (el) el.textContent = `${mins}:${secs}`;
+    }
+
+    function buildEventPackObj(ev = currentEvent) {
+      return {
+        id: `event_${ev.id}`,
+        name: `${ev.name} PACK`,
+        price: 450,
+        cards: 5,
+        gradient: ev.gradient,
+        border: ev.border,
+        accent: ev.accent,
+        desc: ev.desc,
+        guaranteedMin: 'rare',
+        odds: { common: 0.48, rare: 0.34, epic: 0.14, legend: 0.032, goat: 0.008 },
+        variantOdds: { normal: 0.15, [ev.variant]: 0.75, holo: 0.06, jersey: 0.025, auto: 0.015 }
+      };
+    }
+
+    function buyEventPack() {
+      const price = 450;
+      if (state.coins < price) { showToast('Not enough Coins! Win a Showdown or play Trivia.'); return; }
+      state.coins -= price;
+      saveState();
+      launchPackModal(buildEventPackObj(currentEvent));
+    }
+
+    
+    
+    
+
+    function getCardKey(playerId, variant = 'normal') { return `${playerId}::${variant}`; }
+
+    function parseCardKey(key) {
+      if (!key || !key.includes('::')) return { playerId: key, variant: 'normal' };
+      const [playerId, variant] = key.split('::');
+      return { playerId, variant: VARIANTS[variant] ? variant : 'normal' };
+    }
+
+    function getEffectiveOvr(player, variant = 'normal') {
+      return Math.min(99, player.ovr + (VARIANTS[variant]?.ovrBonus || 0));
+    }
+
+    function getPlayerTotalOwned(playerId) {
+      return Object.entries(state.collection).reduce((sum, [k, c]) => parseCardKey(k).playerId === playerId ? sum + c : sum, 0);
+    }
+
+    function getSellValue() { return DUPE_SELL_VALUE; }
+
+    function rollVariant(variantOdds = { normal: 0.72, holo: 0.18, jersey: 0.075, auto: 0.025 }, isEventPack = false) {
+      const r = Math.random();
+      let sum = 0;
+      for (const v of Object.keys(variantOdds)) {
+        if (!isEventPack && EVENT_ONLY_VARIANTS.has(v)) continue;
+        sum += variantOdds[v] || 0;
+        if (r <= sum) return v;
+      }
+      return 'normal';
+    }
+
+    /* =========================================================================
+       4. SAVE STATE (localStorage)
+       ========================================================================= */
+    const SAVE_KEY = 'gridiron_legends_v2';
+
+    let state = {
+      coins: 500,
+      freePacks: 2,
+      collection: {},
+      lineup: { QB: null, RB: null, WR: null, TE: null, DEF: null },
+      wins: 0,
+      losses: 0,
+      winStreak: 0,
+      bestStreak: 0,
+      playoffRound: 0,
+      rings: 0,
+      claimedTrophies: [],
+      squadName: 'GRIDIRON XI',
+      squadColor: '#f5b942'
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (raw) state = { ...state, ...JSON.parse(raw) };
+        if (!Array.isArray(state.claimedTrophies)) state.claimedTrophies = [];
+        if (!state.squadName) state.squadName = 'GRIDIRON XI';
+        if (!state.squadColor) state.squadColor = '#f5b942';
+        if (typeof state.playoffRound !== 'number') state.playoffRound = 0;
+        if (typeof state.rings !== 'number') state.rings = 0;
+      } catch (e) { console.warn('Load failed', e); }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) { console.warn('Save failed', e); }
+      updateHUD();
+    }
+
+    function resetSaveData() { openResetModal(); }
+    function openResetModal() { document.getElementById('resetModal').classList.remove('hidden'); }
+    function closeResetModal() { document.getElementById('resetModal').classList.add('hidden'); }
+
+    function confirmResetSaveData() {
+      closeResetModal();
+      localStorage.removeItem(SAVE_KEY);
+      state = { coins: 500, freePacks: 2, collection: {}, lineup: { QB: null, RB: null, WR: null, TE: null, DEF: null }, wins: 0, losses: 0, winStreak: 0, bestStreak: 0, playoffRound: 0, rings: 0, claimedTrophies: [], squadName: 'GRIDIRON XI', squadColor: '#f5b942' };
+      saveState();
+      renderStore();
+      resetAndRenderBinder();
+      renderLineup();
+      renderLab();
+      renderTrophies();
+      showToast('Progress reset! 500 Coins & 2 Free Packs restored.');
+    }
+
+    /* =========================================================================
+       5. SVG PORTRAITS & CARD COMPONENT
+       ========================================================================= */
+    function buildPlayerSVG(p) {
+      const uid = `svg_${p.id}_${Math.random().toString(36).slice(2, 7)}`;
+      const isMythic = p.rarity === 'goat' || p.rarity === 'legend';
+      const strokeAccent = p.rarity === 'goat' ? '#fde047' : p.rarity === 'legend' ? '#38bdf8' : p.c2;
+
+      return `
+        <svg viewBox="0 0 180 180" class="w-full h-full drop-shadow-[0_10px_18px_rgba(0,0,0,0.65)]" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="j_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="${p.c1}" />
+              <stop offset="100%" stop-color="#090d16" />
+            </linearGradient>
+            <linearGradient id="h_${uid}" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.45" />
+              <stop offset="45%" stop-color="${p.c1}" />
+              <stop offset="100%" stop-color="#05080f" />
+            </linearGradient>
+            <radialGradient id="glow_${uid}" cx="50%" cy="40%" r="55%">
+              <stop offset="0%" stop-color="${strokeAccent}" stop-opacity="${isMythic ? '0.55' : '0.28'}" />
+              <stop offset="100%" stop-color="transparent" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+          <circle cx="90" cy="82" r="76" fill="url(#glow_${uid})" />
+          <path d="M22 150 L90 18 L158 150" fill="none" stroke="${strokeAccent}" stroke-opacity="0.18" stroke-width="2" />
+          <path d="M28 180 L38 118 Q58 98 90 98 Q122 98 142 118 L152 180 Z" fill="url(#j_${uid})" stroke="${strokeAccent}" stroke-width="2.5" stroke-linejoin="round" />
+          <path d="M35 130 L58 106 M145 130 L122 106" stroke="${p.c2}" stroke-width="7" stroke-linecap="round" opacity="0.9" />
+          <path d="M38 139 L62 114 M142 139 L118 114" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.65" />
+          <path d="M68 101 L90 124 L112 101" fill="none" stroke="${p.c2}" stroke-width="4" stroke-linejoin="round" />
+          <text x="90" y="160" text-anchor="middle" fill="#ffffff" font-family="'Teko','Oswald',sans-serif" font-size="46" font-weight="700" letter-spacing="1" stroke="${p.c2}" stroke-width="1.2">${p.num}</text>
+          <ellipse cx="90" cy="64" rx="34" ry="32" fill="url(#h_${uid})" stroke="${strokeAccent}" stroke-width="2" />
+          <path d="M84 32 Q90 30 96 32 L98 62 Q90 60 82 62 Z" fill="${p.c2}" opacity="0.95" />
+          <path d="M64 52 Q72 38 86 38" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.45" />
+          <path d="M62 66 Q90 60 118 66 Q116 86 90 88 Q64 86 62 66 Z" fill="#05080f" stroke="${strokeAccent}" stroke-width="1.5" />
+          <path d="M67 69 Q90 65 113 69" fill="none" stroke="#38bdf8" stroke-width="2" stroke-opacity="0.65" />
+          <path d="M62 72 Q90 80 118 72 M64 80 Q90 88 116 80 M76 68 L78 88 M90 68 L90 90 M104 68 L102 88" fill="none" stroke="#cbd5e1" stroke-width="2.6" stroke-linecap="round" />
+        </svg>
+      `;
+    }
+
+    function buildFrostbiteOverlaySVG(uid) {
+      // Sleek vector crystalline ice shards, tapered corner icicles, subtle frosted glass vignette & glowing snowflakes
+      return `
+        <div class="ice-crystal-overlay">
+          <svg viewBox="0 0 200 288" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="frostVignette_${uid}" cx="50%" cy="50%" r="74%">
+                <stop offset="56%" stop-color="#e0f2fe" stop-opacity="0" />
+                <stop offset="82%" stop-color="#7dd3fc" stop-opacity="0.22" />
+                <stop offset="100%" stop-color="#f0f9ff" stop-opacity="0.58" />
+              </radialGradient>
+              <linearGradient id="shardLight_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.92" />
+                <stop offset="55%" stop-color="#bae6fd" stop-opacity="0.55" />
+                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.12" />
+              </linearGradient>
+              <linearGradient id="shardDeep_${uid}" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.88" />
+                <stop offset="100%" stop-color="#0284c7" stop-opacity="0.2" />
+              </linearGradient>
+            </defs>
+            <rect width="200" height="288" fill="url(#frostVignette_${uid})" />
+            <!-- Smooth crystalline shards in top corners -->
+            <g stroke="#ffffff" stroke-opacity="0.55" stroke-width="0.6" stroke-linejoin="round">
+              <polygon points="0,0 44,0 16,18 0,36" fill="url(#shardLight_${uid})" />
+              <polygon points="0,0 24,0 11,48 0,20" fill="url(#shardDeep_${uid})" opacity="0.7" />
+              <polygon points="200,0 156,0 184,18 200,36" fill="url(#shardLight_${uid})" />
+              <polygon points="200,0 176,0 189,48 200,20" fill="url(#shardDeep_${uid})" opacity="0.7" />
+              <!-- Bottom crystalline shards -->
+              <polygon points="0,288 46,288 18,268 0,248" fill="url(#shardLight_${uid})" />
+              <polygon points="0,288 22,288 10,236 0,264" fill="url(#shardDeep_${uid})" opacity="0.65" />
+              <polygon points="200,288 154,288 182,268 200,248" fill="url(#shardLight_${uid})" />
+              <polygon points="200,288 178,288 190,236 200,264" fill="url(#shardDeep_${uid})" opacity="0.65" />
+              <!-- Delicate tapered top edge icicles -->
+              <polygon points="62,0 68,0 65,14" fill="url(#shardDeep_${uid})" />
+              <polygon points="88,0 93,0 90.5,9" fill="url(#shardLight_${uid})" />
+              <polygon points="118,0 124,0 121,16" fill="url(#shardDeep_${uid})" />
+              <polygon points="142,0 146,0 144,8" fill="url(#shardLight_${uid})" />
+            </g>
+            <!-- Crisp vector snowflakes hugging the corners -->
+            <g fill="none" stroke="#ffffff" stroke-linecap="round" stroke-opacity="0.92">
+              <g transform="translate(15,17) scale(0.9)">
+                <line x1="0" y1="-8" x2="0" y2="8" stroke-width="1.2" />
+                <line x1="-7" y1="-4" x2="7" y2="4" stroke-width="1.2" />
+                <line x1="-7" y1="4" x2="7" y2="-4" stroke-width="1.2" />
+                <circle cx="0" cy="0" r="2.2" fill="#e0f2fe" stroke-width="0.8" />
+              </g>
+              <g transform="translate(185,17) scale(0.85)">
+                <line x1="0" y1="-8" x2="0" y2="8" stroke-width="1.2" />
+                <line x1="-7" y1="-4" x2="7" y2="4" stroke-width="1.2" />
+                <line x1="-7" y1="4" x2="7" y2="-4" stroke-width="1.2" />
+                <circle cx="0" cy="0" r="2.2" fill="#e0f2fe" stroke-width="0.8" />
+              </g>
+              <g transform="translate(15,271) scale(0.75)">
+                <line x1="0" y1="-8" x2="0" y2="8" stroke-width="1.2" />
+                <line x1="-7" y1="-4" x2="7" y2="4" stroke-width="1.2" />
+                <line x1="-7" y1="4" x2="7" y2="-4" stroke-width="1.2" />
+              </g>
+              <g transform="translate(185,271) scale(0.75)">
+                <line x1="0" y1="-8" x2="0" y2="8" stroke-width="1.2" />
+                <line x1="-7" y1="-4" x2="7" y2="4" stroke-width="1.2" />
+                <line x1="-7" y1="4" x2="7" y2="-4" stroke-width="1.2" />
+              </g>
+            </g>
+            <!-- Soft specular ice glint dots -->
+            <g fill="#ffffff" opacity="0.8">
+              <circle cx="32" cy="10" r="1.4" />
+              <circle cx="168" cy="12" r="1.2" />
+              <circle cx="8" cy="128" r="1.1" />
+              <circle cx="192" cy="156" r="1.3" />
+              <circle cx="28" cy="276" r="1.1" />
+              <circle cx="174" cy="274" r="1.4" />
+            </g>
+          </svg>
+        </div>
+      `;
+    }
+
+    function buildPixelArcadeOverlaySVG() {
+      // Crisp retro 8-bit pixel corners and glowing arcade pips
+      return `
+        <div class="pixel-arcade-overlay">
+          <svg viewBox="0 0 200 288" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+            <g fill="#22c55e" fill-opacity="0.9">
+              <!-- Top-Left Pixel Corner -->
+              <rect x="0" y="0" width="24" height="8" /><rect x="0" y="8" width="16" height="8" /><rect x="0" y="16" width="8" height="12" />
+              <!-- Top-Right Pixel Corner -->
+              <rect x="176" y="0" width="24" height="8" /><rect x="184" y="8" width="16" height="8" /><rect x="192" y="16" width="8" height="12" />
+              <!-- Bottom-Left Pixel Corner -->
+              <rect x="0" y="280" width="24" height="8" /><rect x="0" y="272" width="16" height="8" /><rect x="0" y="260" width="8" height="12" />
+              <!-- Bottom-Right Pixel Corner -->
+              <rect x="176" y="280" width="24" height="8" /><rect x="184" y="272" width="16" height="8" /><rect x="192" y="260" width="8" height="12" />
+            </g>
+            <g fill="#e879f9" fill-opacity="0.85">
+              <rect x="24" y="0" width="8" height="4" /><rect x="168" y="0" width="8" height="4" />
+              <rect x="24" y="284" width="8" height="4" /><rect x="168" y="284" width="8" height="4" />
+              <rect x="8" y="24" width="6" height="6" /><rect x="186" y="24" width="6" height="6" />
+              <rect x="8" y="258" width="6" height="6" /><rect x="186" y="258" width="6" height="6" />
+            </g>
+            <g fill="#fef08a" fill-opacity="0.9">
+              <rect x="0" y="128" width="6" height="6" /><rect x="0" y="140" width="4" height="6" />
+              <rect x="194" y="128" width="6" height="6" /><rect x="196" y="140" width="4" height="6" />
+            </g>
+          </svg>
+        </div>
+      `;
+    }
+
+    function createCardHTML(p, opts = {}) {
+      const { faceDown = false, count = 0, missing = false, extraClass = '', variant = 'normal', isNew = false, showDupeBadge = false } = opts;
+      const vMeta = VARIANTS[variant] || VARIANTS.normal;
+      const displayOvr = getEffectiveOvr(p, variant);
+      const statBars = p.stats.map(([lbl, val]) => `
+        <div class="bg-slate-950/75 rounded-md px-1 py-1 border border-white/10">
+          <div class="flex items-center justify-between text-[8px] font-bold leading-none mb-0.5">
+            <span class="text-slate-400">${lbl}</span>
+            <span class="text-white">${val}</span>
+          </div>
+          <div class="w-full h-1 rounded-full bg-slate-800 overflow-hidden">
+            <div class="h-full rounded-full" style="width:${val}%; background: ${val >= 95 ? '#f5b942' : val >= 88 ? '#38bdf8' : '#10b981'};"></div>
+          </div>
+        </div>
+      `).join('');
+
+      const shortSig = p.name.split(' ').slice(-1)[0];
+      const uid = `${p.id}_${Math.random().toString(36).slice(2, 6)}`;
+
+      let eventOverlayHTML = '';
+      if (variant === 'toxic') {
+        eventOverlayHTML = `
+          <div class="toxic-sludge-overlay">
+            <svg viewBox="0 0 200 56" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="sludgeGrad_${uid}" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#bef264" />
+                  <stop offset="55%" stop-color="#84cc16" />
+                  <stop offset="100%" stop-color="#15803d" />
+                </linearGradient>
+              </defs>
+              <path d="M0,0 L200,0 L200,14 C190,14 188,36 182,36 C176,36 174,16 164,16 C152,16 150,24 140,24 C132,24 128,44 121,44 C114,44 112,18 100,18 C88,18 86,32 78,32 C70,32 68,14 56,14 C46,14 44,48 36,48 C28,48 26,18 16,18 C8,18 6,28 0,28 Z" fill="url(#sludgeGrad_${uid})" opacity="0.92" />
+              <circle class="sludge-drip" cx="36" cy="49" r="3.5" fill="#bef264" />
+              <circle class="sludge-drip sludge-drip-2" cx="121" cy="45" r="3" fill="#a3e635" />
+              <circle class="sludge-drip" cx="182" cy="38" r="2.6" fill="#bef264" />
+            </svg>
+          </div>`;
+      } else if (variant === 'ice') {
+        eventOverlayHTML = buildFrostbiteOverlaySVG(uid);
+      } else if (variant === 'pixel') {
+        eventOverlayHTML = buildPixelArcadeOverlaySVG();
+      } else if (variant === 'flames') {
+        eventOverlayHTML = `<div class="flames-edge-overlay"></div>`;
+      } else if (variant === 'galaxy') {
+        eventOverlayHTML = `
+          <div class="galaxy-stars-overlay">
+            <span class="galaxy-star" style="top:18%; left:8px;">✦</span>
+            <span class="galaxy-star" style="top:34%; right:10px; animation-delay:-1s;">✧</span>
+            <span class="galaxy-star" style="bottom:28%; left:10px; animation-delay:-2s;">✦</span>
+            <span class="galaxy-star" style="bottom:18%; right:12px; animation-delay:-0.5s;">✦</span>
+          </div>`;
+      } else if (variant === 'neon') {
+        eventOverlayHTML = `
+          <div class="neon-lightning-overlay">
+            <svg viewBox="0 0 200 280" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+              <polyline class="lightning-bolt" points="6,14 28,22 18,46 42,64 12,110 26,158 8,210 22,262" stroke="#22d3ee" stroke-width="2.6" />
+              <polyline class="lightning-bolt lightning-bolt-alt" points="194,18 170,38 184,72 162,118 190,162 174,218 192,266" stroke="#f472b6" stroke-width="2.6" />
+              <polyline class="lightning-bolt lightning-bolt-alt" points="28,6 76,14 98,4 138,16 172,6" stroke="#cffafe" stroke-width="2.2" />
+              <polyline class="lightning-bolt" points="18,274 68,262 108,275 148,260 184,274" stroke="#67e8f9" stroke-width="2.2" />
+            </svg>
+          </div>`;
+      }
+
+      const topBadge = isNew
+        ? '<div class="new-badge">NEW!</div>'
+        : showDupeBadge
+          ? `<div class="dupe-badge">DUPE +${DUPE_SELL_VALUE} 🪙</div>`
+          : '';
+
+      return `
+        <div class="card-scene ${missing ? 'missing-card' : ''} ${extraClass}"
+             data-player-id="${p.id}"
+             data-variant="${variant}"
+             data-card-key="${getCardKey(p.id, variant)}"
+             data-rarity="${p.rarity}"
+             data-revealed="${faceDown ? 'false' : 'true'}">
+          <div class="card-3d rarity-${p.rarity} variant-${variant} ${faceDown ? 'is-face-down' : ''}">
+            <div class="card-face card-front p-2 sm:p-2.5 text-white">
+              ${topBadge}
+              ${eventOverlayHTML}
+              ${(p.rarity === 'epic' || p.rarity === 'legend' || p.rarity === 'goat' || ['holo','auto','galaxy','flames','iron','neon','ice','toxic','pixel'].includes(variant)) ? '<div class="foil-sweep"></div>' : ''}
+              <div class="card-glare"></div>
+
+              <div class="relative z-10 flex items-start justify-between gap-1">
+                <div class="flex items-center gap-1.5">
+                  <div class="ovr-shield w-9 h-9 sm:w-10 sm:h-10 rounded-xl border flex flex-col items-center justify-center shadow-lg leading-none">
+                    <span class="font-display text-2xl sm:text-3xl font-bold leading-none">${displayOvr}</span>
+                  </div>
+                  <div class="leading-none">
+                    <div class="font-cond text-xs font-extrabold tracking-widest text-amber-300">${p.pos}</div>
+                    <div class="text-[9px] text-slate-300 font-bold">#${p.num}</div>
+                  </div>
+                </div>
+                <div class="text-right leading-none flex flex-col items-end gap-0.5">
+                  <span class="rarity-badge px-1.5 py-0.5 rounded text-[8px] font-black uppercase tracking-wider shadow inline-block">${p.rarity}</span>
+                  ${variant !== 'normal' ? `<span class="variant-badge">${vMeta.label}</span>` : ''}
+                  <div class="text-[9px] text-slate-300 font-bold">${p.team}</div>
+                </div>
+              </div>
+
+              <div class="relative z-10 flex-1 my-1.5 flex items-center justify-center rounded-xl overflow-hidden"
+                   style="background: radial-gradient(circle at 50% 58%, ${p.c2}48, ${p.c1}88 68%, #040710 100%); border: 1px solid rgba(255,255,255,0.16);">
+                ${buildPlayerSVG(p)}
+                ${variant === 'jersey' ? `<div class="jersey-swatch" style="background-color:${p.c1};">PATCH</div>` : ''}
+                ${variant === 'auto' ? `<div class="auto-signature">${shortSig} #${p.num}</div>` : ''}
+                ${count > 1 ? `<span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-slate-950/90 border border-amber-400/60 text-amber-300 text-[9px] font-extrabold">x${count}</span>` : ''}
+                ${p.era === 'G.O.A.T.' || p.era === 'LEGEND' ? `<span class="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-black/70 text-[8px] font-extrabold text-amber-200 tracking-wider border border-white/15">${p.era}</span>` : ''}
+              </div>
+
+              <div class="relative z-10 text-center bg-black/45 border border-white/10 rounded-lg py-0.5 px-1 mb-1.5">
+                <div class="font-cond text-sm sm:text-base font-extrabold uppercase tracking-wide leading-tight truncate text-white">${p.name}</div>
+              </div>
+
+              <div class="relative z-10 grid grid-cols-2 gap-1">
+                ${statBars}
+              </div>
+            </div>
+
+            <div class="card-face card-back p-3 text-center">
+              <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-amber-400 via-orange-500 to-sky-500 flex items-center justify-center shadow-lg mb-3 border border-white/40">
+                <span class="font-display text-3xl text-slate-950 font-bold">GL</span>
+              </div>
+              <div class="px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/70 text-amber-200 text-[10px] sm:text-xs font-extrabold tracking-widest uppercase animate-pulse shadow-lg">
+                TAP TO REVEAL
+              </div>
+              <div class="text-[9px] uppercase tracking-[0.22em] text-slate-400 font-bold mt-2">${p.rarity} • ${vMeta.label}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function attachCardTilt(sceneEl) {
+      if (IS_TOUCH_DEVICE) return;
+      sceneEl.addEventListener('pointermove', (e) => {
+        if (sceneEl.dataset.revealed !== 'true') return;
+        const card = sceneEl.querySelector('.card-3d');
+        if (!card) return;
+        const rect = sceneEl.getBoundingClientRect();
+        const px = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        const py = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+        const rotY = (px - 0.5) * 24;
+        const rotX = (0.5 - py) * 22;
+        card.classList.add('is-tilting');
+        card.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg) scale(1.04)`;
+        card.style.setProperty('--mx', `${px * 100}%`);
+        card.style.setProperty('--my', `${py * 100}%`);
+      });
+
+      sceneEl.addEventListener('pointerleave', () => {
+        const card = sceneEl.querySelector('.card-3d');
+        if (!card) return;
+        card.classList.remove('is-tilting');
+        if (sceneEl.dataset.revealed === 'true') card.style.transform = '';
+      });
+    }
+
+    /* =========================================================================
+       6. NAVIGATION & HUD
+       ========================================================================= */
+    function switchTab(tab) {
+      ['store', 'binder', 'play', 'lab', 'trophies'].forEach(t => {
+        const el = document.getElementById(`tab-${t}`);
+        if (el) el.classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+      if (tab === 'binder') renderBinder();
+      if (tab === 'play') renderLineup();
+      if (tab === 'lab') renderLab();
+      if (tab === 'trophies') renderTrophies();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function getUniqueOwnedCount() {
+      return Object.values(state.collection).filter(c => c > 0).length;
+    }
+
+    function getTotalCardVariantsCount() {
+      return PLAYERS.length * Object.keys(VARIANTS).length;
+    }
+
+    function getDuplicateCount() {
+      return Object.values(state.collection).reduce((acc, c) => acc + Math.max(0, c - 1), 0);
+    }
+
+    function getLineupEntry(slot) {
+      const raw = state.lineup[slot];
+      if (!raw) return null;
+      const { playerId, variant } = parseCardKey(raw);
+      const player = PLAYERS.find(x => x.id === playerId);
+      if (!player) return null;
+      return { player, variant, key: getCardKey(player.id, variant) };
+    }
+
+    function getSquadOvr() {
+      let sum = 0, count = 0;
+      SLOTS.forEach(slot => {
+        const entry = getLineupEntry(slot);
+        if (entry) { sum += getEffectiveOvr(entry.player, entry.variant); count++; }
+      });
+      return count ? Math.round(sum / count) : 0;
+    }
+
+    function updateHUD() {
+      document.getElementById('coinDisplay').textContent = state.coins.toLocaleString();
+      const ovr = getSquadOvr();
+      document.getElementById('headerOvr').textContent = ovr > 0 ? ovr : '--';
+      document.getElementById('storeCollectionStat').textContent = `${getUniqueOwnedCount()}/${getTotalCardVariantsCount()}`;
+      const freeBanner = document.getElementById('freePacksBanner');
+      const freeBadge = document.getElementById('navFreePackBadge');
+      if (state.freePacks > 0) {
+        freeBanner.classList.remove('hidden');
+        document.getElementById('freePackCount').textContent = state.freePacks;
+        freeBadge.classList.remove('hidden');
+        freeBadge.textContent = state.freePacks;
+      } else {
+        freeBanner.classList.add('hidden');
+        freeBadge.classList.add('hidden');
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    /* =========================================================================
+       7. PACK SHOP & TAP-TO-REVEAL
+       ========================================================================= */
+    let activePack = null;
+    let currentPulledCards = [];
+
+    function renderStore() {
+      document.getElementById('packsGrid').innerHTML = PACKS.map(pk => `
+        <div onclick="buyPack('${pk.id}')" role="button" tabindex="0" class="pack-wrapper flex flex-col justify-between border-2 cursor-pointer active:scale-95" style="background:${pk.gradient}; border-color:${pk.border}; min-height: 310px;">
+          <div class="pack-teeth-top"></div>
+          <div class="relative z-10 text-center space-y-2.5 px-4 py-5 flex-1 flex flex-col items-center justify-center">
+            <div class="px-2.5 py-0.5 rounded-full bg-black/45 border border-white/25 text-[9px] font-extrabold uppercase tracking-[0.2em]" style="color:${pk.accent};">GRIDIRON VAULT • 2026</div>
+            <div class="pack-crest text-4xl">🏈</div>
+            <div class="font-display text-4xl text-white leading-none tracking-wide drop-shadow">${pk.name}</div>
+            <div class="text-xs font-semibold px-2" style="color:${pk.accent};">${pk.desc}</div>
+            <div class="text-[10px] uppercase tracking-widest text-white/80 font-bold pt-1">Tap Pack to Open</div>
+          </div>
+          <div class="relative z-10 px-4 pb-3">
+            <div class="w-full py-2.5 rounded-xl bg-white/95 text-slate-950 font-extrabold text-sm shadow-lg flex items-center justify-center gap-1.5"><span>🪙</span><span>${pk.price.toLocaleString()}</span></div>
+          </div>
+          <div class="pack-teeth-bottom"></div>
+        </div>
+      `).join('');
+    }
+
+    function openFreePack() {
+      if (state.freePacks <= 0) return;
+      state.freePacks--;
+      saveState();
+      launchPackModal(PACKS[0]);
+    }
+
+    function buyPack(id) {
+      const pk = PACKS.find(p => p.id === id);
+      if (!pk) return;
+      if (state.coins < pk.price) { showToast('Not enough Coins! Win a Showdown or sell duplicates.'); return; }
+      state.coins -= pk.price;
+      saveState();
+      launchPackModal(pk);
+    }
+
+    function launchPackModal(pk) {
+      activePack = pk;
+      document.getElementById('packModalTitle').textContent = pk.name.toUpperCase();
+      const vis = document.getElementById('ripPackVisual');
+      vis.style.background = pk.gradient;
+      vis.style.borderColor = pk.border;
+      vis.innerHTML = `
+        <div class="pack-teeth-top"></div>
+        <div class="relative z-10 flex-1 flex flex-col items-center justify-center p-4 gap-2">
+          <div class="px-3 py-0.5 rounded-full bg-black/45 border border-white/25 text-[9px] font-extrabold uppercase tracking-[0.22em]" style="color:${pk.accent};">SEALED FOIL PACK</div>
+          <div class="pack-crest text-5xl my-1">🏈</div>
+          <div class="font-display text-4xl text-white tracking-wider drop-shadow">${pk.name}</div>
+          <div class="text-xs font-bold uppercase tracking-widest" style="color:${pk.accent};">${pk.cards} HOLO CARDS</div>
+        </div>
+        <div class="pack-teeth-bottom"></div>
+      `;
+      document.getElementById('packRipStage').classList.remove('hidden');
+      document.getElementById('packRevealStage').classList.add('hidden');
+      document.getElementById('packModal').classList.remove('hidden');
+    }
+
+    function rollRarity(odds, minR = null) {
+      const order = ['common', 'rare', 'epic', 'legend', 'goat'];
+      const r = Math.random();
+      let sum = 0, pick = 'common';
+      for (const t of order) { sum += odds[t] || 0; if (r <= sum) { pick = t; break; } }
+      if (minR && RARITY_ORDER[pick] < RARITY_ORDER[minR]) return minR;
+      return pick;
+    }
+
+    function ripOpenPack() {
+      const vis = document.getElementById('ripPackVisual');
+      vis.classList.add('shaking');
+      sfxPackRip();
+
+      setTimeout(() => {
+        vis.classList.remove('shaking');
+        triggerFlash();
+        spawnBurst(window.innerWidth / 2, window.innerHeight / 2, ['#fbbf24', '#38bdf8', '#ef4444', '#34d399', '#ffffff'], 78);
+
+        currentPulledCards = [];
+        for (let i = 0; i < activePack.cards; i++) {
+          const minR = (i === activePack.cards - 1) ? activePack.guaranteedMin : null;
+          const rarity = rollRarity(activePack.odds, minR);
+          const isEventPack = activePack.id && activePack.id.startsWith('event_');
+          const variant = rollVariant(activePack.variantOdds, isEventPack);
+          const pool = PLAYERS.filter(p => p.rarity === rarity);
+          const player = pool[Math.floor(Math.random() * pool.length)];
+          const key = getCardKey(player.id, variant);
+          const isNew = (state.collection[key] || 0) === 0;
+          currentPulledCards.push({ ...player, variant, isNew });
+          state.collection[key] = (state.collection[key] || 0) + 1;
+        }
+        saveState();
+
+        const grid = document.getElementById('revealCardsGrid');
+        grid.innerHTML = currentPulledCards.map((p, idx) => `
+          <div class="w-full max-w-[205px] deal-in" style="animation-delay:${idx * 65}ms">
+            ${createCardHTML(p, { faceDown: true, variant: p.variant, isNew: p.isNew, showDupeBadge: !p.isNew })}
+          </div>
+        `).join('');
+
+        grid.querySelectorAll('.card-scene').forEach((sceneEl, idx) => {
+          const player = currentPulledCards[idx];
+          attachCardTilt(sceneEl);
+          sceneEl.addEventListener('click', () => {
+            if (sceneEl.dataset.revealed === 'false') revealCardElement(sceneEl, player);
+            else openInspectModal(player.id, player.variant);
+          });
+        });
+
+        document.getElementById('packRipStage').classList.add('hidden');
+        document.getElementById('packRevealStage').classList.remove('hidden');
+      }, 450);
+    }
+
+    function revealCardElement(sceneEl, player) {
+      if (sceneEl.dataset.revealed === 'true') return;
+      sceneEl.dataset.revealed = 'true';
+      const card3d = sceneEl.querySelector('.card-3d');
+      if (card3d) { card3d.classList.remove('is-face-down'); card3d.style.transform = ''; }
+      if (player.rarity === 'goat' || player.variant === 'auto') { sfxStadiumHype(); triggerFlash(); }
+      else sfxCardReveal(player.rarity);
+
+      const rect = sceneEl.getBoundingClientRect();
+      const burstColors =
+        player.rarity === 'goat' ? ['#ef4444', '#fde047', '#ffffff', '#f59e0b'] :
+        player.rarity === 'legend' ? ['#38bdf8', '#f0abfc', '#fde047', '#34d399'] :
+        player.rarity === 'epic' ? ['#fbbf24', '#fef08a', '#ffffff'] :
+        player.rarity === 'rare' ? ['#e2e8f0', '#38bdf8'] : ['#cd7f32', '#fde68a'];
+      spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, burstColors, player.rarity === 'goat' || player.rarity === 'legend' ? 56 : 26);
+    }
+
+    function revealAllCards() {
+      document.querySelectorAll('#revealCardsGrid .card-scene').forEach((sceneEl, idx) => {
+        if (sceneEl.dataset.revealed === 'false') setTimeout(() => revealCardElement(sceneEl, currentPulledCards[idx]), idx * 120);
+      });
+    }
+
+    function closePackModal() {
+      document.getElementById('packModal').classList.add('hidden');
+      renderBinder();
+    }
+
+    /* =========================================================================
+       8. PAGINATED BINDER & INSPECT MODAL
+       ========================================================================= */
+    let inspectedPlayerId = null;
+    let inspectedVariant = 'normal';
+    const BINDER_PAGE_SIZE = 25;
+    let binderLimit = BINDER_PAGE_SIZE;
+
+    function resetAndRenderBinder() {
+      binderLimit = BINDER_PAGE_SIZE;
+      renderBinder();
+    }
+
+    function loadMoreBinderCards() {
+      binderLimit += BINDER_PAGE_SIZE;
+      renderBinder();
+    }
+
+    function renderBinder() {
+      const search = document.getElementById('searchInput').value.trim().toLowerCase();
+      const rF = document.getElementById('filterRarity').value;
+      const pF = document.getElementById('filterPos').value;
+      const vF = document.getElementById('filterVariant').value;
+      const oF = document.getElementById('filterOwned').value;
+      const sort = document.getElementById('sortBy').value;
+
+      const totalCards = getTotalCardVariantsCount();
+      const owned = getUniqueOwnedCount();
+      const pct = Math.round((owned / totalCards) * 100);
+      document.getElementById('binderProgressText').textContent = `${owned} / ${totalCards}`;
+      document.getElementById('binderPercent').textContent = `${pct}% Complete`;
+      document.getElementById('binderProgressBar').style.width = `${pct}%`;
+      document.getElementById('dupeCountBadge').textContent = getDuplicateCount();
+
+      const variantKeys = Object.keys(VARIANTS);
+      let list = [];
+      PLAYERS.forEach(p => {
+        variantKeys.forEach(variant => {
+          const key = getCardKey(p.id, variant);
+          const count = state.collection[key] || 0;
+          if (search && !p.name.toLowerCase().includes(search) && !p.team.toLowerCase().includes(search)) return;
+          if (rF !== 'all' && p.rarity !== rF) return;
+          if (pF !== 'all' && p.pos !== pF) return;
+          if (vF !== 'all' && variant !== vF) return;
+          if (oF === 'owned' && count === 0) return;
+          if (oF === 'missing' && count > 0) return;
+          list.push({ player: p, variant, count });
+        });
+      });
+
+      list.sort((a, b) => {
+        if (sort === 'ovr-desc') return getEffectiveOvr(b.player, b.variant) - getEffectiveOvr(a.player, a.variant) || variantKeys.indexOf(a.variant) - variantKeys.indexOf(b.variant);
+        if (sort === 'rarity-desc') return RARITY_ORDER[b.player.rarity] - RARITY_ORDER[a.player.rarity] || b.player.ovr - a.player.ovr;
+        return a.player.name.localeCompare(b.player.name) || variantKeys.indexOf(a.variant) - variantKeys.indexOf(b.variant);
+      });
+
+      const grid = document.getElementById('binderGrid');
+      const loadWrap = document.getElementById('binderLoadMoreWrap');
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-400">No cards match your filters.</div>`;
+        loadWrap.classList.add('hidden');
+        return;
+      }
+
+      const visible = list.slice(0, binderLimit);
+      grid.innerHTML = visible.map(({ player, variant, count }) => createCardHTML(player, { count, missing: count === 0, variant })).join('');
+
+      const remaining = list.length - visible.length;
+      if (remaining > 0) {
+        loadWrap.classList.remove('hidden');
+        document.getElementById('binderRemainingCount').textContent = remaining;
+      } else {
+        loadWrap.classList.add('hidden');
+      }
+
+      grid.querySelectorAll('.card-scene').forEach(sc => {
+        const pid = sc.dataset.playerId;
+        const pVar = sc.dataset.variant || 'normal';
+        const ownedCount = state.collection[getCardKey(pid, pVar)] || 0;
+        attachCardTilt(sc);
+        sc.addEventListener('click', () => {
+          if (ownedCount > 0) openInspectModal(pid, pVar);
+          else showToast(`Open packs in the Shop to pull ${VARIANTS[pVar].label} ${PLAYERS.find(x => x.id === pid).name}!`);
+        });
+      });
+    }
+
+    function openInspectModal(id, variant = 'normal') {
+      const p = PLAYERS.find(x => x.id === id);
+      if (!p) return;
+      inspectedPlayerId = id;
+      inspectedVariant = variant;
+      const count = state.collection[getCardKey(id, variant)] || 0;
+      const vMeta = VARIANTS[variant] || VARIANTS.normal;
+      const slot = document.getElementById('inspectCardSlot');
+      slot.innerHTML = createCardHTML(p, { count, variant });
+      const sc = slot.querySelector('.card-scene');
+      if (sc) attachCardTilt(sc);
+
+      const pill = document.getElementById('inspectRarityPill');
+      pill.textContent = `${p.rarity} • ${vMeta.label}`;
+      pill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-slate-800 text-amber-300 border border-amber-400/40';
+      document.getElementById('inspectName').textContent = p.name;
+      document.getElementById('inspectMeta').textContent = `${p.pos} • #${p.num} • ${p.team} • ${getEffectiveOvr(p, variant)} OVR`;
+      document.getElementById('inspectBio').textContent = p.bio;
+      document.getElementById('inspectCount').textContent = count;
+      document.getElementById('inspectValue').textContent = DUPE_SELL_VALUE;
+      document.getElementById('inspectSellBtn').disabled = count <= 1;
+      document.getElementById('inspectModal').classList.remove('hidden');
+    }
+
+    function closeInspectModal() { document.getElementById('inspectModal').classList.add('hidden'); }
+
+    function sellInspectDuplicate() {
+      if (!inspectedPlayerId) return;
+      const key = getCardKey(inspectedPlayerId, inspectedVariant);
+      if ((state.collection[key] || 0) <= 1) return;
+      const p = PLAYERS.find(x => x.id === inspectedPlayerId);
+      state.collection[key]--;
+      state.coins += DUPE_SELL_VALUE;
+      saveState();
+      sfxCoin();
+      openInspectModal(inspectedPlayerId, inspectedVariant);
+      renderBinder();
+      showToast(`Sold duplicate ${VARIANTS[inspectedVariant].label} ${p.name} for +${DUPE_SELL_VALUE} Coins!`);
+    }
+
+    function quickSellAllDuplicates() {
+      let earned = 0, sold = 0;
+      for (const [k, c] of Object.entries(state.collection)) {
+        if (c > 1) {
+          earned += (c - 1) * DUPE_SELL_VALUE;
+          sold += (c - 1);
+          state.collection[k] = 1;
+        }
+      }
+      if (!sold) { showToast('No duplicates to sell right now.'); return; }
+      state.coins += earned;
+      saveState();
+      sfxCoin();
+      renderBinder();
+      showToast(`Sold ${sold} duplicate(s) for +${earned.toLocaleString()} Coins!`);
+    }
+
+    /* =========================================================================
+       9. LINEUP, VARIANTS IN SHOWDOWN & PLAYOFF BRACKET
+       ========================================================================= */
+    
+    
+    
+
+    function renderLineup() {
+      document.getElementById('squadOvrDisplay').textContent = getSquadOvr() || '--';
+      document.getElementById('recordDisplay').textContent = `${state.wins}W`;
+      document.getElementById('lossDisplay').textContent = `${state.losses}L`;
+      const rIdx = Math.min(3, state.playoffRound || 0);
+      document.getElementById('playoffStageText').textContent = `Round ${rIdx + 1} of 4 • ${PLAYOFF_ROUNDS[rIdx]}`;
+      document.getElementById('playoffRoundNum').textContent = rIdx + 1;
+
+      const ringBadge = document.getElementById('ringBadge');
+      if ((state.rings || 0) > 0) {
+        ringBadge.classList.remove('hidden');
+        document.getElementById('ringCountDisplay').textContent = state.rings;
+      } else {
+        ringBadge.classList.add('hidden');
+      }
+
+      const nameBadge = document.getElementById('squadNameBadge');
+      if (nameBadge) {
+        nameBadge.textContent = state.squadName || 'GRIDIRON XI';
+        nameBadge.style.borderColor = state.squadColor || '#f5b942';
+        nameBadge.style.color = state.squadColor || '#f5b942';
+      }
+
+      const container = document.getElementById('lineupSlots');
+      container.innerHTML = SLOTS.map(slot => {
+        const entry = getLineupEntry(slot);
+        if (!entry) {
+          return `
+            <div onclick="openPicker('${slot}')" class="aspect-[2.5/3.6] rounded-2xl border-2 border-dashed border-slate-600 hover:border-sky-400 bg-slate-900/60 flex flex-col items-center justify-center cursor-pointer transition p-3 text-center">
+              <div class="text-3xl mb-1 opacity-70">➕</div>
+              <div class="font-display text-2xl text-slate-200">${slot}</div>
+              <div class="text-[11px] text-slate-500">Tap to assign</div>
+            </div>
+          `;
+        }
+        return `
+          <div class="space-y-1.5" data-slot="${slot}">
+            ${createCardHTML(entry.player, { variant: entry.variant })}
+            <div class="text-center text-[10px] font-bold text-slate-300 uppercase tracking-wider">${slot} • ${VARIANTS[entry.variant].label}</div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-slot]').forEach(wrap => {
+        const sc = wrap.querySelector('.card-scene');
+        if (sc) {
+          attachCardTilt(sc);
+          sc.addEventListener('click', () => openPicker(wrap.dataset.slot));
+        }
+      });
+    }
+
+    function autoFillLineup() {
+      let filled = 0;
+      SLOTS.forEach(slot => {
+        const owned = [];
+        Object.entries(state.collection).forEach(([key, count]) => {
+          if (count <= 0) return;
+          const { playerId, variant } = parseCardKey(key);
+          const p = PLAYERS.find(x => x.id === playerId && x.pos === slot);
+          if (p) owned.push({ key, ovr: getEffectiveOvr(p, variant), rarity: RARITY_ORDER[p.rarity] });
+        });
+        owned.sort((a, b) => b.ovr - a.ovr || b.rarity - a.rarity);
+        if (owned.length) { state.lineup[slot] = owned[0].key; filled++; }
+      });
+      saveState();
+      renderLineup();
+      showToast(filled ? `Auto-filled ${filled}/5 best cards (variants included)!` : 'Open a pack first to get players!');
+    }
+
+    function openPicker(slot) {
+      document.getElementById('pickerTitle').textContent = `SELECT ${slot}`;
+      const eligible = [];
+      Object.entries(state.collection).forEach(([key, count]) => {
+        if (count <= 0) return;
+        const { playerId, variant } = parseCardKey(key);
+        const p = PLAYERS.find(x => x.id === playerId && x.pos === slot);
+        if (p) eligible.push({ player: p, variant, key, effOvr: getEffectiveOvr(p, variant) });
+      });
+      eligible.sort((a, b) => b.effOvr - a.effOvr);
+
+      const grid = document.getElementById('pickerGrid');
+      if (!eligible.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-10 text-slate-400">You don't own any ${slot} cards yet.</div>`;
+      } else {
+        grid.innerHTML = eligible.map(e => createCardHTML(e.player, { variant: e.variant })).join('');
+        grid.querySelectorAll('.card-scene').forEach(sc => {
+          attachCardTilt(sc);
+          sc.addEventListener('click', () => {
+            state.lineup[slot] = sc.dataset.cardKey;
+            saveState();
+            closePickerModal();
+            renderLineup();
+            playTone(520, 0.1, 'sine', 0.08);
+          });
+        });
+      }
+      document.getElementById('pickerModal').classList.remove('hidden');
+    }
+
+    function closePickerModal() { document.getElementById('pickerModal').classList.add('hidden'); }
+
+    function customizeSquad() {
+      const name = prompt('Enter your custom squad name:', state.squadName || 'GRIDIRON XI');
+      if (name && name.trim()) state.squadName = name.trim().slice(0, 20).toUpperCase();
+      const colors = ['#f5b942', '#38bdf8', '#ef4444', '#10b981', '#a855f7', '#fb923c'];
+      state.squadColor = colors[(colors.indexOf(state.squadColor) + 1) % colors.length];
+      saveState();
+      renderLineup();
+      showToast(`Squad updated to ${state.squadName}!`);
+    }
+
+    let activeMatch = null;
+
+    function rollQuarterLook() {
+      return DEFENSIVE_LOOKS[Math.floor(Math.random() * DEFENSIVE_LOOKS.length)];
+    }
+
+    function beginMatch(opp, isPlayoff = false) {
+      const ovr = getSquadOvr();
+      if (!ovr) { showToast('Assign players first or click Auto-Fill Best!'); return; }
+      if (state.coins < SHOWDOWN_COST) { showToast(`Need ${SHOWDOWN_COST} Coins to enter! Play Trivia or sell dupes.`); return; }
+      state.coins -= SHOWDOWN_COST;
+      saveState();
+
+      const look = rollQuarterLook();
+      activeMatch = { opp, ovr, isPlayoff, qtr: 1, uScore: 0, aScore: 0, look };
+
+      const arena = document.getElementById('matchArena');
+      arena.classList.remove('hidden');
+      arena.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.getElementById('matchSquadName').textContent = state.squadName || 'GRIDIRON XI';
+      document.getElementById('matchUserOvr').textContent = `(${ovr})`;
+      document.getElementById('matchAiName').textContent = `${opp.name} (${opp.aiOvr})`;
+      document.getElementById('scoreUser').textContent = '0';
+      document.getElementById('scoreAi').textContent = '0';
+      document.getElementById('playByPlay').innerHTML = '';
+      document.getElementById('matchResultBanner').classList.add('hidden');
+      document.getElementById('playCallPrompt').textContent = `QUARTER 1 • CALL YOUR PLAY!`;
+      document.getElementById('opponentLookHint').textContent = `Scout Report: Opponent shows ${look.label} — ${look.desc}.`;
+      document.getElementById('playCallBar').classList.remove('hidden');
+    }
+
+    function startShowdown(tier) {
+      const opp = {
+        rookie: { name: 'ROOKIE SQUAD', aiOvr: 77, reward: 300, bonusPack: false },
+        pro: { name: 'PRO BOWLERS', aiOvr: 87, reward: 650, bonusPack: false },
+        madden: { name: 'ALL-MADDEN G.O.A.T.S', aiOvr: 95, reward: 1250, bonusPack: true }
+      }[tier];
+      beginMatch(opp, false);
+    }
+
+    function startPlayoffGame() {
+      const r = Math.min(3, state.playoffRound || 0);
+      const ovrs = [80, 86, 91, 96];
+      const rewards = [350, 500, 750, 1200];
+      beginMatch({ name: PLAYOFF_ROUNDS[r], aiOvr: ovrs[r], reward: rewards[r], bonusPack: r === 3 }, true);
+    }
+
+    function getStat(entry, label) {
+      if (!entry) return 75;
+      const found = entry.player.stats.find(s => s[0] === label);
+      return found ? found[1] + (VARIANTS[entry.variant]?.ovrBonus ? 1 : 0) : entry.player.ovr;
+    }
+
+    function callShowdownPlay(playType) {
+      if (!activeMatch) return;
+      const { opp, ovr, qtr, look } = activeMatch;
+      const qbE = getLineupEntry('QB'), wrE = getLineupEntry('WR'), rbE = getLineupEntry('RB'), defE = getLineupEntry('DEF');
+      const qb = qbE ? `${VARIANTS[qbE.variant].label !== 'Normal' ? VARIANTS[qbE.variant].label + ' ' : ''}${qbE.player.name}` : 'Your QB';
+      const wr = wrE ? wrE.player.name : 'Your WR';
+      const rb = rbE ? rbE.player.name : 'Your RB';
+      const def = defE ? defE.player.name : 'Your Defense';
+
+      // Stat-based probability + rock-paper-scissors defensive look
+      let keyStat = ovr;
+      if (playType === 'pass') keyStat = Math.round((getStat(qbE, 'IQ') + getStat(wrE, 'SPD')) / 2);
+      else if (playType === 'run') keyStat = getStat(rbE, 'PWR');
+      else keyStat = defE ? getEffectiveOvr(defE.player, defE.variant) : ovr;
+
+      if (qtr === 4) keyStat = Math.round((keyStat + getStat(qbE, 'CLU')) / 2);
+
+      let matchupBonus = 0;
+      let matchupNote = '';
+      if (look.weakAgainst === playType) { matchupBonus = 0.14; matchupNote = ' (Great read!)'; }
+      else if (look.strongAgainst === playType) { matchupBonus = -0.14; matchupNote = ` (Countered by ${look.label}!)`; }
+
+      const winProb = Math.min(0.90, Math.max(0.18, 0.5 + (keyStat - opp.aiOvr) * 0.032 + matchupBonus));
+      const userWinsQtr = Math.random() < winProb;
+
+      let playText = '';
+      if (playType === 'pass') {
+        playText = userWinsQtr
+          ? `Q${qtr} • DEEP BOMB! ${qb} hits ${wr} for a TD!${matchupNote}`
+          : `Q${qtr} • Deep pass defended — opponent scores on the counter.${matchupNote}`;
+      } else if (playType === 'run') {
+        playText = userWinsQtr
+          ? `Q${qtr} • POWER RUN! ${rb} barrels through for 7!${matchupNote}`
+          : `Q${qtr} • Stuffed at the line — opponent drives down.${matchupNote}`;
+      } else {
+        playText = userWinsQtr
+          ? `Q${qtr} • BLITZ! ${def} forces a sack-fumble score!${matchupNote}`
+          : `Q${qtr} • Opponent beats the blitz for points.${matchupNote}`;
+      }
+
+      if (userWinsQtr) activeMatch.uScore += (Math.random() < 0.72 ? 7 : 3);
+      else activeMatch.aScore += (Math.random() < 0.72 ? 7 : 3);
+
+      const line = document.createElement('div');
+      line.className = `rounded-xl px-3.5 py-2 border deal-in ${userWinsQtr ? 'bg-emerald-950/60 border-emerald-500/40 text-emerald-200' : 'bg-rose-950/60 border-rose-500/40 text-rose-200'}`;
+      line.textContent = playText;
+      const pbp = document.getElementById('playByPlay');
+      pbp.appendChild(line);
+      pbp.scrollTop = pbp.scrollHeight;
+      playTone(userWinsQtr ? 520 : 220, 0.14, 'triangle', 0.09);
+
+      document.getElementById('scoreUser').textContent = activeMatch.uScore;
+      document.getElementById('scoreAi').textContent = activeMatch.aScore;
+
+      if (qtr >= 4) {
+        if (activeMatch.uScore === activeMatch.aScore) {
+          if (Math.random() < winProb) activeMatch.uScore += 3;
+          else activeMatch.aScore += 3;
+          document.getElementById('scoreUser').textContent = activeMatch.uScore;
+          document.getElementById('scoreAi').textContent = activeMatch.aScore;
+        }
+        document.getElementById('playCallBar').classList.add('hidden');
+        const banner = document.getElementById('matchResultBanner');
+        banner.classList.remove('hidden');
+        const userWins = activeMatch.uScore > activeMatch.aScore;
+        if (userWins) {
+          state.wins++;
+          state.winStreak = (state.winStreak || 0) + 1;
+          state.bestStreak = Math.max(state.bestStreak || 0, state.winStreak);
+          state.coins += opp.reward;
+          let extraMsg = '';
+          if (activeMatch.isPlayoff) {
+            if (state.playoffRound >= 3) {
+              state.rings = (state.rings || 0) + 1;
+              state.playoffRound = 0;
+              state.freePacks++;
+              extraMsg = ' + 💍 SUPER BOWL RING & 1 FREE PACK!';
+            } else {
+              state.playoffRound++;
+              extraMsg = ` • Advancing to ${PLAYOFF_ROUNDS[state.playoffRound]}!`;
+            }
+          } else if (opp.bonusPack) {
+            state.freePacks++;
+            extraMsg = ' + 1 FREE PACK!';
+          }
+          saveState();
+          sfxStadiumHype();
+          spawnBurst(window.innerWidth / 2, window.innerHeight * 0.6, ['#34d399', '#fbbf24', '#38bdf8'], 64);
+          banner.className = 'rounded-2xl p-4 text-center font-display text-3xl bg-emerald-500/20 border border-emerald-400/60 text-emerald-300';
+          banner.textContent = `VICTORY ${activeMatch.uScore}–${activeMatch.aScore}! +${opp.reward.toLocaleString()} Coins${extraMsg}`;
+        } else {
+          state.losses++;
+          state.winStreak = 0;
+          if (activeMatch.isPlayoff) state.playoffRound = 0;
+          saveState();
+          banner.className = 'rounded-2xl p-4 text-center font-display text-3xl bg-rose-500/20 border border-rose-400/60 text-rose-300';
+          banner.textContent = `TOUGH LOSS ${activeMatch.uScore}–${activeMatch.aScore}${activeMatch.isPlayoff ? ' • Bracket Reset' : ''}`;
+        }
+        activeMatch = null;
+        renderLineup();
+      } else {
+        activeMatch.qtr++;
+        activeMatch.look = rollQuarterLook();
+        document.getElementById('playCallPrompt').textContent = `QUARTER ${activeMatch.qtr} • CALL YOUR PLAY!`;
+        document.getElementById('opponentLookHint').textContent = `Scout Report: Opponent shows ${activeMatch.look.label} — ${activeMatch.look.desc}.`;
+      }
+    }
+
+    /* =========================================================================
+       10. FUSION LAB (WITH COMMON-TO-RARE+ RECYCLE)
+       ========================================================================= */
+    
+
+    function getCommonDupeCount() {
+      let total = 0;
+      Object.entries(state.collection).forEach(([k, c]) => {
+        if (c > 1) {
+          const { playerId } = parseCardKey(k);
+          const p = PLAYERS.find(x => x.id === playerId);
+          if (p && p.rarity === 'common') total += (c - 1);
+        }
+      });
+      return total;
+    }
+
+    function recycleCommonsToRare() {
+      let needed = 5;
+      if (getCommonDupeCount() < needed) { showToast('Need 5 Common duplicates to recycle!'); return; }
+      for (const [k, c] of Object.entries(state.collection)) {
+        if (needed <= 0) break;
+        if (c <= 1) continue;
+        const { playerId } = parseCardKey(k);
+        const p = PLAYERS.find(x => x.id === playerId);
+        if (p && p.rarity === 'common') {
+          const take = Math.min(needed, c - 1);
+          state.collection[k] -= take;
+          needed -= take;
+        }
+      }
+      const rarity = rollRarity({ common: 0, rare: 0.72, epic: 0.22, legend: 0.05, goat: 0.01 });
+      const pool = PLAYERS.filter(p => p.rarity === rarity);
+      const reward = pool[Math.floor(Math.random() * pool.length)];
+      const rKey = getCardKey(reward.id, 'normal');
+      state.collection[rKey] = (state.collection[rKey] || 0) + 1;
+      saveState();
+      sfxStadiumHype();
+      spawnBurst(window.innerWidth / 2, window.innerHeight / 2, ['#38bdf8', '#fde047', '#a855f7'], 48);
+      showToast(`Recycled 5 Commons → ${reward.rarity.toUpperCase()} ${reward.name}!`);
+      renderLab();
+    }
+
+    function renderLab() {
+      const grid = document.getElementById('labGrid');
+      if (!grid) return;
+      const cards = [];
+
+      const commonDupes = getCommonDupeCount();
+      cards.push(`
+        <div class="glass rounded-2xl p-4 border border-purple-400/50 flex items-center justify-between gap-3">
+          <div>
+            <div class="font-display text-2xl text-white leading-none">♻️ RECYCLE COMMONS</div>
+            <div class="text-xs text-slate-400 mt-1">5 ANY Common dupes → 1 Random Rare+</div>
+            <div class="text-[11px] ${commonDupes >= 5 ? 'text-emerald-300' : 'text-slate-500'} mt-0.5">Common dupes: ${commonDupes} / 5</div>
+          </div>
+          <button type="button" onclick="recycleCommonsToRare()" ${commonDupes < 5 ? 'disabled' : ''} class="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-400 to-sky-400 text-slate-950 font-extrabold text-xs shadow disabled:opacity-40 transition active:scale-95">
+            RECYCLE
+          </button>
+        </div>
+      `);
+
+      PLAYERS.forEach(p => {
+        RECIPES.forEach(r => {
+          const dupes = Math.max(0, (state.collection[getCardKey(p.id, r.from)] || 0) - 1);
+          if (dupes >= r.cost) {
+            cards.push(`
+              <div class="glass rounded-2xl p-4 border border-amber-400/40 flex items-center justify-between gap-3">
+                <div>
+                  <div class="font-display text-2xl text-white leading-none">${p.name}</div>
+                  <div class="text-xs text-slate-400 mt-1">${r.label}</div>
+                  <div class="text-[11px] text-emerald-300 mt-0.5">Available dupes: ${dupes}</div>
+                </div>
+                <button type="button" onclick="craftUpgrade('${p.id}', '${r.from}', '${r.to}', ${r.cost})" class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 font-extrabold text-xs shadow hover:brightness-110 transition active:scale-95">
+                  CRAFT
+                </button>
+              </div>
+            `);
+          }
+        });
+      });
+
+      grid.innerHTML = cards.join('');
+    }
+
+    function craftUpgrade(playerId, fromVar, toVar, cost) {
+      const fromKey = getCardKey(playerId, fromVar);
+      if (Math.max(0, (state.collection[fromKey] || 0) - 1) < cost) { showToast('Not enough duplicates!'); return; }
+      const toKey = getCardKey(playerId, toVar);
+      state.collection[fromKey] -= cost;
+      state.collection[toKey] = (state.collection[toKey] || 0) + 1;
+      saveState();
+      sfxStadiumHype();
+      showToast(`Crafted ${VARIANTS[toVar].label} ${PLAYERS.find(x => x.id === playerId).name}!`);
+      spawnBurst(window.innerWidth / 2, window.innerHeight / 2, ['#fde047', '#38bdf8', '#34d399'], 50);
+      renderLab();
+    }
+
+    /* =========================================================================
+       11. TROPHY ROOM (ACHIEVEMENTS)
+       ========================================================================= */
+    
+
+    function renderTrophies() {
+      const grid = document.getElementById('trophyGrid');
+      if (!grid) return;
+      document.getElementById('trophyCountDisplay').textContent = state.claimedTrophies.length;
+      grid.innerHTML = TROPHIES.map(t => {
+        const done = t.check();
+        const claimed = state.claimedTrophies.includes(t.id);
+        return `
+          <div class="glass rounded-2xl p-4 border ${claimed ? 'border-emerald-400/50' : done ? 'border-amber-400/70' : 'border-slate-700/70'} flex flex-col justify-between gap-3">
+            <div class="flex items-start gap-3">
+              <div class="text-3xl">${t.icon}</div>
+              <div>
+                <div class="font-display text-2xl text-white leading-none">${t.name}</div>
+                <div class="text-xs text-slate-400 mt-1">${t.desc}</div>
+                <div class="text-[11px] text-amber-300 font-semibold mt-1">Reward: +${t.rewardCoins} 🪙${t.rewardPacks ? ` + ${t.rewardPacks} Free Pack` : ''}</div>
+              </div>
+            </div>
+            ${claimed
+              ? `<div class="text-center py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 text-xs font-extrabold">✅ CLAIMED</div>`
+              : done
+                ? `<button type="button" onclick="claimTrophy('${t.id}')" class="w-full py-2 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 font-extrabold text-xs hover:brightness-110 transition active:scale-95">CLAIM REWARD</button>`
+                : `<div class="text-center py-1.5 rounded-xl bg-slate-900 text-slate-500 text-xs font-semibold">LOCKED</div>`
+            }
+          </div>
+        `;
+      }).join('');
+    }
+
+    function claimTrophy(id) {
+      const t = TROPHIES.find(x => x.id === id);
+      if (!t || !t.check() || state.claimedTrophies.includes(id)) return;
+      state.claimedTrophies.push(id);
+      state.coins += t.rewardCoins;
+      if (t.rewardPacks) state.freePacks += t.rewardPacks;
+      saveState();
+      sfxCoin();
+      spawnBurst(window.innerWidth / 2, window.innerHeight / 2, ['#fbbf24', '#34d399', '#38bdf8'], 45);
+      showToast(`Trophy Claimed! +${t.rewardCoins} Coins${t.rewardPacks ? ` + ${t.rewardPacks} Free Pack` : ''}`);
+      renderTrophies();
+    }
+
+    /* =========================================================================
+       12. NFL MINI-TRIVIA QUIZ (50 QUESTIONS • +50 COINS)
+       ========================================================================= */
+    
+
+    let activeTrivia = null;
+    function openTriviaModal() {
+      activeTrivia = TRIVIA_BANK[Math.floor(Math.random() * TRIVIA_BANK.length)];
+      document.getElementById('triviaQuestion').textContent = activeTrivia.q;
+      const fb = document.getElementById('triviaFeedback');
+      fb.classList.add('hidden');
+      document.getElementById('triviaOptions').innerHTML = activeTrivia.opts.map((opt, i) => `
+        <button type="button" onclick="answerTrivia(${i})" class="w-full text-left px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-sm font-semibold transition active:scale-95">
+          ${opt}
+        </button>
+      `).join('');
+      document.getElementById('triviaModal').classList.remove('hidden');
+    }
+
+    function answerTrivia(idx) {
+      if (!activeTrivia) return;
+      const fb = document.getElementById('triviaFeedback');
+      fb.classList.remove('hidden');
+      document.querySelectorAll('#triviaOptions button').forEach(b => b.disabled = true);
+      if (idx === activeTrivia.a) {
+        state.coins += 50;
+        saveState();
+        sfxCoin();
+        fb.className = 'text-center text-sm font-bold pt-1 text-emerald-400';
+        fb.textContent = '✅ CORRECT! +50 Coins added!';
+      } else {
+        fb.className = 'text-center text-sm font-bold pt-1 text-rose-400';
+        fb.textContent = `❌ Close! Correct answer: ${activeTrivia.opts[activeTrivia.a]}`;
+      }
+      setTimeout(() => { closeTriviaModal(); }, 1250);
+    }
+
+    function closeTriviaModal() { document.getElementById('triviaModal').classList.add('hidden'); }
+
+    /* =========================================================================
+       13. BOOTSTRAP
+       ========================================================================= */
+    loadState();
+    refreshSpecialEvent();
+    updateEventTimer();
+    setInterval(updateEventTimer, 1000);
+    renderStore();
+    updateHUD();

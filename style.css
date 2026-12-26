@@ -1824,3 +1824,26 @@
       padding-top: 4px;
       border-top: 1px solid rgba(255,255,255,0.08);
     }
+
+    /* ========== v2.2.0: APPLE & DUOLINGO CLEAN UI POLISH ========== */
+    .glass {
+      background: rgba(11, 18, 36, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36);
+    }
+    .nav-btn {
+      border-radius: 12px;
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.14s ease;
+    }
+    .nav-btn:active {
+      transform: scale(0.97);
+    }
+    .pack-wrapper {
+      border-radius: 16px;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
+    }
+    .pack-wrapper:hover {
+      transform: translateY(-6px) scale(1.02);
+    }

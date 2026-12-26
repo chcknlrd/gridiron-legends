@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Gridiron Legends v2.1.2 — Ultimate Card Collector</title>
+  <title>Gridiron Legends v2.2.0 — Ultimate Card Collector</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700&family=Inter:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&family=Teko:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=2.1.2" />
+  <link rel="stylesheet" href="style.css?v=2.2.0" />
 </head>
 <body class="pb-20">
   <div class="stadium-bg">
@@ -35,7 +35,7 @@
             <div class="font-display text-2xl sm:text-3xl font-bold tracking-wider bg-gradient-to-r from-amber-300 via-white to-sky-300 bg-clip-text text-transparent">
               GRIDIRON LEGENDS
             </div>
-            <div class="text-[10px] sm:text-xs uppercase tracking-[0.22em] text-slate-400 font-semibold">Ultimate Card Collector <span class="ml-1 px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/40 text-sky-300 text-[9px] font-mono">v2.1.2</span></div>
+            <div class="text-[10px] sm:text-xs uppercase tracking-[0.22em] text-slate-400 font-semibold">Ultimate Card Collector <span class="ml-1 px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/40 text-sky-300 text-[9px] font-mono">v2.2.0</span></div>
           </div>
         </div>
 
@@ -75,14 +75,8 @@
           <button type="button" id="soundToggle" onclick="toggleSound()" title="Toggle Sound" class="p-2 rounded-xl bg-slate-900/90 border border-slate-700 text-slate-200 hover:border-amber-400 transition">
             <span id="soundIcon">🔊</span>
           </button>
-          <button type="button" id="soundPackToggle" onclick="toggleSoundPack()" title="Switch Synth vs Custom /sounds/ files" class="hidden sm:inline-flex px-2 py-2 rounded-xl bg-slate-900/90 border border-slate-700 text-[10px] font-bold text-slate-300 hover:border-sky-400 transition">
-            <span id="soundPackLabel">🎹 Synth</span>
-          </button>
-          <button type="button" onclick="openBackupModal()" title="Export / Import Save" class="px-2.5 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/30 border border-sky-400/45 text-sky-300 text-xs font-bold transition">
-            💾 Backup
-          </button>
-          <button type="button" onclick="openResetModal()" title="Reset Progress" class="px-2.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/45 text-rose-300 text-xs font-bold transition">
-            ↺ Reset
+          <button type="button" onclick="openMoreMenuModal()" title="Save Backup, Sound Mode & Reset" class="px-3 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-slate-200 text-xs font-semibold transition">
+            ••• More
           </button>
         </div>
       </div>
@@ -97,14 +91,25 @@
           <div class="relative flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <div>
               <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/15 border border-red-400/40 text-red-300 text-xs font-bold uppercase tracking-wider mb-2">
-                2026 Vault Edition • 145 Real NFL Stars &amp; Legends • v2.1.2
+                2026 Vault Edition • 145 Real NFL Stars &amp; Legends • v2.2.0
               </div>
               <h1 class="font-display text-4xl sm:text-6xl font-bold leading-none text-white">
                 RIP PACKS. PULL <span class="bg-gradient-to-r from-amber-300 via-yellow-200 to-red-400 bg-clip-text text-transparent">G.O.A.T.</span> CARDS.
               </h1>
-              <p class="text-slate-300 text-sm sm:text-base mt-2 max-w-2xl">
-                Collect metallic Bronze, Silver, Gold, Prismatic <span class="text-sky-300 font-semibold">Legend</span>, and Obsidian <span class="text-red-400 font-semibold">G.O.A.T.</span> cards with real-time 3D foil glare and custom SVG portraits.
+              <p class="text-slate-300 text-sm sm:text-base mt-2 max-w-2xl leading-relaxed">
+                Rip packs, build a high-OVR lineup, and climb the ranks with <span class="text-amber-300 font-semibold">Legend</span> &amp; <span class="text-rose-400 font-semibold">G.O.A.T.</span> pulls.
               </p>
+              <div class="flex flex-wrap items-center gap-2 mt-3.5 text-xs">
+                <button type="button" onclick="switchTab('play')" class="px-3.5 py-1.5 rounded-full bg-emerald-400/15 hover:bg-emerald-400/25 border border-emerald-400/45 text-emerald-200 font-bold transition">
+                  🏈 Play Showdown
+                </button>
+                <button type="button" onclick="switchTab('binder')" class="px-3.5 py-1.5 rounded-full bg-sky-400/15 hover:bg-sky-400/25 border border-sky-400/45 text-sky-200 font-bold transition">
+                  🗂️ View Binder
+                </button>
+                <button type="button" onclick="openRankingsModal()" class="px-3.5 py-1.5 rounded-full bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/45 text-amber-200 font-bold transition">
+                  🌍 Leaderboard
+                </button>
+              </div>
             </div>
             <div class="flex flex-wrap items-center gap-2.5">
               <div class="px-3.5 py-2 rounded-xl bg-slate-900/90 border border-slate-700 text-xs text-slate-300">
@@ -311,7 +316,7 @@
 
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4" id="lineupSlots"></div>
 
-        <!-- Live 1v1 Firebase Multiplayer Banner (v2.1.2) -->
+        <!-- Live 1v1 Firebase Multiplayer Banner (v2.2.0) -->
         <div id="live1v1Banner" class="glass rounded-2xl p-4 sm:p-5 border border-fuchsia-400/50 bg-gradient-to-r from-fuchsia-950/65 via-slate-900/85 to-sky-950/60 space-y-3">
           <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
             <div>
@@ -441,7 +446,7 @@
               <button type="button" onclick="callShowdownPlay('blitz')" class="py-2.5 px-3 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/60 text-rose-200 font-bold text-sm transition active:scale-95">🛡️ Blitz (DEF)</button>
             </div>
           </div>
-          <!-- Animated 100-Yard Field Bar (v2.1.2 Upgraded Stadium View) -->
+          <!-- Animated 100-Yard Field Bar (v2.2.0 Upgraded Stadium View) -->
           <div id="fieldBarWrap" class="field-stadium-wrap rounded-2xl overflow-hidden border border-emerald-400/45 p-2.5 sm:p-3 space-y-1.5">
             <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider px-1">
               <span class="text-sky-300 flex items-center gap-1">🛡️ <span id="fieldUserTeamLabel">YOUR SIDE</span></span>
@@ -558,7 +563,7 @@
     </main>
 
     <footer class="max-w-7xl mx-auto px-3 sm:px-6 pt-8 pb-4 text-center text-[11px] text-slate-500 font-mono">
-      Gridiron Legends — Ultimate Card Collector • <span class="text-sky-400">v2.1.2</span> • GitHub Pages Release
+      Gridiron Legends — Ultimate Card Collector • <span class="text-sky-400">v2.2.0</span> • GitHub Pages Release
     </footer>
   </div>
 
@@ -766,7 +771,7 @@
   </div>
 
 
-  <!-- ==================== CUSTOM CARD BUILDER MODAL (v2.1.2) ==================== -->
+  <!-- ==================== CUSTOM CARD BUILDER MODAL (v2.2.0) ==================== -->
   <div id="customCardModal" class="hidden fixed inset-0 z-[125] bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass rounded-3xl p-5 sm:p-6 max-w-md w-full border border-yellow-400/60 space-y-4">
       <div class="flex items-center justify-between">
@@ -814,7 +819,7 @@
   </div>
 
 
-  <!-- ==================== CARD COMPARISON MODAL (v2.1.2) ==================== -->
+  <!-- ==================== CARD COMPARISON MODAL (v2.2.0) ==================== -->
   <div id="compareModal" class="hidden fixed inset-0 z-[126] bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass rounded-3xl p-5 sm:p-6 max-w-3xl w-full border border-emerald-400/50 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
@@ -833,7 +838,7 @@
   </div>
 
 
-  <!-- ==================== GLOBAL RANKINGS MODAL (v2.1.2) ==================== -->
+  <!-- ==================== GLOBAL RANKINGS MODAL (v2.2.0) ==================== -->
   <div id="rankingsModal" class="hidden fixed inset-0 z-[127] bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass rounded-3xl p-5 sm:p-6 max-w-lg w-full border border-sky-400/50 space-y-4 max-h-[88vh] overflow-y-auto">
       <div class="flex items-center justify-between">
@@ -860,8 +865,39 @@
     </div>
   </div>
 
-  <script src="data.js?v=2.1.2"></script>
-  <script src="game.js?v=2.1.2"></script>
+
+  <!-- ==================== APPLE-CLEAN MORE MENU MODAL (v2.2.0) ==================== -->
+  <div id="moreMenuModal" class="hidden fixed inset-0 z-[122] bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass rounded-3xl p-5 sm:p-6 max-w-sm w-full border border-slate-600/60 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <div class="text-[10px] font-bold uppercase tracking-widest text-slate-400">PREFERENCES &amp; SAVE</div>
+          <h3 class="font-display text-3xl text-white leading-none mt-0.5">GAME SETTINGS</h3>
+        </div>
+        <button type="button" onclick="closeMoreMenuModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-white font-bold">✕</button>
+      </div>
+      <div class="space-y-2.5">
+        <button type="button" onclick="closeMoreMenuModal(); toggleSoundPack();" class="w-full py-3 px-4 rounded-2xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-left text-xs font-bold text-slate-200 flex items-center justify-between transition">
+          <span>Audio Engine</span>
+          <span id="soundPackLabel" class="text-sky-300">🎹 Synth</span>
+        </button>
+        <button type="button" onclick="closeMoreMenuModal(); openBackupModal();" class="w-full py-3 px-4 rounded-2xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-left text-xs font-bold text-sky-200 flex items-center justify-between transition">
+          <span>Export / Import Save Code</span>
+          <span>💾</span>
+        </button>
+        <button type="button" onclick="closeMoreMenuModal(); openResetModal();" class="w-full py-3 px-4 rounded-2xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/40 text-left text-xs font-bold text-rose-300 flex items-center justify-between transition">
+          <span>Reset All Progress</span>
+          <span>↺</span>
+        </button>
+      </div>
+      <button type="button" onclick="closeMoreMenuModal()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-sm transition">
+        Done
+      </button>
+    </div>
+  </div>
+
+  <script src="data.js?v=2.2.0"></script>
+  <script src="game.js?v=2.2.0"></script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
     import {

@@ -1176,7 +1176,7 @@
             </div>
             <div class="cb-bio">${p.bio}</div>
             <div class="cb-footer">
-              <span>GRIDIRON LEGENDS • v2.1.2</span>
+              <span>GRIDIRON LEGENDS • v2.2.0</span>
               <span>${state.wins}W–${state.losses}L</span>
             </div>
           </div>`;
@@ -3010,4 +3010,16 @@
       const field = activeMpRoom.role === 'host' ? 'hostPlay' : 'guestPlay';
       await fb.updateDoc(ref, { [field]: playType });
       showToast(`Locked in ${playType.toUpperCase()}!`);
+    }
+
+    /* =========================================================================
+       22. v2.2.0: MORE MENU MODAL HELPERS
+       ========================================================================= */
+    function openMoreMenuModal() {
+      const el = document.getElementById('moreMenuModal');
+      if (el) el.classList.remove('hidden');
+    }
+    function closeMoreMenuModal() {
+      const el = document.getElementById('moreMenuModal');
+      if (el) el.classList.add('hidden');
     }

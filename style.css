@@ -1516,3 +1516,19 @@
       height: 210px;
       display: block;
     }
+
+    /* ========== v1.9.0: INTERACTIVE DRAG-TO-SPIN 3D TROPHIES ========== */
+    canvas.trophy-3d-canvas {
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    canvas.trophy-3d-canvas:active {
+      cursor: grabbing;
+    }
+    #fastRipBtn.is-active {
+      background: linear-gradient(90deg, rgba(250, 204, 21, 0.25), rgba(56, 189, 248, 0.25));
+      border-color: rgba(250, 204, 21, 0.75);
+      color: #fde047;
+    }

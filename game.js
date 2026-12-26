@@ -28,7 +28,7 @@
       osc.type = type;
       osc.frequency.setValueAtTime(freq, now);
       gain.gain.setValueAtTime(0.001, now);
-      gain.gain.exponentialRampToValueAtTime(vol, now + 0.014);
+      gain.gain.exponentialRampToValueAtTime(Math.max(0.002, vol * (state.volume ?? 1.0)), now + 0.014);
       gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
       osc.connect(gain);
       gain.connect(audioCtx.destination);
@@ -303,7 +303,10 @@
       claimedMilestones: [],
       packsOpened: 0,
       bestOvrPulled: 0,
-      totalCoinsEarned: 500
+      totalCoinsEarned: 500,
+      customCards: {},
+      fastRip: false,
+      volume: 1.0
     };
 
     function loadState() {
@@ -323,12 +326,16 @@
         if (typeof state.packsOpened !== 'number') state.packsOpened = 0;
         if (typeof state.bestOvrPulled !== 'number') state.bestOvrPulled = 0;
         if (typeof state.totalCoinsEarned !== 'number') state.totalCoinsEarned = 500;
+        if (!state.customCards || typeof state.customCards !== 'object') state.customCards = {};
+        if (typeof state.fastRip !== 'boolean') state.fastRip = false;
+        if (typeof state.volume !== 'number') state.volume = 1.0;
       } catch (e) { console.warn('Load failed', e); }
     }
 
     function saveState() {
       try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) { console.warn('Save failed', e); }
       updateHUD();
+    syncSettingsUI();
     checkDailyLoginBonus();
     }
 
@@ -523,8 +530,17 @@
       `;
     }
 
-    function createCardHTML(p, opts = {}) {
+    function getDisplayPlayer(p, variant = 'normal') {
+      if (variant === 'custom' && state.customCards) {
+        const ov = state.customCards[getCardKey(p.id, 'custom')];
+        if (ov) return { ...p, name: ov.name || p.name, num: ov.num !== undefined && ov.num !== '' ? ov.num : p.num, pos: ov.pos || p.pos, team: ov.team || p.team };
+      }
+      return p;
+    }
+
+    function createCardHTML(rawP, opts = {}) {
       const { faceDown = false, count = 0, missing = false, extraClass = '', variant = 'normal', isNew = false, showDupeBadge = false } = opts;
+      const p = getDisplayPlayer(rawP, variant);
       const vMeta = VARIANTS[variant] || VARIANTS.normal;
       const displayOvr = getEffectiveOvr(p, variant);
       const statBars = p.stats.map(([lbl, val]) => `
@@ -899,7 +915,7 @@
 
     function ripOpenPack() {
       const vis = document.getElementById('ripPackVisual');
-      vis.classList.add('shaking');
+      if (!state.fastRip) vis.classList.add('shaking');
       sfxPackRip();
 
       setTimeout(() => {
@@ -951,7 +967,8 @@
 
         document.getElementById('packRipStage').classList.add('hidden');
         document.getElementById('packRevealStage').classList.remove('hidden');
-      }, 450);
+        if (state.fastRip) revealAllCards();
+      }, state.fastRip ? 60 : 450);
     }
 
     function revealCardElement(sceneEl, player) {
@@ -1088,8 +1105,11 @@
       const pill = document.getElementById('inspectRarityPill');
       pill.textContent = `${p.rarity} • ${vMeta.label}`;
       pill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-slate-800 text-amber-300 border border-amber-400/40';
-      document.getElementById('inspectName').textContent = p.name;
-      document.getElementById('inspectMeta').textContent = `${p.pos} • #${p.num} • ${p.team} • ${getEffectiveOvr(p, variant)} OVR`;
+      const dp = getDisplayPlayer(p, variant);
+      document.getElementById('inspectName').textContent = dp.name;
+      document.getElementById('inspectMeta').textContent = `${dp.pos} • #${dp.num} • ${dp.team} • ${getEffectiveOvr(p, variant)} OVR`;
+      const editCustomBtn = document.getElementById('inspectEditCustomBtn');
+      if (editCustomBtn) editCustomBtn.classList.toggle('hidden', variant !== 'custom');
       document.getElementById('inspectBio').textContent = p.bio;
       document.getElementById('inspectCount').textContent = count;
       const sellVal = getSellValue(p.rarity, variant);
@@ -1805,6 +1825,9 @@
         if (typeof state.packsOpened !== 'number') state.packsOpened = 0;
         if (typeof state.bestOvrPulled !== 'number') state.bestOvrPulled = 0;
         if (typeof state.totalCoinsEarned !== 'number') state.totalCoinsEarned = 500;
+        if (!state.customCards || typeof state.customCards !== 'object') state.customCards = {};
+        if (typeof state.fastRip !== 'boolean') state.fastRip = false;
+        if (typeof state.volume !== 'number') state.volume = 1.0;
         saveState();
         renderStore();
         resetAndRenderBinder();
@@ -1878,6 +1901,9 @@
         if (typeof state.packsOpened !== 'number') state.packsOpened = 0;
         if (typeof state.bestOvrPulled !== 'number') state.bestOvrPulled = 0;
         if (typeof state.totalCoinsEarned !== 'number') state.totalCoinsEarned = 500;
+        if (!state.customCards || typeof state.customCards !== 'object') state.customCards = {};
+        if (typeof state.fastRip !== 'boolean') state.fastRip = false;
+        if (typeof state.volume !== 'number') state.volume = 1.0;
       const idx = state.favorites.indexOf(key);
       if (idx !== -1) {
         state.favorites.splice(idx, 1);
@@ -2009,6 +2035,8 @@
 
     function showTrophyClaimOverlay(t) {
       document.getElementById('trophyClaimIcon').textContent = t.icon;
+      const claimCanvas = document.getElementById('trophyClaimCanvas');
+      if (claimCanvas) claimCanvas.dataset.seed = t.id;
       document.getElementById('trophyClaimName').textContent = t.name;
       document.getElementById('trophyClaimReward').textContent = `+${t.rewardCoins} 🪙${t.rewardPacks ? ` + ${t.rewardPacks} Free Pack` : ''}`;
       const ov = document.getElementById('trophyClaimOverlay');
@@ -2197,112 +2225,209 @@
     }
 
     /* =========================================================================
-       18. v1.8.1: MUSEUM-GRADE 3D CHAMPIONSHIP TROPHY RENDERER
-           (High-res smooth chalice + inner bowl + curved 3D handles + 2-tier base
-            + gold nameplate + 3-point metallic lighting + floor reflection)
+       18. v1.9.0: UNIQUE 3D TROPHY MODELS PER ACHIEVEMENT + DRAG-TO-SPIN
        ========================================================================= */
     let trophyAnimRunning = false;
+    const trophyAngles = new WeakMap();
+
+    function getTrophyState(canvas) {
+      let st = trophyAngles.get(canvas);
+      if (!st) {
+        st = { yaw: 0, pitch: 0.22, dragging: false, lastX: 0, lastY: 0, velYaw: 0.018 };
+        trophyAngles.set(canvas, st);
+        bindTrophyDrag(canvas, st);
+      }
+      return st;
+    }
+
+    function bindTrophyDrag(canvas, st) {
+      canvas.addEventListener('pointerdown', (e) => {
+        st.dragging = true;
+        st.lastX = e.clientX;
+        st.lastY = e.clientY;
+        st.velYaw = 0;
+        if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId);
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!st.dragging) return;
+        const dx = e.clientX - st.lastX;
+        const dy = e.clientY - st.lastY;
+        st.lastX = e.clientX;
+        st.lastY = e.clientY;
+        st.yaw += dx * 0.025;
+        st.pitch = Math.max(-0.55, Math.min(0.85, st.pitch + dy * 0.015));
+        st.velYaw = dx * 0.012;
+      });
+      const endDrag = () => {
+        if (!st.dragging) return;
+        st.dragging = false;
+        if (Math.abs(st.velYaw) < 0.015) st.velYaw = 0.018;
+      };
+      canvas.addEventListener('pointerup', endDrag);
+      canvas.addEventListener('pointercancel', endDrag);
+      canvas.addEventListener('pointerleave', endDrag);
+    }
+
     function start3DTrophyLoop() {
       if (trophyAnimRunning) return;
       trophyAnimRunning = true;
-      let angle = 0;
 
-      // Smooth high-detail championship chalice profile: [radius, y, material]
-      // material: 'gold', 'rim', 'dark', 'wood', 'trim'
-      const cupProfile = [
-        [27, -46, 'rim'],  [29, -44, 'gold'], [27, -41, 'gold'],
-        [26, -34, 'gold'], [24, -26, 'gold'], [20, -18, 'gold'],
-        [15, -12, 'gold'], [9.5, -7, 'gold'], [8, -4, 'rim'],
-        [10, -2, 'gold'],  [6.5, 1, 'gold'],  [5.2, 8, 'gold'],
-        [5.8, 13, 'gold'], [8.5, 15, 'rim'],  [6.8, 17, 'gold'],
-        [11, 21, 'gold'],  [15, 25, 'rim'],   [17, 27, 'trim'],
-        [21, 28, 'wood'],  [21, 35, 'wood'],  [24, 36, 'trim'],
-        [25, 38, 'wood'],  [25, 46, 'wood'],  [0, 46, 'wood']
-      ];
-
-      function buildTrophyMeshes() {
-        const segs = 32;
-        const quads = [];
-
-        // 1. Turned chalice & stepped pedestal
-        for (let i = 0; i < cupProfile.length - 1; i++) {
-          const [r1, y1, m1] = cupProfile[i];
-          const [r2, y2] = cupProfile[i + 1];
+      function addLathe(quads, profile, segs, matOverride) {
+        for (let i = 0; i < profile.length - 1; i++) {
+          const [r1, y1, m1] = profile[i];
+          const [r2, y2] = profile[i + 1];
+          const mat = matOverride || m1 || 'gold';
           for (let j = 0; j < segs; j++) {
             const t1 = (j / segs) * Math.PI * 2;
             const t2 = ((j + 1) / segs) * Math.PI * 2;
-            const p1 = { x: r1 * Math.cos(t1), y: y1, z: r1 * Math.sin(t1) };
-            const p2 = { x: r1 * Math.cos(t2), y: y1, z: r1 * Math.sin(t2) };
-            const p3 = { x: r2 * Math.cos(t2), y: y2, z: r2 * Math.sin(t2) };
-            const p4 = { x: r2 * Math.cos(t1), y: y2, z: r2 * Math.sin(t1) };
-            quads.push({ pts: [p1, p2, p3, p4], mat: m1 });
+            quads.push({
+              pts: [
+                { x: r1 * Math.cos(t1), y: y1, z: r1 * Math.sin(t1) },
+                { x: r1 * Math.cos(t2), y: y1, z: r1 * Math.sin(t2) },
+                { x: r2 * Math.cos(t2), y: y2, z: r2 * Math.sin(t2) },
+                { x: r2 * Math.cos(t1), y: y2, z: r2 * Math.sin(t1) }
+              ],
+              mat
+            });
           }
         }
+      }
 
-        // 2. Inner recessed dark gold bowl so top rim looks hollow and realistic
-        const bowlProfile = [[26.5, -45.5], [22, -37], [15, -28], [0, -25]];
-        for (let i = 0; i < bowlProfile.length - 1; i++) {
-          const [r1, y1] = bowlProfile[i];
-          const [r2, y2] = bowlProfile[i + 1];
-          for (let j = 0; j < segs; j++) {
-            const t1 = (j / segs) * Math.PI * 2;
-            const t2 = ((j + 1) / segs) * Math.PI * 2;
-            const p1 = { x: r1 * Math.cos(t1), y: y1, z: r1 * Math.sin(t1) };
-            const p2 = { x: r1 * Math.cos(t2), y: y1, z: r1 * Math.sin(t2) };
-            const p3 = { x: r2 * Math.cos(t2), y: y2, z: r2 * Math.sin(t2) };
-            const p4 = { x: r2 * Math.cos(t1), y: y2, z: r2 * Math.sin(t1) };
-            // Reversed winding for inward normal
-            quads.push({ pts: [p4, p3, p2, p1], mat: 'bowl' });
-          }
-        }
+      function addBox(quads, cx, cy, cz, w, h, d, mat) {
+        const hw = w / 2, hh = h / 2, hd = d / 2;
+        const v = [
+          { x: cx - hw, y: cy - hh, z: cz + hd }, { x: cx + hw, y: cy - hh, z: cz + hd },
+          { x: cx + hw, y: cy + hh, z: cz + hd }, { x: cx - hw, y: cy + hh, z: cz + hd },
+          { x: cx - hw, y: cy - hh, z: cz - hd }, { x: cx + hw, y: cy - hh, z: cz - hd },
+          { x: cx + hw, y: cy + hh, z: cz - hd }, { x: cx - hw, y: cy + hh, z: cz - hd }
+        ];
+        quads.push({ pts: [v[0], v[1], v[2], v[3]], mat });
+        quads.push({ pts: [v[5], v[4], v[7], v[6]], mat });
+        quads.push({ pts: [v[4], v[0], v[3], v[7]], mat });
+        quads.push({ pts: [v[1], v[5], v[6], v[2]], mat });
+        quads.push({ pts: [v[4], v[5], v[1], v[0]], mat });
+        quads.push({ pts: [v[3], v[2], v[6], v[7]], mat });
+      }
 
-        // 3. Curved 3D tubular side handles (left & right)
-        function addHandle(side) {
-          const steps = 14;
-          const tubeSegs = 8;
-          const tr = 2.6;
-          const centers = [];
-          for (let s = 0; s <= steps; s++) {
-            const u = s / steps; // 0 = top attach, 1 = bottom attach
-            // Classic sweeping S-curve handle
-            const x = side * (22 + Math.sin(u * Math.PI) * 18 - u * 4);
-            const y = -41 + u * 27 + Math.sin(u * Math.PI) * -4;
-            centers.push({ x, y, z: 0 });
-          }
-          for (let s = 0; s < steps; s++) {
-            const c1 = centers[s], c2 = centers[s + 1];
-            const tx = c2.x - c1.x, ty = c2.y - c1.y;
-            const tLen = Math.hypot(tx, ty) || 1;
-            const nx = -ty / tLen, ny = tx / tLen;
-            for (let k = 0; k < tubeSegs; k++) {
-              const a1 = (k / tubeSegs) * Math.PI * 2;
-              const a2 = ((k + 1) / tubeSegs) * Math.PI * 2;
-              const p1 = { x: c1.x + nx * tr * Math.cos(a1), y: c1.y + ny * tr * Math.cos(a1), z: tr * Math.sin(a1) };
-              const p2 = { x: c1.x + nx * tr * Math.cos(a2), y: c1.y + ny * tr * Math.cos(a2), z: tr * Math.sin(a2) };
-              const p3 = { x: c2.x + nx * tr * Math.cos(a2), y: c2.y + ny * tr * Math.cos(a2), z: tr * Math.sin(a2) };
-              const p4 = { x: c2.x + nx * tr * Math.cos(a1), y: c2.y + ny * tr * Math.cos(a1), z: tr * Math.sin(a1) };
-              quads.push({ pts: [p1, p2, p3, p4], mat: 'gold' });
-            }
-          }
-        }
-        addHandle(-1);
-        addHandle(1);
-
-        // 4. Gleaming gold nameplate on the front of the base
+      function buildWoodBase(quads) {
+        addLathe(quads, [
+          [19, 27, 'trim'], [22, 28, 'wood'], [22, 35, 'wood'],
+          [24, 36, 'trim'], [25, 38, 'wood'], [25, 45, 'wood'], [0, 45, 'wood']
+        ], 24);
         quads.push({
-          pts: [
-            { x: -13, y: 39, z: 25.4 },
-            { x:  13, y: 39, z: 25.4 },
-            { x:  13, y: 44.5, z: 25.4 },
-            { x: -13, y: 44.5, z: 25.4 }
-          ],
+          pts: [{ x: -12, y: 39, z: 25.4 }, { x: 12, y: 39, z: 25.4 }, { x: 12, y: 44, z: 25.4 }, { x: -12, y: 44, z: 25.4 }],
           mat: 'plaque'
         });
+      }
 
+      function buildMeshForTrophy(seed) {
+        const quads = [];
+        buildWoodBase(quads);
+
+        if (seed === 'sb_ring') {
+          // 3D Championship Ring standing upright on pedestal with gleaming diamond
+          const R = 19, tr = 5.5, segs = 24, tSegs = 10;
+          for (let i = 0; i < segs; i++) {
+            const a1 = (i / segs) * Math.PI * 2;
+            const a2 = ((i + 1) / segs) * Math.PI * 2;
+            for (let j = 0; j < tSegs; j++) {
+              const b1 = (j / tSegs) * Math.PI * 2;
+              const b2 = ((j + 1) / tSegs) * Math.PI * 2;
+              const pt = (a, b) => ({
+                x: (R + tr * Math.cos(b)) * Math.cos(a),
+                y: -4 + (R + tr * Math.cos(b)) * Math.sin(a),
+                z: tr * Math.sin(b) * 1.4
+              });
+              quads.push({ pts: [pt(a1, b1), pt(a2, b1), pt(a2, b2), pt(a1, b2)], mat: 'gold' });
+            }
+          }
+          // Top crown & sparkling diamond
+          addBox(quads, 0, -25, 0, 16, 6, 14, 'rim');
+          addLathe(quads, [[0, -35, 'gem'], [9, -28, 'gem'], [0, -24, 'gem']], 8, 'gem');
+        } else if (seed === 'first_goat') {
+          // 3D Royal Crown with 5 spires
+          addLathe(quads, [[21, 8, 'gold'], [23, 22, 'rim'], [0, 22, 'wood']], 20);
+          for (let k = 0; k < 5; k++) {
+            const ang = (k / 5) * Math.PI * 2;
+            const bx = Math.cos(ang) * 19, bz = Math.sin(ang) * 19;
+            const tipX = Math.cos(ang) * 23, tipZ = Math.sin(ang) * 23;
+            const sideX = -Math.sin(ang) * 7, sideZ = Math.cos(ang) * 7;
+            quads.push({
+              pts: [
+                { x: bx - sideX, y: 8, z: bz - sideZ },
+                { x: bx + sideX, y: 8, z: bz + sideZ },
+                { x: tipX, y: -26, z: tipZ },
+                { x: tipX, y: -26, z: tipZ }
+              ],
+              mat: 'gold'
+            });
+            addLathe(quads, [[0, -31, 'gem'], [3.8, -27, 'gem'], [0, -23, 'gem']], 8, 'gem');
+          }
+        } else if (seed === 'ten_holo') {
+          // 3D Floating Faceted Diamond Gem
+          addLathe(quads, [[0, -38, 'gem'], [15, -24, 'gem'], [24, -8, 'gem'], [0, 18, 'gem']], 8, 'gem');
+          addLathe(quads, [[6, 16, 'rim'], [6, 26, 'gold']], 12);
+        } else if (seed === 'all_qbs') {
+          // 3D Football balanced on a gold kicking tee
+          addLathe(quads, [[12, 22, 'gold'], [8, 12, 'rim'], [4, 6, 'gold']], 14);
+          const fbProf = [];
+          for (let s = 0; s <= 12; s++) {
+            const u = s / 12;
+            const y = -34 + u * 44;
+            const r = Math.sin(u * Math.PI) * 15;
+            fbProf.push([r, y, 'leather']);
+          }
+          addLathe(quads, fbProf, 20, 'leather');
+          // White laces on front of football
+          addBox(quads, 0, -12, 15.2, 2.5, 16, 1.8, 'white');
+          for (let ly = -18; ly <= -6; ly += 4) addBox(quads, 0, ly, 15.8, 7, 1.5, 1.5, 'white');
+        } else if (seed === 'collector_100') {
+          // 3D Star Medallion on Pedestal
+          addLathe(quads, [[5, 8, 'gold'], [5, 26, 'gold']], 12);
+          const ptsOuter = 10, R1 = 26, R2 = 11;
+          for (let k = 0; k < ptsOuter; k++) {
+            const a1 = (k / ptsOuter) * Math.PI * 2 - Math.PI / 2;
+            const a2 = ((k + 1) / ptsOuter) * Math.PI * 2 - Math.PI / 2;
+            const r1 = k % 2 === 0 ? R1 : R2;
+            const r2 = (k + 1) % 2 === 0 ? R1 : R2;
+            const x1 = r1 * Math.cos(a1), y1 = -10 + r1 * Math.sin(a1);
+            const x2 = r2 * Math.cos(a2), y2 = -10 + r2 * Math.sin(a2);
+            quads.push({ pts: [{ x: 0, y: -10, z: 7 }, { x: x1, y: y1, z: 2 }, { x: x2, y: y2, z: 2 }, { x: 0, y: -10, z: 7 }], mat: 'gold' });
+            quads.push({ pts: [{ x: 0, y: -10, z: -7 }, { x: x2, y: y2, z: -2 }, { x: x1, y: y1, z: -2 }, { x: 0, y: -10, z: -7 }], mat: 'rim' });
+          }
+        } else if (seed === 'win_streak_3') {
+          // 3D Olympic Flame Torch
+          addLathe(quads, [[4, 26, 'gold'], [6, 12, 'gold'], [11, -2, 'rim'], [16, -8, 'gold'], [0, -10, 'bowl']], 20);
+          addLathe(quads, [[0, -40, 'flame'], [10, -26, 'flame'], [14, -14, 'flame'], [6, -8, 'gold']], 14, 'flame');
+        } else if (seed === 'collector_25') {
+          // 3D Gold Card Binder / Championship Slab Stack
+          addBox(quads, 0, -4, 0, 26, 36, 9, 'gold');
+          addBox(quads, 0, -4, 4.8, 20, 28, 1.5, 'gem');
+          addBox(quads, -13.5, -4, 0, 3, 36, 10, 'rim');
+        } else if (seed === 'first_auto') {
+          // 3D Autograph Pen / Championship Shield
+          addBox(quads, 0, -2, 0, 26, 28, 6, 'gold');
+          addBox(quads, 0, -2, 3.2, 20, 22, 1, 'plaque');
+          addBox(quads, 0, -12, 0, 6, 44, 6, 'gem');
+        } else {
+          // Default classic championship chalice
+          addLathe(quads, [
+            [27, -46, 'rim'], [29, -44, 'gold'], [27, -41, 'gold'],
+            [26, -34, 'gold'], [24, -26, 'gold'], [20, -18, 'gold'],
+            [15, -12, 'gold'], [9.5, -7, 'gold'], [8, -4, 'rim'],
+            [10, -2, 'gold'], [6.5, 1, 'gold'], [5.2, 8, 'gold'],
+            [5.8, 13, 'gold'], [8.5, 15, 'rim'], [6.8, 17, 'gold'],
+            [11, 21, 'gold'], [15, 25, 'rim']
+          ], 26);
+        }
         return quads;
       }
 
-      const trophyMesh = buildTrophyMeshes();
+      const meshCache = {};
+      function getMesh(seed) {
+        if (!meshCache[seed]) meshCache[seed] = buildMeshForTrophy(seed);
+        return meshCache[seed];
+      }
 
       function norm(v) {
         const l = Math.hypot(v.x, v.y, v.z) || 1;
@@ -2312,20 +2437,22 @@
       const fillLight = norm({ x:  0.65, y:  0.10, z: 0.55 });
       const rimLight  = norm({ x:  0.20, y: -0.80, z: -0.45 });
 
-      function drawTrophy(canvas, a) {
+      function drawTrophy(canvas) {
+        const st = getTrophyState(canvas);
+        if (!st.dragging) st.yaw += st.velYaw;
+        const a = st.yaw, tiltX = st.pitch;
+
         const ctx = canvas.getContext('2d');
         const w = canvas.width, h = canvas.height;
         const scaleUnit = Math.min(w, h) / 138;
-        const cx = w / 2;
-        const cy = h / 2 + 4 * scaleUnit;
+        const cx = w / 2, cy = h / 2 + 6 * scaleUnit;
         const locked = canvas.dataset.locked === '1';
+        const mesh = getMesh(canvas.dataset.seed || 'default');
         ctx.clearRect(0, 0, w, h);
 
-        // Soft warm radial aura behind unlocked trophies
         if (!locked) {
-          const glow = ctx.createRadialGradient(cx, cy - 12 * scaleUnit, 4 * scaleUnit, cx, cy - 6 * scaleUnit, 56 * scaleUnit);
-          glow.addColorStop(0, 'rgba(253, 224, 71, 0.34)');
-          glow.addColorStop(0.55, 'rgba(245, 158, 11, 0.10)');
+          const glow = ctx.createRadialGradient(cx, cy - 10 * scaleUnit, 4 * scaleUnit, cx, cy - 6 * scaleUnit, 56 * scaleUnit);
+          glow.addColorStop(0, 'rgba(253, 224, 71, 0.32)');
           glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
           ctx.fillStyle = glow;
           ctx.beginPath();
@@ -2333,22 +2460,17 @@
           ctx.fill();
         }
 
-        // Grounded pedestal shadow
         ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
         ctx.beginPath();
-        ctx.ellipse(cx, cy + 48 * scaleUnit, 29 * scaleUnit, 7.5 * scaleUnit, 0, 0, Math.PI * 2);
+        ctx.ellipse(cx, cy + 48 * scaleUnit, 28 * scaleUnit, 7 * scaleUnit, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        const tiltX = 0.22; // slight top-down angle so inner bowl & top rim show clearly
         const ca = Math.cos(a), sa = Math.sin(a);
-        const ct = Math.cos(tiltX), st = Math.sin(tiltX);
-
+        const ct = Math.cos(tiltX), stx = Math.sin(tiltX);
         function xform(p) {
           const x1 = p.x * ca - p.z * sa;
           const z1 = p.x * sa + p.z * ca;
-          const y2 = p.y * ct - z1 * st;
-          const z2 = p.y * st + z1 * ct;
-          return { x: x1, y: y2, z: z2 };
+          return { x: x1, y: p.y * ct - z1 * stx, z: p.y * stx + z1 * ct };
         }
         function proj(p) {
           const fov = 260;
@@ -2357,65 +2479,41 @@
         }
 
         const drawList = [];
-        for (const q of trophyMesh) {
-          const p0 = xform(q.pts[0]);
-          const p1 = xform(q.pts[1]);
-          const p2 = xform(q.pts[2]);
-          const p3 = xform(q.pts[3]);
+        for (const q of mesh) {
+          const p0 = xform(q.pts[0]), p1 = xform(q.pts[1]), p2 = xform(q.pts[2]), p3 = xform(q.pts[3]);
           const ux = p1.x - p0.x, uy = p1.y - p0.y, uz = p1.z - p0.z;
           const vx = p3.x - p0.x, vy = p3.y - p0.y, vz = p3.z - p0.z;
-          const n = norm({
-            x: uy * vz - uz * vy,
-            y: uz * vx - ux * vz,
-            z: ux * vy - uy * vx
-          });
-          if (n.z < -0.18 && q.mat !== 'plaque') continue;
-          if (n.z < 0 && q.mat === 'plaque') continue;
-
-          const avgZ = (p0.z + p1.z + p2.z + p3.z) * 0.25;
-          const diffKey  = Math.max(0, n.x * keyLight.x + n.y * keyLight.y + n.z * keyLight.z);
+          const n = norm({ x: uy * vz - uz * vy, y: uz * vx - ux * vz, z: ux * vy - uy * vx });
+          if (n.z < -0.25 && q.mat !== 'plaque') continue;
+          const diffKey = Math.max(0, n.x * keyLight.x + n.y * keyLight.y + n.z * keyLight.z);
           const diffFill = Math.max(0, n.x * fillLight.x + n.y * fillLight.y + n.z * fillLight.z);
-          const diffRim  = Math.max(0, n.x * rimLight.x + n.y * rimLight.y + n.z * rimLight.z);
-          // Half-vector specular for gleaming gold reflection
+          const diffRim = Math.max(0, n.x * rimLight.x + n.y * rimLight.y + n.z * rimLight.z);
           const spec = Math.pow(Math.max(0, n.z * 0.72 + diffKey * 0.45), 14);
-          // Environment reflection band across vertical normal
-          const envBand = 0.5 + 0.5 * Math.sin(n.y * 5.2 + n.x * 2.5);
-
-          drawList.push({
-            pts: [proj(p0), proj(p1), proj(p2), proj(p3)],
-            z: avgZ,
-            mat: q.mat,
-            diffKey, diffFill, diffRim, spec, envBand
-          });
+          drawList.push({ pts: [proj(p0), proj(p1), proj(p2), proj(p3)], z: (p0.z + p1.z + p2.z + p3.z) * 0.25, mat: q.mat, diffKey, diffFill, diffRim, spec });
         }
 
         drawList.sort((a1, b1) => b1.z - a1.z);
         for (const f of drawList) {
           let r, g, b;
           if (locked) {
-            const v = Math.round(28 + f.diffKey * 36 + f.diffRim * 18);
+            const v = Math.round(30 + f.diffKey * 36);
             r = v; g = v + 5; b = v + 12;
           } else if (f.mat === 'wood') {
-            r = 46 + f.diffKey * 62 + f.diffFill * 18 + f.spec * 28;
-            g = 22 + f.diffKey * 30 + f.diffFill * 10 + f.spec * 18;
-            b = 12 + f.diffKey * 14 + f.spec * 12;
-          } else if (f.mat === 'bowl') {
-            r = 68 + f.diffKey * 55;
-            g = 42 + f.diffKey * 34;
-            b = 8  + f.diffKey * 12;
+            r = 46 + f.diffKey * 62; g = 22 + f.diffKey * 30; b = 12 + f.diffKey * 14;
+          } else if (f.mat === 'gem') {
+            r = 40 + f.diffKey * 90 + f.spec * 125; g = 185 + f.diffKey * 65 + f.spec * 65; b = 250;
+          } else if (f.mat === 'flame') {
+            r = 245 + f.spec * 10; g = 90 + f.diffKey * 145; b = 15 + f.spec * 90;
+          } else if (f.mat === 'leather') {
+            r = 115 + f.diffKey * 75 + f.spec * 35; g = 58 + f.diffKey * 42 + f.spec * 20; b = 24 + f.diffKey * 18;
+          } else if (f.mat === 'white') {
+            r = 225 + f.spec * 30; g = 225 + f.spec * 30; b = 230 + f.spec * 25;
           } else if (f.mat === 'plaque') {
-            r = 238 + f.spec * 17;
-            g = 198 + f.spec * 45;
-            b = 72  + f.spec * 90;
-          } else if (f.mat === 'rim' || f.mat === 'trim') {
-            r = 195 + f.diffKey * 60 + f.spec * 60;
-            g = 150 + f.diffKey * 75 + f.spec * 75;
-            b = 35  + f.envBand * 35 + f.spec * 110;
+            r = 238 + f.spec * 17; g = 198 + f.spec * 45; b = 72 + f.spec * 90;
           } else {
-            // Polished championship 24k gold
-            r = 155 + f.diffKey * 95 + f.diffFill * 32 + f.envBand * 22 + f.spec * 95;
-            g = 110 + f.diffKey * 92 + f.diffFill * 28 + f.envBand * 18 + f.spec * 92;
-            b = 18  + f.diffKey * 28 + f.diffRim * 42  + f.spec * 135;
+            r = 160 + f.diffKey * 90 + f.diffFill * 28 + f.spec * 85;
+            g = 115 + f.diffKey * 90 + f.diffFill * 26 + f.spec * 80;
+            b = 20 + f.diffKey * 28 + f.diffRim * 40 + f.spec * 120;
           }
           const col = `rgb(${Math.min(255, Math.round(r))},${Math.min(255, Math.round(g))},${Math.min(255, Math.round(b))})`;
           ctx.beginPath();
@@ -2426,34 +2524,76 @@
           ctx.closePath();
           ctx.fillStyle = col;
           ctx.fill();
-          ctx.strokeStyle = col; // eliminates hairline gaps between quads
+          ctx.strokeStyle = col;
           ctx.lineWidth = 0.6;
           ctx.stroke();
-        }
-
-        // Subtle rotating specular star glint on unlocked trophies
-        if (!locked) {
-          const glintX = cx + Math.cos(a * 1.4) * 16 * scaleUnit;
-          const glintY = cy - 30 * scaleUnit + Math.sin(a * 1.4) * 4 * scaleUnit;
-          const alpha = Math.max(0, Math.sin(a * 2.2) * 0.85);
-          if (alpha > 0.1) {
-            ctx.save();
-            ctx.globalAlpha = alpha;
-            ctx.fillStyle = '#fffef0';
-            ctx.beginPath();
-            ctx.arc(glintX, glintY, 2.2 * scaleUnit, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-          }
         }
       }
 
       function frame() {
-        angle += 0.02;
         document.querySelectorAll('canvas.trophy-3d-canvas').forEach(c => {
-          if (c.offsetParent !== null) drawTrophy(c, angle);
+          if (c.offsetParent !== null) drawTrophy(c);
         });
         requestAnimationFrame(frame);
       }
       requestAnimationFrame(frame);
+    }
+
+    /* =========================================================================
+       19. v1.9.0: CUSTOM CARD BUILDER, FAST-RIP TOGGLE & VOLUME SLIDER
+       ========================================================================= */
+    function openCustomCardEditor() {
+      if (!inspectedPlayerId || inspectedVariant !== 'custom') return;
+      const p = PLAYERS.find(x => x.id === inspectedPlayerId);
+      if (!p) return;
+      const dp = getDisplayPlayer(p, 'custom');
+      document.getElementById('customCardNameInput').value = dp.name;
+      document.getElementById('customCardNumInput').value = dp.num;
+      document.getElementById('customCardPosInput').value = dp.pos;
+      document.getElementById('customCardTeamInput').value = dp.team;
+      document.getElementById('customCardModal').classList.remove('hidden');
+    }
+
+    function closeCustomCardEditor() {
+      document.getElementById('customCardModal').classList.add('hidden');
+    }
+
+    function saveCustomCardEdit() {
+      if (!inspectedPlayerId) return;
+      const key = getCardKey(inspectedPlayerId, 'custom');
+      if (!state.customCards) state.customCards = {};
+      state.customCards[key] = {
+        name: (document.getElementById('customCardNameInput').value.trim().slice(0, 20) || 'CUSTOM STAR'),
+        num: Math.max(0, Math.min(99, parseInt(document.getElementById('customCardNumInput').value, 10) || 12)),
+        pos: document.getElementById('customCardPosInput').value,
+        team: (document.getElementById('customCardTeamInput').value.trim().toUpperCase().slice(0, 6) || 'GLD')
+      };
+      saveState();
+      closeCustomCardEditor();
+      openInspectModal(inspectedPlayerId, 'custom');
+      renderBinder();
+      renderLineup();
+      showToast('Custom card updated!');
+    }
+
+    function toggleFastRip() {
+      state.fastRip = !state.fastRip;
+      saveState();
+      syncSettingsUI();
+      showToast(state.fastRip ? '⚡ Fast-Rip ON — Packs open & reveal instantly!' : 'Fast-Rip OFF');
+    }
+
+    function setVolume(val) {
+      state.volume = Math.max(0, Math.min(1, Number(val) / 100));
+      saveState();
+    }
+
+    function syncSettingsUI() {
+      const btn = document.getElementById('fastRipBtn');
+      if (btn) {
+        btn.textContent = state.fastRip ? '⚡ Fast-Rip: ON' : '⚡ Fast-Rip: OFF';
+        btn.classList.toggle('is-active', !!state.fastRip);
+      }
+      const sl = document.getElementById('volumeSlider');
+      if (sl) sl.value = Math.round((state.volume ?? 1.0) * 100);
     }

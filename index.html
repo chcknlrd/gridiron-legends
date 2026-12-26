@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Gridiron Legends v2.2.1 — Ultimate Card Collector</title>
+  <title>Gridiron Legends v2.3.0 — Ultimate Card Collector</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700&family=Inter:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&family=Teko:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=2.2.1" />
+  <link rel="stylesheet" href="style.css?v=2.3.0" />
 </head>
 <body class="pb-20">
   <div class="stadium-bg">
@@ -35,7 +35,7 @@
             <div class="font-display text-2xl sm:text-3xl font-bold tracking-wider bg-gradient-to-r from-amber-300 via-white to-sky-300 bg-clip-text text-transparent">
               GRIDIRON LEGENDS
             </div>
-            <div class="text-[10px] sm:text-xs uppercase tracking-[0.22em] text-slate-400 font-semibold">Ultimate Card Collector <span class="ml-1 px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/40 text-sky-300 text-[9px] font-mono">v2.2.1</span></div>
+            <div class="text-[10px] sm:text-xs uppercase tracking-[0.22em] text-slate-400 font-semibold">Ultimate Card Collector <span class="ml-1 px-1.5 py-0.5 rounded bg-sky-500/20 border border-sky-400/40 text-sky-300 text-[9px] font-mono">v2.3.0</span></div>
           </div>
         </div>
 
@@ -91,7 +91,7 @@
           <div class="relative flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <div>
               <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/15 border border-red-400/40 text-red-300 text-xs font-bold uppercase tracking-wider mb-2">
-                2026 Vault Edition • 145 Real NFL Stars &amp; Legends • v2.2.1
+                2026 Vault Edition • 145 Real NFL Stars &amp; Legends • v2.3.0
               </div>
               <h1 class="font-display text-4xl sm:text-6xl font-bold leading-none text-white">
                 RIP PACKS. PULL <span class="bg-gradient-to-r from-amber-300 via-yellow-200 to-red-400 bg-clip-text text-transparent">G.O.A.T.</span> CARDS.
@@ -129,7 +129,19 @@
           </div>
         </div>
 
-        <!-- Live 15-Minute Special Event Banner -->
+        <!-- Daily Mini-Missions Strip (v2.3.0) -->
+        <div id="dailyMissionsCard" class="glass rounded-2xl p-4 sm:p-5 border border-emerald-400/35 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-400/15 border border-emerald-400/40 text-[10px] font-extrabold uppercase tracking-wider text-emerald-300">DAILY MISSIONS</span>
+              <span class="ml-2 text-xs text-slate-400">Complete quick goals for bonus Coins</span>
+            </div>
+            <span id="missionsCompletedBadge" class="text-xs font-mono font-bold text-amber-300">0 / 3 Done</span>
+          </div>
+          <div id="dailyMissionsGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs"></div>
+        </div>
+
+                <!-- Live 15-Minute Special Event Banner -->
         <div id="specialEventBanner" class="glass rounded-2xl p-4 sm:p-5 border border-purple-400/50 bg-gradient-to-r from-indigo-950/75 via-slate-900/85 to-purple-950/75 flex flex-col md:flex-row items-center justify-between gap-4">
           <div class="flex items-center gap-3.5">
             <div id="eventIcon" class="text-4xl">🌌</div>
@@ -316,7 +328,45 @@
 
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4" id="lineupSlots"></div>
 
-        <!-- Live 1v1 Firebase Multiplayer Banner (v2.2.1) -->
+        <!-- Madden-Style Franchise Leagues Banner (v2.3.0) -->
+        <div id="franchiseLeaguesBanner" class="glass rounded-2xl p-4 sm:p-5 border border-amber-400/45 bg-gradient-to-r from-slate-900/90 via-indigo-950/65 to-amber-950/50 space-y-3.5">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div id="activeLeagueLogoBox" class="w-12 h-12 rounded-2xl bg-slate-950/90 border border-amber-400/50 flex items-center justify-center shrink-0"></div>
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/60 text-[10px] font-extrabold uppercase tracking-wider text-amber-200">FRANCHISE LEAGUES</span>
+                  <span id="activeLeaguePrivacyTag" class="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-600 text-[10px] font-bold text-sky-300">NO LEAGUE</span>
+                </div>
+                <div id="activeLeagueTitle" class="font-display text-2xl sm:text-3xl text-white leading-tight mt-0.5">JOIN OR CREATE A LEAGUE</div>
+                <div id="activeLeagueSub" class="text-xs text-slate-300">Start a Public or Invite-Only league with custom branding and invite members to live 1v1 games.</div>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="openLeagueCreatorModal()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 font-extrabold text-xs shadow hover:brightness-110 transition active:scale-95">
+                + Create League
+              </button>
+              <input id="leagueInviteCodeInput" type="text" maxlength="6" placeholder="INVITE" class="w-24 rounded-xl bg-slate-950 border border-slate-700 px-2.5 py-2 text-xs font-mono uppercase text-white text-center focus:outline-none focus:border-amber-400" />
+              <button type="button" onclick="joinLeagueByCodeOrBrowse()" class="px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/60 text-sky-200 font-bold text-xs transition active:scale-95">
+                Join / Public Leagues
+              </button>
+              <button type="button" id="leaveLeagueBtn" onclick="leaveCurrentLeague()" class="hidden px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/45 text-rose-200 font-bold text-xs transition">
+                Leave
+              </button>
+            </div>
+          </div>
+
+          <!-- Active League Roster & Invite / Challenge Controls -->
+          <div id="activeLeagueRosterPanel" class="hidden rounded-2xl bg-slate-950/85 border border-amber-400/30 p-3.5 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div>League Invite Code: <strong id="leagueCodeBadge" class="font-mono text-sm text-amber-300 tracking-wider">------</strong> <button type="button" onclick="copyLeagueInvite()" class="ml-1.5 px-2 py-0.5 rounded bg-amber-400/15 hover:bg-amber-400/25 border border-amber-300/45 text-amber-200 text-[10px] font-bold">Copy Invite</button></div>
+              <div id="leagueMemberCountText" class="text-slate-400 font-semibold">0 Members</div>
+            </div>
+            <div id="leagueMembersList" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"></div>
+          </div>
+        </div>
+
+                <!-- Live 1v1 Firebase Multiplayer Banner (v2.3.0) -->
         <div id="live1v1Banner" class="glass rounded-2xl p-4 sm:p-5 border border-fuchsia-400/50 bg-gradient-to-r from-fuchsia-950/65 via-slate-900/85 to-sky-950/60 space-y-3">
           <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
             <div>
@@ -339,7 +389,7 @@
           </div>
           <div id="live1v1RoomPanel" class="hidden rounded-2xl bg-slate-950/85 border border-fuchsia-400/35 p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <div>Room Code: <strong id="mpActiveCode" class="font-mono text-lg text-amber-300 tracking-widest">----</strong> <span id="mpRoleTag" class="ml-1 px-2 py-0.5 rounded bg-slate-800 text-sky-300 font-bold">HOST</span></div>
+              <div>Room Code: <strong id="mpActiveCode" class="font-mono text-lg text-amber-300 tracking-widest">----</strong> <span id="mpRoleTag" class="ml-1 px-2 py-0.5 rounded bg-slate-800 text-sky-300 font-bold">HOST</span></div> <button type="button" onclick="copyMpInvite()" class="ml-2 px-2 py-0.5 rounded-lg bg-amber-400/20 hover:bg-amber-400/35 border border-amber-300/50 text-amber-200 text-[10px] font-extrabold transition">📋 Copy Invite</button>
               <div id="mpQuarterLabel" class="font-display text-2xl text-fuchsia-300">QUARTER 1/4</div>
               <div class="font-display text-2xl text-white"><span id="mpHostName">Host</span> <span id="mpHostPts" class="text-emerald-400">0</span> – <span id="mpGuestPts" class="text-rose-400">0</span> <span id="mpGuestName">Waiting...</span></div>
             </div>
@@ -446,7 +496,7 @@
               <button type="button" onclick="callShowdownPlay('blitz')" class="py-2.5 px-3 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/60 text-rose-200 font-bold text-sm transition active:scale-95">🛡️ Blitz (DEF)</button>
             </div>
           </div>
-          <!-- Animated 100-Yard Field Bar (v2.2.1 Upgraded Stadium View) -->
+          <!-- Animated 100-Yard Field Bar (v2.3.0 Upgraded Stadium View) -->
           <div id="fieldBarWrap" class="field-stadium-wrap rounded-2xl overflow-hidden border border-emerald-400/45 p-2.5 sm:p-3 space-y-1.5">
             <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider px-1">
               <span class="text-sky-300 flex items-center gap-1">🛡️ <span id="fieldUserTeamLabel">YOUR SIDE</span></span>
@@ -563,7 +613,7 @@
     </main>
 
     <footer class="max-w-7xl mx-auto px-3 sm:px-6 pt-8 pb-4 text-center text-[11px] text-slate-500 font-mono">
-      Gridiron Legends — Ultimate Card Collector • <span class="text-sky-400">v2.2.1</span> • GitHub Pages Release
+      Gridiron Legends — Ultimate Card Collector • <span class="text-sky-400">v2.3.0</span> • GitHub Pages Release
     </footer>
   </div>
 
@@ -585,6 +635,9 @@
       <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
         <button type="button" id="revealAllBtn" onclick="revealAllCards()" class="px-8 py-3 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-300 to-orange-400 hover:brightness-110 text-slate-950 font-display text-2xl tracking-wider shadow-lg shadow-amber-500/30 transition active:scale-95">
           ✨ REVEAL ALL
+        </button>
+        <button type="button" onclick="sharePackPullBrag()" class="px-5 py-3 rounded-2xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/50 text-sky-200 font-display text-2xl tracking-wider transition active:scale-95">
+          📣 BRAG PULL
         </button>
         <button type="button" onclick="closePackModal()" class="px-7 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-500/70 text-white font-display text-2xl tracking-wider transition active:scale-95">
           DONE &amp; SAVE
@@ -771,7 +824,7 @@
   </div>
 
 
-  <!-- ==================== CUSTOM CARD BUILDER MODAL (v2.2.1) ==================== -->
+  <!-- ==================== CUSTOM CARD BUILDER MODAL (v2.3.0) ==================== -->
   <div id="customCardModal" class="hidden fixed inset-0 z-[125] bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass rounded-3xl p-5 sm:p-6 max-w-md w-full border border-yellow-400/60 space-y-4">
       <div class="flex items-center justify-between">
@@ -819,7 +872,7 @@
   </div>
 
 
-  <!-- ==================== CARD COMPARISON MODAL (v2.2.1) ==================== -->
+  <!-- ==================== CARD COMPARISON MODAL (v2.3.0) ==================== -->
   <div id="compareModal" class="hidden fixed inset-0 z-[126] bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass rounded-3xl p-5 sm:p-6 max-w-3xl w-full border border-emerald-400/50 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
@@ -838,7 +891,7 @@
   </div>
 
 
-  <!-- ==================== GLOBAL RANKINGS MODAL (v2.2.1) ==================== -->
+  <!-- ==================== GLOBAL RANKINGS MODAL (v2.3.0) ==================== -->
   <div id="rankingsModal" class="hidden fixed inset-0 z-[127] bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass rounded-3xl p-5 sm:p-6 max-w-2xl w-full border border-sky-400/50 space-y-4 max-h-[88vh] overflow-y-auto">
       <div class="flex items-center justify-between">
@@ -874,20 +927,24 @@
         </div>
       </div>
 
-      <!-- Scrollable Window: 3 Above You + You + 3 Below You (or full board) -->
-      <div class="space-y-1.5">
-        <div class="flex items-center justify-between px-1">
-          <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400">NEARBY CONTENDERS (3 ABOVE / 3 BELOW)</span>
-          <span class="text-[10px] text-sky-300 font-semibold">Scroll to explore</span>
+      <!-- Nearby Contenders: 3 Above You + You + 3 Below You (No scrollbar!) -->
+      <div class="space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+          <span id="rankWindowLabel" class="text-[10px] font-bold uppercase tracking-widest text-slate-400">3 ABOVE YOU • YOU • 3 BELOW YOU</span>
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="boardModeAllBtn" onclick="setLeaderboardMode('alltime')" class="px-2.5 py-1 rounded-lg bg-sky-500/25 border border-sky-400/60 text-sky-200 text-[10px] font-bold transition">All-Time</button>
+            <button type="button" id="boardModeSeasonBtn" onclick="setLeaderboardMode('season')" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 text-[10px] font-bold transition">Weekly Season</button>
+            <button type="button" onclick="shareRankBrag()" class="px-2.5 py-1 rounded-lg bg-amber-400/20 hover:bg-amber-400/35 border border-amber-300/60 text-amber-200 text-[10px] font-extrabold transition">📣 Brag Rank</button>
+          </div>
         </div>
-        <div id="rankingsTable" class="space-y-2 text-xs max-h-64 overflow-y-auto pr-1"></div>
+        <div id="rankingsTable" class="space-y-2 text-xs"></div>
       </div>
       <button type="button" onclick="closeRankingsModal()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm transition">Close</button>
     </div>
   </div>
 
 
-  <!-- ==================== APPLE-CLEAN MORE MENU MODAL (v2.2.1) ==================== -->
+  <!-- ==================== APPLE-CLEAN MORE MENU MODAL (v2.3.0) ==================== -->
   <div id="moreMenuModal" class="hidden fixed inset-0 z-[122] bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass rounded-3xl p-5 sm:p-6 max-w-sm w-full border border-slate-600/60 space-y-4">
       <div class="flex items-center justify-between">
@@ -917,8 +974,50 @@
     </div>
   </div>
 
-  <script src="data.js?v=2.2.1"></script>
-  <script src="game.js?v=2.2.1"></script>
+
+  <!-- ==================== CREATE / BROWSE FRANCHISE LEAGUE MODAL (v2.3.0) ==================== -->
+  <div id="leagueModal" class="hidden fixed inset-0 z-[128] bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass rounded-3xl p-5 sm:p-6 max-w-xl w-full max-h-[88vh] overflow-y-auto border border-amber-400/50 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/60 text-[10px] font-extrabold uppercase tracking-wider text-amber-200">MADDEN-STYLE LEAGUE</span>
+          <h3 id="leagueModalTitle" class="font-display text-3xl text-white leading-none mt-1">CREATE FRANCHISE LEAGUE</h3>
+        </div>
+        <button type="button" onclick="closeLeagueModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-white font-bold">✕</button>
+      </div>
+
+      <div id="leagueCreateForm" class="space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="text-[10px] font-bold uppercase tracking-wider text-slate-400">League Name</label>
+            <input id="leagueNameInput" type="text" maxlength="24" placeholder="e.g. Sunday Night Legends" class="w-full mt-1 rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400" />
+          </div>
+          <div>
+            <label class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Privacy Type</label>
+            <select id="leaguePrivacySelect" class="w-full mt-1 rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-400">
+              <option value="public">Public League (Anyone can join)</option>
+              <option value="invite">Invite-Only League (Code required)</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="text-[10px] font-bold uppercase tracking-wider text-slate-400">League Logo (50 Vector Crests)</label>
+          <div id="leagueLogoGrid" class="grid grid-cols-5 sm:grid-cols-10 gap-1.5 mt-1.5 max-h-40 overflow-y-auto p-1 rounded-xl bg-slate-950/70 border border-slate-800"></div>
+        </div>
+        <button type="button" onclick="saveNewFirebaseLeague()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 font-extrabold text-sm shadow-lg hover:brightness-110 transition active:scale-95">
+          LAUNCH LEAGUE
+        </button>
+      </div>
+
+      <div id="publicLeaguesListWrap" class="hidden space-y-2">
+        <div class="text-xs font-bold uppercase tracking-wider text-sky-300">Open Public Leagues</div>
+        <div id="publicLeaguesList" class="space-y-2 text-xs"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js?v=2.3.0"></script>
+  <script src="game.js?v=2.3.0"></script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
     import {

@@ -1176,7 +1176,7 @@
             </div>
             <div class="cb-bio">${p.bio}</div>
             <div class="cb-footer">
-              <span>GRIDIRON LEGENDS • v2.2.1</span>
+              <span>GRIDIRON LEGENDS • v2.3.0</span>
               <span>${state.wins}W–${state.losses}L</span>
             </div>
           </div>`;
@@ -2273,7 +2273,7 @@
     }
 
     /* =========================================================================
-       18. v2.2.1: SCULPTURAL MULTI-PART 3D TROPHIES + DRAG-TO-SPIN
+       18. v2.3.0: POLISHED MULTI-PART 3D TROPHIES WITH BEVELS & ACCENTS
        ========================================================================= */
     let trophyAnimRunning = false;
     const trophyAngles = new WeakMap();
@@ -2281,7 +2281,7 @@
     function getTrophyState(canvas) {
       let st = trophyAngles.get(canvas);
       if (!st) {
-        st = { yaw: 0.42, pitch: 0.22, dragging: false, lastX: 0, lastY: 0, velYaw: 0.015 };
+        st = { yaw: 0.45, pitch: 0.22, dragging: false, lastX: 0, lastY: 0, velYaw: 0.015 };
         trophyAngles.set(canvas, st);
         bindTrophyDrag(canvas, st);
       }
@@ -2383,15 +2383,15 @@
 
       function addCurvedHandles(tris, topY, botY, topR, botR) {
         for (const side of [-1, 1]) {
-          const steps = 16, tubeSegs = 10, tr = 2.3;
+          const steps = 18, tubeSegs = 12, tr = 2.4;
           const pts = [];
           for (let s = 0; s <= steps; s++) {
             const u = s / steps;
             const rBase = topR * (1 - u) + botR * u;
-            const arch = Math.sin(u * Math.PI) * 15;
+            const arch = Math.sin(u * Math.PI) * 16;
             pts.push({
               x: side * (rBase + arch),
-              y: topY + u * (botY - topY) - Math.sin(u * Math.PI) * 3,
+              y: topY + u * (botY - topY) - Math.sin(u * Math.PI) * 3.5,
               z: 0
             });
           }
@@ -2415,14 +2415,14 @@
 
       function addPedestal(tris) {
         addSmoothLathe(tris, [
-          [16, 25.5], [21.5, 26.8], [21.5, 28.5], [20.5, 34],
-          [24.5, 35.2], [26, 37.2], [26, 45.5], [0, 45.5]
-        ], 40, 'wood');
-        addSmoothLathe(tris, [[17.5, 25.8], [21.8, 27.0], [21.8, 28.2], [17.5, 27.0]], 40, 'gold');
-        addSmoothLathe(tris, [[22, 34.8], [25, 35.6], [25, 36.6], [22, 35.8]], 40, 'gold');
+          [16, 25.5], [22, 26.8], [22, 28.6], [20.5, 34],
+          [25, 35.2], [26.5, 37.2], [26.5, 45.5], [0, 45.5]
+        ], 44, 'wood');
+        addSmoothLathe(tris, [[17.5, 25.8], [22.3, 27.0], [22.3, 28.3], [17.5, 27.0]], 44, 'gold');
+        addSmoothLathe(tris, [[22, 34.8], [25.5, 35.6], [25.5, 36.7], [22, 35.8]], 44, 'gold');
         addFacetedQuad(tris,
-          { x: -11.5, y: 38.5, z: 26.3 }, { x: 11.5, y: 38.5, z: 26.3 },
-          { x: 11.5, y: 43.8, z: 26.3 }, { x: -11.5, y: 43.8, z: 26.3 },
+          { x: -12, y: 38.5, z: 26.8 }, { x: 12, y: 38.5, z: 26.8 },
+          { x: 12, y: 43.8, z: 26.8 }, { x: -12, y: 43.8, z: 26.8 },
           'gold'
         );
       }
@@ -2432,7 +2432,7 @@
         addPedestal(tris);
 
         if (seed === 'sb_ring') {
-          const R = 19, tr = 5.4, segs = 40, tSegs = 16;
+          const R = 19, tr = 5.5, segs = 44, tSegs = 16;
           const ringGrid = [];
           for (let i = 0; i <= segs; i++) {
             const a = (i / segs) * Math.PI * 2;
@@ -2457,38 +2457,37 @@
               tris.push({ pts: [a.pos, c.pos, d.pos], nrms: [a.nrm, c.nrm, d.nrm], mat: 'gold' });
             }
           }
-          addFacetedBox(tris, 0, -25, 0, 16, 5.5, 14, 'gold');
-          addSmoothLathe(tris, [[0, -37], [9, -29], [0, -25]], 16, 'gem');
+          addFacetedBox(tris, 0, -25, 0, 16.5, 5.8, 14.5, 'gold');
+          addSmoothLathe(tris, [[0, -38], [9.5, -29.5], [0, -25]], 18, 'gem');
         } else if (seed === 'first_goat') {
-          // Royal Crown with 5 sculpted spires + velvet cushion
-          addSmoothLathe(tris, [[21, 10], [23.5, 12], [22.5, 25.5], [0, 25.5]], 40, 'gold');
-          addSmoothLathe(tris, [[0, 11], [19.5, 11], [19.5, 16]], 32, 'crimson');
+          addSmoothLathe(tris, [[21, 10], [24, 12], [22.8, 25.5], [0, 25.5]], 44, 'gold');
+          addSmoothLathe(tris, [[0, 11], [19.5, 11], [19.5, 16]], 36, 'crimson');
           for (let k = 0; k < 5; k++) {
             const ang = (k / 5) * Math.PI * 2;
             const ca = Math.cos(ang), sa = Math.sin(ang);
             const px = -sa * 6.8, pz = ca * 6.8;
             const b1 = { x: ca * 20.5 - px, y: 10.5, z: sa * 20.5 - pz };
             const b2 = { x: ca * 20.5 + px, y: 10.5, z: sa * 20.5 + pz };
-            const tip = { x: ca * 23.5, y: -27, z: sa * 23.5 };
+            const tip = { x: ca * 23.5, y: -27.5, z: sa * 23.5 };
             const n = vNorm({ x: ca, y: -0.25, z: sa });
             tris.push({ pts: [b1, b2, tip], nrms: [n, n, n], mat: 'gold' });
           }
         } else if (seed === 'ten_holo') {
-          addSmoothLathe(tris, [[0, -39], [16, -25], [25, -8], [0, 17]], 16, 'gem');
-          addSmoothLathe(tris, [[7, 16], [5, 20], [5, 25.5]], 28, 'gold');
+          addSmoothLathe(tris, [[0, -40], [16.5, -25.5], [25.5, -8], [0, 17]], 18, 'gem');
+          addSmoothLathe(tris, [[7.5, 16], [5, 20], [5, 25.5]], 32, 'gold');
         } else if (seed === 'all_qbs') {
-          addSmoothLathe(tris, [[11, 25.5], [7.5, 15], [3.5, 8], [7.5, 6]], 28, 'gold');
+          addSmoothLathe(tris, [[11.5, 25.5], [7.5, 15], [3.5, 8], [7.5, 6]], 32, 'gold');
           const fbProf = [];
-          for (let s = 0; s <= 20; s++) {
-            const u = s / 20;
-            fbProf.push([Math.sin(u * Math.PI) * 15, -36 + u * 44]);
+          for (let s = 0; s <= 22; s++) {
+            const u = s / 22;
+            fbProf.push([Math.sin(u * Math.PI) * 15.5, -36.5 + u * 44.5]);
           }
-          addSmoothLathe(tris, fbProf, 32, 'leather');
-          addFacetedBox(tris, 0, -13.5, 15.2, 2.2, 14, 1.5, 'white');
-          for (let ly = -19; ly <= -8; ly += 3.5) addFacetedBox(tris, 0, ly, 15.6, 6.8, 1.3, 1.4, 'white');
+          addSmoothLathe(tris, fbProf, 36, 'leather');
+          addFacetedBox(tris, 0, -13.5, 15.6, 2.3, 14.5, 1.5, 'white');
+          for (let ly = -19; ly <= -8; ly += 3.5) addFacetedBox(tris, 0, ly, 16.0, 7.0, 1.3, 1.4, 'white');
         } else if (seed === 'collector_100') {
-          addSmoothLathe(tris, [[5.5, 10], [5.5, 25.5]], 24, 'gold');
-          const ptsOuter = 10, R1 = 26, R2 = 11;
+          addSmoothLathe(tris, [[5.5, 10], [5.5, 25.5]], 28, 'gold');
+          const ptsOuter = 10, R1 = 26.5, R2 = 11;
           for (let k = 0; k < ptsOuter; k++) {
             const a1 = (k / ptsOuter) * Math.PI * 2 - Math.PI / 2;
             const a2 = ((k + 1) / ptsOuter) * Math.PI * 2 - Math.PI / 2;
@@ -2496,26 +2495,25 @@
             const x1 = r1 * Math.cos(a1), y1 = -11.5 + r1 * Math.sin(a1);
             const x2 = r2 * Math.cos(a2), y2 = -11.5 + r2 * Math.sin(a2);
             const nF = vNorm({ x: x1 * 0.2, y: y1 * 0.2, z: 1 });
-            tris.push({ pts: [{ x: 0, y: -11.5, z: 7 }, { x: x1, y: y1, z: 2.2 }, { x: x2, y: y2, z: 2.2 }], nrms: [nF, nF, nF], mat: 'gold' });
+            tris.push({ pts: [{ x: 0, y: -11.5, z: 7.5 }, { x: x1, y: y1, z: 2.2 }, { x: x2, y: y2, z: 2.2 }], nrms: [nF, nF, nF], mat: 'gold' });
           }
         } else if (seed === 'win_streak_3') {
-          addSmoothLathe(tris, [[4.5, 25.5], [6, 12], [12, -2], [16.5, -8], [0, -10]], 32, 'gold');
-          addSmoothLathe(tris, [[0, -42], [11, -27], [14.5, -14], [7, -8]], 22, 'flame');
+          addSmoothLathe(tris, [[4.5, 25.5], [6, 12], [12.5, -2], [17, -8], [0, -10]], 36, 'gold');
+          addSmoothLathe(tris, [[0, -43], [11.5, -27.5], [15, -14], [7.5, -8]], 24, 'flame');
         } else if (seed === 'collector_25') {
-          addFacetedBox(tris, 0, -4, 0, 26, 36, 9, 'gold');
-          addFacetedBox(tris, 0, -4, 4.8, 19, 27, 1.5, 'gem');
+          addFacetedBox(tris, 0, -4, 0, 27, 37, 9.5, 'gold');
+          addFacetedBox(tris, 0, -4, 5.0, 20, 28, 1.5, 'gem');
         } else if (seed === 'first_auto') {
-          addFacetedBox(tris, 0, -2, 0, 27, 29, 6, 'gold');
-          addFacetedBox(tris, 0, -2, 3.2, 21, 23, 1.2, 'plaque');
-          addFacetedBox(tris, 0, -11, 0, 5.5, 44, 5.5, 'gem');
+          addFacetedBox(tris, 0, -2, 0, 28, 30, 6.5, 'gold');
+          addFacetedBox(tris, 0, -2, 3.5, 22, 24, 1.2, 'plaque');
+          addFacetedBox(tris, 0, -11.5, 0, 5.8, 45, 5.8, 'gem');
         } else {
-          // Championship Trophy Cup with curved handles & stem
           addSmoothLathe(tris, [
-            [27.5, -46], [29.5, -44], [27.5, -41], [26, -34], [23.5, -26],
-            [19.5, -18], [14.5, -12], [9, -7], [7.5, -4], [9.5, -2],
-            [6.2, 1], [5, 8], [5.6, 13], [8.5, 15], [6.5, 17], [11, 21], [15, 25.5]
-          ], 40, 'gold');
-          addCurvedHandles(tris, -41, -15, 26, 16);
+            [28, -46.5], [30, -44.5], [28, -41.5], [26.5, -34], [23.8, -26],
+            [19.8, -18], [14.8, -12], [9.2, -7], [7.8, -4], [9.8, -2],
+            [6.4, 1], [5.2, 8], [5.8, 13], [8.8, 15], [6.8, 17], [11.5, 21], [15.5, 25.5]
+          ], 44, 'gold');
+          addCurvedHandles(tris, -41.5, -15, 26.5, 16);
         }
         return tris;
       }
@@ -2850,7 +2848,8 @@
 
     function computeRankScore() {
       const cards = getUniqueOwnedCount();
-      return (cards * 25) + ((state.wins || 0) * 40) + ((state.rings || 0) * 500) + ((state.bestOvrPulled || 0) * 10);
+      const base = (cards * 25) + ((state.wins || 0) * 40) + ((state.rings || 0) * 500) + ((state.bestOvrPulled || 0) * 10);
+      return window.__boardMode === 'season' ? Math.round(base * 0.5) + ((state.winStreak || 0) * 75) : base;
     }
 
     function getRankTier(score) {
@@ -3124,3 +3123,321 @@
       const el = document.getElementById('moreMenuModal');
       if (el) el.classList.add('hidden');
     }
+
+    /* =========================================================================
+       23. v2.3.0: DAILY MISSIONS, BRAG SHARING, WEEKLY SEASON & FRANCHISE LEAGUES
+       ========================================================================= */
+    window.__boardMode = window.__boardMode || 'alltime';
+    let selectedLeagueLogoDraft = '🏈';
+    let currentLeagueId = localStorage.getItem('gl_league_id') || '';
+    let leagueUnsub = null;
+
+    function getMissionDayKey() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function getDailyMissions() {
+      const dayKey = getMissionDayKey();
+      const pCount = state.packsOpened || 0;
+      const wCount = state.wins || 0;
+      const cCount = getUniqueOwnedCount();
+      return [
+        { id: `m_pack_${dayKey}`, title: 'Pack Ripper', desc: 'Open 2 packs', cur: Math.min(2, pCount), goal: 2, reward: 150 },
+        { id: `m_win_${dayKey}`,  title: 'Gridiron Win', desc: 'Win 1 Showdown', cur: Math.min(1, wCount), goal: 1, reward: 200 },
+        { id: `m_bind_${dayKey}`, title: 'Binder Hunter', desc: 'Own 10 unique cards', cur: Math.min(10, cCount), goal: 10, reward: 250 }
+      ];
+    }
+
+    function renderDailyMissions() {
+      const grid = document.getElementById('dailyMissionsGrid');
+      const badge = document.getElementById('missionsCompletedBadge');
+      if (!grid) return;
+      state.claimedMilestones = state.claimedMilestones || [];
+      const missions = getDailyMissions();
+      let doneCount = 0;
+      grid.innerHTML = missions.map(m => {
+        const claimed = state.claimedMilestones.includes(m.id);
+        const ready = !claimed && m.cur >= m.goal;
+        if (claimed || ready) doneCount++;
+        const pct = Math.min(100, Math.round((m.cur / m.goal) * 100));
+        return `
+          <div class="rounded-xl bg-slate-900/90 border border-slate-700/80 p-3 flex flex-col justify-between gap-2">
+            <div>
+              <div class="flex items-center justify-between font-bold text-white">
+                <span>${m.title}</span>
+                <span class="text-amber-300">+${m.reward} 🪙</span>
+              </div>
+              <div class="text-[11px] text-slate-400 mt-0.5">${m.desc} (${m.cur}/${m.goal})</div>
+              <div class="w-full h-1.5 rounded-full bg-slate-800 mt-2 overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-emerald-400 to-sky-400" style="width:${pct}%"></div>
+              </div>
+            </div>
+            ${claimed
+              ? `<div class="text-[10px] font-extrabold text-emerald-300 text-center py-1 rounded bg-emerald-500/15">CLAIMED</div>`
+              : ready
+                ? `<button type="button" onclick="claimDailyMission('${m.id}', ${m.reward})" class="w-full py-1.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-[11px] transition">CLAIM +${m.reward} 🪙</button>`
+                : `<div class="text-[10px] text-slate-500 text-center py-1">In Progress</div>`
+            }
+          </div>
+        `;
+      }).join('');
+      if (badge) badge.textContent = `${doneCount} / ${missions.length} Done`;
+    }
+
+    function claimDailyMission(id, reward) {
+      state.claimedMilestones = state.claimedMilestones || [];
+      if (state.claimedMilestones.includes(id)) return;
+      state.claimedMilestones.push(id);
+      state.coins += reward;
+      state.totalCoinsEarned = (state.totalCoinsEarned || 0) + reward;
+      saveState();
+      sfxCoin();
+      renderDailyMissions();
+      showToast(`Mission complete! +${reward} Coins!`);
+    }
+
+    const __origRenderStore = renderStore;
+    renderStore = function() {
+      __origRenderStore();
+      renderDailyMissions();
+    };
+
+    function copyTextToClipboard(txt, okMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => showToast(okMsg)).catch(() => showToast(txt));
+      } else {
+        showToast(okMsg);
+      }
+    }
+
+    function sharePackPullBrag() {
+      if (!currentPulledCards || !currentPulledCards.length) {
+        copyTextToClipboard('Ripping packs in Gridiron Legends! 🏈', 'Brag copied to clipboard!');
+        return;
+      }
+      const best = [...currentPulledCards].sort((a, b) => getEffectiveOvr(b, b.variant) - getEffectiveOvr(a, a.variant))[0];
+      const msg = `🔥 Just pulled ${best.name} (${getEffectiveOvr(best, best.variant)} OVR • ${best.rarity.toUpperCase()}) in Gridiron Legends! ${window.location.href}`;
+      copyTextToClipboard(msg, 'Pull brag copied! Paste in your group chat.');
+    }
+
+    function shareRankBrag() {
+      const score = computeRankScore();
+      const myName = `${state.squadCity ? state.squadCity + ' ' : ''}${state.squadName || 'GRIDIRON XI'}`;
+      const msg = `🏆 ${myName} holds ${score.toLocaleString()} PTS (${getRankTier(score)}) in Gridiron Legends! ${window.location.href}`;
+      copyTextToClipboard(msg, 'Rank brag copied!');
+    }
+
+    function copyMpInvite() {
+      if (!activeMpRoom || !activeMpRoom.code) { showToast('Create a room first!'); return; }
+      const msg = `🏈 Join my live 1v1 match in Gridiron Legends! Room Code: ${activeMpRoom.code} — ${window.location.href}`;
+      copyTextToClipboard(msg, `Room ${activeMpRoom.code} invite copied!`);
+    }
+
+    function setLeaderboardMode(mode) {
+      window.__boardMode = mode;
+      const allBtn = document.getElementById('boardModeAllBtn');
+      const seaBtn = document.getElementById('boardModeSeasonBtn');
+      if (allBtn && seaBtn) {
+        allBtn.className = mode === 'alltime'
+          ? 'px-2.5 py-1 rounded-lg bg-sky-500/25 border border-sky-400/60 text-sky-200 text-[10px] font-bold transition'
+          : 'px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 text-[10px] font-bold transition';
+        seaBtn.className = mode === 'season'
+          ? 'px-2.5 py-1 rounded-lg bg-amber-400/25 border border-amber-300/65 text-amber-200 text-[10px] font-bold transition'
+          : 'px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 text-[10px] font-bold transition';
+      }
+      openRankingsModal();
+    }
+
+    // --- Madden-Style Franchise Leagues (`leagues` collection in Firestore) ---
+    function openLeagueCreatorModal(showPublicOnly = false) {
+      selectedLeagueLogoDraft = state.squadLogo || '🏈';
+      document.getElementById('leagueModalTitle').textContent = showPublicOnly ? 'PUBLIC FRANCHISE LEAGUES' : 'CREATE FRANCHISE LEAGUE';
+      document.getElementById('leagueCreateForm').classList.toggle('hidden', !!showPublicOnly);
+      document.getElementById('publicLeaguesListWrap').classList.toggle('hidden', !showPublicOnly);
+      if (!showPublicOnly) {
+        const lg = document.getElementById('leagueLogoGrid');
+        if (lg) {
+          lg.innerHTML = TEAM_LOGOS.map((e, i) => `<button type="button" onclick="selectedLeagueLogoDraft='${e}'; openLeagueCreatorModal(false);" class="logo-svg-btn ${selectedLeagueLogoDraft === e ? 'is-selected' : ''}" title="Crest #${i+1}">${buildTeamLogoSVG(e, i, '#f5b942')}</button>`).join('');
+        }
+      } else {
+        loadPublicLeaguesList();
+      }
+      document.getElementById('leagueModal').classList.remove('hidden');
+    }
+
+    function closeLeagueModal() {
+      document.getElementById('leagueModal').classList.add('hidden');
+    }
+
+    async function saveNewFirebaseLeague() {
+      const fb = window.glFirebase;
+      if (!fb) { showToast('Firebase is connecting...'); return; }
+      const name = (document.getElementById('leagueNameInput').value || '').trim().slice(0, 24) || 'Legends League';
+      const privacy = document.getElementById('leaguePrivacySelect').value || 'public';
+      const code = genRoomCode() + 'L';
+      const myId = getPlayerDeviceId();
+      const myName = `${state.squadCity ? state.squadCity + ' ' : ''}${state.squadName || 'GRIDIRON XI'}`;
+      try {
+        await fb.setDoc(fb.doc(fb.collection(fb.db, 'leagues'), code), {
+          name,
+          privacy,
+          logo: selectedLeagueLogoDraft || '🏈',
+          inviteCode: code,
+          ownerId: myId,
+          members: [{ id: myId, name: myName, logo: state.squadLogo || '🏈', ovr: getSquadOvr() || 80 }],
+          createdAt: Date.now()
+        });
+        currentLeagueId = code;
+        localStorage.setItem('gl_league_id', code);
+        closeLeagueModal();
+        subscribeCurrentLeague(code);
+        showToast(`Created ${privacy === 'public' ? 'Public' : 'Invite-Only'} league "${name}"!`);
+      } catch (err) {
+        showToast(`League error: ${err.message}`);
+      }
+    }
+
+    async function loadPublicLeaguesList() {
+      const fb = window.glFirebase;
+      const box = document.getElementById('publicLeaguesList');
+      if (!fb || !box) return;
+      box.innerHTML = '<div class="text-slate-400 py-2">Loading public leagues...</div>';
+      try {
+        const snap = await fb.getDocs(fb.query(fb.collection(fb.db, 'leagues'), fb.limit(20)));
+        const items = [];
+        snap.forEach(d => {
+          const x = d.data();
+          if (x.privacy === 'public') items.push(x);
+        });
+        if (!items.length) {
+          box.innerHTML = '<div class="text-slate-400 py-2">No public leagues open yet — create the first one!</div>';
+          return;
+        }
+        box.innerHTML = items.map(lg => {
+          const idx = Math.max(0, TEAM_LOGOS.indexOf(lg.logo || '🏈'));
+          return `
+            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-900/90 border border-slate-700/80">
+              <div class="flex items-center gap-2.5">
+                ${buildTeamLogoSVG(lg.logo || '🏈', idx, '#f5b942').replace('w-9 h-9', 'w-8 h-8')}
+                <div>
+                  <div class="font-bold text-white">${lg.name}</div>
+                  <div class="text-[10px] text-slate-400">Code: <span class="font-mono text-amber-300">${lg.inviteCode}</span> • ${(lg.members || []).length} members</div>
+                </div>
+              </div>
+              <button type="button" onclick="joinLeagueByCode('${lg.inviteCode}')" class="px-3 py-1.5 rounded-lg bg-emerald-400 text-slate-950 font-extrabold text-xs">Join</button>
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        box.innerHTML = `<div class="text-rose-300">Could not load leagues: ${err.message}</div>`;
+      }
+    }
+
+    async function joinLeagueByCodeOrBrowse() {
+      const typed = (document.getElementById('leagueInviteCodeInput').value || '').trim().toUpperCase();
+      if (typed.length >= 4) await joinLeagueByCode(typed);
+      else openLeagueCreatorModal(true);
+    }
+
+    async function joinLeagueByCode(code) {
+      const fb = window.glFirebase;
+      if (!fb) { showToast('Firebase is connecting...'); return; }
+      const clean = code.trim().toUpperCase();
+      const myId = getPlayerDeviceId();
+      const myName = `${state.squadCity ? state.squadCity + ' ' : ''}${state.squadName || 'GRIDIRON XI'}`;
+      try {
+        const ref = fb.doc(fb.collection(fb.db, 'leagues'), clean);
+        const snap = await fb.getDoc(ref);
+        if (!snap.exists()) { showToast('League code not found.'); return; }
+        const data = snap.data();
+        const members = Array.isArray(data.members) ? data.members : [];
+        if (!members.some(m => m.id === myId)) {
+          members.push({ id: myId, name: myName, logo: state.squadLogo || '🏈', ovr: getSquadOvr() || 80 });
+          await fb.updateDoc(ref, { members });
+        }
+        currentLeagueId = clean;
+        localStorage.setItem('gl_league_id', clean);
+        closeLeagueModal();
+        subscribeCurrentLeague(clean);
+        showToast(`Joined "${data.name}"!`);
+      } catch (err) {
+        showToast(`Join failed: ${err.message}`);
+      }
+    }
+
+    function subscribeCurrentLeague(code) {
+      const fb = window.glFirebase;
+      if (!fb || !code) return;
+      if (leagueUnsub) { leagueUnsub(); leagueUnsub = null; }
+      leagueUnsub = fb.onSnapshot(fb.doc(fb.collection(fb.db, 'leagues'), code), (snap) => {
+        if (!snap.exists()) return;
+        const d = snap.data();
+        const logoBox = document.getElementById('activeLeagueLogoBox');
+        const tag = document.getElementById('activeLeaguePrivacyTag');
+        const title = document.getElementById('activeLeagueTitle');
+        const sub = document.getElementById('activeLeagueSub');
+        const panel = document.getElementById('activeLeagueRosterPanel');
+        const leaveBtn = document.getElementById('leaveLeagueBtn');
+        const codeBadge = document.getElementById('leagueCodeBadge');
+        const cntTxt = document.getElementById('leagueMemberCountText');
+        const listEl = document.getElementById('leagueMembersList');
+
+        const lIdx = Math.max(0, TEAM_LOGOS.indexOf(d.logo || '🏈'));
+        if (logoBox) logoBox.innerHTML = buildTeamLogoSVG(d.logo || '🏈', lIdx, '#f5b942');
+        if (tag) tag.textContent = d.privacy === 'invite' ? '🔒 INVITE-ONLY' : '🌐 PUBLIC LEAGUE';
+        if (title) title.textContent = d.name || 'FRANCHISE LEAGUE';
+        if (sub) sub.textContent = `Invite Code: ${d.inviteCode} • Challenge any member below to a live 1v1 game.`;
+        if (panel) panel.classList.remove('hidden');
+        if (leaveBtn) leaveBtn.classList.remove('hidden');
+        if (codeBadge) codeBadge.textContent = d.inviteCode;
+
+        const members = Array.isArray(d.members) ? d.members : [];
+        if (cntTxt) cntTxt.textContent = `${members.length} Member${members.length === 1 ? '' : 's'}`;
+        const myId = getPlayerDeviceId();
+        if (listEl) {
+          listEl.innerHTML = members.map(m => `
+            <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-800">
+              <div class="flex items-center gap-2 truncate">
+                <span class="font-bold text-white truncate">${m.name}</span>
+                <span class="text-[10px] text-amber-300 font-mono">${m.ovr || 80} OVR</span>
+              </div>
+              ${m.id !== myId
+                ? `<button type="button" onclick="inviteLeagueMemberToGame('${m.name.replace(/'/g, '')}')" class="px-2.5 py-1 rounded-lg bg-fuchsia-500/20 hover:bg-fuchsia-500/35 border border-fuchsia-400/50 text-fuchsia-200 text-[10px] font-extrabold shrink-0">⚔️ Play Game</button>`
+                : `<span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-200 font-bold">YOU</span>`
+              }
+            </div>
+          `).join('');
+        }
+      });
+    }
+
+    async function inviteLeagueMemberToGame(memberName) {
+      await createFirebaseRoom();
+      if (activeMpRoom && activeMpRoom.code) {
+        copyTextToClipboard(`🏈 ${memberName}, join my Gridiron Legends league match! Room Code: ${activeMpRoom.code} — ${window.location.href}`, `Room ${activeMpRoom.code} created & invite copied for ${memberName}!`);
+      }
+    }
+
+    function copyLeagueInvite() {
+      if (!currentLeagueId) return;
+      copyTextToClipboard(`🏆 Join my Gridiron Legends league! Invite Code: ${currentLeagueId} — ${window.location.href}`, `League code ${currentLeagueId} copied!`);
+    }
+
+    function leaveCurrentLeague() {
+      currentLeagueId = '';
+      localStorage.removeItem('gl_league_id');
+      if (leagueUnsub) { leagueUnsub(); leagueUnsub = null; }
+      const panel = document.getElementById('activeLeagueRosterPanel');
+      const leaveBtn = document.getElementById('leaveLeagueBtn');
+      const tag = document.getElementById('activeLeaguePrivacyTag');
+      const title = document.getElementById('activeLeagueTitle');
+      if (panel) panel.classList.add('hidden');
+      if (leaveBtn) leaveBtn.classList.add('hidden');
+      if (tag) tag.textContent = 'NO LEAGUE';
+      if (title) title.textContent = 'JOIN OR CREATE A LEAGUE';
+      showToast('Left league.');
+    }
+
+    window.onFirebaseReady = function() {
+      if (currentLeagueId) subscribeCurrentLeague(currentLeagueId);
+    };

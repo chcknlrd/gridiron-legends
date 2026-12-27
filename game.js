@@ -1220,7 +1220,7 @@
             </div>
             <div class="cb-bio">${p.bio}</div>
             <div class="cb-footer">
-              <span>GRIDIRON LEGENDS • v2.7.0</span>
+              <span>GRIDIRON LEGENDS • v2.6.1</span>
               <span>${state.wins}W–${state.losses}L</span>
             </div>
           </div>`;
@@ -5449,3 +5449,156 @@
 
     // Apply saved background immediately on page load
     applyBackgroundTheme();
+
+    /* =========================================================================
+       31. v2.6.1: START-TO-COUNT GEM QUESTS & DAILY ROTATING REPLACEMENT
+       ========================================================================= */
+    const GEM_QUEST_POOL = [
+      { id: 'gq_wins_5',    title: 'Hot Streak Wins',    desc: 'Win 5 Showdown games',         reward: 4,  stat: 'wins',        goal: 5 },
+      { id: 'gq_wins_10',   title: 'Seasoned Winner',    desc: 'Win 10 Showdown games',        reward: 7,  stat: 'wins',        goal: 10 },
+      { id: 'gq_packs_10',  title: 'Fresh Rips',         desc: 'Open 10 packs',                reward: 4,  stat: 'packsOpened', goal: 10 },
+      { id: 'gq_packs_25',  title: 'Heavy Ripper',       desc: 'Open 25 packs',                reward: 8,  stat: 'packsOpened', goal: 25 },
+      { id: 'gq_cards_15',  title: 'Card Hunter',        desc: 'Pull 15 new unique cards',     reward: 5,  stat: 'uniqueCards', goal: 15 },
+      { id: 'gq_cards_30',  title: 'Vault Expander',     desc: 'Pull 30 new unique cards',     reward: 9,  stat: 'uniqueCards', goal: 30 },
+      { id: 'gq_goats_2',   title: 'G.O.A.T. Seeker',    desc: 'Get 2 new G.O.A.T. cards',     reward: 10, stat: 'goatCards',   goal: 2 },
+      { id: 'gq_rings_1',   title: 'Chasing the Ring',   desc: 'Win 1 Super Bowl Ring',        reward: 8,  stat: 'rings',       goal: 1 },
+      { id: 'gq_rings_2',   title: 'Back-to-Back',       desc: 'Win 2 Super Bowl Rings',       reward: 14, stat: 'rings',       goal: 2 },
+      { id: 'gq_coins_5k',  title: 'Big Earner',         desc: 'Earn 5,000 Coins',             reward: 6,  stat: 'totalCoins',  goal: 5000 },
+      { id: 'gq_coins_15k', title: 'High Roller',        desc: 'Earn 15,000 Coins',            reward: 12, stat: 'totalCoins',  goal: 15000 },
+      { id: 'gq_streak_5',  title: '5-Game Heater',      desc: 'Reach a 5-game win streak',    reward: 8,  stat: 'curStreak',   goal: 5 }
+    ];
+
+    function getQuestStatValue(statKey) {
+      if (statKey === 'wins') return state.wins || 0;
+      if (statKey === 'packsOpened') return state.packsOpened || 0;
+      if (statKey === 'uniqueCards') return getUniqueOwnedCount();
+      if (statKey === 'goatCards') return PLAYERS.filter(p => p.rarity === 'goat' && getPlayerTotalOwned(p.id) > 0).length;
+      if (statKey === 'rings') return state.rings || 0;
+      if (statKey === 'totalCoins') return state.totalCoinsEarned || state.coins || 0;
+      if (statKey === 'curStreak') return state.winStreak || 0;
+      return 0;
+    }
+
+    function getDailyGemQuestSlots() {
+      if (!state.gemQuestData || typeof state.gemQuestData !== 'object') {
+        state.gemQuestData = { lastDay: '', slots: [] };
+      }
+      const todayIdx = Math.floor(Date.now() / 86400000);
+      const todayStr = new Date().toISOString().slice(0, 10);
+
+      // Initialize 6 active slots on first run
+      if (!Array.isArray(state.gemQuestData.slots) || state.gemQuestData.slots.length !== 6) {
+        const picked = [];
+        for (let i = 0; i < 6; i++) {
+          const def = GEM_QUEST_POOL[(todayIdx + i) % GEM_QUEST_POOL.length];
+          picked.push({
+            slotIdx: i,
+            questId: def.id,
+            started: false,
+            baseline: 0,
+            claimed: false,
+            addedDay: todayStr
+          });
+        }
+        state.gemQuestData = { lastDay: todayStr, lastDayIdx: todayIdx, slots: picked };
+        saveState();
+      } else if (state.gemQuestData.lastDay !== todayStr) {
+        // Every new day, replace 1 old slot with a fresh quest from the pool!
+        const replaceIdx = todayIdx % 6;
+        const usedIds = new Set(state.gemQuestData.slots.map(s => s.questId));
+        let nextDef = GEM_QUEST_POOL.find((q, idx) => idx >= (todayIdx % GEM_QUEST_POOL.length) && !usedIds.has(q.id));
+        if (!nextDef) nextDef = GEM_QUEST_POOL.find(q => !usedIds.has(q.id)) || GEM_QUEST_POOL[todayIdx % GEM_QUEST_POOL.length];
+        state.gemQuestData.slots[replaceIdx] = {
+          slotIdx: replaceIdx,
+          questId: nextDef.id,
+          started: false,
+          baseline: 0,
+          claimed: false,
+          addedDay: todayStr
+        };
+        state.gemQuestData.lastDay = todayStr;
+        state.gemQuestData.lastDayIdx = todayIdx;
+        saveState();
+        setTimeout(() => showToast(`🔄 New daily Gem Quest available: "${nextDef.title}"!`), 900);
+      }
+      return state.gemQuestData.slots;
+    }
+
+    function startGemQuest(slotIdx) {
+      const slots = getDailyGemQuestSlots();
+      const s = slots[slotIdx];
+      if (!s || s.started || s.claimed) return;
+      const def = GEM_QUEST_POOL.find(q => q.id === s.questId);
+      if (!def) return;
+      s.started = true;
+      s.baseline = def.stat === 'curStreak' ? 0 : getQuestStatValue(def.stat);
+      saveState();
+      playTone(540, 0.14, 'triangle', 0.1);
+      showToast(`Quest started: "${def.title}" — counting from 0 now!`);
+      renderGemShop();
+    }
+
+    function claimGemQuestSlot(slotIdx) {
+      const slots = getDailyGemQuestSlots();
+      const s = slots[slotIdx];
+      if (!s || !s.started || s.claimed) return;
+      const def = GEM_QUEST_POOL.find(q => q.id === s.questId);
+      if (!def) return;
+      const curVal = getQuestStatValue(def.stat);
+      const progress = Math.max(0, curVal - (s.baseline || 0));
+      if (progress < def.goal) { showToast('Quest not finished yet!'); return; }
+      s.claimed = true;
+      state.gems = (state.gems || 0) + def.reward;
+      saveState();
+      sfxStadiumHype();
+      spawnBurst(window.innerWidth / 2, window.innerHeight / 2, ['#e879f9', '#38bdf8', '#fde047'], 52);
+      showToast(`Quest complete! +${def.reward} Gems!`);
+      renderGemShop();
+    }
+
+    const __origRenderGemShop261 = renderGemShop;
+    renderGemShop = function() {
+      __origRenderGemShop261();
+      const qGrid = document.getElementById('gemQuestsGrid');
+      const qBadge = document.getElementById('gemQuestsDoneBadge');
+      if (!qGrid) return;
+
+      const slots = getDailyGemQuestSlots();
+      const todayStr = new Date().toISOString().slice(0, 10);
+      let done = 0;
+
+      qGrid.innerHTML = slots.map((s, idx) => {
+        const def = GEM_QUEST_POOL.find(q => q.id === s.questId) || GEM_QUEST_POOL[0];
+        const isNewToday = s.addedDay === todayStr;
+        if (s.claimed) done++;
+        const curVal = getQuestStatValue(def.stat);
+        const progress = s.started ? Math.max(0, curVal - (s.baseline || 0)) : 0;
+        const clamped = Math.min(progress, def.goal);
+        const ready = s.started && !s.claimed && progress >= def.goal;
+        const pct = Math.min(100, Math.round((clamped / def.goal) * 100));
+
+        return `
+          <div class="rounded-2xl bg-slate-900/90 border ${s.claimed ? 'border-emerald-400/50' : ready ? 'border-fuchsia-400 shadow-[0_0_16px_rgba(232,121,249,0.22)]' : s.started ? 'border-sky-400/50' : 'border-slate-700/80'} p-3.5 flex flex-col justify-between gap-2">
+            <div>
+              <div class="flex items-center justify-between gap-1 font-bold text-white">
+                <span class="truncate">${def.title} ${isNewToday ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-400/20 border border-amber-300/60 text-amber-200 text-[9px] font-extrabold">NEW</span>' : ''}</span>
+                <span class="text-fuchsia-300 shrink-0">+${def.reward} 💎</span>
+              </div>
+              <div class="text-[11px] text-slate-400 mt-0.5">${def.desc} ${s.started ? `(${clamped}/${def.goal})` : '(Not started)'}</div>
+              <div class="w-full h-1.5 rounded-full bg-slate-800 mt-2 overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-fuchsia-400 to-sky-400 transition-all duration-300" style="width:${pct}%"></div>
+              </div>
+            </div>
+            ${s.claimed
+              ? '<div class="text-[10px] font-extrabold text-emerald-300 text-center py-1 rounded bg-emerald-500/15">CLAIMED</div>'
+              : ready
+                ? `<button type="button" onclick="claimGemQuestSlot(${idx})" class="w-full py-1.5 rounded-lg bg-gradient-to-r from-fuchsia-500 to-purple-500 text-white font-extrabold text-[11px]">CLAIM +${def.reward} 💎</button>`
+                : s.started
+                  ? `<div class="text-[10px] text-sky-300 font-bold text-center py-1 rounded bg-sky-500/10">Tracking: ${clamped} / ${def.goal}</div>`
+                  : `<button type="button" onclick="startGemQuest(${idx})" class="w-full py-1.5 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/60 text-sky-200 font-extrabold text-[11px] transition">▶ Start Quest</button>`
+            }
+          </div>
+        `;
+      }).join('');
+      if (qBadge) qBadge.textContent = `${done} / ${slots.length} Claimed`;
+    };

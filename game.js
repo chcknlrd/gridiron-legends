@@ -310,7 +310,13 @@
       dailyStreak: 1,
       lastPlayDate: null,
       dailyProgress: { date: '', packs: 0, wins: 0, newCards: 0 },
-      logoTier: 1
+      logoTier: 1,
+      shieldShape: 'classic',
+      shieldTexture: 'matte',
+      shieldParticle: 'none',
+      ownedShapes: ['classic'],
+      ownedTextures: ['matte'],
+      ownedParticles: ['none']
     };
 
     function loadState() {
@@ -1205,7 +1211,7 @@
             </div>
             <div class="cb-bio">${p.bio}</div>
             <div class="cb-footer">
-              <span>GRIDIRON LEGENDS • v2.5.0</span>
+              <span>GRIDIRON LEGENDS • v2.5.1</span>
               <span>${state.wins}W–${state.losses}L</span>
             </div>
           </div>`;
@@ -4626,4 +4632,156 @@
       grid.innerHTML = cards.length
         ? cards.join('')
         : '<div class="col-span-full text-center py-8 text-slate-400 text-sm">No craftable recipes right now — open more packs to collect duplicates!</div>';
+    };
+
+    /* =========================================================================
+       28. v2.5.1: CREST FORGE — BUYABLE SHIELD SHAPES, TEXTURES & PARTICLES
+       ========================================================================= */
+    const SHIELD_SHAPES = [
+      { id: 'classic', name: 'Classic',  cost: 0,    path: 'M24 2 L44 10 L40 31 L24 46 L8 31 L4 10 Z' },
+      { id: 'hex',     name: 'Hexagon',  cost: 200,  path: 'M24 2 L45 13 L45 35 L24 46 L3 35 L3 13 Z' },
+      { id: 'diamond', name: 'Diamond',  cost: 300,  path: 'M24 2 L45 24 L24 46 L3 24 Z' },
+      { id: 'heater',  name: 'Heater',   cost: 350,  path: 'M6 5 L42 5 L44 24 L24 46 L4 24 Z' },
+      { id: 'round',   name: 'Roundel',  cost: 400,  path: 'M24 3 A21 21 0 1 1 23.9 3 Z' },
+      { id: 'octa',    name: 'Octagon',  cost: 500,  path: 'M24 2 L36 7 L45 18 L42 33 L24 46 L6 33 L3 18 L12 7 Z' },
+      { id: 'wing',    name: 'Winged',   cost: 750,  path: 'M10 3 L38 3 L45 13 L39 36 L24 46 L9 36 L3 13 Z' },
+      { id: 'crown',   name: 'Royal',    cost: 1000, path: 'M6 12 L15 4 L24 10 L33 4 L42 12 L40 33 L24 46 L8 33 Z' }
+    ];
+
+    const SHIELD_TEXTURES = [
+      { id: 'matte',  name: 'Matte',         cost: 0,    desc: 'Clean satin' },
+      { id: 'steel',  name: 'Brushed Steel', cost: 250,  desc: 'Metallic sheen' },
+      { id: 'carbon', name: 'Carbon Fiber',  cost: 450,  desc: 'Pro weave' },
+      { id: 'gold',   name: 'Solid Gold',    cost: 900,  desc: '24k shine' },
+      { id: 'holo',   name: 'Holo Prism',    cost: 1200, desc: 'Rainbow foil' },
+      { id: 'magma',  name: 'Magma Core',    cost: 1000, desc: 'Lava veins' },
+      { id: 'glacier',name: 'Glacier Ice',   cost: 1000, desc: 'Frosted crystal' },
+      { id: 'galaxy', name: 'Deep Galaxy',   cost: 1500, desc: 'Cosmic nebula' }
+    ];
+
+    const SHIELD_PARTICLES = [
+      { id: 'none',      name: 'None',       cost: 0,    cls: '' },
+      { id: 'sparks',    name: 'Gold Sparks',cost: 300,  cls: 'crest-fx-sparks' },
+      { id: 'fire',      name: 'Flame Aura', cost: 600,  cls: 'crest-fx-fire' },
+      { id: 'frost',     name: 'Frost Mist', cost: 600,  cls: 'crest-fx-frost' },
+      { id: 'lightning', name: 'Volt Arcs',  cost: 800,  cls: 'crest-fx-lightning' },
+      { id: 'cosmic',    name: 'Cosmic Orbs',cost: 1200, cls: 'crest-fx-cosmic' },
+      { id: 'royal',     name: 'Crown Glow', cost: 1800, cls: 'crest-fx-royal' }
+    ];
+
+    function ensureCrestState() {
+      if (!Array.isArray(state.ownedShapes)) state.ownedShapes = ['classic'];
+      if (!Array.isArray(state.ownedTextures)) state.ownedTextures = ['matte'];
+      if (!Array.isArray(state.ownedParticles)) state.ownedParticles = ['none'];
+      if (!state.shieldShape) state.shieldShape = 'classic';
+      if (!state.shieldTexture) state.shieldTexture = 'matte';
+      if (!state.shieldParticle) state.shieldParticle = 'none';
+    }
+
+    // Override buildTeamLogoSVG to actually render chosen shape, texture, and particle effect!
+    const __baseLogoSVG251 = __origBuildLogoSVG;
+    buildTeamLogoSVG = function(emblemKey, idx = 0, accent = '#f5b942', tier = null, customOpts = null) {
+      ensureCrestState();
+      const rawSvg = __baseLogoSVG251(emblemKey, idx, accent);
+      const shapeId = (customOpts && customOpts.shape) || state.shieldShape || 'classic';
+      const texId = (customOpts && customOpts.texture) || state.shieldTexture || 'matte';
+      const partId = (customOpts && customOpts.particle) || state.shieldParticle || 'none';
+
+      const shapeObj = SHIELD_SHAPES.find(s => s.id === shapeId) || SHIELD_SHAPES[0];
+      const partObj = SHIELD_PARTICLES.find(p => p.id === partId) || SHIELD_PARTICLES[0];
+
+      // Replace first two shield path definitions with chosen shape path
+      let svg = rawSvg.replace(/<path d="[^"]+" fill="url\(/, `<path d="${shapeObj.path}" fill="url(`);
+      svg = svg.replace(/<path d="[^"]+" fill="none" stroke=/, `<path d="${shapeObj.path}" fill="none" stroke=`);
+
+      // Apply real SVG texture gradient / pattern
+      let gradStops = `<stop offset="0%" stop-color="${accent}" /><stop offset="55%" stop-color="#1e293b" /><stop offset="100%" stop-color="#050814" />`;
+      if (texId === 'steel') {
+        gradStops = `<stop offset="0%" stop-color="#f8fafc" /><stop offset="35%" stop-color="#94a3b8" /><stop offset="70%" stop-color="#334155" /><stop offset="100%" stop-color="#cbd5e1" />`;
+      } else if (texId === 'carbon') {
+        gradStops = `<stop offset="0%" stop-color="#334155" /><stop offset="50%" stop-color="#0f172a" /><stop offset="100%" stop-color="#020617" />`;
+      } else if (texId === 'gold') {
+        gradStops = `<stop offset="0%" stop-color="#fef08a" /><stop offset="40%" stop-color="#f59e0b" /><stop offset="75%" stop-color="#b45309" /><stop offset="100%" stop-color="#fde047" />`;
+      } else if (texId === 'holo') {
+        gradStops = `<stop offset="0%" stop-color="#38bdf8" /><stop offset="35%" stop-color="#a855f7" /><stop offset="70%" stop-color="#f472b6" /><stop offset="100%" stop-color="#fde047" />`;
+      } else if (texId === 'magma') {
+        gradStops = `<stop offset="0%" stop-color="#fde047" /><stop offset="45%" stop-color="#ea580c" /><stop offset="100%" stop-color="#450a0a" />`;
+      } else if (texId === 'glacier') {
+        gradStops = `<stop offset="0%" stop-color="#ffffff" /><stop offset="45%" stop-color="#7dd3fc" /><stop offset="100%" stop-color="#0c4a6e" />`;
+      } else if (texId === 'galaxy') {
+        gradStops = `<stop offset="0%" stop-color="#312e81" /><stop offset="50%" stop-color="#7e22ce" /><stop offset="100%" stop-color="#09090b" />`;
+      }
+      svg = svg.replace(/<linearGradient[^>]*>[\s\S]*?<\/linearGradient>/, `<linearGradient id="cf_${idx}_${texId}" x1="0%" y1="0%" x2="100%" y2="100%">${gradStops}</linearGradient>`);
+      svg = svg.replace(/fill="url\(#[^"]+\)"/, `fill="url(#cf_${idx}_${texId})"`);
+
+      if (!partObj.cls) return svg;
+      return `<span class="crest-fx-wrap ${partObj.cls}">${svg}</span>`;
+    };
+
+    function renderCrestForge() {
+      ensureCrestState();
+      const sGrid = document.getElementById('shieldShapeGrid');
+      const tGrid = document.getElementById('shieldTextureGrid');
+      const pGrid = document.getElementById('shieldParticleGrid');
+      if (!sGrid || !tGrid || !pGrid) return;
+
+      sGrid.innerHTML = SHIELD_SHAPES.map(sh => {
+        const owned = state.ownedShapes.includes(sh.id);
+        const equipped = state.shieldShape === sh.id;
+        return `
+          <button type="button" onclick="selectOrBuyCrestItem('shape', '${sh.id}', ${sh.cost})" class="p-2.5 rounded-xl border text-center transition ${equipped ? 'bg-sky-500/25 border-sky-400 text-white' : owned ? 'bg-slate-900 border-slate-700 text-slate-200 hover:border-sky-400/60' : 'bg-slate-950/90 border-slate-800 text-slate-400 hover:border-amber-400/60'}">
+            <div class="font-bold">${sh.name}</div>
+            <div class="text-[10px] mt-0.5 ${equipped ? 'text-sky-300 font-extrabold' : owned ? 'text-emerald-300' : 'text-amber-300'}">${equipped ? 'EQUIPPED' : owned ? 'Equip' : `🪙 ${sh.cost}`}</div>
+          </button>
+        `;
+      }).join('');
+
+      tGrid.innerHTML = SHIELD_TEXTURES.map(tx => {
+        const owned = state.ownedTextures.includes(tx.id);
+        const equipped = state.shieldTexture === tx.id;
+        return `
+          <button type="button" onclick="selectOrBuyCrestItem('texture', '${tx.id}', ${tx.cost})" class="p-2.5 rounded-xl border text-center transition ${equipped ? 'bg-emerald-500/25 border-emerald-400 text-white' : owned ? 'bg-slate-900 border-slate-700 text-slate-200 hover:border-emerald-400/60' : 'bg-slate-950/90 border-slate-800 text-slate-400 hover:border-amber-400/60'}">
+            <div class="font-bold">${tx.name}</div>
+            <div class="text-[10px] text-slate-400">${tx.desc}</div>
+            <div class="text-[10px] mt-0.5 ${equipped ? 'text-emerald-300 font-extrabold' : owned ? 'text-emerald-300' : 'text-amber-300'}">${equipped ? 'EQUIPPED' : owned ? 'Equip' : `🪙 ${tx.cost}`}</div>
+          </button>
+        `;
+      }).join('');
+
+      pGrid.innerHTML = SHIELD_PARTICLES.map(pt => {
+        const owned = state.ownedParticles.includes(pt.id);
+        const equipped = state.shieldParticle === pt.id;
+        return `
+          <button type="button" onclick="selectOrBuyCrestItem('particle', '${pt.id}', ${pt.cost})" class="p-2.5 rounded-xl border text-center transition ${equipped ? 'bg-fuchsia-500/25 border-fuchsia-400 text-white' : owned ? 'bg-slate-900 border-slate-700 text-slate-200 hover:border-fuchsia-400/60' : 'bg-slate-950/90 border-slate-800 text-slate-400 hover:border-amber-400/60'}">
+            <div class="font-bold">${pt.name}</div>
+            <div class="text-[10px] mt-0.5 ${equipped ? 'text-fuchsia-300 font-extrabold' : owned ? 'text-emerald-300' : 'text-amber-300'}">${equipped ? 'EQUIPPED' : owned ? 'Equip' : `🪙 ${pt.cost}`}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectOrBuyCrestItem(kind, id, cost) {
+      ensureCrestState();
+      const ownKey = kind === 'shape' ? 'ownedShapes' : kind === 'texture' ? 'ownedTextures' : 'ownedParticles';
+      const eqKey = kind === 'shape' ? 'shieldShape' : kind === 'texture' ? 'shieldTexture' : 'shieldParticle';
+      if (!state[ownKey].includes(id)) {
+        if (state.coins < cost) { showToast(`Need ${cost.toLocaleString()} Coins!`); return; }
+        state.coins -= cost;
+        state[ownKey].push(id);
+        sfxStadiumHype();
+        spawnBurst(window.innerWidth / 2, window.innerHeight / 2, ['#fde047', '#38bdf8', '#e879f9'], 40);
+        showToast(`Unlocked & equipped ${id.toUpperCase()}!`);
+      } else {
+        showToast(`Equipped ${id.toUpperCase()}!`);
+      }
+      state[eqKey] = id;
+      saveState();
+      renderCrestForge();
+      updateProfilePreview();
+    }
+
+    const __origRenderProfile251 = renderProfilePage;
+    renderProfilePage = function() {
+      __origRenderProfile251();
+      renderCrestForge();
     };

@@ -1220,7 +1220,7 @@
             </div>
             <div class="cb-bio">${p.bio}</div>
             <div class="cb-footer">
-              <span>GRIDIRON LEGENDS • v2.6.1</span>
+              <span>GRIDIRON LEGENDS • v2.7.1</span>
               <span>${state.wins}W–${state.losses}L</span>
             </div>
           </div>`;
@@ -5451,7 +5451,7 @@
     applyBackgroundTheme();
 
     /* =========================================================================
-       31. v2.6.1: START-TO-COUNT GEM QUESTS & DAILY ROTATING REPLACEMENT
+       31. v2.7.1: START-TO-COUNT GEM QUESTS & DAILY ROTATING REPLACEMENT
        ========================================================================= */
     const GEM_QUEST_POOL = [
       { id: 'gq_wins_5',    title: 'Hot Streak Wins',    desc: 'Win 5 Showdown games',         reward: 4,  stat: 'wins',        goal: 5 },

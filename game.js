@@ -251,7 +251,9 @@
     }
 
     function getEffectiveOvr(player, variant = 'normal') {
-      return Math.min(99, player.ovr + (VARIANTS[variant]?.ovrBonus || 0));
+      const base = Math.min(99, player.ovr + (VARIANTS[variant]?.ovrBonus || 0));
+      const upg = (state && state.cardUpgrades && state.cardUpgrades[getCardKey(player.id, variant)]) || 0;
+      return Math.min(115, base + upg);
     }
 
     function getPlayerTotalOwned(playerId) {
@@ -316,7 +318,13 @@
       shieldParticle: 'none',
       ownedShapes: ['classic'],
       ownedTextures: ['matte'],
-      ownedParticles: ['none']
+      ownedParticles: ['none'],
+      gems: 0,
+      cardUpgrades: {},
+      luckyCharms: 0,
+      claimedGemQuests: [],
+      bgTheme: 'default',
+      ownedBgs: ['default']
     };
 
     function loadState() {
@@ -766,7 +774,7 @@
        6. NAVIGATION & HUD
        ========================================================================= */
     function switchTab(tab) {
-      ['store', 'binder', 'play', 'lab', 'trophies', 'profile', 'rankings', 'trade', 'chat', 'player-profile'].forEach(t => {
+      ['store', 'binder', 'play', 'lab', 'trophies', 'profile', 'rankings', 'trade', 'chat', 'player-profile', 'shop'].forEach(t => {
         const el = document.getElementById(`tab-${t}`);
         if (el) el.classList.toggle('hidden', t !== tab);
       });
@@ -781,6 +789,7 @@
       if (tab === 'profile') renderProfilePage();
       if (tab === 'rankings') { if (window.__rankEntity === 'leagues') renderTopLeaguesRankings(); else loadFullRankingsPage(); }
       if (tab === 'trade') loadFullTradePage();
+      if (tab === 'shop') renderGemShop();
       if (tab === 'chat') { if (!window.__chatEnabled) showToast('Chat is turned OFF in ••• Settings.'); else subscribeChatFeed(); }
       start3DTrophyLoop();
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -831,7 +840,7 @@
         if (entry) { sum += getEffectiveOvr(entry.player, entry.variant); count++; }
       });
       if (!count) return 0;
-      return Math.min(99, Math.round(sum / count) + getSquadChemistry().bonus);
+      return Math.min(115, Math.round(sum / count) + getSquadChemistry().bonus);
     }
 
     function updateHUD() {
@@ -1211,7 +1220,7 @@
             </div>
             <div class="cb-bio">${p.bio}</div>
             <div class="cb-footer">
-              <span>GRIDIRON LEGENDS • v2.6.0</span>
+              <span>GRIDIRON LEGENDS • v2.7.0</span>
               <span>${state.wins}W–${state.losses}L</span>
             </div>
           </div>`;
@@ -5087,3 +5096,356 @@
       };
       switchTab('player-profile');
     };
+
+    /* =========================================================================
+       30. v2.7.0: GEMS, >99 OVR UPGRADES, HARD GEM QUESTS,
+           SPECIFIC CARD SHOP, STADIUM BACKGROUNDS & LUCKY CHARMS
+       ========================================================================= */
+    const BACKGROUNDS = [
+      { id: 'default',  name: 'Midnight Stadium', cost: 0,    currency: 'coins', preview: 'linear-gradient(135deg,#0f172a,#1e3a8a,#064e3b)' },
+      { id: 'crimson',  name: 'Crimson Dome',     cost: 1500, currency: 'coins', preview: 'linear-gradient(135deg,#1c070b,#991b1b,#450a0a)' },
+      { id: 'emerald',  name: 'Emerald Turf',     cost: 1500, currency: 'coins', preview: 'linear-gradient(135deg,#052e16,#10b981,#064e3b)' },
+      { id: 'arctic',   name: 'Arctic Aurora',    cost: 6,    currency: 'gems',  preview: 'linear-gradient(135deg,#082f49,#38bdf8,#0e7490)' },
+      { id: 'volcanic', name: 'Volcanic Ember',   cost: 8,    currency: 'gems',  preview: 'linear-gradient(135deg,#140804,#ea580c,#991b1b)' },
+      { id: 'cosmic',   name: 'Cosmic Nebula',    cost: 12,   currency: 'gems',  preview: 'linear-gradient(135deg,#1e1b4b,#a855f7,#ec4899)' },
+      { id: 'royal',    name: 'Royal Gold Palace',cost: 15,   currency: 'gems',  preview: 'linear-gradient(135deg,#191407,#f5b942,#1e3a8a)' }
+    ];
+
+    const GEM_QUESTS = [
+      { id: 'gq_wins_10',   title: 'Seasoned Winner',   desc: 'Win 10 Showdown games',          reward: 5,  cur: () => state.wins || 0, goal: 10 },
+      { id: 'gq_packs_25',  title: 'Heavy Ripper',      desc: 'Open 25 total packs',            reward: 6,  cur: () => state.packsOpened || 0, goal: 25 },
+      { id: 'gq_cards_50',  title: 'Serious Collector', desc: 'Own 50 unique cards',            reward: 8,  cur: () => getUniqueOwnedCount(), goal: 50 },
+      { id: 'gq_streak_7',  title: 'Unstoppable Run',   desc: 'Reach a 7-game win streak',      reward: 10, cur: () => state.bestStreak || 0, goal: 7 },
+      { id: 'gq_goats_5',   title: 'G.O.A.T. Dynasty',  desc: 'Own 5 different G.O.A.T. cards', reward: 12, cur: () => PLAYERS.filter(p => p.rarity === 'goat' && getPlayerTotalOwned(p.id) > 0).length, goal: 5 },
+      { id: 'gq_cards_100', title: 'Vault Master',      desc: 'Own 100 unique cards',           reward: 15, cur: () => getUniqueOwnedCount(), goal: 100 },
+      { id: 'gq_rings_3',   title: '3x Super Bowl Champ',desc: 'Win 3 Super Bowl Rings',        reward: 15, cur: () => state.rings || 0, goal: 3 }
+    ];
+
+    function ensureGemState() {
+      if (typeof state.gems !== 'number' || state.gems < 0) state.gems = 0;
+      if (!state.cardUpgrades || typeof state.cardUpgrades !== 'object') state.cardUpgrades = {};
+      if (typeof state.luckyCharms !== 'number' || state.luckyCharms < 0) state.luckyCharms = 0;
+      if (!Array.isArray(state.claimedGemQuests)) state.claimedGemQuests = [];
+      if (!state.bgTheme) state.bgTheme = 'default';
+      if (!Array.isArray(state.ownedBgs)) state.ownedBgs = ['default'];
+    }
+
+    function applyBackgroundTheme() {
+      ensureGemState();
+      BACKGROUNDS.forEach(b => document.body.classList.remove(`bg-${b.id}`));
+      if (state.bgTheme && state.bgTheme !== 'default') {
+        document.body.classList.add(`bg-${state.bgTheme}`);
+      }
+    }
+
+    const __origUpdateHUD270 = updateHUD;
+    updateHUD = function() {
+      ensureGemState();
+      __origUpdateHUD270();
+      const gd = document.getElementById('gemDisplay');
+      if (gd) gd.textContent = (state.gems || 0).toLocaleString();
+      const sc = document.getElementById('shopCoinsMirror');
+      if (sc) sc.textContent = (state.coins || 0).toLocaleString();
+      const sg = document.getElementById('shopGemsMirror');
+      if (sg) sg.textContent = (state.gems || 0).toLocaleString();
+      const scc = document.getElementById('shopCharmCount');
+      if (scc) scc.textContent = state.luckyCharms || 0;
+      applyBackgroundTheme();
+    };
+
+    // --- Overclock Upgrade Formula (>99 OVR!) ---
+    function getUpgradeParams(currentLvl) {
+      const cost = 2 + currentLvl * 2; // 2, 4, 6, 8, 10...
+      const chance = Math.max(12, 75 - currentLvl * 10); // 75%, 65%, 55%... floor 12%
+      return { cost, chance };
+    }
+
+    function refreshInspectUpgradeUI() {
+      if (!inspectedPlayerId) return;
+      ensureGemState();
+      const key = getCardKey(inspectedPlayerId, inspectedVariant);
+      const lvl = state.cardUpgrades[key] || 0;
+      const { cost, chance } = getUpgradeParams(lvl);
+      const charmChk = document.getElementById('useLuckyCharmChk');
+      const useCharm = charmChk && charmChk.checked && state.luckyCharms > 0;
+      const finalChance = Math.min(95, chance + (useCharm ? 20 : 0));
+
+      const lbl = document.getElementById('inspectUpgradeLvlBadge');
+      const chEl = document.getElementById('inspectUpgradeChance');
+      const cEl = document.getElementById('inspectUpgradeCost');
+      const btn = document.getElementById('inspectUpgradeBtn');
+      const cw = document.getElementById('inspectCharmWrap');
+      const cc = document.getElementById('inspectCharmCount');
+
+      if (lbl) lbl.textContent = `+${lvl} OVR`;
+      if (chEl) chEl.textContent = `${finalChance}%`;
+      if (cEl) cEl.textContent = `${cost} 💎`;
+      if (cw && cc) {
+        cw.classList.toggle('hidden', (state.luckyCharms || 0) <= 0);
+        cc.textContent = state.luckyCharms || 0;
+      }
+      if (btn) {
+        if (lvl >= 16) {
+          btn.textContent = '✨ MAX OVERCLOCK';
+          btn.disabled = true;
+        } else {
+          btn.textContent = `💎 Attempt +1 OVR Upgrade (${cost} 💎)`;
+          btn.disabled = false;
+        }
+      }
+    }
+
+    const __origOpenInspect270 = openInspectModal;
+    openInspectModal = function(id, variant = 'normal') {
+      __origOpenInspect270(id, variant);
+      const chk = document.getElementById('useLuckyCharmChk');
+      if (chk) chk.checked = false;
+      refreshInspectUpgradeUI();
+    };
+
+    function attemptGemUpgrade() {
+      if (!inspectedPlayerId) return;
+      ensureGemState();
+      const key = getCardKey(inspectedPlayerId, inspectedVariant);
+      const lvl = state.cardUpgrades[key] || 0;
+      if (lvl >= 16) { showToast('Card is at max upgrade level!'); return; }
+      const { cost, chance } = getUpgradeParams(lvl);
+      if (state.gems < cost) {
+        showToast(`Need ${cost} Gems! Buy 10 Gems for 10,000 Coins or finish Gem Quests in the Shop.`);
+        return;
+      }
+      const charmChk = document.getElementById('useLuckyCharmChk');
+      const useCharm = charmChk && charmChk.checked && state.luckyCharms > 0;
+      state.gems -= cost;
+      if (useCharm) state.luckyCharms--;
+
+      const finalChance = Math.min(95, chance + (useCharm ? 20 : 0));
+      const success = (Math.random() * 100) < finalChance;
+      const p = PLAYERS.find(x => x.id === inspectedPlayerId);
+
+      if (success) {
+        state.cardUpgrades[key] = lvl + 1;
+        const newOvr = getEffectiveOvr(p, inspectedVariant);
+        saveState();
+        sfxStadiumHype();
+        triggerFlash();
+        spawnBurst(window.innerWidth / 2, window.innerHeight / 2, ['#e879f9', '#fde047', '#38bdf8'], 60);
+        showToast(`🔥 UPGRADE SUCCESS! ${p.name} is now ${newOvr} OVR (+${lvl + 1})!`);
+      } else {
+        saveState();
+        playTone(180, 0.25, 'sawtooth', 0.12);
+        showToast(`Upgrade failed (${finalChance}% odds). Your card is safe!`);
+      }
+      openInspectModal(inspectedPlayerId, inspectedVariant);
+      renderBinder();
+      renderLineup();
+    }
+
+    // --- Shop Purchases ---
+    function buyGemsWithCoins(gemAmt, coinCost) {
+      ensureGemState();
+      if (state.coins < coinCost) { showToast(`Need ${coinCost.toLocaleString()} Coins for ${gemAmt} Gems!`); return; }
+      state.coins -= coinCost;
+      state.gems += gemAmt;
+      saveState();
+      sfxCoin();
+      spawnBurst(window.innerWidth / 2, window.innerHeight / 2, ['#e879f9', '#fde047'], 36);
+      showToast(`Purchased +${gemAmt} Gems for ${coinCost.toLocaleString()} Coins!`);
+      renderGemShop();
+    }
+
+    function buyLuckyCharm() {
+      ensureGemState();
+      const cost = 8;
+      if (state.gems < cost) { showToast(`Need ${cost} Gems!`); return; }
+      state.gems -= cost;
+      state.luckyCharms++;
+      saveState();
+      sfxCoin();
+      showToast('Purchased 1 Lucky Charm (+20% upgrade odds)!');
+      renderGemShop();
+    }
+
+    function buyGuaranteedGoat() {
+      ensureGemState();
+      const cost = 25;
+      if (state.gems < cost) { showToast(`Need ${cost} Gems!`); return; }
+      state.gems -= cost;
+      const pool = PLAYERS.filter(p => p.rarity === 'goat');
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      const key = getCardKey(pick.id, 'normal');
+      state.collection[key] = (state.collection[key] || 0) + 1;
+      saveState();
+      sfxStadiumHype();
+      spawnBurst(window.innerWidth / 2, window.innerHeight / 2, ['#ef4444', '#fde047', '#ffffff'], 64);
+      showToast(`🐐 Drafted G.O.A.T. ${pick.name} (${pick.ovr} OVR)!`);
+      renderGemShop();
+    }
+
+    function buyFreePackBundle() {
+      const cost = 1100;
+      if (state.coins < cost) { showToast(`Need ${cost.toLocaleString()} Coins!`); return; }
+      state.coins -= cost;
+      state.freePacks = (state.freePacks || 0) + 5;
+      saveState();
+      sfxCoin();
+      showToast('Added +5 Free Starter Packs to Home!');
+      renderGemShop();
+    }
+
+    function claimGemQuest(qId) {
+      ensureGemState();
+      const q = GEM_QUESTS.find(x => x.id === qId);
+      if (!q || state.claimedGemQuests.includes(qId)) return;
+      if (q.cur() < q.goal) { showToast('Quest not complete yet!'); return; }
+      state.claimedGemQuests.push(qId);
+      state.gems += q.reward;
+      saveState();
+      sfxStadiumHype();
+      spawnBurst(window.innerWidth / 2, window.innerHeight / 2, ['#e879f9', '#38bdf8', '#fde047'], 52);
+      showToast(`Quest complete! +${q.reward} Gems!`);
+      renderGemShop();
+    }
+
+    function getShopCardPrice(p) {
+      if (p.rarity === 'goat') return { amt: 18, cur: 'gems' };
+      if (p.rarity === 'legend') return { amt: 10, cur: 'gems' };
+      if (p.rarity === 'epic') return { amt: 2500, cur: 'coins' };
+      if (p.rarity === 'rare') return { amt: 900, cur: 'coins' };
+      return { amt: 350, cur: 'coins' };
+    }
+
+    function buySpecificCard(playerId) {
+      ensureGemState();
+      const p = PLAYERS.find(x => x.id === playerId);
+      if (!p) return;
+      const price = getShopCardPrice(p);
+      if (price.cur === 'gems') {
+        if (state.gems < price.amt) { showToast(`Need ${price.amt} Gems for ${p.name}!`); return; }
+        state.gems -= price.amt;
+      } else {
+        if (state.coins < price.amt) { showToast(`Need ${price.amt.toLocaleString()} Coins for ${p.name}!`); return; }
+        state.coins -= price.amt;
+      }
+      const key = getCardKey(p.id, 'normal');
+      state.collection[key] = (state.collection[key] || 0) + 1;
+      saveState();
+      sfxStadiumHype();
+      spawnBurst(window.innerWidth / 2, window.innerHeight / 2, ['#fde047', '#38bdf8', '#e879f9'], 40);
+      showToast(`Signed ${p.name} (${p.ovr} OVR) to your Binder!`);
+      renderGemShop();
+    }
+
+    function buyOrEquipBg(bgId) {
+      ensureGemState();
+      const bg = BACKGROUNDS.find(b => b.id === bgId);
+      if (!bg) return;
+      if (!state.ownedBgs.includes(bgId)) {
+        if (bg.currency === 'gems') {
+          if (state.gems < bg.cost) { showToast(`Need ${bg.cost} Gems for ${bg.name}!`); return; }
+          state.gems -= bg.cost;
+        } else {
+          if (state.coins < bg.cost) { showToast(`Need ${bg.cost.toLocaleString()} Coins for ${bg.name}!`); return; }
+          state.coins -= bg.cost;
+        }
+        state.ownedBgs.push(bgId);
+        showToast(`Unlocked & equipped ${bg.name}!`);
+      } else {
+        showToast(`Equipped ${bg.name}!`);
+      }
+      state.bgTheme = bgId;
+      saveState();
+      applyBackgroundTheme();
+      renderGemShop();
+    }
+
+    function renderShopSpecificCards() {
+      const grid = document.getElementById('shopCardsGrid');
+      if (!grid) return;
+      const q = (document.getElementById('shopCardSearch')?.value || '').trim().toLowerCase();
+      // Feature real NFL stars first, then match search
+      const featuredIds = ['brady','rice','mahomes','lt','barry','moss','deion','adonald','raylewis','jjefferson','lamar','jallen','kelce','tyreek','cmc','tjwatt'];
+      let pool = q
+        ? PLAYERS.filter(p => p.name.toLowerCase().includes(q) || p.team.toLowerCase().includes(q)).slice(0, 16)
+        : featuredIds.map(id => PLAYERS.find(x => x.id === id)).filter(Boolean);
+      grid.innerHTML = pool.map(p => {
+        const pr = getShopCardPrice(p);
+        const owned = getPlayerTotalOwned(p.id) > 0;
+        return `
+          <div class="rounded-2xl bg-slate-900/90 border border-slate-700/80 p-3 flex flex-col justify-between gap-2">
+            <div>
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-white truncate">${p.name}</span>
+                <span class="font-display text-xl text-amber-300 leading-none">${p.ovr}</span>
+              </div>
+              <div class="text-[10px] text-slate-400 uppercase">${p.pos} • ${p.team} • ${p.rarity}${owned ? ' • <span class="text-emerald-300">OWNED</span>' : ''}</div>
+            </div>
+            <button type="button" onclick="buySpecificCard('${p.id}')" class="w-full py-1.5 rounded-lg ${pr.cur === 'gems' ? 'bg-fuchsia-500/25 hover:bg-fuchsia-500/40 border border-fuchsia-400/60 text-fuchsia-200' : 'bg-amber-400/20 hover:bg-amber-400/35 border border-amber-300/60 text-amber-200'} font-extrabold text-[11px] transition">
+              Buy (${pr.amt.toLocaleString()} ${pr.cur === 'gems' ? '💎' : '🪙'})
+            </button>
+          </div>
+        `;
+      }).join('') || '<div class="col-span-full text-slate-400 text-center py-4">No players match your search.</div>';
+    }
+
+    function renderGemShop() {
+      ensureGemState();
+      updateHUD();
+
+      // Gem Quests
+      const qGrid = document.getElementById('gemQuestsGrid');
+      const qBadge = document.getElementById('gemQuestsDoneBadge');
+      if (qGrid) {
+        let done = 0;
+        qGrid.innerHTML = GEM_QUESTS.map(q => {
+          const claimed = state.claimedGemQuests.includes(q.id);
+          const curVal = q.cur();
+          const ready = !claimed && curVal >= q.goal;
+          if (claimed) done++;
+          const pct = Math.min(100, Math.round((curVal / q.goal) * 100));
+          return `
+            <div class="rounded-2xl bg-slate-900/90 border ${claimed ? 'border-emerald-400/50' : ready ? 'border-fuchsia-400' : 'border-slate-700/80'} p-3.5 flex flex-col justify-between gap-2">
+              <div>
+                <div class="flex items-center justify-between font-bold text-white">
+                  <span>${q.title}</span>
+                  <span class="text-fuchsia-300">+${q.reward} 💎</span>
+                </div>
+                <div class="text-[11px] text-slate-400 mt-0.5">${q.desc} (${Math.min(curVal, q.goal)}/${q.goal})</div>
+                <div class="w-full h-1.5 rounded-full bg-slate-800 mt-2 overflow-hidden">
+                  <div class="h-full bg-gradient-to-r from-fuchsia-400 to-sky-400" style="width:${pct}%"></div>
+                </div>
+              </div>
+              ${claimed
+                ? '<div class="text-[10px] font-extrabold text-emerald-300 text-center py-1 rounded bg-emerald-500/15">CLAIMED</div>'
+                : ready
+                  ? `<button type="button" onclick="claimGemQuest('${q.id}')" class="w-full py-1.5 rounded-lg bg-gradient-to-r from-fuchsia-500 to-purple-500 text-white font-extrabold text-[11px]">CLAIM +${q.reward} 💎</button>`
+                  : '<div class="text-[10px] text-slate-500 text-center py-1">In Progress</div>'
+              }
+            </div>
+          `;
+        }).join('');
+        if (qBadge) qBadge.textContent = `${done} / ${GEM_QUESTS.length} Claimed`;
+      }
+
+      // Specific Cards
+      renderShopSpecificCards();
+
+      // Stadium Backgrounds
+      const bgGrid = document.getElementById('shopBackgroundsGrid');
+      if (bgGrid) {
+        bgGrid.innerHTML = BACKGROUNDS.map(bg => {
+          const owned = state.ownedBgs.includes(bg.id);
+          const equipped = state.bgTheme === bg.id;
+          return `
+            <button type="button" onclick="buyOrEquipBg('${bg.id}')" class="rounded-2xl p-2.5 border text-left space-y-2 transition ${equipped ? 'border-sky-400 bg-sky-500/20' : owned ? 'border-slate-700 bg-slate-900/90 hover:border-sky-400/50' : 'border-slate-800 bg-slate-950/90 hover:border-amber-400/60'}">
+              <div class="h-12 w-full rounded-xl border border-white/20" style="background:${bg.preview};"></div>
+              <div class="font-bold text-white text-xs truncate">${bg.name}</div>
+              <div class="text-[10px] font-extrabold ${equipped ? 'text-sky-300' : owned ? 'text-emerald-300' : bg.currency === 'gems' ? 'text-fuchsia-300' : 'text-amber-300'}">${equipped ? 'EQUIPPED' : owned ? 'Equip' : `${bg.cost.toLocaleString()} ${bg.currency === 'gems' ? '💎' : '🪙'}`}</div>
+            </button>
+          `;
+        }).join('');
+      }
+    }
+
+    // Apply saved background immediately on page load
+    applyBackgroundTheme();

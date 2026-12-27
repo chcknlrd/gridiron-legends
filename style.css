@@ -2186,3 +2186,46 @@
       40% { opacity: 0.55; }
       70% { opacity: 1; }
     }
+
+    /* ========== v2.7.0: CUSTOM STADIUM BACKGROUNDS ========== */
+    body.bg-crimson .stadium-bg {
+      background:
+        radial-gradient(ellipse 90% 50% at 50% 0%, rgba(185, 28, 28, 0.48), transparent 65%),
+        radial-gradient(ellipse 80% 45% at 50% 100%, rgba(127, 29, 29, 0.35), transparent 65%),
+        linear-gradient(180deg, #120406 0%, #1c070b 55%, #090204 100%);
+    }
+    body.bg-emerald .stadium-bg {
+      background:
+        radial-gradient(ellipse 90% 50% at 50% 0%, rgba(16, 185, 129, 0.38), transparent 65%),
+        radial-gradient(ellipse 80% 45% at 50% 100%, rgba(6, 78, 59, 0.45), transparent 65%),
+        linear-gradient(180deg, #02120b 0%, #052014 55%, #020c07 100%);
+    }
+    body.bg-arctic .stadium-bg {
+      background:
+        radial-gradient(ellipse 90% 50% at 50% 0%, rgba(56, 189, 248, 0.42), transparent 65%),
+        radial-gradient(ellipse 80% 45% at 50% 100%, rgba(14, 165, 233, 0.25), transparent 65%),
+        linear-gradient(180deg, #04101d 0%, #082038 55%, #030a14 100%);
+    }
+    body.bg-volcanic .stadium-bg {
+      background:
+        radial-gradient(ellipse 90% 50% at 50% 0%, rgba(234, 88, 12, 0.42), transparent 65%),
+        radial-gradient(ellipse 80% 45% at 50% 100%, rgba(220, 38, 38, 0.35), transparent 65%),
+        linear-gradient(180deg, #140804 0%, #240c05 55%, #0a0302 100%);
+    }
+    body.bg-cosmic .stadium-bg {
+      background:
+        radial-gradient(ellipse 90% 50% at 50% 0%, rgba(168, 85, 247, 0.48), transparent 65%),
+        radial-gradient(ellipse 80% 45% at 50% 100%, rgba(236, 72, 153, 0.32), transparent 65%),
+        linear-gradient(180deg, #0b0416 0%, #17082e 55%, #05020b 100%);
+    }
+    body.bg-royal .stadium-bg {
+      background:
+        radial-gradient(ellipse 90% 50% at 50% 0%, rgba(245, 185, 66, 0.42), transparent 65%),
+        radial-gradient(ellipse 80% 45% at 50% 100%, rgba(30, 58, 138, 0.42), transparent 65%),
+        linear-gradient(180deg, #090814 0%, #191407 55%, #05060f 100%);
+    }
+    .over-99-badge {
+      background: linear-gradient(90deg, #e879f9, #fde047, #38bdf8) !important;
+      color: #05070e !important;
+      box-shadow: 0 0 12px rgba(232, 121, 249, 0.85);
+    }

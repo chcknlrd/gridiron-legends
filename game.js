@@ -758,7 +758,7 @@
        6. NAVIGATION & HUD
        ========================================================================= */
     function switchTab(tab) {
-      ['store', 'binder', 'play', 'lab', 'trophies'].forEach(t => {
+      ['store', 'binder', 'play', 'lab', 'trophies', 'profile'].forEach(t => {
         const el = document.getElementById(`tab-${t}`);
         if (el) el.classList.toggle('hidden', t !== tab);
       });
@@ -770,6 +770,7 @@
       if (tab === 'lab') renderLab();
       if (tab === 'store') renderDailyMissions();
       if (tab === 'trophies') renderTrophies();
+      if (tab === 'profile') renderProfilePage();
       start3DTrophyLoop();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -1199,7 +1200,7 @@
             </div>
             <div class="cb-bio">${p.bio}</div>
             <div class="cb-footer">
-              <span>GRIDIRON LEGENDS • v2.4.0</span>
+              <span>GRIDIRON LEGENDS • v2.4.1</span>
               <span>${state.wins}W–${state.losses}L</span>
             </div>
           </div>`;
@@ -4042,4 +4043,190 @@
     window.onFirebaseReady = function() {
       if (typeof __origFbReady240 === 'function') __origFbReady240();
       subscribeInbox();
+    };
+
+    /* =========================================================================
+       26. v2.4.1: FULL-PAGE TEAM PROFILE, INBOX/TRADE/INVITE FIXES
+       ========================================================================= */
+    let profileLogoDraft = '🏈';
+    let profileColorDraft = '#f5b942';
+
+    function renderProfilePage() {
+      profileLogoDraft = state.squadLogo || '🏈';
+      profileColorDraft = state.squadColor || '#f5b942';
+      const cityInp = document.getElementById('profileCityInput');
+      const nameInp = document.getElementById('profileNameInput');
+      if (cityInp) cityInp.value = state.squadCity || '';
+      if (nameInp) nameInp.value = state.squadName || 'GRIDIRON XI';
+
+      const ovrEl = document.getElementById('profileOvrStat');
+      const recEl = document.getElementById('profileRecordStat');
+      const ringEl = document.getElementById('profileRingsStat');
+      const strEl = document.getElementById('profileStreakStat');
+      if (ovrEl) ovrEl.textContent = getSquadOvr() || '--';
+      if (recEl) recEl.textContent = `${state.wins || 0}W–${state.losses || 0}L`;
+      if (ringEl) ringEl.textContent = state.rings || 0;
+      if (strEl) strEl.textContent = `${state.dailyStreak || 1} 🔥`;
+
+      renderProfilePickers();
+      updateProfilePreview();
+    }
+
+    function renderProfilePickers() {
+      const sw = document.getElementById('profileColorSwatches');
+      if (sw) {
+        sw.innerHTML = SQUAD_COLORS.map(c =>
+          `<button type="button" onclick="profileColorDraft='${c}'; renderProfilePickers(); updateProfilePreview();" class="w-8 h-8 rounded-full border-2 transition ${profileColorDraft === c ? 'border-white scale-110 shadow-lg' : 'border-transparent opacity-85 hover:opacity-100'}" style="background:${c};"></button>`
+        ).join('');
+      }
+      const lg = document.getElementById('profileLogoGrid');
+      if (lg) {
+        lg.innerHTML = TEAM_LOGOS.map((e, i) =>
+          `<button type="button" onclick="profileLogoDraft='${e}'; renderProfilePickers(); updateProfilePreview();" class="logo-svg-btn ${profileLogoDraft === e ? 'is-selected' : ''}" title="Logo #${i+1}">${buildTeamLogoSVG(e, i, profileColorDraft)}</button>`
+        ).join('');
+      }
+    }
+
+    function updateProfilePreview() {
+      const city = (document.getElementById('profileCityInput')?.value || '').trim().slice(0, 18);
+      const name = (document.getElementById('profileNameInput')?.value || '').trim().slice(0, 20).toUpperCase() || 'GRIDIRON XI';
+      const titleEl = document.getElementById('profilePreviewTitle');
+      if (titleEl) {
+        titleEl.textContent = `${city ? city + ' ' : ''}${name}`;
+        titleEl.style.color = profileColorDraft;
+      }
+      const logoBox = document.getElementById('profilePreviewLogoBox');
+      if (logoBox && typeof buildTeamLogoSVG === 'function') {
+        const idx = Math.max(0, TEAM_LOGOS.indexOf(profileLogoDraft || '🏈'));
+        logoBox.innerHTML = buildTeamLogoSVG(profileLogoDraft || '🏈', idx, profileColorDraft).replace('w-9 h-9', 'w-14 h-14');
+        logoBox.style.borderColor = profileColorDraft;
+      }
+    }
+
+    function saveProfileCustomization() {
+      const city = (document.getElementById('profileCityInput')?.value || '').trim().slice(0, 18);
+      const name = (document.getElementById('profileNameInput')?.value || '').trim().slice(0, 20).toUpperCase();
+      state.squadCity = city;
+      if (name) state.squadName = name;
+      state.squadColor = profileColorDraft;
+      state.squadLogo = profileLogoDraft;
+      saveState();
+      renderLineup();
+      renderProfilePage();
+      showToast(`Saved team: ${state.squadCity ? state.squadCity + ' ' : ''}${state.squadName}!`);
+    }
+
+    // Redirect legacy modal opener to the new full-page Profile tab
+    customizeSquad = function() {
+      switchTab('profile');
+    };
+
+    // --- Improved Inbox Subscription with explicit error feedback ---
+    subscribeInbox = function() {
+      const fb = window.glFirebase;
+      if (!fb) return;
+      if (inboxUnsub) { inboxUnsub(); inboxUnsub = null; }
+      const myId = getPlayerDeviceId();
+      const q = fb.query(
+        fb.collection(fb.db, 'inbox'),
+        fb.orderBy('createdAt', 'desc'),
+        fb.limit(30)
+      );
+      inboxUnsub = fb.onSnapshot(q, (snap) => {
+        const now = Date.now();
+        const mine = [];
+        snap.forEach(d => {
+          const item = { id: d.id, ...d.data() };
+          if (item.toId !== myId) return;
+          if (item.status && item.status !== 'pending') return;
+          if ((item.expiresAt || (item.createdAt + 180000)) < now) return;
+          mine.push(item);
+        });
+        inboxItems = mine;
+        updateInboxBadge();
+        renderInboxList();
+        mine.forEach(it => {
+          if (!seenPopupIds.has(it.id)) {
+            seenPopupIds.add(it.id);
+            showBottomRightPopup(it);
+          }
+        });
+      }, (err) => {
+        console.warn('Inbox snapshot error:', err);
+        const list = document.getElementById('inboxList');
+        if (list) {
+          list.innerHTML = `<div class="text-center py-6 text-rose-300 text-xs">Inbox needs Firestore rules for <code>/inbox</code> (${err.message}).</div>`;
+        }
+      });
+    };
+
+    // --- Improved Respond to Inbox Item (updates badge immediately) ---
+    respondInboxItem = async function(itemId, action) {
+      const fb = window.glFirebase;
+      const item = inboxItems.find(x => x.id === itemId);
+      inboxItems = inboxItems.filter(x => x.id !== itemId);
+      updateInboxBadge();
+      renderInboxList();
+      if (fb) {
+        try {
+          await fb.updateDoc(fb.doc(fb.collection(fb.db, 'inbox'), itemId), {
+            status: action === 'accept' ? 'accepted' : 'declined'
+          });
+        } catch (err) {
+          showToast(`Inbox update error: ${err.message}`);
+        }
+      }
+      if (!item) return;
+      if (action === 'decline') {
+        showToast('Declined.');
+        return;
+      }
+      if (item.type === 'challenge' && item.roomCode) {
+        closeInboxModal();
+        switchTab('play');
+        const inp = document.getElementById('joinRoomCodeInput');
+        if (inp) inp.value = item.roomCode;
+        joinFirebaseRoom();
+      } else if (item.type === 'trade') {
+        if (item.offerKey) {
+          state.collection[item.offerKey] = (state.collection[item.offerKey] || 0) + 1;
+        }
+        if (item.wantKey && (state.collection[item.wantKey] || 0) > 0) {
+          state.collection[item.wantKey]--;
+        }
+        saveState();
+        renderBinder();
+        showToast(`Trade accepted! Received ${item.offerLabel || 'card'}!`);
+      }
+    };
+
+    // --- Improved League Challenge Invite (surfaces errors instead of swallowing) ---
+    inviteLeagueMemberToGame = async function(memberName, memberId) {
+      await createFirebaseRoom();
+      const fb = window.glFirebase;
+      if (activeMpRoom && activeMpRoom.code) {
+        copyTextToClipboard(
+          `🏈 ${memberName}, join my Gridiron Legends league match! Room Code: ${activeMpRoom.code} — ${window.location.href}`,
+          `Room ${activeMpRoom.code} created for ${memberName}!`
+        );
+      }
+      if (fb && activeMpRoom && activeMpRoom.code && memberId) {
+        const myName = `${state.squadCity ? state.squadCity + ' ' : ''}${state.squadName || 'GRIDIRON XI'}`;
+        const id = `ch_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        try {
+          await fb.setDoc(fb.doc(fb.collection(fb.db, 'inbox'), id), {
+            type: 'challenge',
+            toId: memberId,
+            fromId: getPlayerDeviceId(),
+            fromName: myName,
+            roomCode: activeMpRoom.code,
+            status: 'pending',
+            createdAt: Date.now(),
+            expiresAt: Date.now() + 180000
+          });
+          showToast(`Challenge sent to ${memberName}'s inbox!`);
+        } catch (err) {
+          showToast(`Challenge failed (${err.message}). Publish the /inbox Firestore rule!`);
+        }
+      }
     };

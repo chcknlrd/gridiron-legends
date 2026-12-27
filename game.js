@@ -1220,7 +1220,7 @@
             </div>
             <div class="cb-bio">${p.bio}</div>
             <div class="cb-footer">
-              <span>GRIDIRON LEGENDS • v2.8.0</span>
+              <span>GRIDIRON LEGENDS • v2.8.1</span>
               <span>${state.wins}W–${state.losses}L</span>
             </div>
           </div>`;
@@ -5451,7 +5451,7 @@
     applyBackgroundTheme();
 
     /* =========================================================================
-       31. v2.8.0: START-TO-COUNT GEM QUESTS & DAILY ROTATING REPLACEMENT
+       31. v2.8.1: START-TO-COUNT GEM QUESTS & DAILY ROTATING REPLACEMENT
        ========================================================================= */
     const GEM_QUEST_POOL = [
       { id: 'gq_wins_5',    title: 'Hot Streak Wins',    desc: 'Win 5 Showdown games',         reward: 4,  stat: 'wins',        goal: 5 },
@@ -5604,17 +5604,19 @@
     };
 
     /* =========================================================================
-       32. v2.8.0: RETRO BOWL-STYLE LIVE FOOTBALL GAMEPLAY (2-MIN QUARTERS)
+       32. v2.8.1: PRO RETRO BOWL-STYLE LIVE FOOTBALL ENGINE (2-MIN QUARTERS)
+           - Animated stadium stands & cheering crowd
+           - Detailed 3D-feel players, turf particles, pass trails & screen shake
+           - 5-play rotating playbook, target-lock slingshot + 1/2/3 quick-pass
+           - Juke burst, broken tackles, dive lunge, OL blocking & crisp SFX
        ========================================================================= */
     const RB_FIELD = {
-      // Logical world coordinates (yards x lateral width)
-      // 0..10 = HOME endzone, 10..110 = 100-yard playing field, 110..120 = AWAY endzone
       worldW: 120,
-      worldH: 56,
+      worldH: 60,
       ezLeft: 10,
       ezRight: 110,
-      topPad: 3.5,
-      botPad: 3.5
+      topPad: 6.2,
+      botPad: 6.2
     };
 
     let rb = null;
@@ -5622,6 +5624,23 @@
     let rbKeys = {};
     let rbPointer = { down: false, startX: 0, startY: 0, curX: 0, curY: 0, mode: '' };
     let rbLastTime = 0;
+
+    // Pre-generate deterministic crowd dots along top & bottom stands
+    const RB_CROWD = [];
+    (function buildRbCrowd() {
+      const palette = ['#f8fafc', '#fde047', '#38bdf8', '#fb7185', '#34d399', '#c084fc', '#fb923c', '#94a3b8'];
+      for (let row = 0; row < 2; row++) {
+        for (let x = 1.5; x < RB_FIELD.worldW - 1; x += 1.6) {
+          RB_CROWD.push({
+            x: x + (Math.sin(x * 7.3 + row) * 0.3),
+            yTop: 1.4 + row * 2.0,
+            yBot: RB_FIELD.worldH - 1.4 - row * 2.0,
+            col: palette[Math.floor(Math.abs(Math.sin(x * 13.7 + row * 5.1)) * palette.length)],
+            phase: Math.abs(Math.sin(x * 3.1 + row * 9.2)) * Math.PI * 2
+          });
+        }
+      }
+    })();
 
     function rbLogPlay(text, good = true) {
       const pbp = document.getElementById('playByPlay');
@@ -5633,6 +5652,29 @@
       while (pbp.children.length > 14) pbp.removeChild(pbp.lastChild);
     }
 
+    function rbSpawnParticles(x, y, color, count = 8, speed = 8) {
+      if (!rb) return;
+      if (!rb.particles) rb.particles = [];
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const s = (0.35 + Math.random() * 0.9) * speed;
+        rb.particles.push({
+          x, y,
+          vx: Math.cos(a) * s,
+          vy: Math.sin(a) * s,
+          life: 0.35 + Math.random() * 0.35,
+          maxLife: 0.7,
+          r: 0.25 + Math.random() * 0.38,
+          col: color
+        });
+      }
+    }
+
+    function rbShake(amount = 0.55) {
+      if (!rb) return;
+      rb.shake = Math.max(rb.shake || 0, amount);
+    }
+
     function rbFormatClock(sec) {
       const s = Math.max(0, Math.ceil(sec));
       const m = Math.floor(s / 60);
@@ -5641,7 +5683,7 @@
     }
 
     function rbFormatSpot(los) {
-      const yd = Math.round(los - RB_FIELD.ezLeft); // 0..100
+      const yd = Math.round(los - RB_FIELD.ezLeft);
       if (yd <= 0) return 'GOAL';
       if (yd >= 100) return 'TD!';
       if (yd === 50) return 'MID 50';
@@ -5664,6 +5706,8 @@
       const runBtn = document.getElementById('rbRunBtn');
       const fgBtn = document.getElementById('rbFgBtn');
       const diveBtn = document.getElementById('rbDiveBtn');
+      const jukeBtn = document.getElementById('rbJukeBtn');
+      const qpBtns = document.getElementById('rbQuickPassBtns');
       const hint = document.getElementById('rbHintBadge');
 
       if (su) su.textContent = rb.uScore;
@@ -5679,16 +5723,19 @@
       const inPre = rb.phase === 'pre_snap';
       const inRun = rb.phase === 'run';
       const inPocket = rb.phase === 'pocket';
-      const fgDist = RB_FIELD.ezRight - rb.los; // yards from endzone
+      const fgDist = RB_FIELD.ezRight - rb.los;
+
       if (snapBtn) snapBtn.classList.toggle('hidden', !inPre);
       if (runBtn) runBtn.classList.toggle('hidden', !inPre);
       if (fgBtn) fgBtn.classList.toggle('hidden', !(inPre && fgDist <= 42));
       if (diveBtn) diveBtn.classList.toggle('hidden', !inRun);
+      if (jukeBtn) jukeBtn.classList.toggle('hidden', !inRun);
+      if (qpBtns) qpBtns.classList.toggle('hidden', !inPocket);
 
       if (hint) {
-        if (inPre) hint.textContent = 'Tap SNAP or press SPACE to hike • Or Hand Off RB!';
-        else if (inPocket) hint.textContent = 'Drag back from QB & release to throw! (Or W/S to scramble)';
-        else if (inRun) hint.textContent = 'Drag Up/Down or W/S to juke! Tap DIVE / SPACE for extra yards!';
+        if (inPre) hint.textContent = `${rb.playName} • Tap SNAP or SPACE • Or Hand Off RB!`;
+        else if (inPocket) hint.textContent = 'Drag back to throw OR tap 1 / 2 / 3 for open receivers!';
+        else if (inRun) hint.textContent = 'WASD / Drag to steer • JUKE (Shift) • DIVE (Space)!';
         else if (rb.phase === 'air') hint.textContent = 'BALL IN THE AIR!';
         else if (rb.phase === 'sim_opp') hint.textContent = `${rb.opp.name} driving...`;
         else if (rb.phase === 'qtr_break') hint.textContent = `END OF Q${rb.qtr - 1} — Starting Q${rb.qtr}...`;
@@ -5722,28 +5769,13 @@
       };
     }
 
-    function rbBuildRoutes(centerY) {
-      // Three exciting Retro Bowl-style route concepts rotating each play
-      const playIdx = Math.floor(Math.random() * 3);
-      if (playIdx === 0) {
-        return {
-          wr: [[12, 0], [28, -2], [44, -6]],       // Deep Post
-          te: [[10, 0], [18, 4], [28, 10]],        // Out / Corner
-          rb: [[4, 0], [12, 3], [22, 0]]           // Angle / Wheel
-        };
-      } else if (playIdx === 1) {
-        return {
-          wr: [[14, 0], [34, 0], [52, 0]],         // Fly / Streak
-          te: [[8, 0], [15, -5], [26, -11]],       // Deep Cross
-          rb: [[2, 4], [10, 8], [20, 10]]          // Swing Flat
-        };
-      }
-      return {
-        wr: [[10, 0], [20, 7], [34, 14]],          // Deep Slant
-        te: [[8, 0], [14, 0], [24, 0]],            // Seam
-        rb: [[4, -2], [12, -8], [24, -12]]         // Texas / Flat
-      };
-    }
+    const RB_PLAYBOOK = [
+      { name: 'DEEP POST',    wr: [[12, 0], [26, -4], [46, -1]], te: [[9, 0], [18, 4], [30, 9]],   rb: [[4, 2], [11, 5], [22, 2]] },
+      { name: 'FOUR VERTS',   wr: [[15, 0], [34, 0], [54, 0]],   te: [[12, -1], [26, -3], [42, -4]], rb: [[3, 5], [12, 8], [22, 9]] },
+      { name: 'SLANT & FLAT', wr: [[8, 2], [18, 9], [34, 15]],   te: [[7, 0], [16, -2], [28, -2]], rb: [[4, -3], [12, -8], [24, -10]] },
+      { name: 'CROSS MESH',   wr: [[10, 4], [24, 11], [40, 14]], te: [[8, -4], [20, -10], [34, -13]], rb: [[6, 0], [15, 2], [25, 0]] },
+      { name: 'PA BOOT',      wr: [[14, -2], [28, 2], [44, 6]],  te: [[10, 3], [22, 8], [34, 10]], rb: [[5, -2], [10, -5], [20, -6]] }
+    ];
 
     function rbSetupPlay(resetDowns = false) {
       if (!rb) return;
@@ -5753,45 +5785,46 @@
       }
       const rt = rbGetPlayerRatings();
       const midY = RB_FIELD.worldH / 2;
-      const routes = rbBuildRoutes(midY);
+      const play = RB_PLAYBOOK[Math.floor(Math.random() * RB_PLAYBOOK.length)];
+      rb.playName = play.name;
 
-      rb.qb = { x: rb.los - 4.2, y: midY, vx: 0, vy: 0, num: rt.qbNum, role: 'QB', diving: false, diveTimer: 0, step: 0 };
+      rb.qb = { x: rb.los - 4.4, y: midY, num: rt.qbNum, role: 'QB', diving: false, diveTimer: 0, jukeTimer: 0, jukeCooldown: 0, brokenTackles: 0, step: 0 };
       rb.receivers = [
-        { id: 'wr', name: rt.wrName, num: rt.wrNum, ovr: rt.wrOvr, x: rb.los - 0.8, y: midY - 14, baseY: midY - 14, route: routes.wr, wp: 0, spd: 12.2 + (rt.wrOvr - 75) * 0.14, caught: false, step: 0 },
-        { id: 'te', name: rt.teName, num: rt.teNum, ovr: rt.teOvr, x: rb.los - 1.2, y: midY + 9,  baseY: midY + 9,  route: routes.te, wp: 0, spd: 10.6 + (rt.teOvr - 75) * 0.12, caught: false, step: 1.5 },
-        { id: 'rb', name: rt.rbName, num: rt.rbNum, ovr: rt.rbOvr, x: rb.los - 6.0, y: midY + 4.5,baseY: midY + 4.5,route: routes.rb, wp: 0, spd: 11.4 + (rt.rbOvr - 75) * 0.14, caught: false, step: 3 }
+        { id: 'wr', key: '1', name: rt.wrName, num: rt.wrNum, ovr: rt.wrOvr, x: rb.los - 0.8, y: midY - 14, baseY: midY - 14, route: play.wr, wp: 0, spd: 12.6 + (rt.wrOvr - 75) * 0.14, caught: false, diving: false, diveTimer: 0, jukeTimer: 0, jukeCooldown: 0, brokenTackles: 0, step: 0 },
+        { id: 'te', key: '2', name: rt.teName, num: rt.teNum, ovr: rt.teOvr, x: rb.los - 1.2, y: midY + 9.5, baseY: midY + 9.5, route: play.te, wp: 0, spd: 11.2 + (rt.teOvr - 75) * 0.13, caught: false, diving: false, diveTimer: 0, jukeTimer: 0, jukeCooldown: 0, brokenTackles: 0, step: 1.5 },
+        { id: 'rb', key: '3', name: rt.rbName, num: rt.rbNum, ovr: rt.rbOvr, x: rb.los - 6.2, y: midY + 4.8, baseY: midY + 4.8, route: play.rb, wp: 0, spd: 12.0 + (rt.rbOvr - 75) * 0.14, caught: false, diving: false, diveTimer: 0, jukeTimer: 0, jukeCooldown: 0, brokenTackles: 0, step: 3 }
       ];
 
-      // Offensive line blockers (3 clean linemen to hold the pocket briefly)
       rb.ol = [
-        { x: rb.los - 0.9, y: midY - 3.5 },
-        { x: rb.los - 0.9, y: midY },
-        { x: rb.los - 0.9, y: midY + 3.5 }
+        { x: rb.los - 1.0, y: midY - 4.0, step: 0 },
+        { x: rb.los - 1.0, y: midY,       step: 1 },
+        { x: rb.los - 1.0, y: midY + 4.0, step: 2 }
       ];
 
-      // Defenders scaled to opponent OVR
-      const dSpd = 8.4 + (rb.opp.aiOvr - 75) * 0.12;
+      const dSpd = 8.4 + (rb.opp.aiOvr - 75) * 0.11;
       rb.defenders = [
-        { id: 'dl1', x: rb.los + 2.0, y: midY - 3.5, spd: dSpd * 0.66, role: 'DL', target: 'qb', step: 0 },
-        { id: 'dl2', x: rb.los + 2.0, y: midY + 3.5, spd: dSpd * 0.66, role: 'DL', target: 'qb', step: 2 },
-        { id: 'lb1', x: rb.los + 6.5, y: midY + 0.5, spd: dSpd * 0.88, role: 'LB', target: 'rb', step: 1 },
-        { id: 'cb1', x: rb.los + 7.5, y: midY - 14,  spd: dSpd * 0.98, role: 'CB', target: 'wr', step: 0.5 },
-        { id: 's1',  x: rb.los + 14,  y: midY + 6.5, spd: dSpd * 0.94, role: 'S',  target: 'te', step: 2.5 }
+        { id: 'dl1', num: 97, x: rb.los + 2.2, y: midY - 4.0, spd: dSpd * 0.64, role: 'DL', target: 'qb', step: 0, stunned: 0 },
+        { id: 'dl2', num: 99, x: rb.los + 2.2, y: midY + 4.0, spd: dSpd * 0.64, role: 'DL', target: 'qb', step: 2, stunned: 0 },
+        { id: 'lb1', num: 54, x: rb.los + 6.8, y: midY + 0.5, spd: dSpd * 0.86, role: 'LB', target: 'rb', step: 1, stunned: 0 },
+        { id: 'cb1', num: 21, x: rb.los + 7.5, y: midY - 14,  spd: dSpd * 0.96, role: 'CB', target: 'wr', step: 0.5, stunned: 0 },
+        { id: 's1',  num: 32, x: rb.los + 15,  y: midY + 6.5, spd: dSpd * 0.92, role: 'S',  target: 'te', step: 2.5, stunned: 0 }
       ];
 
-      rb.ball = { x: rb.qb.x, y: rb.qb.y, z: 0, startX: 0, startY: 0, targetX: 0, targetY: 0, t: 0, dur: 0.6, spin: 0 };
+      rb.ball = { x: rb.qb.x, y: rb.qb.y, z: 0, startX: 0, startY: 0, targetX: 0, targetY: 0, t: 0, dur: 0.55, spin: 0, trail: [] };
+      rb.particles = [];
+      rb.shake = 0;
       rb.carrier = rb.qb;
       rb.aimVec = { dx: 0, dy: 0 };
       rb.phase = 'pre_snap';
       rb.phaseTimer = 0;
-      rb.playStartLos = rb.los;
       rb.cameraX = Math.max(0, Math.min(RB_FIELD.worldW - 68, rb.los - 16));
       rb.flashText = '';
       rb.flashTimer = 0;
+      rb.time = rb.time || 0;
       rbUpdateHUD();
     }
 
-    function rbShowCallout(txt, color = '#fde047', dur = 1.4) {
+    function rbShowCallout(txt, color = '#fde047', dur = 1.3) {
       if (!rb) return;
       rb.flashText = txt;
       rb.flashColor = color;
@@ -5802,7 +5835,8 @@
       if (!rb || rb.phase !== 'pre_snap') return;
       rb.phase = 'pocket';
       rb.pocketTime = 0;
-      playTone(320, 0.08, 'triangle', 0.12);
+      playTone(300, 0.08, 'triangle', 0.12);
+      rbSpawnParticles(rb.los - 0.8, RB_FIELD.worldH / 2, '#d1fae5', 6, 4);
       rbUpdateHUD();
     }
 
@@ -5810,21 +5844,54 @@
       if (!rb || rb.phase !== 'pre_snap') return;
       const back = rb.receivers.find(r => r.id === 'rb') || rb.receivers[0];
       rb.carrier = back;
-      back.x = rb.los - 3.0;
-      back.y = RB_FIELD.worldH / 2 + 1.5;
+      back.x = rb.los - 2.6;
+      back.y = RB_FIELD.worldH / 2 + 1.2;
       back.caught = true;
       rb.phase = 'run';
-      rb.playStartLos = rb.los;
-      playTone(260, 0.1, 'triangle', 0.12);
-      rbShowCallout('HANDOFF!', '#34d399', 0.8);
+      playTone(250, 0.1, 'triangle', 0.12);
+      rbShowCallout('HANDOFF!', '#34d399', 0.75);
+      rbSpawnParticles(back.x, back.y, '#a7f3d0', 10, 6);
       rbUpdateHUD();
+    }
+
+    function rbActionJuke() {
+      if (!rb || rb.phase !== 'run' || !rb.carrier) return;
+      const c = rb.carrier;
+      if (c.jukeCooldown > 0) return;
+      c.jukeTimer = 0.28;
+      c.jukeCooldown = 0.9;
+      playTone(480, 0.1, 'triangle', 0.11);
+      rbSpawnParticles(c.x, c.y, '#fde047', 12, 9);
+      rbShowCallout('JUKE!', '#fde047', 0.5);
     }
 
     function rbActionDive() {
       if (!rb || rb.phase !== 'run' || !rb.carrier || rb.carrier.diving) return;
       rb.carrier.diving = true;
-      rb.carrier.diveTimer = 0.32;
-      playTone(440, 0.12, 'sine', 0.1);
+      rb.carrier.diveTimer = 0.34;
+      playTone(540, 0.12, 'sine', 0.11);
+      rbSpawnParticles(rb.carrier.x, rb.carrier.y, '#bae6fd', 12, 8);
+    }
+
+    function rbQuickThrow(recId) {
+      if (!rb || rb.phase !== 'pocket') return;
+      const r = rb.receivers.find(x => x.id === recId);
+      if (!r) return;
+      // Smart lead pass right in front of the receiver
+      const leadX = Math.min(RB_FIELD.ezRight + 1.5, r.x + r.spd * 0.42);
+      const leadY = Math.max(RB_FIELD.topPad + 1.5, Math.min(RB_FIELD.worldH - RB_FIELD.botPad - 1.5, r.y));
+      const dist = Math.hypot(leadX - rb.qb.x, leadY - rb.qb.y);
+      rb.ball = {
+        x: rb.qb.x, y: rb.qb.y, z: 0,
+        startX: rb.qb.x, startY: rb.qb.y,
+        targetX: leadX, targetY: leadY,
+        t: 0, dur: Math.max(0.28, Math.min(0.75, dist / 42)),
+        spin: 0, trail: []
+      };
+      rb.phase = 'air';
+      rb.aimVec = { dx: 0, dy: 0 };
+      playTone(580, 0.09, 'sine', 0.1);
+      rbUpdateHUD();
     }
 
     function rbActionKickFG() {
@@ -5838,7 +5905,7 @@
         sfxCoin();
         rbShowCallout(`FG GOOD! (${distYds} YDS) +3`, '#fde047', 1.5);
         rbLogPlay(`Q${rb.qtr} • ${distYds}-yard Field Goal is GOOD! (+3)`, true);
-        rbSpawnBurst(0.75, 0.5, ['#fde047', '#34d399', '#ffffff'], 34);
+        rbSpawnBurst(0.78, 0.5, ['#fde047', '#34d399', '#ffffff'], 42);
       } else {
         playTone(170, 0.25, 'sawtooth', 0.12);
         rbShowCallout(`FG MISSED (${distYds} YDS)`, '#fb7185', 1.4);
@@ -5869,15 +5936,17 @@
 
       if (scored) {
         rb.uScore += 7;
+        rbShake(1.1);
         sfxStadiumHype();
-        rbShowCallout('TOUCHDOWN! +7', '#fde047', 1.8);
+        rbShowCallout('TOUCHDOWN! +7', '#fde047', 1.9);
         rbLogPlay(`Q${rb.qtr} • TOUCHDOWN! ${reason} (+7)`, true);
-        rbSpawnBurst(0.78, 0.5, ['#34d399', '#fde047', '#38bdf8', '#ffffff'], 64);
+        rbSpawnBurst(0.75, 0.5, ['#34d399', '#fde047', '#38bdf8', '#ffffff'], 78);
         rbStartOpponentDrive();
         return;
       }
 
       if (turnover) {
+        rbShake(0.95);
         playTone(165, 0.3, 'sawtooth', 0.14);
         rbShowCallout(reason, '#fb7185', 1.6);
         rbLogPlay(`Q${rb.qtr} • ${reason}`, false);
@@ -5889,7 +5958,8 @@
       if (rb.los >= rb.firstDown) {
         rb.down = 1;
         rb.firstDown = Math.min(RB_FIELD.ezRight, rb.los + 10);
-        rbShowCallout(`FIRST DOWN! (${ydStr})`, '#38bdf8', 1.15);
+        sfxCoin();
+        rbShowCallout(`FIRST DOWN! (${ydStr})`, '#38bdf8', 1.2);
         rbLogPlay(`Q${rb.qtr} • ${reason} — ${ydStr} (1st Down!)`, true);
       } else if (rb.down >= 4) {
         rbShowCallout('TURNOVER ON DOWNS', '#fb7185', 1.5);
@@ -5902,11 +5972,10 @@
         rbLogPlay(`Q${rb.qtr} • ${reason} (${ydStr})`, gainedYds >= 0);
       }
 
-      if (rb.clock <= 0) {
-        rbAdvanceQuarter();
-      } else {
+      if (rb.clock <= 0) rbAdvanceQuarter();
+      else {
         rb.phase = 'between';
-        rb.phaseTimer = 0.72;
+        rb.phaseTimer = 0.68;
         rb.pendingReset = false;
       }
       rbUpdateHUD();
@@ -5915,7 +5984,7 @@
     function rbStartOpponentDrive() {
       if (!rb) return;
       rb.phase = 'sim_opp';
-      rb.phaseTimer = 1.65;
+      rb.phaseTimer = 1.55;
       rbUpdateHUD();
     }
 
@@ -5967,9 +6036,9 @@
         return;
       }
       rb.qtr++;
-      rb.clock = 120; // 2-minute quarters!
+      rb.clock = 120;
       rb.phase = 'qtr_break';
-      rb.phaseTimer = 1.25;
+      rb.phaseTimer = 1.2;
       rbShowCallout(`QUARTER ${rb.qtr}`, '#fde047', 1.2);
       rbLogPlay(`--- START OF QUARTER ${rb.qtr} (2:00) ---`, true);
       rbUpdateHUD();
@@ -6010,7 +6079,7 @@
         }
         saveState();
         sfxStadiumHype();
-        rbSpawnBurst(0.5, 0.45, ['#34d399', '#fbbf24', '#38bdf8', '#ffffff'], 70);
+        rbSpawnBurst(0.5, 0.45, ['#34d399', '#fbbf24', '#38bdf8', '#ffffff'], 80);
         banner.className = 'rounded-2xl p-4 text-center font-display text-3xl bg-emerald-500/20 border border-emerald-400/60 text-emerald-300';
         banner.textContent = `VICTORY ${uScore}–${aScore}! +${finalReward.toLocaleString()} Coins${streakMult > 1 ? ` (${Math.round((streakMult - 1) * 100)}% Streak!)` : ''}${extraMsg}`;
       } else {
@@ -6024,63 +6093,99 @@
       renderLineup();
     }
 
-    function rbThrowPass() {
-      if (!rb || rb.phase !== 'pocket') return;
+    function rbComputeAimTarget() {
       const dx = rb.aimVec.dx;
       const dy = rb.aimVec.dy;
       const dist = Math.hypot(dx, dy);
-      if (dist < 1.2) return;
+      if (dist < 1.0) return null;
       const rt = rbGetPlayerRatings();
-      const maxPower = 38 + (rt.qbOvr - 75) * 0.42;
-      const power = Math.min(maxPower, dist * 3.1);
+      const maxPower = 44 + (rt.qbOvr - 75) * 0.45;
+      const power = Math.min(maxPower, dist * 3.4);
       const ang = Math.atan2(dy, dx);
-      const tx = Math.max(RB_FIELD.ezLeft, Math.min(RB_FIELD.ezRight + 2, rb.qb.x + Math.cos(ang) * power));
-      const ty = Math.max(RB_FIELD.topPad, Math.min(RB_FIELD.worldH - RB_FIELD.botPad, rb.qb.y + Math.sin(ang) * power));
+      let tx = Math.max(RB_FIELD.ezLeft, Math.min(RB_FIELD.ezRight + 2, rb.qb.x + Math.cos(ang) * power));
+      let ty = Math.max(RB_FIELD.topPad + 1, Math.min(RB_FIELD.worldH - RB_FIELD.botPad - 1, rb.qb.y + Math.sin(ang) * power));
 
+      // Gentle magnetic target-lock assist when aiming near an open receiver
+      let lockedRec = null;
+      let bestD = 5.5;
+      rb.receivers.forEach(r => {
+        const d = Math.hypot(r.x + 2.5 - tx, r.y - ty);
+        if (d < bestD) { bestD = d; lockedRec = r; }
+      });
+      if (lockedRec) {
+        tx = tx * 0.45 + (lockedRec.x + 3.0) * 0.55;
+        ty = ty * 0.45 + lockedRec.y * 0.55;
+      }
+      return { tx, ty, power, lockedRec };
+    }
+
+    function rbThrowPass() {
+      if (!rb || rb.phase !== 'pocket') return;
+      const aim = rbComputeAimTarget();
+      if (!aim) return;
       rb.ball = {
         x: rb.qb.x, y: rb.qb.y, z: 0,
         startX: rb.qb.x, startY: rb.qb.y,
-        targetX: tx, targetY: ty,
-        t: 0, dur: Math.max(0.32, Math.min(0.88, power / 36)),
-        spin: 0
+        targetX: aim.tx, targetY: aim.ty,
+        t: 0, dur: Math.max(0.28, Math.min(0.84, aim.power / 40)),
+        spin: 0, trail: []
       };
       rb.phase = 'air';
       rb.aimVec = { dx: 0, dy: 0 };
-      playTone(540, 0.09, 'sine', 0.09);
+      playTone(580, 0.09, 'sine', 0.1);
       rbUpdateHUD();
+    }
+
+    function rbIsReceiverOpen(r) {
+      let minD = 999;
+      rb.defenders.forEach(d => {
+        const dd = Math.hypot(d.x - r.x, d.y - r.y);
+        if (dd < minD) minD = dd;
+      });
+      return minD >= 4.2;
     }
 
     function rbUpdate(dt) {
       if (!rb || rb.phase === 'gameover') return;
-
+      rb.time = (rb.time || 0) + dt;
       if (rb.flashTimer > 0) rb.flashTimer = Math.max(0, rb.flashTimer - dt);
+      if (rb.shake > 0) rb.shake = Math.max(0, rb.shake - dt * 3.5);
+
+      // Update field particles
+      if (rb.particles && rb.particles.length) {
+        for (let i = rb.particles.length - 1; i >= 0; i--) {
+          const p = rb.particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vx *= 0.92;
+          p.vy *= 0.92;
+          p.life -= dt;
+          if (p.life <= 0) rb.particles.splice(i, 1);
+        }
+      }
 
       if (rb.phase === 'between') {
         rb.phaseTimer -= dt;
         if (rb.phaseTimer <= 0) rbSetupPlay(rb.pendingReset);
         return;
       }
-
       if (rb.phase === 'qtr_break') {
         rb.phaseTimer -= dt;
         if (rb.phaseTimer <= 0) rbSetupPlay(false);
         return;
       }
-
       if (rb.phase === 'sim_opp') {
         rb.phaseTimer -= dt;
         if (rb.phaseTimer <= 0) rbResolveOpponentDrive();
         return;
       }
 
-      // Live play clock ticks during active plays
       if (rb.phase === 'pocket' || rb.phase === 'air' || rb.phase === 'run') {
         rb.clock = Math.max(0, rb.clock - dt);
       }
 
       if (rb.phase === 'pocket') {
         rb.pocketTime += dt;
-        // QB slight scramble movement with W/S or ArrowUp/ArrowDown
         let moveY = 0;
         if (rbKeys['KeyW'] || rbKeys['ArrowUp']) moveY -= 1;
         if (rbKeys['KeyS'] || rbKeys['ArrowDown']) moveY += 1;
@@ -6088,31 +6193,28 @@
         rb.ball.x = rb.qb.x;
         rb.ball.y = rb.qb.y;
 
-        // Receivers run their routes
         rb.receivers.forEach(r => {
           r.step += dt * 11;
           const wp = r.route[Math.min(r.wp, r.route.length - 1)];
           const tx = rb.los + wp[0];
           const ty = Math.max(RB_FIELD.topPad + 1.5, Math.min(RB_FIELD.worldH - RB_FIELD.botPad - 1.5, r.baseY + wp[1]));
           const d = Math.hypot(tx - r.x, ty - r.y);
-          if (d < 1.2 && r.wp < r.route.length - 1) r.wp++;
+          if (d < 1.3 && r.wp < r.route.length - 1) r.wp++;
           if (d > 0.1) {
             r.x = Math.min(RB_FIELD.ezRight + 2, r.x + ((tx - r.x) / d) * r.spd * dt);
             r.y += ((ty - r.y) / d) * r.spd * dt;
           }
         });
 
-        // Defenders rush QB or cover receivers
         rb.defenders.forEach(def => {
           def.step += dt * 10;
           let tx = rb.qb.x, ty = rb.qb.y;
           let spd = def.spd;
           if (def.role === 'DL') {
-            // OL holds them back for ~1.8s
-            if (rb.pocketTime < 1.8) spd *= 0.35;
+            if (rb.pocketTime < 2.2) spd *= 0.30; // OL holds the pocket nicely
           } else {
             const tgt = rb.receivers.find(x => x.id === def.target);
-            if (tgt) { tx = tgt.x + 1.2; ty = tgt.y; }
+            if (tgt) { tx = tgt.x + 1.5; ty = tgt.y; }
           }
           const d = Math.hypot(tx - def.x, ty - def.y);
           if (d > 0.2) {
@@ -6120,35 +6222,37 @@
             def.y += ((ty - def.y) / d) * spd * dt;
           }
           if (def.role === 'DL' && Math.hypot(def.x - rb.qb.x, def.y - rb.qb.y) < 1.75) {
+            rbShake(0.8);
             rbEndPlay('SACKED!', rb.qb.x - rb.los, false, false);
           }
         });
       } else if (rb.phase === 'air') {
         rb.ball.t += dt;
-        rb.ball.spin += dt * 18;
+        rb.ball.spin += dt * 20;
         const p = Math.min(1, rb.ball.t / rb.ball.dur);
         rb.ball.x = rb.ball.startX + (rb.ball.targetX - rb.ball.startX) * p;
         rb.ball.y = rb.ball.startY + (rb.ball.targetY - rb.ball.startY) * p;
         rb.ball.z = Math.sin(p * Math.PI) * 14;
+        rb.ball.trail.push({ x: rb.ball.x, y: rb.ball.y, z: rb.ball.z });
+        if (rb.ball.trail.length > 10) rb.ball.trail.shift();
 
-        // Keep players moving subtly while ball is airborne
         rb.receivers.forEach(r => {
           r.step += dt * 11;
-          r.x = Math.min(RB_FIELD.ezRight + 2, r.x + r.spd * 0.52 * dt);
+          r.x = Math.min(RB_FIELD.ezRight + 2, r.x + r.spd * 0.45 * dt);
         });
         rb.defenders.forEach(def => {
           def.step += dt * 10;
           const d = Math.hypot(rb.ball.targetX - def.x, rb.ball.targetY - def.y);
           if (d > 0.3) {
-            def.x += ((rb.ball.targetX - def.x) / d) * def.spd * 0.72 * dt;
-            def.y += ((rb.ball.targetY - def.y) / d) * def.spd * 0.72 * dt;
+            def.x += ((rb.ball.targetX - def.x) / d) * def.spd * 0.65 * dt;
+            def.y += ((rb.ball.targetY - def.y) / d) * def.spd * 0.65 * dt;
           }
         });
 
         if (p >= 1) {
           rb.ball.z = 0;
           let caughtRec = null;
-          let bestDist = 4.4;
+          let bestDist = 5.2; // Generous satisfying catch radius
           rb.receivers.forEach(r => {
             const d = Math.hypot(r.x - rb.ball.x, r.y - rb.ball.y);
             if (d < bestDist) { bestDist = d; caughtRec = r; }
@@ -6158,7 +6262,9 @@
             caughtRec.caught = true;
             rb.carrier = caughtRec;
             rb.phase = 'run';
-            playTone(620, 0.1, 'triangle', 0.1);
+            rb.ball.trail = [];
+            playTone(660, 0.11, 'triangle', 0.11);
+            rbSpawnParticles(caughtRec.x, caughtRec.y, '#34d399', 14, 7);
             rbShowCallout(`CATCH! ${caughtRec.name.split(' ').slice(-1)[0]}`, '#34d399', 0.8);
             if (caughtRec.x >= RB_FIELD.ezRight) {
               rbEndPlay(`${caughtRec.name} hauling it in!`, caughtRec.x - rb.los, false, true);
@@ -6168,30 +6274,38 @@
             return;
           }
 
-          // Check INT
-          const intDef = rb.defenders.find(def => Math.hypot(def.x - rb.ball.x, def.y - rb.ball.y) < 3.0);
-          if (intDef) {
-            rbEndPlay('INTERCEPTED!', 0, true, false);
-          } else {
-            rbEndPlay('Incomplete pass', 0, false, false);
-          }
+          const intDef = rb.defenders.find(def => Math.hypot(def.x - rb.ball.x, def.y - rb.ball.y) < 2.8);
+          if (intDef) rbEndPlay('INTERCEPTED!', 0, true, false);
+          else rbEndPlay('Incomplete pass', 0, false, false);
         }
       } else if (rb.phase === 'run' && rb.carrier) {
         const c = rb.carrier;
-        c.step += dt * 15;
+        c.step += dt * 16;
+        if (c.jukeCooldown > 0) c.jukeCooldown = Math.max(0, c.jukeCooldown - dt);
+        if (c.jukeTimer > 0) c.jukeTimer = Math.max(0, c.jukeTimer - dt);
+
         let moveY = 0;
+        let moveX = 0;
         if (rbKeys['KeyW'] || rbKeys['ArrowUp']) moveY -= 1;
         if (rbKeys['KeyS'] || rbKeys['ArrowDown']) moveY += 1;
+        if (rbKeys['KeyD'] || rbKeys['ArrowRight']) moveX += 0.35;
+        if (rbKeys['KeyA'] || rbKeys['ArrowLeft']) moveX -= 0.45;
         if (rbPointer.down && rbPointer.mode === 'run') {
           const dyPx = rbPointer.curY - rbPointer.startY;
           if (Math.abs(dyPx) > 8) moveY = Math.max(-1, Math.min(1, dyPx / 42));
         }
-        const spdBoost = c.diving ? 1.55 : 1.0;
-        const fwdSpd = (12.0 + ((c.ovr || 85) - 75) * 0.14) * spdBoost;
-        c.x += fwdSpd * dt;
-        c.y = Math.max(RB_FIELD.topPad + 1, Math.min(RB_FIELD.worldH - RB_FIELD.botPad - 1, c.y + moveY * 12.2 * dt));
+
+        const spdBoost = c.diving ? 1.55 : c.jukeTimer > 0 ? 1.4 : 1.0;
+        const fwdSpd = (12.4 + ((c.ovr || 85) - 75) * 0.14) * spdBoost * (1 + moveX);
+        c.x += Math.max(3, fwdSpd) * dt;
+        c.y = Math.max(RB_FIELD.topPad + 1, Math.min(RB_FIELD.worldH - RB_FIELD.botPad - 1, c.y + moveY * (c.jukeTimer > 0 ? 16.5 : 13.0) * dt));
         rb.ball.x = c.x;
         rb.ball.y = c.y;
+
+        // Subtle turf dirt trail behind runner
+        if (Math.random() < 0.45) {
+          rbSpawnParticles(c.x - 0.8, c.y + 0.9, '#86efac', 1, 2.5);
+        }
 
         if (c.diving) {
           c.diveTimer -= dt;
@@ -6208,6 +6322,7 @@
         }
 
         for (const def of rb.defenders) {
+          if (def.stunned > 0) { def.stunned = Math.max(0, def.stunned - dt); continue; }
           def.step += dt * 12;
           const d = Math.hypot(c.x - def.x, c.y - def.y);
           if (d > 0.15) {
@@ -6215,97 +6330,147 @@
             def.y += ((c.y - def.y) / d) * def.spd * dt;
           }
           if (d < 1.85 && !c.diving) {
+            // Broken tackle chance based on player OVR!
+            const breakChance = (c.jukeTimer > 0 ? 0.55 : 0.16) + Math.max(0, ((c.ovr || 85) - rb.opp.aiOvr) * 0.015);
+            if ((c.brokenTackles || 0) < 2 && Math.random() < breakChance) {
+              c.brokenTackles = (c.brokenTackles || 0) + 1;
+              def.stunned = 0.85;
+              rbShake(0.45);
+              playTone(420, 0.12, 'sawtooth', 0.1);
+              rbSpawnParticles(c.x, c.y, '#fde047', 16, 10);
+              rbShowCallout('BROKEN TACKLE!', '#fde047', 0.8);
+              continue;
+            }
+            rbShake(0.5);
+            rbSpawnParticles(c.x, c.y, '#f8fafc', 12, 7);
             rbEndPlay(`${c.name || 'Runner'} tackled`, c.x - rb.los, false, false);
             return;
           }
         }
       }
 
-      // Smooth side-scrolling broadcast camera
       const focusX = rb.phase === 'air' ? rb.ball.x : (rb.carrier ? rb.carrier.x : rb.los);
       const targetCam = Math.max(0, Math.min(RB_FIELD.worldW - 68, focusX - 21));
-      rb.cameraX += (targetCam - rb.cameraX) * Math.min(1, dt * 6);
+      rb.cameraX += (targetCam - rb.cameraX) * Math.min(1, dt * 6.5);
 
       rbUpdateHUD();
     }
 
-    function rbDrawPlayer(ctx, x, y, num, jerseyCol, helmetCol, step, isCarrier, diving, toScreenX, toScreenY, scale) {
-      const sx = toScreenX(x);
-      const sy = toScreenY(y);
-      const r = Math.max(6.5, 1.35 * scale);
+    function rbDrawPlayer(ctx, x, y, num, jerseyCol, helmetCol, step, isCarrier, diving, labelTag, isOpen, toSX, toSY, scale) {
+      const sx = toSX(x);
+      const sy = toSY(y);
+      const r = Math.max(7, 1.38 * scale);
 
-      // Ground shadow
-      ctx.fillStyle = 'rgba(0,0,0,0.42)';
+      // Ground contact shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.45)';
       ctx.beginPath();
-      ctx.ellipse(sx, sy + r * 0.72, r * 1.15, r * 0.55, 0, 0, Math.PI * 2);
+      ctx.ellipse(sx, sy + r * 0.78, r * 1.18, r * 0.52, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Carrier highlight ring
+      // Open receiver green pulse ring
+      if (isOpen) {
+        const pulse = 0.55 + Math.sin((rb.time || 0) * 9) * 0.35;
+        ctx.strokeStyle = `rgba(52, 211, 153, ${pulse})`;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.ellipse(sx, sy + r * 0.68, r * 1.65, r * 0.82, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Active ball carrier golden ring
       if (isCarrier) {
         ctx.strokeStyle = '#fde047';
-        ctx.lineWidth = 2.5;
+        ctx.lineWidth = 2.8;
         ctx.beginPath();
-        ctx.ellipse(sx, sy + r * 0.65, r * 1.45, r * 0.75, 0, 0, Math.PI * 2);
+        ctx.ellipse(sx, sy + r * 0.68, r * 1.55, r * 0.78, 0, 0, Math.PI * 2);
         ctx.stroke();
       }
 
       ctx.save();
       ctx.translate(sx, sy);
-      if (diving) ctx.rotate(0.45);
+      if (diving) ctx.rotate(0.5);
       const bob = Math.sin(step) * (r * 0.16);
       ctx.translate(0, bob);
 
-      // Animated legs
-      const legSwing = Math.sin(step) * (r * 0.35);
-      ctx.strokeStyle = '#f1f5f9';
-      ctx.lineWidth = Math.max(2, r * 0.34);
+      // Animated cleats/legs
+      const legSwing = Math.sin(step) * (r * 0.38);
+      ctx.strokeStyle = '#f8fafc';
+      ctx.lineWidth = Math.max(2.2, r * 0.34);
       ctx.lineCap = 'round';
       ctx.beginPath();
-      ctx.moveTo(-r * 0.25, r * 0.35);
-      ctx.lineTo(-r * 0.25 - legSwing, r * 0.85);
-      ctx.moveTo(r * 0.25, r * 0.35);
-      ctx.lineTo(r * 0.25 + legSwing, r * 0.85);
+      ctx.moveTo(-r * 0.25, r * 0.32);
+      ctx.lineTo(-r * 0.25 - legSwing, r * 0.88);
+      ctx.moveTo(r * 0.25, r * 0.32);
+      ctx.lineTo(r * 0.25 + legSwing, r * 0.88);
       ctx.stroke();
 
-      // Shoulder pads / Jersey body
+      // Arms
+      ctx.strokeStyle = jerseyCol;
+      ctx.lineWidth = Math.max(2, r * 0.28);
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.76, -r * 0.15);
+      ctx.lineTo(-r * 0.92, r * 0.25 + legSwing * 0.4);
+      ctx.moveTo(r * 0.76, -r * 0.15);
+      ctx.lineTo(r * 0.92, r * 0.25 - legSwing * 0.4);
+      ctx.stroke();
+
+      // Shoulder pads & jersey body
       ctx.fillStyle = jerseyCol;
       ctx.strokeStyle = '#ffffff';
       ctx.lineWidth = 1.4;
       ctx.beginPath();
-      ctx.roundRect(-r * 0.82, -r * 0.48, r * 1.64, r * 0.96, r * 0.38);
+      ctx.roundRect(-r * 0.84, -r * 0.5, r * 1.68, r * 0.96, r * 0.36);
       ctx.fill();
       ctx.stroke();
 
       // Jersey number
       ctx.fillStyle = '#ffffff';
-      ctx.font = `800 ${Math.max(7, Math.round(r * 0.66))}px Inter, sans-serif`;
+      ctx.font = `900 ${Math.max(7.5, Math.round(r * 0.68))}px Inter, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(String(num), 0, r * 0.08);
+      ctx.fillText(String(num), 0, r * 0.06);
 
-      // Helmet
+      // Glossy helmet shell
       ctx.fillStyle = helmetCol;
       ctx.beginPath();
-      ctx.arc(0, -r * 0.62, r * 0.56, 0, Math.PI * 2);
+      ctx.arc(0, -r * 0.62, r * 0.58, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+      ctx.strokeStyle = 'rgba(255,255,255,0.72)';
       ctx.lineWidth = 1.1;
       ctx.stroke();
 
-      // Glossy helmet highlight
-      ctx.fillStyle = 'rgba(255,255,255,0.45)';
+      // Helmet center stripe
+      ctx.fillStyle = 'rgba(255,255,255,0.65)';
+      ctx.fillRect(-r * 0.1, -r * 1.18, r * 0.2, r * 0.52);
+
+      // Helmet specular glint
+      ctx.fillStyle = 'rgba(255,255,255,0.5)';
       ctx.beginPath();
-      ctx.arc(-r * 0.18, -r * 0.8, r * 0.18, 0, Math.PI * 2);
+      ctx.arc(-r * 0.2, -r * 0.82, r * 0.17, 0, Math.PI * 2);
       ctx.fill();
 
-      // Facemask bar facing direction of play
+      // Facemask
       ctx.strokeStyle = '#e2e8f0';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.moveTo(r * 0.42, -r * 0.72);
-      ctx.lineTo(r * 0.66, -r * 0.55);
-      ctx.lineTo(r * 0.42, -r * 0.42);
+      ctx.lineTo(r * 0.68, -r * 0.54);
+      ctx.lineTo(r * 0.42, -r * 0.4);
       ctx.stroke();
+
+      // Crisp key pill above receiver during pocket phase
+      if (labelTag) {
+        ctx.fillStyle = isOpen ? '#10b981' : '#0f172a';
+        ctx.strokeStyle = isOpen ? '#ecfdf5' : '#fde047';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.roundRect(-r * 0.72, -r * 1.98, r * 1.44, r * 0.78, 4);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = isOpen ? '#022c22' : '#fde047';
+        ctx.font = `900 ${Math.max(8, Math.round(r * 0.52))}px Inter, sans-serif`;
+        ctx.fillText(labelTag, 0, -r * 1.58);
+      }
 
       ctx.restore();
     }
@@ -6326,42 +6491,71 @@
       const W = rect.width;
       const H = rect.height;
       const scaleY = H / RB_FIELD.worldH;
-      const viewWards = 68;
-      const scaleX = W / viewWards;
+      const viewYards = 68;
+      const scaleX = W / viewYards;
       const scale = Math.min(scaleX, scaleY);
+
+      const shakeAmt = (rb.shake || 0) * 6;
+      const shX = shakeAmt ? (Math.random() - 0.5) * shakeAmt : 0;
+      const shY = shakeAmt ? (Math.random() - 0.5) * shakeAmt : 0;
+
+      ctx.save();
+      ctx.translate(shX, shY);
+
       const toSX = (wx) => (wx - rb.cameraX) * scaleX;
       const toSY = (wy) => wy * scaleY;
 
-      // 1. Rich emerald mowed turf stripes
-      ctx.fillStyle = '#064e3b';
+      // 1. Stadium Stands Background
+      ctx.fillStyle = '#070b14';
       ctx.fillRect(0, 0, W, H);
+      const topY = toSY(RB_FIELD.topPad);
+      const botY = toSY(RB_FIELD.worldH - RB_FIELD.botPad);
+      const ezH = botY - topY;
+
+      // Animated cheering crowd dots in top & bottom stands
+      for (const fan of RB_CROWD) {
+        const fx = toSX(fan.x);
+        if (fx < -8 || fx > W + 8) continue;
+        const bob = Math.sin((rb.time || 0) * (rb.flashTimer > 0 ? 12 : 2.5) + fan.phase) * 1.4;
+        ctx.fillStyle = fan.col;
+        ctx.globalAlpha = 0.72;
+        ctx.beginPath();
+        ctx.arc(fx, toSY(fan.yTop) + bob, 2.3, 0, Math.PI * 2);
+        ctx.arc(fx, toSY(fan.yBot) - bob, 2.3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      // 2. Rich Mowed Turf Stripes
       for (let yd = 0; yd < RB_FIELD.worldW; yd += 5) {
         const x1 = toSX(yd);
         const w = 5 * scaleX + 1;
-        ctx.fillStyle = (Math.floor(yd / 5) % 2 === 0) ? '#0d6847' : '#0b5a3d';
-        ctx.fillRect(x1, toSY(RB_FIELD.topPad), w, toSY(RB_FIELD.worldH - RB_FIELD.botPad) - toSY(RB_FIELD.topPad));
+        ctx.fillStyle = (Math.floor(yd / 5) % 2 === 0) ? '#0e744f' : '#0b6041';
+        ctx.fillRect(x1, topY, w, ezH);
       }
 
-      // 2. Sideline tracks & crowd atmosphere
-      ctx.fillStyle = '#0f172a';
-      ctx.fillRect(0, 0, W, toSY(RB_FIELD.topPad));
-      ctx.fillRect(0, toSY(RB_FIELD.worldH - RB_FIELD.botPad), W, H - toSY(RB_FIELD.worldH - RB_FIELD.botPad));
-      ctx.fillStyle = 'rgba(255,255,255,0.8)';
-      ctx.fillRect(0, toSY(RB_FIELD.topPad), W, 2.5);
-      ctx.fillRect(0, toSY(RB_FIELD.worldH - RB_FIELD.botPad) - 2.5, W, 2.5);
+      // Crisp white sideline borders
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(0, topY - 2, W, 3.2);
+      ctx.fillRect(0, botY - 1.2, W, 3.2);
 
-      // 3. Painted HOME & AWAY endzones
-      const ezTop = toSY(RB_FIELD.topPad);
-      const ezH = toSY(RB_FIELD.worldH - RB_FIELD.botPad) - ezTop;
+      // 3. Painted Endzones
       const homeCol = state.squadColor || '#0284c7';
-      ctx.fillStyle = homeCol;
-      ctx.fillRect(toSX(0), ezTop, RB_FIELD.ezLeft * scaleX, ezH);
-      ctx.fillStyle = '#991b1b';
-      ctx.fillRect(toSX(RB_FIELD.ezRight), ezTop, 10 * scaleX, ezH);
+      const lEzGrad = ctx.createLinearGradient(toSX(0), topY, toSX(10), botY);
+      lEzGrad.addColorStop(0, homeCol);
+      lEzGrad.addColorStop(1, '#0f172a');
+      ctx.fillStyle = lEzGrad;
+      ctx.fillRect(toSX(0), topY, RB_FIELD.ezLeft * scaleX, ezH);
+
+      const rEzGrad = ctx.createLinearGradient(toSX(110), topY, toSX(120), botY);
+      rEzGrad.addColorStop(0, '#dc2626');
+      rEzGrad.addColorStop(1, '#450a0a');
+      ctx.fillStyle = rEzGrad;
+      ctx.fillRect(toSX(RB_FIELD.ezRight), topY, 10 * scaleX, ezH);
 
       ctx.save();
-      ctx.font = `900 ${Math.max(18, Math.round(ezH * 0.16))}px Teko, Oswald, sans-serif`;
-      ctx.fillStyle = 'rgba(255,255,255,0.82)';
+      ctx.font = `900 ${Math.max(18, Math.round(ezH * 0.17))}px Teko, Oswald, sans-serif`;
+      ctx.fillStyle = 'rgba(255,255,255,0.88)';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.translate(toSX(5), H / 2);
@@ -6370,8 +6564,8 @@
       ctx.restore();
 
       ctx.save();
-      ctx.font = `900 ${Math.max(18, Math.round(ezH * 0.16))}px Teko, Oswald, sans-serif`;
-      ctx.fillStyle = 'rgba(255,255,255,0.82)';
+      ctx.font = `900 ${Math.max(18, Math.round(ezH * 0.17))}px Teko, Oswald, sans-serif`;
+      ctx.fillStyle = 'rgba(255,255,255,0.88)';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.translate(toSX(115), H / 2);
@@ -6379,21 +6573,20 @@
       ctx.fillText(rb.opp.name.slice(0, 10), 0, 0);
       ctx.restore();
 
-      // 4. Crisp Yard Lines, Hash Marks & Numbers
+      // 4. Yard Lines, 1-yard Hash Marks & Bold Numbers
       for (let yd = RB_FIELD.ezLeft; yd <= RB_FIELD.ezRight; yd += 5) {
         const sx = toSX(yd);
         const isTen = (yd - RB_FIELD.ezLeft) % 10 === 0;
-        ctx.strokeStyle = isTen ? 'rgba(255,255,255,0.72)' : 'rgba(255,255,255,0.28)';
+        ctx.strokeStyle = isTen ? 'rgba(255,255,255,0.78)' : 'rgba(255,255,255,0.32)';
         ctx.lineWidth = isTen ? 2 : 1;
         ctx.beginPath();
-        ctx.moveTo(sx, ezTop);
-        ctx.lineTo(sx, ezTop + ezH);
+        ctx.moveTo(sx, topY);
+        ctx.lineTo(sx, botY);
         ctx.stroke();
 
-        // Hash marks
-        ctx.strokeStyle = 'rgba(255,255,255,0.42)';
+        ctx.strokeStyle = 'rgba(255,255,255,0.48)';
         ctx.lineWidth = 1.2;
-        for (let hy of [19, 37]) {
+        for (const hy of [20, 40]) {
           ctx.beginPath();
           ctx.moveTo(sx - 3, toSY(hy));
           ctx.lineTo(sx + 3, toSY(hy));
@@ -6403,114 +6596,139 @@
         if (isTen && yd > RB_FIELD.ezLeft && yd < RB_FIELD.ezRight) {
           const val = yd - RB_FIELD.ezLeft;
           const lbl = val <= 50 ? val : 100 - val;
-          ctx.fillStyle = 'rgba(255,255,255,0.72)';
-          ctx.font = `700 ${Math.max(11, Math.round(scale * 2.3))}px Teko, Oswald, sans-serif`;
+          ctx.fillStyle = 'rgba(255,255,255,0.78)';
+          ctx.font = `700 ${Math.max(12, Math.round(scale * 2.5))}px Teko, Oswald, sans-serif`;
           ctx.textAlign = 'center';
-          ctx.fillText(String(lbl), sx, ezTop + Math.max(15, scale * 3.4));
-          ctx.fillText(String(lbl), sx, ezTop + ezH - Math.max(8, scale * 1.4));
+          ctx.fillText(String(lbl), sx, topY + Math.max(15, scale * 3.4));
+          ctx.fillText(String(lbl), sx, botY - Math.max(8, scale * 1.4));
         }
       }
 
       // 5. Midfield Logo Ring
       const mx = toSX(60), my = H / 2;
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.42)';
       ctx.beginPath();
-      ctx.ellipse(mx, my, scale * 4.5, scale * 4.5, 0, 0, Math.PI * 2);
+      ctx.arc(mx, my, scale * 4.8, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = 'rgba(253, 224, 71, 0.55)';
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(253, 224, 71, 0.65)';
+      ctx.lineWidth = 2.4;
       ctx.stroke();
-      ctx.fillStyle = 'rgba(253, 224, 71, 0.78)';
-      ctx.font = `700 ${Math.max(12, Math.round(scale * 2.8))}px Teko, sans-serif`;
+      ctx.fillStyle = '#fde047';
+      ctx.font = `700 ${Math.max(13, Math.round(scale * 3.1))}px Teko, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('GL', mx, my + 1);
 
-      // 6. Yellow Goalposts at endzones
+      // 6. Yellow Goalposts
       for (const gx of [toSX(1.8), toSX(118.2)]) {
         ctx.strokeStyle = '#facc15';
-        ctx.lineWidth = 3.5;
+        ctx.lineWidth = 4;
         ctx.beginPath();
-        ctx.moveTo(gx, H / 2 - scale * 5.2);
-        ctx.lineTo(gx, H / 2 + scale * 5.2);
+        ctx.moveTo(gx, H / 2 - scale * 5.6);
+        ctx.lineTo(gx, H / 2 + scale * 5.6);
         ctx.stroke();
       }
 
       // 7. Line of Scrimmage (blue) & First Down (bright yellow)
       ctx.strokeStyle = '#38bdf8';
-      ctx.lineWidth = 2.5;
+      ctx.lineWidth = 2.8;
       ctx.beginPath();
-      ctx.moveTo(toSX(rb.los), ezTop);
-      ctx.lineTo(toSX(rb.los), ezTop + ezH);
+      ctx.moveTo(toSX(rb.los), topY);
+      ctx.lineTo(toSX(rb.los), botY);
       ctx.stroke();
 
       ctx.strokeStyle = '#facc15';
-      ctx.lineWidth = 3;
+      ctx.lineWidth = 3.2;
       ctx.beginPath();
-      ctx.moveTo(toSX(rb.firstDown), ezTop);
-      ctx.lineTo(toSX(rb.firstDown), ezTop + ezH);
+      ctx.moveTo(toSX(rb.firstDown), topY);
+      ctx.lineTo(toSX(rb.firstDown), botY);
       ctx.stroke();
 
       // 8. Route Preview Arrows during pre-snap & pocket
       if (rb.phase === 'pre_snap' || rb.phase === 'pocket') {
         rb.receivers.forEach(r => {
-          ctx.strokeStyle = 'rgba(253, 224, 71, 0.65)';
-          ctx.lineWidth = 2.2;
+          const isOpen = rb.phase === 'pocket' && rbIsReceiverOpen(r);
+          ctx.strokeStyle = isOpen ? 'rgba(52, 211, 153, 0.9)' : 'rgba(253, 224, 71, 0.65)';
+          ctx.lineWidth = isOpen ? 2.8 : 2.1;
           ctx.setLineDash([5, 5]);
           ctx.beginPath();
           ctx.moveTo(toSX(r.x), toSY(r.y));
-          r.route.forEach(pt => ctx.lineTo(toSX(rb.los + pt[0]), toSY(Math.max(RB_FIELD.topPad + 1.5, Math.min(RB_FIELD.worldH - RB_FIELD.botPad - 1.5, r.baseY + pt[1])))));
+          r.route.forEach(pt => {
+            ctx.lineTo(toSX(rb.los + pt[0]), toSY(Math.max(RB_FIELD.topPad + 1.5, Math.min(RB_FIELD.worldH - RB_FIELD.botPad - 1.5, r.baseY + pt[1]))));
+          });
           ctx.stroke();
           ctx.setLineDash([]);
         });
       }
 
-      // 9. Slingshot Aiming Arc when pulling back from QB!
+      // 9. Slingshot Aiming Arc with Target-Lock Highlight
       if (rb.phase === 'pocket' && rbPointer.down && rbPointer.mode === 'pass') {
-        const dx = rb.aimVec.dx;
-        const dy = rb.aimVec.dy;
-        const dist = Math.hypot(dx, dy);
-        if (dist > 0.8) {
-          const rt = rbGetPlayerRatings();
-          const maxPower = 38 + (rt.qbOvr - 75) * 0.42;
-          const power = Math.min(maxPower, dist * 3.1);
-          const ang = Math.atan2(dy, dx);
-          const tx = Math.max(RB_FIELD.ezLeft, Math.min(RB_FIELD.ezRight + 2, rb.qb.x + Math.cos(ang) * power));
-          const ty = Math.max(RB_FIELD.topPad, Math.min(RB_FIELD.worldH - RB_FIELD.botPad, rb.qb.y + Math.sin(ang) * power));
-
-          ctx.fillStyle = '#fde047';
-          for (let i = 1; i <= 11; i++) {
-            const u = i / 12;
-            const px = rb.qb.x + (tx - rb.qb.x) * u;
-            const py = rb.qb.y + (ty - rb.qb.y) * u;
-            const pz = Math.sin(u * Math.PI) * 3.2;
+        const aim = rbComputeAimTarget();
+        if (aim) {
+          const col = aim.lockedRec ? '#34d399' : '#fde047';
+          ctx.fillStyle = col;
+          for (let i = 1; i <= 12; i++) {
+            const u = i / 13;
+            const px = rb.qb.x + (aim.tx - rb.qb.x) * u;
+            const py = rb.qb.y + (aim.ty - rb.qb.y) * u;
+            const pz = Math.sin(u * Math.PI) * 3.5;
             ctx.beginPath();
-            ctx.arc(toSX(px), toSY(py - pz), Math.max(2.5, 4.5 - i * 0.16), 0, Math.PI * 2);
+            ctx.arc(toSX(px), toSY(py - pz), Math.max(2.6, 4.8 - i * 0.16), 0, Math.PI * 2);
             ctx.fill();
           }
-          ctx.strokeStyle = '#fde047';
-          ctx.lineWidth = 2.4;
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 2.8;
           ctx.beginPath();
-          ctx.ellipse(toSX(tx), toSY(ty), scale * 1.9, scale * 1.1, 0, 0, Math.PI * 2);
+          ctx.ellipse(toSX(aim.tx), toSY(aim.ty), scale * 2.1, scale * 1.15, 0, 0, Math.PI * 2);
           ctx.stroke();
         }
       }
 
-      // 10. Draw all players (OL, Defenders, Receivers, QB)
-      const rt = rbGetPlayerRatings();
-      rb.ol.forEach((o, i) => rbDrawPlayer(ctx, o.x, o.y, 70 + i, homeCol, '#fde047', 0, false, false, toSX, toSY, scale));
-      rb.defenders.forEach(d => rbDrawPlayer(ctx, d.x, d.y, d.role === 'DL' ? 99 : d.role === 'LB' ? 52 : 24, '#dc2626', '#f8fafc', d.step, false, false, toSX, toSY, scale));
-      rb.receivers.forEach(r => rbDrawPlayer(ctx, r.x, r.y, r.num, homeCol, '#fde047', r.step, rb.carrier === r, r.diving, toSX, toSY, scale));
-      rbDrawPlayer(ctx, rb.qb.x, rb.qb.y, rb.qb.num, homeCol, '#fde047', rb.qb.step, rb.carrier === rb.qb, rb.qb.diving, toSX, toSY, scale);
+      // 10. Turf / Impact Particles
+      if (rb.particles) {
+        for (const p of rb.particles) {
+          ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+          ctx.fillStyle = p.col;
+          ctx.beginPath();
+          ctx.arc(toSX(p.x), toSY(p.y), Math.max(1.5, p.r * scale), 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
 
-      // 11. Draw Football (with arc shadow & spin laces when airborne)
+      // 11. Draw Players
+      rb.ol.forEach((o, i) => rbDrawPlayer(ctx, o.x, o.y, 70 + i, homeCol, '#fde047', o.step || 0, false, false, '', false, toSX, toSY, scale));
+      rb.defenders.forEach(d => rbDrawPlayer(ctx, d.x, d.y, d.num || 52, d.stunned > 0 ? '#64748b' : '#dc2626', '#f8fafc', d.step, false, d.stunned > 0, '', false, toSX, toSY, scale));
+      rb.receivers.forEach(r => {
+        const open = rb.phase === 'pocket' && rbIsReceiverOpen(r);
+        const tag = rb.phase === 'pocket' ? `${r.key}:${r.id.toUpperCase()}` : '';
+        rbDrawPlayer(ctx, r.x, r.y, r.num, homeCol, '#fde047', r.step, rb.carrier === r, r.diving, tag, open, toSX, toSY, scale);
+      });
+      rbDrawPlayer(ctx, rb.qb.x, rb.qb.y, rb.qb.num, homeCol, '#fde047', rb.qb.step, rb.carrier === rb.qb, rb.qb.diving, '', false, toSX, toSY, scale);
+
+      // 12. Airborne Pass Trail & Football
+      if (rb.phase === 'air' && rb.ball.trail && rb.ball.trail.length > 1) {
+        ctx.strokeStyle = 'rgba(253, 224, 71, 0.55)';
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        rb.ball.trail.forEach((pt, idx) => {
+          const tx = toSX(pt.x);
+          const ty = toSY(pt.y) - pt.z * scaleY * 0.65;
+          if (idx === 0) ctx.moveTo(tx, ty);
+          else ctx.lineTo(tx, ty);
+        });
+        ctx.stroke();
+      }
+
       const bx = toSX(rb.ball.x);
       const by = toSY(rb.ball.y);
       const lift = rb.ball.z * scaleY * 0.65;
       if (rb.phase === 'air') {
-        ctx.fillStyle = 'rgba(0,0,0,0.4)';
+        const shScale = Math.max(0.45, 1 - rb.ball.z * 0.03);
+        ctx.fillStyle = 'rgba(0,0,0,0.42)';
         ctx.beginPath();
-        ctx.ellipse(bx, by, 7, 3.5, 0, 0, Math.PI * 2);
+        ctx.ellipse(bx, by, 7.5 * shScale, 3.8 * shScale, 0, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.save();
@@ -6522,37 +6740,40 @@
       ctx.strokeStyle = '#fde68a';
       ctx.lineWidth = 1.2;
       ctx.beginPath();
-      ctx.ellipse(0, 0, 7.5, 4.4, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, 7.8, 4.6, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
       ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 1.1;
+      ctx.lineWidth = 1.2;
       ctx.beginPath();
-      ctx.moveTo(-2.5, 0); ctx.lineTo(2.5, 0);
+      ctx.moveTo(-2.6, 0); ctx.lineTo(2.6, 0);
       ctx.stroke();
       ctx.restore();
 
-      // 12. Subtle stadium lighting sheen
-      const sheen = ctx.createRadialGradient(W * 0.5, 0, 10, W * 0.5, 0, H * 1.1);
-      sheen.addColorStop(0, 'rgba(255,255,255,0.11)');
-      sheen.addColorStop(1, 'rgba(0,0,0,0.22)');
+      // 13. Stadium Floodlight Volumetric Glow
+      const sheen = ctx.createRadialGradient(W * 0.5, -H * 0.1, 10, W * 0.5, H * 0.4, H * 1.15);
+      sheen.addColorStop(0, 'rgba(255,255,255,0.14)');
+      sheen.addColorStop(0.5, 'rgba(255,255,255,0.03)');
+      sheen.addColorStop(1, 'rgba(0,0,0,0.28)');
       ctx.fillStyle = sheen;
       ctx.fillRect(0, 0, W, H);
 
-      // 13. Big on-field callout text
+      // 14. On-Field Callout Text
       if (rb.flashTimer > 0 && rb.flashText) {
         ctx.save();
         ctx.globalAlpha = Math.min(1, rb.flashTimer * 1.8);
-        ctx.font = `900 ${Math.max(26, Math.round(H * 0.14))}px Teko, Oswald, sans-serif`;
+        ctx.font = `900 ${Math.max(28, Math.round(H * 0.145))}px Teko, Oswald, sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.strokeStyle = '#000000';
-        ctx.lineWidth = 6;
+        ctx.lineWidth = 7;
         ctx.strokeText(rb.flashText, W / 2, H / 2);
         ctx.fillStyle = rb.flashColor || '#fde047';
         ctx.fillText(rb.flashText, W / 2, H / 2);
         ctx.restore();
       }
+
+      ctx.restore();
     }
 
     function rbLoop(ts) {
@@ -6597,7 +6818,6 @@
         rbPointer.curX = e.clientX - rect.left;
         rbPointer.curY = e.clientY - rect.top;
         if (rb.phase === 'pocket' && rbPointer.mode === 'pass') {
-          // Pull-back slingshot! Drag left/down to throw right/up!
           rb.aimVec.dx = (rbPointer.startX - rbPointer.curX) * 0.14;
           rb.aimVec.dy = (rbPointer.startY - rbPointer.curY) * 0.14;
         }
@@ -6605,9 +6825,7 @@
 
       const endPtr = () => {
         if (!rb || !rbPointer.down) return;
-        if (rb.phase === 'pocket' && rbPointer.mode === 'pass') {
-          rbThrowPass();
-        }
+        if (rb.phase === 'pocket' && rbPointer.mode === 'pass') rbThrowPass();
         rbPointer.down = false;
         rbPointer.mode = '';
       };
@@ -6617,19 +6835,23 @@
       window.addEventListener('keydown', (e) => {
         rbKeys[e.code] = true;
         if (!rb) return;
+        const playTab = document.getElementById('tab-play');
+        if (!playTab || playTab.classList.contains('hidden')) return;
         if (e.code === 'Space') {
-          const playTab = document.getElementById('tab-play');
-          if (playTab && !playTab.classList.contains('hidden')) {
-            e.preventDefault();
-            if (rb.phase === 'pre_snap') rbActionSnap();
-            else if (rb.phase === 'run') rbActionDive();
-          }
+          e.preventDefault();
+          if (rb.phase === 'pre_snap') rbActionSnap();
+          else if (rb.phase === 'run') rbActionDive();
+        } else if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
+          if (rb.phase === 'run') rbActionJuke();
+        } else if (rb.phase === 'pocket') {
+          if (e.code === 'Digit1') rbQuickThrow('wr');
+          else if (e.code === 'Digit2') rbQuickThrow('te');
+          else if (e.code === 'Digit3') rbQuickThrow('rb');
         }
       });
       window.addEventListener('keyup', (e) => { rbKeys[e.code] = false; });
     }
 
-    // Override beginMatch to launch Retro Bowl Live Gameplay!
     beginMatch = function(opp, isPlayoff = false) {
       const ovr = getSquadOvr();
       if (!ovr) { showToast('Assign players first or click Auto-Fill Best!'); return; }
@@ -6646,7 +6868,7 @@
         isPlayoff,
         qtr: 1,
         isOT: false,
-        clock: 120, // 2:00 quarters!
+        clock: 120,
         uScore: 0,
         aScore: 0,
         los: RB_FIELD.ezLeft + 25,
@@ -6655,7 +6877,11 @@
         phase: 'pre_snap',
         cameraX: 8,
         flashText: '',
-        flashTimer: 0
+        flashTimer: 0,
+        playName: 'DEEP POST',
+        particles: [],
+        shake: 0,
+        time: 0
       };
 
       const arena = document.getElementById('matchArena');

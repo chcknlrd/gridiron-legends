@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Gridiron Legends v2.8.0 — Ultimate Card Collector</title>
+  <title>Gridiron Legends v2.8.1 — Ultimate Card Collector</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700&family=Inter:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&family=Teko:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=2.8.0" />
+  <link rel="stylesheet" href="style.css?v=2.8.1" />
 </head>
 <body class="pb-20">
   <div class="stadium-bg">
@@ -31,7 +31,6 @@
             <div id="headerTeamName" class="font-display text-xl text-white tracking-wide leading-none truncate max-w-[130px]">GRIDIRON XI</div>
             <div class="text-[9px] uppercase tracking-[0.16em] text-sky-300 font-bold mt-0.5 flex items-center gap-1.5">
               <span>OVR <strong id="headerOvr" class="text-amber-300">--</strong></span>
-              <span id="navFreePackBadge" class="hidden px-1.5 py-0.2 rounded-full bg-emerald-400 text-slate-950 font-extrabold text-[8px]">2</span>
             </div>
           </div>
         </button>
@@ -39,7 +38,7 @@
         <!-- Center: Duolingo-style clean single-row nav -->
         <nav class="flex items-center gap-1 sm:gap-1.5 overflow-x-auto no-scrollbar py-0.5">
           <button type="button" data-tab="store" onclick="switchTab('store')" class="nav-btn active px-3 sm:px-3.5 py-2 rounded-xl border border-slate-700/60 text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition flex items-center gap-1.5 whitespace-nowrap shrink-0">
-            <span>🏠</span> <span>Home</span>
+            <span>🏠</span> <span>Home</span> <span id="navFreePackBadge" class="hidden px-1.5 py-0.5 rounded-full bg-emerald-400 text-slate-950 font-black text-[10px] leading-none shadow-[0_0_8px_rgba(52,211,153,0.75)]">2</span>
           </button>
           <button type="button" data-tab="play" onclick="switchTab('play')" class="nav-btn px-3 sm:px-3.5 py-2 rounded-xl border border-slate-700/60 text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition flex items-center gap-1.5 whitespace-nowrap shrink-0">
             <span>🏈</span> <span>Showdown</span>
@@ -101,7 +100,7 @@
           <div class="relative flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <div>
               <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/15 border border-red-400/40 text-red-300 text-xs font-bold uppercase tracking-wider mb-2">
-                2026 Vault Edition • 1,145+ NFL Stars &amp; Legends • v2.8.0
+                2026 Vault Edition • 1,145+ NFL Stars &amp; Legends • v2.8.1
               </div>
               <h1 class="font-display text-4xl sm:text-6xl font-bold leading-none text-white">
                 RIP PACKS. PULL <span class="bg-gradient-to-r from-amber-300 via-yellow-200 to-red-400 bg-clip-text text-transparent">G.O.A.T.</span> CARDS.
@@ -129,7 +128,7 @@
           </div>
         </div>
 
-        <!-- Daily Mini-Missions Strip (v2.8.0) -->
+        <!-- Daily Mini-Missions Strip (v2.8.1) -->
         <div id="dailyMissionsCard" class="glass rounded-2xl p-4 sm:p-5 border border-emerald-400/35 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -341,7 +340,7 @@
 
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4" id="lineupSlots"></div>
 
-        <!-- Madden-Style Franchise Leagues Banner (v2.8.0) -->
+        <!-- Madden-Style Franchise Leagues Banner (v2.8.1) -->
         <div id="franchiseLeaguesBanner" class="glass rounded-2xl p-4 sm:p-5 border border-amber-400/45 bg-gradient-to-r from-slate-900/90 via-indigo-950/65 to-amber-950/50 space-y-3.5">
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div class="flex items-center gap-3">
@@ -379,7 +378,7 @@
           </div>
         </div>
 
-                <!-- Live 1v1 Firebase Multiplayer Banner (v2.8.0) -->
+                <!-- Live 1v1 Firebase Multiplayer Banner (v2.8.1) -->
         <div id="live1v1Banner" class="glass rounded-2xl p-4 sm:p-5 border border-fuchsia-400/50 bg-gradient-to-r from-fuchsia-950/65 via-slate-900/85 to-sky-950/60 space-y-3">
           <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
             <div>
@@ -513,12 +512,20 @@
               <button type="button" id="rbFgBtn" onclick="rbActionKickFG()" class="hidden px-3.5 py-2 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-extrabold text-xs sm:text-sm shadow transition active:scale-95">
                 🥅 Kick FG (+3)
               </button>
+              <button type="button" id="rbJukeBtn" onclick="rbActionJuke()" class="hidden px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm shadow transition active:scale-95">
+                🌀 JUKE
+              </button>
               <button type="button" id="rbDiveBtn" onclick="rbActionDive()" class="hidden px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow transition active:scale-95">
                 ⚡ DIVE
               </button>
+              <div id="rbQuickPassBtns" class="hidden flex items-center gap-1.5">
+                <button type="button" onclick="rbQuickThrow('wr')" class="px-2.5 py-1.5 rounded-lg bg-sky-500/25 hover:bg-sky-500/40 border border-sky-400/70 text-sky-200 font-extrabold text-[11px] transition">1: WR</button>
+                <button type="button" onclick="rbQuickThrow('te')" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/25 hover:bg-emerald-500/40 border border-emerald-400/70 text-emerald-200 font-extrabold text-[11px] transition">2: TE</button>
+                <button type="button" onclick="rbQuickThrow('rb')" class="px-2.5 py-1.5 rounded-lg bg-amber-500/25 hover:bg-amber-500/40 border border-amber-400/70 text-amber-200 font-extrabold text-[11px] transition">3: RB</button>
+              </div>
             </div>
             <div class="flex items-center gap-2 text-[10px] sm:text-xs text-slate-400">
-              <span class="hidden md:inline">Move: <strong class="text-slate-200">W/S</strong> or <strong class="text-slate-200">Drag Up/Down</strong> • Pass: <strong class="text-slate-200">Drag Back</strong></span>
+              <span class="hidden md:inline">Move: <strong class="text-slate-200">WASD/Arrows</strong> • Pass: <strong class="text-slate-200">Drag Back or 1/2/3</strong> • Juke: <strong class="text-slate-200">Shift</strong></span>
               <button type="button" onclick="rbActionQuitMatch()" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-rose-950/70 border border-slate-700 hover:border-rose-400/50 text-slate-300 hover:text-rose-200 font-bold text-[11px] transition">
                 End Game
               </button>
@@ -531,7 +538,7 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 4: FUSION LAB (v2.8.0 UPGRADE) ==================== -->
+      <!-- ==================== TAB 4: FUSION LAB (v2.8.1 UPGRADE) ==================== -->
       <section id="tab-lab" class="hidden space-y-5">
         <div class="glass rounded-3xl p-5 sm:p-6 border border-purple-400/40 space-y-3">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -596,7 +603,7 @@
         <div id="trophyGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </section>
 
-      <!-- ==================== TAB 6: TEAM PROFILE & CUSTOMIZATION PAGE (v2.8.0) ==================== -->
+      <!-- ==================== TAB 6: TEAM PROFILE & CUSTOMIZATION PAGE (v2.8.1) ==================== -->
       <section id="tab-profile" class="hidden space-y-5">
         <div class="glass rounded-3xl p-5 sm:p-7 border border-amber-400/45 flex flex-col md:flex-row items-center justify-between gap-5">
           <div class="flex items-center gap-4">
@@ -640,7 +647,7 @@
           </div>
 
 
-          <!-- Crest Forge: Buy & Equip Shield Shapes, Textures & Particles (v2.8.0) -->
+          <!-- Crest Forge: Buy & Equip Shield Shapes, Textures & Particles (v2.8.1) -->
           <div class="rounded-2xl bg-slate-950/80 border border-amber-400/40 p-4 sm:p-5 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -676,7 +683,7 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 7: FULL-PAGE GLOBAL RANKINGS (v2.8.0) ==================== -->
+      <!-- ==================== TAB 7: FULL-PAGE GLOBAL RANKINGS (v2.8.1) ==================== -->
       <section id="tab-rankings" class="hidden space-y-5">
         <div class="glass rounded-3xl p-5 sm:p-6 border border-sky-400/45 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
@@ -725,7 +732,7 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 8: FULL-PAGE TRADE MARKET (v2.8.0) ==================== -->
+      <!-- ==================== TAB 8: FULL-PAGE TRADE MARKET (v2.8.1) ==================== -->
       <section id="tab-trade" class="hidden space-y-5">
         <div class="glass rounded-3xl p-5 sm:p-6 border border-emerald-400/45 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
@@ -761,7 +768,7 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 9: FULL-PAGE GLOBAL & LEAGUE CHAT (v2.8.0) ==================== -->
+      <!-- ==================== TAB 9: FULL-PAGE GLOBAL & LEAGUE CHAT (v2.8.1) ==================== -->
       <section id="tab-chat" class="hidden space-y-5">
         <div class="glass rounded-3xl p-5 sm:p-6 border border-fuchsia-400/45 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
@@ -793,7 +800,7 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 10: INSPECT OTHER PLAYER PROFILE (v2.8.0) ==================== -->
+      <!-- ==================== TAB 10: INSPECT OTHER PLAYER PROFILE (v2.8.1) ==================== -->
       <section id="tab-player-profile" class="hidden space-y-5">
         <div class="glass rounded-3xl p-5 sm:p-7 border border-sky-400/45 flex flex-col md:flex-row items-center justify-between gap-5">
           <div class="flex items-center gap-4">
@@ -817,7 +824,7 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 11: GEM & EXCLUSIVES SHOP (v2.8.0) ==================== -->
+      <!-- ==================== TAB 11: GEM & EXCLUSIVES SHOP (v2.8.1) ==================== -->
       <section id="tab-shop" class="hidden space-y-6">
         <div class="glass rounded-3xl p-5 sm:p-6 border border-fuchsia-400/50 bg-gradient-to-r from-fuchsia-950/60 via-slate-900/90 to-sky-950/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
@@ -923,7 +930,7 @@
     </main>
 
     <footer class="max-w-7xl mx-auto px-3 sm:px-6 pt-8 pb-4 text-center text-[11px] text-slate-500 font-mono">
-      Gridiron Legends — Ultimate Card Collector • <span class="text-sky-400">v2.8.0</span> • GitHub Pages Release
+      Gridiron Legends — Ultimate Card Collector • <span class="text-sky-400">v2.8.1</span> • GitHub Pages Release
     </footer>
   </div>
 
@@ -1125,7 +1132,7 @@
   </div>
 
 
-  <!-- ==================== CUSTOM CARD BUILDER MODAL (v2.8.0) ==================== -->
+  <!-- ==================== CUSTOM CARD BUILDER MODAL (v2.8.1) ==================== -->
   <div id="customCardModal" class="hidden fixed inset-0 z-[125] bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass rounded-3xl p-5 sm:p-6 max-w-md w-full border border-yellow-400/60 space-y-4">
       <div class="flex items-center justify-between">
@@ -1173,7 +1180,7 @@
   </div>
 
 
-  <!-- ==================== CARD COMPARISON MODAL (v2.8.0) ==================== -->
+  <!-- ==================== CARD COMPARISON MODAL (v2.8.1) ==================== -->
   <div id="compareModal" class="hidden fixed inset-0 z-[126] bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass rounded-3xl p-5 sm:p-6 max-w-3xl w-full border border-emerald-400/50 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
@@ -1195,7 +1202,7 @@
   
 
 
-  <!-- ==================== APPLE-CLEAN MORE MENU MODAL (v2.8.0) ==================== -->
+  <!-- ==================== APPLE-CLEAN MORE MENU MODAL (v2.8.1) ==================== -->
   <div id="moreMenuModal" class="hidden fixed inset-0 z-[122] bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass rounded-3xl p-5 sm:p-6 max-w-sm w-full border border-slate-600/60 space-y-4">
       <div class="flex items-center justify-between">
@@ -1230,7 +1237,7 @@
   </div>
 
 
-  <!-- ==================== CREATE / BROWSE FRANCHISE LEAGUE MODAL (v2.8.0) ==================== -->
+  <!-- ==================== CREATE / BROWSE FRANCHISE LEAGUE MODAL (v2.8.1) ==================== -->
   <div id="leagueModal" class="hidden fixed inset-0 z-[128] bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass rounded-3xl p-5 sm:p-6 max-w-xl w-full max-h-[88vh] overflow-y-auto border border-amber-400/50 space-y-4">
       <div class="flex items-center justify-between">
@@ -1279,7 +1286,7 @@
   
 
 
-  <!-- ==================== BOTTOM-RIGHT CHALLENGE / TRADE POPUP (v2.8.0) ==================== -->
+  <!-- ==================== BOTTOM-RIGHT CHALLENGE / TRADE POPUP (v2.8.1) ==================== -->
   <div id="livePopupContainer" class="fixed bottom-4 right-4 z-[140] flex flex-col gap-2.5 max-w-xs w-[calc(100vw-2rem)] pointer-events-none"></div>
 
   <!-- ==================== INBOX MODAL (CHALLENGES & TRADES, 3-MIN TTL) ==================== -->
@@ -1299,8 +1306,8 @@
 
   
 
-  <script src="data.js?v=2.8.0"></script>
-  <script src="game.js?v=2.8.0"></script>
+  <script src="data.js?v=2.8.1"></script>
+  <script src="game.js?v=2.8.1"></script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
     import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";

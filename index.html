@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Gridiron Legends v2.9.0 — Ultimate Card Collector</title>
+  <title>Gridiron Legends v3.0.0 — Ultimate Card Collector</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700&family=Inter:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&family=Teko:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=2.9.0" />
+  <link rel="stylesheet" href="style.css?v=3.0.0" />
 </head>
 <body class="pb-20">
   <div class="stadium-bg">
@@ -100,7 +100,7 @@
           <div class="relative flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <div>
               <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/15 border border-red-400/40 text-red-300 text-xs font-bold uppercase tracking-wider mb-2">
-                2026 Vault Edition • 1,145+ NFL Stars &amp; Legends • v2.9.0
+                2026 Vault Edition • 2,145+ NFL Stars &amp; Legends • v3.0.0
               </div>
               <h1 class="font-display text-4xl sm:text-6xl font-bold leading-none text-white">
                 RIP PACKS. PULL <span class="bg-gradient-to-r from-amber-300 via-yellow-200 to-red-400 bg-clip-text text-transparent">G.O.A.T.</span> CARDS.
@@ -128,7 +128,7 @@
           </div>
         </div>
 
-        <!-- Daily Mini-Missions Strip (v2.9.0) -->
+        <!-- Daily Mini-Missions Strip (v3.0.0) -->
         <div id="dailyMissionsCard" class="glass rounded-2xl p-4 sm:p-5 border border-emerald-400/35 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -340,7 +340,7 @@
 
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4" id="lineupSlots"></div>
 
-        <!-- Madden-Style Franchise Leagues Banner (v2.9.0) -->
+        <!-- Madden-Style Franchise Leagues Banner (v3.0.0) -->
         <div id="franchiseLeaguesBanner" class="glass rounded-2xl p-4 sm:p-5 border border-amber-400/45 bg-gradient-to-r from-slate-900/90 via-indigo-950/65 to-amber-950/50 space-y-3.5">
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div class="flex items-center gap-3">
@@ -380,7 +380,7 @@
           </div>
         </div>
 
-                <!-- Live 1v1 Retro Bowl Multiplayer Banner (v2.9.0) -->
+                <!-- Live 1v1 Retro Bowl Multiplayer Banner (v3.0.0) -->
         <div id="live1v1Banner" class="glass rounded-2xl p-4 sm:p-5 border border-fuchsia-400/50 bg-gradient-to-r from-fuchsia-950/65 via-slate-900/85 to-sky-950/60 space-y-3">
           <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
             <div>
@@ -459,6 +459,68 @@
               <div class="text-xs text-slate-400">Target OVR: ~95 • Entry: 100 🪙 • Reward: <span class="text-amber-300 font-semibold">1,250 Coins + Free Pack</span></div>
             </div>
             <button type="button" onclick="startShowdown('madden')" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-red-500 hover:brightness-110 text-white font-extrabold text-sm transition active:scale-95">PLAY ALL-MADDEN (100 🪙)</button>
+          </div>
+        </div>
+
+        <!-- v3.0.0: FULL 12-GAME SEASON, PLAYBOOK & CUSTOM STADIUM BOOSTS -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- 12-Game Season & Playoff Run -->
+          <div class="glass rounded-2xl p-4 sm:p-5 border border-emerald-400/45 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-[10px] font-extrabold uppercase tracking-wider text-emerald-200">SEASON MODE</span>
+                <div class="font-display text-2xl sm:text-3xl text-white leading-tight mt-0.5">12-GAME SEASON &amp; MVP</div>
+                <div id="seasonStatusSub" class="text-xs text-slate-300">Game 1/12 • 0–0 • Win the season for MVP Gems &amp; Trophy!</div>
+              </div>
+              <button type="button" onclick="startNextSeasonGame()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-sky-400 text-slate-950 font-extrabold text-xs shadow hover:brightness-110 transition active:scale-95 whitespace-nowrap">
+                🏈 Play Season Game
+              </button>
+            </div>
+            <div id="seasonStandingsMini" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]"></div>
+          </div>
+
+          <!-- Customizable Stadium & Gameplay Boosts -->
+          <div class="glass rounded-2xl p-4 sm:p-5 border border-sky-400/45 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <span class="px-2 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/50 text-[10px] font-extrabold uppercase tracking-wider text-sky-200">STADIUM &amp; BOOSTS</span>
+                <div class="font-display text-2xl sm:text-3xl text-white leading-tight mt-0.5">CUSTOM STADIUM</div>
+                <div id="stadiumBoostSummary" class="text-xs text-amber-200 font-semibold">Active Boost: +5% Coins • Crisp Turf</div>
+              </div>
+              <button type="button" onclick="openStadiumCustomizerModal()" class="px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/60 text-sky-200 font-bold text-xs transition active:scale-95">
+                🏟️ Customize
+              </button>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-xs">
+              <div>
+                <label class="text-[9px] font-bold uppercase text-slate-400">Weather</label>
+                <select id="rbWeatherSelect" onchange="if(rb){rb.weather=this.value;}" class="w-full mt-1 rounded-xl bg-slate-900 border border-slate-700 px-2 py-1.5 text-xs text-white">
+                  <option value="clear">☀️ Clear Night</option>
+                  <option value="rain">🌧️ Rain Slick</option>
+                  <option value="snow">❄️ Snowstorm</option>
+                  <option value="wind">💨 High Wind</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-[9px] font-bold uppercase text-slate-400">Play Call</label>
+                <select id="rbPlaySelect" onchange="rbApplySelectedPlaybook()" class="w-full mt-1 rounded-xl bg-slate-900 border border-slate-700 px-2 py-1.5 text-xs text-white">
+                  <option value="auto">🎲 Auto Play</option>
+                  <option value="0">🎯 Deep Post</option>
+                  <option value="1">🚀 Four Verts</option>
+                  <option value="2">⚡ Slant &amp; Flat</option>
+                  <option value="3">🔀 Cross Mesh</option>
+                  <option value="4">🏃 PA Boot</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-[9px] font-bold uppercase text-slate-400">TD Celeb</label>
+                <select id="rbCelebSelect" onchange="state.tdCeleb=this.value; saveState();" class="w-full mt-1 rounded-xl bg-slate-900 border border-slate-700 px-2 py-1.5 text-xs text-white">
+                  <option value="spike">💥 Spike</option>
+                  <option value="griddy">🕺 Dance</option>
+                  <option value="flip">🤸 Backflip</option>
+                </select>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -542,7 +604,7 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 4: FUSION LAB (v2.9.0 UPGRADE) ==================== -->
+      <!-- ==================== TAB 4: FUSION LAB (v3.0.0 UPGRADE) ==================== -->
       <section id="tab-lab" class="hidden space-y-5">
         <div class="glass rounded-3xl p-5 sm:p-6 border border-purple-400/40 space-y-3">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -607,7 +669,7 @@
         <div id="trophyGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </section>
 
-      <!-- ==================== TAB 6: TEAM PROFILE & CUSTOMIZATION PAGE (v2.9.0) ==================== -->
+      <!-- ==================== TAB 6: TEAM PROFILE & CUSTOMIZATION PAGE (v3.0.0) ==================== -->
       <section id="tab-profile" class="hidden space-y-5">
         <div class="glass rounded-3xl p-5 sm:p-7 border border-amber-400/45 flex flex-col md:flex-row items-center justify-between gap-5">
           <div class="flex items-center gap-4">
@@ -651,7 +713,7 @@
           </div>
 
 
-          <!-- Crest Forge: Buy & Equip Shield Shapes, Textures & Particles (v2.9.0) -->
+          <!-- Crest Forge: Buy & Equip Shield Shapes, Textures & Particles (v3.0.0) -->
           <div class="rounded-2xl bg-slate-950/80 border border-amber-400/40 p-4 sm:p-5 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -687,7 +749,7 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 7: FULL-PAGE GLOBAL RANKINGS (v2.9.0) ==================== -->
+      <!-- ==================== TAB 7: FULL-PAGE GLOBAL RANKINGS (v3.0.0) ==================== -->
       <section id="tab-rankings" class="hidden space-y-5">
         <div class="glass rounded-3xl p-5 sm:p-6 border border-sky-400/45 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
@@ -736,7 +798,7 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 8: FULL-PAGE TRADE MARKET (v2.9.0) ==================== -->
+      <!-- ==================== TAB 8: FULL-PAGE TRADE MARKET (v3.0.0) ==================== -->
       <section id="tab-trade" class="hidden space-y-5">
         <div class="glass rounded-3xl p-5 sm:p-6 border border-emerald-400/45 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
@@ -772,7 +834,7 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 9: FULL-PAGE GLOBAL & LEAGUE CHAT (v2.9.0) ==================== -->
+      <!-- ==================== TAB 9: FULL-PAGE GLOBAL & LEAGUE CHAT (v3.0.0) ==================== -->
       <section id="tab-chat" class="hidden space-y-5">
         <div class="glass rounded-3xl p-5 sm:p-6 border border-fuchsia-400/45 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
@@ -819,7 +881,7 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 10: INSPECT OTHER PLAYER PROFILE (v2.9.0) ==================== -->
+      <!-- ==================== TAB 10: INSPECT OTHER PLAYER PROFILE (v3.0.0) ==================== -->
       <section id="tab-player-profile" class="hidden space-y-5">
         <div class="glass rounded-3xl p-5 sm:p-7 border border-sky-400/45 flex flex-col md:flex-row items-center justify-between gap-5">
           <div class="flex items-center gap-4">
@@ -847,7 +909,7 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 11: GEM & EXCLUSIVES SHOP (v2.9.0) ==================== -->
+      <!-- ==================== TAB 11: GEM & EXCLUSIVES SHOP (v3.0.0) ==================== -->
       <section id="tab-shop" class="hidden space-y-6">
         <div class="glass rounded-3xl p-5 sm:p-6 border border-fuchsia-400/50 bg-gradient-to-r from-fuchsia-950/60 via-slate-900/90 to-sky-950/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
@@ -949,11 +1011,41 @@
           </div>
           <div id="shopBackgroundsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 text-xs"></div>
         </div>
-      </section>
+      
+        <!-- Section 5: Gridiron Pass (v3.0.0) -->
+        <div class="glass rounded-3xl p-5 sm:p-6 border border-amber-400/45 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/60 text-[10px] font-extrabold uppercase tracking-wider text-amber-200">SEASON 3.0 PASS</span>
+              <h3 class="font-display text-3xl text-white leading-none mt-1">🎟️ GRIDIRON PASS</h3>
+              <p class="text-xs text-slate-400">Earn Pass XP from packs, Showdowns &amp; missions to unlock Coins, Gems &amp; G.O.A.T. rewards.</p>
+            </div>
+            <div id="gridironPassXpBadge" class="text-xs font-mono font-bold text-amber-300">Tier 1 • 0 / 100 XP</div>
+          </div>
+          <div id="gridironPassGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 text-xs"></div>
+        </div>
+
+        <!-- Section 6: Live Auction House (v3.0.0) -->
+        <div class="glass rounded-3xl p-5 sm:p-6 border border-emerald-400/45 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-[10px] font-extrabold uppercase tracking-wider text-emerald-200">LIVE MARKETPLACE</span>
+              <h3 class="font-display text-3xl text-white leading-none mt-1">🏛️ AUCTION HOUSE</h3>
+              <p class="text-xs text-slate-400">List a duplicate card for Coins or buy live listings from other players.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="auctionListCardSelect" class="rounded-xl bg-slate-900 border border-slate-700 px-3 py-1.5 text-xs text-white max-w-[200px]"></select>
+              <input id="auctionPriceInput" type="number" min="100" max="50000" value="500" class="w-24 rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-xs text-white text-center" />
+              <button type="button" onclick="listCardOnAuctionHouse()" class="px-3.5 py-1.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-xs transition">List Card</button>
+            </div>
+          </div>
+          <div id="auctionListingsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs"></div>
+        </div>
+</section>
     </main>
 
     <footer class="max-w-7xl mx-auto px-3 sm:px-6 pt-8 pb-4 text-center text-[11px] text-slate-500 font-mono">
-      Gridiron Legends — Ultimate Card Collector • <span class="text-sky-400">v2.9.0</span> • GitHub Pages Release
+      Gridiron Legends — Ultimate Card Collector • <span class="text-sky-400">v3.0.0</span> • GitHub Pages Release
     </footer>
   </div>
 
@@ -1155,7 +1247,7 @@
   </div>
 
 
-  <!-- ==================== CUSTOM CARD BUILDER MODAL (v2.9.0) ==================== -->
+  <!-- ==================== CUSTOM CARD BUILDER MODAL (v3.0.0) ==================== -->
   <div id="customCardModal" class="hidden fixed inset-0 z-[125] bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass rounded-3xl p-5 sm:p-6 max-w-md w-full border border-yellow-400/60 space-y-4">
       <div class="flex items-center justify-between">
@@ -1203,7 +1295,7 @@
   </div>
 
 
-  <!-- ==================== CARD COMPARISON MODAL (v2.9.0) ==================== -->
+  <!-- ==================== CARD COMPARISON MODAL (v3.0.0) ==================== -->
   <div id="compareModal" class="hidden fixed inset-0 z-[126] bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass rounded-3xl p-5 sm:p-6 max-w-3xl w-full border border-emerald-400/50 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
@@ -1225,7 +1317,7 @@
   
 
 
-  <!-- ==================== APPLE-CLEAN MORE MENU MODAL (v2.9.0) ==================== -->
+  <!-- ==================== APPLE-CLEAN MORE MENU MODAL (v3.0.0) ==================== -->
   <div id="moreMenuModal" class="hidden fixed inset-0 z-[122] bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass rounded-3xl p-5 sm:p-6 max-w-sm w-full border border-slate-600/60 space-y-4">
       <div class="flex items-center justify-between">
@@ -1260,7 +1352,7 @@
   </div>
 
 
-  <!-- ==================== CREATE / BROWSE FRANCHISE LEAGUE MODAL (v2.9.0) ==================== -->
+  <!-- ==================== CREATE / BROWSE FRANCHISE LEAGUE MODAL (v3.0.0) ==================== -->
   <div id="leagueModal" class="hidden fixed inset-0 z-[128] bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass rounded-3xl p-5 sm:p-6 max-w-xl w-full max-h-[88vh] overflow-y-auto border border-amber-400/50 space-y-4">
       <div class="flex items-center justify-between">
@@ -1309,7 +1401,7 @@
   
 
 
-  <!-- ==================== BOTTOM-RIGHT CHALLENGE / TRADE POPUP (v2.9.0) ==================== -->
+  <!-- ==================== BOTTOM-RIGHT CHALLENGE / TRADE POPUP (v3.0.0) ==================== -->
   <div id="livePopupContainer" class="fixed bottom-4 right-4 z-[140] flex flex-col gap-2.5 max-w-xs w-[calc(100vw-2rem)] pointer-events-none"></div>
 
   <!-- ==================== INBOX MODAL (CHALLENGES & TRADES, 3-MIN TTL) ==================== -->
@@ -1330,7 +1422,7 @@
   
 
 
-  <!-- ==================== PLAYER LOOKUP MODAL (v2.9.0) ==================== -->
+  <!-- ==================== PLAYER LOOKUP MODAL (v3.0.0) ==================== -->
   <div id="playerLookupModal" class="hidden fixed inset-0 z-[135] bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass rounded-3xl p-5 sm:p-6 max-w-lg w-full max-h-[85vh] flex flex-col border border-sky-400/50 space-y-4">
       <div class="flex items-center justify-between">
@@ -1346,7 +1438,7 @@
     </div>
   </div>
 
-  <!-- ==================== SEND GIFT TO FRIEND MODAL (v2.9.0) ==================== -->
+  <!-- ==================== SEND GIFT TO FRIEND MODAL (v3.0.0) ==================== -->
   <div id="giftModal" class="hidden fixed inset-0 z-[136] bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass rounded-3xl p-5 sm:p-6 max-w-sm w-full border border-amber-400/55 space-y-4 text-center">
       <div class="flex items-center justify-between">
@@ -1366,8 +1458,37 @@
     </div>
   </div>
 
-  <script src="data.js?v=2.9.0"></script>
-  <script src="game.js?v=2.9.0"></script>
+
+  <!-- ==================== CUSTOM STADIUM BUILDER MODAL (v3.0.0) ==================== -->
+  <div id="stadiumModal" class="hidden fixed inset-0 z-[137] bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass rounded-3xl p-5 sm:p-6 max-w-xl w-full max-h-[88vh] overflow-y-auto border border-sky-400/55 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="px-2 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/50 text-[10px] font-extrabold uppercase tracking-wider text-sky-200">HOME FIELD ADVANTAGE</span>
+          <h3 class="font-display text-3xl text-white leading-none mt-1">🏟️ CUSTOM STADIUM BUILDER</h3>
+        </div>
+        <button type="button" onclick="closeStadiumCustomizerModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-white font-bold">✕</button>
+      </div>
+      <div>
+        <label class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Stadium Name</label>
+        <input id="stadiumNameInput" type="text" maxlength="26" placeholder="e.g. Legends Coliseum" class="w-full mt-1 rounded-xl bg-slate-900 border border-slate-700 px-3.5 py-2 text-sm text-white focus:outline-none focus:border-sky-400" />
+      </div>
+      <div class="space-y-2">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Turf Surface &amp; Game Boost</div>
+        <div id="stadiumTurfGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs"></div>
+      </div>
+      <div class="space-y-2">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Endzone &amp; Seating Theme</div>
+        <div id="stadiumThemeGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs"></div>
+      </div>
+      <button type="button" onclick="saveStadiumCustomization()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-sky-400 to-emerald-400 text-slate-950 font-extrabold text-sm shadow-lg hover:brightness-110 transition active:scale-95">
+        SAVE STADIUM
+      </button>
+    </div>
+  </div>
+
+  <script src="data.js?v=3.0.0"></script>
+  <script src="game.js?v=3.0.0"></script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
     import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";

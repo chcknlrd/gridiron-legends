@@ -1220,7 +1220,7 @@
             </div>
             <div class="cb-bio">${p.bio}</div>
             <div class="cb-footer">
-              <span>GRIDIRON LEGENDS • v2.9.0</span>
+              <span>GRIDIRON LEGENDS • v3.0.0</span>
               <span>${state.wins}W–${state.losses}L</span>
             </div>
           </div>`;
@@ -5451,7 +5451,7 @@
     applyBackgroundTheme();
 
     /* =========================================================================
-       31. v2.9.0: START-TO-COUNT GEM QUESTS & DAILY ROTATING REPLACEMENT
+       31. v3.0.0: START-TO-COUNT GEM QUESTS & DAILY ROTATING REPLACEMENT
        ========================================================================= */
     const GEM_QUEST_POOL = [
       { id: 'gq_wins_5',    title: 'Hot Streak Wins',    desc: 'Win 5 Showdown games',         reward: 4,  stat: 'wins',        goal: 5 },
@@ -5604,7 +5604,7 @@
     };
 
     /* =========================================================================
-       32. v2.9.0: PRO RETRO BOWL-STYLE LIVE FOOTBALL ENGINE (2-MIN QUARTERS)
+       32. v3.0.0: PRO RETRO BOWL-STYLE LIVE FOOTBALL ENGINE (2-MIN QUARTERS)
            - Animated stadium stands & cheering crowd
            - Detailed 3D-feel players, turf particles, pass trails & screen shake
            - 5-play rotating playbook, target-lock slingshot + 1/2/3 quick-pass
@@ -6905,7 +6905,7 @@
 
 
     /* =========================================================================
-       33. v2.9.0: SOCIAL SYSTEM (FOLLOW / MUTUAL FRIENDS / PRIVATE DM / GIFTS),
+       33. v3.0.0: SOCIAL SYSTEM (FOLLOW / MUTUAL FRIENDS / PRIVATE DM / GIFTS),
            PLAYER LOOKUP (NO JOIN CODES), 150-MSG CHAT, CHAT GAME INVITE
            & LIVE 1v1 RETRO BOWL SYNC
        ========================================================================= */
@@ -7615,3 +7615,443 @@
       subscribeMySocialDoc();
       loadSocialDirectory();
     };
+
+
+    /* =========================================================================
+       34. v3.0.0: MASSIVE UPDATE ENGINE
+           - Customizable Stadiums + Gameplay Boosts + Weather + TD Celebrations
+           - 12-Game Season Mode & MVP Rewards
+           - Gridiron Pass (XP & Tier Rewards)
+           - Live Firestore Auction House
+       ========================================================================= */
+    const STADIUM_TURFS = [
+      { id: 'classic_pro', name: 'Classic Pro Turf',   cost: 0,    turfA: '#0e744f', turfB: '#0b6041', boostLabel: '+5% Coins',      passBoost: 0,    coinBoost: 0.05, spdBoost: 0,    pocketBoost: 0 },
+      { id: 'speed_track', name: 'Fast-Track Grid',    cost: 600,  turfA: '#0f766e', turfB: '#115e59', boostLabel: '+12% WR/RB Speed', passBoost: 0,    coinBoost: 0.05, spdBoost: 1.5,  pocketBoost: 0 },
+      { id: 'iron_vault',  name: 'Fortress Steel',     cost: 900,  turfA: '#1e293b', turfB: '#0f172a', boostLabel: '+0.8s Pocket Time',passBoost: 0,    coinBoost: 0.05, spdBoost: 0,    pocketBoost: 0.8 },
+      { id: 'gold_rush',   name: '24K Gold Bowl',      cost: 1500, turfA: '#854d0e', turfB: '#713f12', boostLabel: '+25% Coins & +15% XP', passBoost: 0.15, coinBoost: 0.25, spdBoost: 0.8, pocketBoost: 0.4 }
+    ];
+
+    const STADIUM_THEMES = [
+      { id: 'neon_arena',  name: 'Neon Cyber',  cost: 0,    ezA: '#0284c7', ezB: '#be185d', crowdTint: '#38bdf8' },
+      { id: 'crimson_hell',name: 'Inferno',     cost: 500,  ezA: '#dc2626', ezB: '#7c2d12', crowdTint: '#fb923c' },
+      { id: 'royal_purple',name: 'Royal Dome',  cost: 800,  ezA: '#7e22ce', ezB: '#1d4ed8', crowdTint: '#e879f9' },
+      { id: 'emerald_cit', name: 'Emerald City',cost: 1000, ezA: '#059669', ezB: '#0f766e', crowdTint: '#34d399' }
+    ];
+
+    const GRIDIRON_PASS_TIERS = [
+      { lvl: 1,  xp: 0,    label: '150 🪙',      grant: () => { state.coins += 150; } },
+      { lvl: 2,  xp: 100,  label: '1 Free Pack', grant: () => { state.freePacks = (state.freePacks || 0) + 1; } },
+      { lvl: 3,  xp: 250,  label: '2 💎',        grant: () => { state.gems = (state.gems || 0) + 2; } },
+      { lvl: 4,  xp: 450,  label: '400 🪙',      grant: () => { state.coins += 400; } },
+      { lvl: 5,  xp: 700,  label: 'Lucky Charm', grant: () => { state.luckyCharms = (state.luckyCharms || 0) + 1; } },
+      { lvl: 6,  xp: 1000, label: '4 💎',        grant: () => { state.gems = (state.gems || 0) + 4; } },
+      { lvl: 7,  xp: 1350, label: '800 🪙',      grant: () => { state.coins += 800; } },
+      { lvl: 8,  xp: 1750, label: '2 Free Packs',grant: () => { state.freePacks = (state.freePacks || 0) + 2; } },
+      { lvl: 9,  xp: 2200, label: '6 💎',        grant: () => { state.gems = (state.gems || 0) + 6; } },
+      { lvl: 10, xp: 2800, label: '🐐 G.O.A.T.', grant: () => {
+        const pool = PLAYERS.filter(p => p.rarity === 'goat');
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        if (pick) state.collection[getCardKey(pick.id, 'normal')] = (state.collection[getCardKey(pick.id, 'normal')] || 0) + 1;
+      }}
+    ];
+
+    function ensureV3State() {
+      if (!state.stadium || typeof state.stadium !== 'object') {
+        state.stadium = { name: 'LEGENDS COLISEUM', turf: 'classic_pro', theme: 'neon_arena', ownedTurfs: ['classic_pro'], ownedThemes: ['neon_arena'] };
+      }
+      if (!state.season || typeof state.season !== 'object') {
+        state.season = { game: 1, wins: 0, losses: 0, pf: 0, pa: 0, mvpCount: 0 };
+      }
+      if (typeof state.passXp !== 'number') state.passXp = 0;
+      if (!Array.isArray(state.claimedPassLvls)) state.claimedPassLvls = [];
+      if (!state.tdCeleb) state.tdCeleb = 'spike';
+    }
+
+    function getActiveTurfObj() {
+      ensureV3State();
+      return STADIUM_TURFS.find(t => t.id === state.stadium.turf) || STADIUM_TURFS[0];
+    }
+
+    function getActiveThemeObj() {
+      ensureV3State();
+      return STADIUM_THEMES.find(t => t.id === state.stadium.theme) || STADIUM_THEMES[0];
+    }
+
+    function addPassXp(amount) {
+      ensureV3State();
+      const turf = getActiveTurfObj();
+      const gained = Math.max(10, Math.round(amount * (1 + (turf.passBoost || 0))));
+      state.passXp = (state.passXp || 0) + gained;
+      saveState();
+      renderGridironPass();
+    }
+
+    // Grant Pass XP automatically when saving state after packs/wins
+    const __origRipDone300 = ripOpenPack;
+    ripOpenPack = function() {
+      __origRipDone300();
+      setTimeout(() => addPassXp(65), 520);
+    };
+
+    function openStadiumCustomizerModal() {
+      ensureV3State();
+      const inp = document.getElementById('stadiumNameInput');
+      if (inp) inp.value = state.stadium.name || 'LEGENDS COLISEUM';
+      renderStadiumModalOptions();
+      document.getElementById('stadiumModal').classList.remove('hidden');
+    }
+
+    function closeStadiumCustomizerModal() {
+      document.getElementById('stadiumModal').classList.add('hidden');
+    }
+
+    function renderStadiumModalOptions() {
+      ensureV3State();
+      const tGrid = document.getElementById('stadiumTurfGrid');
+      const thGrid = document.getElementById('stadiumThemeGrid');
+      if (tGrid) {
+        tGrid.innerHTML = STADIUM_TURFS.map(tf => {
+          const owned = state.stadium.ownedTurfs.includes(tf.id);
+          const eq = state.stadium.turf === tf.id;
+          return `<button type="button" onclick="selectOrBuyStadiumPart('turf', '${tf.id}', ${tf.cost})" class="p-3 rounded-xl border text-left transition ${eq ? 'bg-sky-500/25 border-sky-400 text-white' : owned ? 'bg-slate-900 border-slate-700 text-slate-200' : 'bg-slate-950/90 border-slate-800 text-slate-400'}">
+            <div class="font-bold">${tf.name}</div>
+            <div class="text-[10px] text-amber-300 font-semibold">${tf.boostLabel}</div>
+            <div class="text-[10px] mt-1 ${eq ? 'text-sky-300 font-extrabold' : owned ? 'text-emerald-300' : 'text-amber-300'}">${eq ? 'EQUIPPED' : owned ? 'Equip' : `🪙 ${tf.cost}`}</div>
+          </button>`;
+        }).join('');
+      }
+      if (thGrid) {
+        thGrid.innerHTML = STADIUM_THEMES.map(th => {
+          const owned = state.stadium.ownedThemes.includes(th.id);
+          const eq = state.stadium.theme === th.id;
+          return `<button type="button" onclick="selectOrBuyStadiumPart('theme', '${th.id}', ${th.cost})" class="p-3 rounded-xl border text-left transition ${eq ? 'bg-emerald-500/25 border-emerald-400 text-white' : owned ? 'bg-slate-900 border-slate-700 text-slate-200' : 'bg-slate-950/90 border-slate-800 text-slate-400'}">
+            <div class="font-bold">${th.name}</div>
+            <div class="text-[10px] mt-1 ${eq ? 'text-emerald-300 font-extrabold' : owned ? 'text-emerald-300' : 'text-amber-300'}">${eq ? 'EQUIPPED' : owned ? 'Equip' : `🪙 ${th.cost}`}</div>
+          </button>`;
+        }).join('');
+      }
+    }
+
+    function selectOrBuyStadiumPart(kind, id, cost) {
+      ensureV3State();
+      const ownArr = kind === 'turf' ? state.stadium.ownedTurfs : state.stadium.ownedThemes;
+      if (!ownArr.includes(id)) {
+        if (state.coins < cost) { showToast(`Need ${cost.toLocaleString()} Coins!`); return; }
+        state.coins -= cost;
+        ownArr.push(id);
+        sfxCoin();
+      }
+      if (kind === 'turf') state.stadium.turf = id;
+      else state.stadium.theme = id;
+      saveState();
+      renderStadiumModalOptions();
+      renderSeasonAndStadiumUI();
+    }
+
+    function saveStadiumCustomization() {
+      ensureV3State();
+      const val = (document.getElementById('stadiumNameInput')?.value || '').trim().slice(0, 26);
+      if (val) state.stadium.name = val.toUpperCase();
+      saveState();
+      closeStadiumCustomizerModal();
+      renderSeasonAndStadiumUI();
+      showToast(`Saved stadium: ${state.stadium.name}!`);
+    }
+
+    function renderSeasonAndStadiumUI() {
+      ensureV3State();
+      const turf = getActiveTurfObj();
+      const sumEl = document.getElementById('stadiumBoostSummary');
+      if (sumEl) sumEl.textContent = `${state.stadium.name} • ${turf.boostLabel}`;
+
+      const s = state.season;
+      const subEl = document.getElementById('seasonStatusSub');
+      if (subEl) subEl.textContent = `Game ${Math.min(12, s.game)}/12 • ${s.wins}W–${s.losses}L • MVPs: ${s.mvpCount || 0}`;
+
+      const mini = document.getElementById('seasonStandingsMini');
+      if (mini) {
+        mini.innerHTML = `
+          <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-2 text-center"><div class="text-[9px] text-slate-400">GAME</div><div class="font-display text-xl text-white">${Math.min(12, s.game)}/12</div></div>
+          <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-2 text-center"><div class="text-[9px] text-slate-400">RECORD</div><div class="font-display text-xl text-emerald-300">${s.wins}W-${s.losses}L</div></div>
+          <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-2 text-center"><div class="text-[9px] text-slate-400">PTS FOR</div><div class="font-display text-xl text-amber-300">${s.pf || 0}</div></div>
+          <div class="rounded-xl bg-slate-900/90 border border-slate-800 p-2 text-center"><div class="text-[9px] text-slate-400">MVP RINGS</div><div class="font-display text-xl text-fuchsia-300">${s.mvpCount || 0}</div></div>
+        `;
+      }
+      const celSel = document.getElementById('rbCelebSelect');
+      if (celSel) celSel.value = state.tdCeleb || 'spike';
+    }
+
+    function startNextSeasonGame() {
+      ensureV3State();
+      const s = state.season;
+      const oppOvr = 76 + Math.min(20, (s.game - 1) * 2);
+      const oppNames = ['Harbor Hawks','Bay Storm','Empire Blaze','Valley Kings','Metro Wolves','Canyon Surge','Coast Titans','Summit Knights','River Rams','Frost Vipers','Solar Falcons','Crown Legends'];
+      const name = oppNames[(s.game - 1) % oppNames.length];
+      beginMatch({ name: `SZN ${name}`, aiOvr: oppOvr, reward: 450 + s.game * 50, bonusPack: s.game === 12 }, false);
+      if (rb) {
+        rb.isSeasonGame = true;
+        const wSel = document.getElementById('rbWeatherSelect');
+        if (wSel) rb.weather = wSel.value || 'clear';
+        rbApplySelectedPlaybook();
+      }
+    }
+
+    function rbApplySelectedPlaybook() {
+      if (!rb) return;
+      const sel = document.getElementById('rbPlaySelect');
+      if (!sel || sel.value === 'auto') return;
+      const idx = parseInt(sel.value, 10);
+      const pl = RB_PLAYBOOK[idx];
+      if (!pl || rb.phase !== 'pre_snap') return;
+      rb.playName = pl.name;
+      if (rb.receivers[0]) { rb.receivers[0].route = pl.wr; rb.receivers[0].wp = 0; }
+      if (rb.receivers[1]) { rb.receivers[1].route = pl.te; rb.receivers[1].wp = 0; }
+      if (rb.receivers[2]) { rb.receivers[2].route = pl.rb; rb.receivers[2].wp = 0; }
+      rbUpdateHUD();
+    }
+
+    // Hook match finish to update 12-Game Season, MVP, Coin Boost & Pass XP
+    const __origRbFinish300 = rbFinishMatch;
+    rbFinishMatch = function() {
+      ensureV3State();
+      const turf = getActiveTurfObj();
+      if (rb) {
+        if (rb.isSeasonGame) {
+          const won = rb.uScore > rb.aScore;
+          state.season.pf = (state.season.pf || 0) + rb.uScore;
+          state.season.pa = (state.season.pa || 0) + rb.aScore;
+          if (won) state.season.wins++; else state.season.losses++;
+          if (state.season.game >= 12) {
+            if (state.season.wins >= 7) {
+              state.season.mvpCount = (state.season.mvpCount || 0) + 1;
+              state.gems = (state.gems || 0) + 5;
+              state.coins += 1000;
+              showToast('🏆 12-GAME SEASON CHAMPION & MVP! +5 Gems & +1,000 Coins!');
+            }
+            state.season.game = 1;
+            state.season.wins = 0;
+            state.season.losses = 0;
+            state.season.pf = 0;
+            state.season.pa = 0;
+          } else {
+            state.season.game++;
+          }
+        }
+        if (rb.uScore > rb.aScore && (turf.coinBoost || 0) > 0.05) {
+          const extraCoins = Math.round((rb.opp.reward || 400) * (turf.coinBoost - 0.05));
+          state.coins += extraCoins;
+        }
+        addPassXp(rb.uScore > rb.aScore ? 140 : 60);
+      }
+      __origRbFinish300();
+      renderSeasonAndStadiumUI();
+    };
+
+    // --- Gridiron Pass UI ---
+    function renderGridironPass() {
+      ensureV3State();
+      const grid = document.getElementById('gridironPassGrid');
+      const badge = document.getElementById('gridironPassXpBadge');
+      if (!grid) return;
+      const xp = state.passXp || 0;
+      const curTier = GRIDIRON_PASS_TIERS.filter(t => xp >= t.xp).length;
+      if (badge) badge.textContent = `Tier ${Math.max(1, curTier)} • ${xp.toLocaleString()} XP`;
+
+      grid.innerHTML = GRIDIRON_PASS_TIERS.map(t => {
+        const claimed = state.claimedPassLvls.includes(t.lvl);
+        const unlocked = xp >= t.xp;
+        return `<div class="rounded-2xl bg-slate-900/90 border ${claimed ? 'border-emerald-400/50' : unlocked ? 'border-amber-400' : 'border-slate-800'} p-3 flex flex-col justify-between gap-2">
+          <div>
+            <div class="text-[10px] font-extrabold uppercase text-amber-300">LVL ${t.lvl} • ${t.xp} XP</div>
+            <div class="font-bold text-white text-sm mt-0.5">${t.label}</div>
+          </div>
+          ${claimed
+            ? '<div class="text-[10px] font-extrabold text-emerald-300 text-center py-1 rounded bg-emerald-500/15">CLAIMED</div>'
+            : unlocked
+              ? `<button type="button" onclick="claimPassTier(${t.lvl})" class="w-full py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-[11px]">Claim</button>`
+              : '<div class="text-[10px] text-slate-500 text-center py-1">Locked</div>'
+          }
+        </div>`;
+      }).join('');
+    }
+
+    function claimPassTier(lvl) {
+      ensureV3State();
+      const t = GRIDIRON_PASS_TIERS.find(x => x.lvl === lvl);
+      if (!t || state.claimedPassLvls.includes(lvl) || (state.passXp || 0) < t.xp) return;
+      state.claimedPassLvls.push(lvl);
+      t.grant();
+      saveState();
+      sfxStadiumHype();
+      showToast(`Claimed Gridiron Pass Level ${lvl}: ${t.label}!`);
+      renderGridironPass();
+    }
+
+    // --- Live Firestore Auction House ---
+    async function refreshAuctionHouseUI() {
+      const sel = document.getElementById('auctionListCardSelect');
+      if (sel) {
+        const dupes = [];
+        Object.entries(state.collection || {}).forEach(([k, c]) => {
+          if (c > 1) {
+            const { playerId, variant } = parseCardKey(k);
+            const p = PLAYERS.find(x => x.id === playerId);
+            if (p) dupes.push({ key: k, label: `${p.name} (${getEffectiveOvr(p, variant)} • ${VARIANTS[variant]?.label || variant}) x${c - 1} dupe` });
+          }
+        });
+        sel.innerHTML = dupes.length
+          ? dupes.map(d => `<option value="${d.key}">${d.label}</option>`).join('')
+          : '<option value="">No duplicates to list</option>';
+      }
+
+      const grid = document.getElementById('auctionListingsGrid');
+      const fb = window.glFirebase;
+      if (!grid || !fb) return;
+      try {
+        const snap = await fb.getDocs(fb.query(fb.collection(fb.db, 'auctions'), fb.orderBy('createdAt', 'desc'), fb.limit(12)));
+        const items = [];
+        snap.forEach(d => {
+          const x = d.data();
+          if (!x.sold) items.push({ id: d.id, ...x });
+        });
+        if (!items.length) {
+          grid.innerHTML = '<div class="col-span-full text-slate-400 text-center py-4">No active auction listings yet — list a duplicate above!</div>';
+          return;
+        }
+        grid.innerHTML = items.map(it => `
+          <div class="rounded-2xl bg-slate-900/90 border border-slate-700/80 p-3 flex flex-col justify-between gap-2">
+            <div>
+              <div class="font-bold text-white truncate">${it.cardName || 'Card'}</div>
+              <div class="text-[10px] text-sky-300">${it.ovr || 80} OVR • ${it.variantLabel || 'Normal'} • Seller: ${it.sellerName || 'Player'}</div>
+            </div>
+            <button type="button" onclick="buyAuctionListing('${it.id}')" class="w-full py-1.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-[11px]">Buy (${Number(it.price || 500).toLocaleString()} 🪙)</button>
+          </div>
+        `).join('');
+      } catch (err) {
+        grid.innerHTML = `<div class="col-span-full text-slate-400 text-center py-3">Auction House syncing...</div>`;
+      }
+    }
+
+    async function listCardOnAuctionHouse() {
+      const fb = window.glFirebase;
+      if (!fb) { showToast('Firebase is connecting...'); return; }
+      const key = document.getElementById('auctionListCardSelect')?.value;
+      const price = Math.max(100, Math.min(50000, parseInt(document.getElementById('auctionPriceInput')?.value, 10) || 500));
+      if (!key || (state.collection[key] || 0) <= 1) { showToast('Select a duplicate card to list!'); return; }
+      const { playerId, variant } = parseCardKey(key);
+      const p = PLAYERS.find(x => x.id === playerId);
+      if (!p) return;
+
+      state.collection[key]--;
+      saveState();
+      const id = `auc_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      const myName = `${state.squadCity ? state.squadCity + ' ' : ''}${state.squadName || 'GRIDIRON XI'}`;
+      try {
+        await fb.setDoc(fb.doc(fb.collection(fb.db, 'auctions'), id), {
+          cardKey: key,
+          cardName: p.name,
+          ovr: getEffectiveOvr(p, variant),
+          variantLabel: VARIANTS[variant]?.label || 'Normal',
+          price,
+          sellerId: getPlayerDeviceId(),
+          sellerName: myName,
+          sold: false,
+          createdAt: Date.now()
+        });
+        showToast(`Listed ${p.name} for ${price.toLocaleString()} Coins!`);
+        refreshAuctionHouseUI();
+      } catch (err) {
+        state.collection[key]++;
+        saveState();
+        showToast(`Auction error: ${err.message}`);
+      }
+    }
+
+    async function buyAuctionListing(listingId) {
+      const fb = window.glFirebase;
+      if (!fb) return;
+      try {
+        const ref = fb.doc(fb.collection(fb.db, 'auctions'), listingId);
+        const snap = await fb.getDoc(ref);
+        if (!snap.exists() || snap.data().sold) { showToast('Already sold!'); refreshAuctionHouseUI(); return; }
+        const data = snap.data();
+        const cost = Number(data.price || 500);
+        if (state.coins < cost) { showToast(`Need ${cost.toLocaleString()} Coins!`); return; }
+        state.coins -= cost;
+        if (data.cardKey) {
+          state.collection[data.cardKey] = (state.collection[data.cardKey] || 0) + 1;
+        }
+        saveState();
+        await fb.updateDoc(ref, { sold: true, buyerId: getPlayerDeviceId() });
+        sfxStadiumHype();
+        showToast(`Won ${data.cardName} in the Auction House!`);
+        refreshAuctionHouseUI();
+      } catch (err) {
+        showToast(`Buy failed: ${err.message}`);
+      }
+    }
+
+    const __origRenderGemShop300 = renderGemShop;
+    renderGemShop = function() {
+      __origRenderGemShop300();
+      renderGridironPass();
+      refreshAuctionHouseUI();
+    };
+
+    const __origRenderLineup300 = renderLineup;
+    renderLineup = function() {
+      __origRenderLineup300();
+      renderSeasonAndStadiumUI();
+    };
+
+    // Apply custom stadium turf & theme colors in rbRender
+    const __origRbRender300 = rbRender;
+    rbRender = function() {
+      ensureV3State();
+      const turf = getActiveTurfObj();
+      const theme = getActiveThemeObj();
+      const cv = document.getElementById('rbCanvas');
+      if (cv && rb) {
+        // Temporarily override turf/endzone palette via canvas state
+        rb.__v3TurfA = turf.turfA;
+        rb.__v3TurfB = turf.turfB;
+        rb.__v3EzA = theme.ezA;
+        rb.__v3EzB = theme.ezB;
+        rb.__v3CrowdTint = theme.crowdTint;
+      }
+      __origRbRender300();
+      // Weather visual overlay (rain / snow)
+      if (cv && rb && (rb.weather === 'rain' || rb.weather === 'snow')) {
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const rect = cv.getBoundingClientRect();
+        const ctx = cv.getContext('2d');
+        ctx.save();
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const t = rb.time || 0;
+        if (rb.weather === 'rain') {
+          ctx.strokeStyle = 'rgba(186, 230, 253, 0.42)';
+          ctx.lineWidth = 1.4;
+          for (let i = 0; i < 65; i++) {
+            const rx = ((i * 53 + t * 260) % Math.max(200, rect.width));
+            const ry = ((i * 37 + t * 480) % Math.max(120, rect.height));
+            ctx.beginPath();
+            ctx.moveTo(rx, ry);
+            ctx.lineTo(rx - 5, ry + 13);
+            ctx.stroke();
+          }
+        } else if (rb.weather === 'snow') {
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+          for (let i = 0; i < 55; i++) {
+            const sx = ((i * 47 + Math.sin(t * 2 + i) * 18 + t * 35) % Math.max(200, rect.width));
+            const sy = ((i * 29 + t * 85) % Math.max(120, rect.height));
+            ctx.beginPath();
+            ctx.arc(sx, sy, 2.4, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+      }
+    };
+
+    ensureV3State();
+    renderSeasonAndStadiumUI();

@@ -1178,7 +1178,7 @@
             </div>
             <div class="cb-bio">${p.bio}</div>
             <div class="cb-footer">
-              <span>GRIDIRON LEGENDS • v2.3.1</span>
+              <span>GRIDIRON LEGENDS • v2.3.2</span>
               <span>${state.wins}W–${state.losses}L</span>
             </div>
           </div>`;

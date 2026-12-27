@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Gridiron Legends v2.7.1 — Ultimate Card Collector</title>
+  <title>Gridiron Legends v2.8.0 — Ultimate Card Collector</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700&family=Inter:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&family=Teko:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=2.7.1" />
+  <link rel="stylesheet" href="style.css?v=2.8.0" />
 </head>
 <body class="pb-20">
   <div class="stadium-bg">
@@ -101,7 +101,7 @@
           <div class="relative flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <div>
               <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/15 border border-red-400/40 text-red-300 text-xs font-bold uppercase tracking-wider mb-2">
-                2026 Vault Edition • 1,145+ NFL Stars &amp; Legends • v2.7.1
+                2026 Vault Edition • 1,145+ NFL Stars &amp; Legends • v2.8.0
               </div>
               <h1 class="font-display text-4xl sm:text-6xl font-bold leading-none text-white">
                 RIP PACKS. PULL <span class="bg-gradient-to-r from-amber-300 via-yellow-200 to-red-400 bg-clip-text text-transparent">G.O.A.T.</span> CARDS.
@@ -129,7 +129,7 @@
           </div>
         </div>
 
-        <!-- Daily Mini-Missions Strip (v2.7.1) -->
+        <!-- Daily Mini-Missions Strip (v2.8.0) -->
         <div id="dailyMissionsCard" class="glass rounded-2xl p-4 sm:p-5 border border-emerald-400/35 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -341,7 +341,7 @@
 
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4" id="lineupSlots"></div>
 
-        <!-- Madden-Style Franchise Leagues Banner (v2.7.1) -->
+        <!-- Madden-Style Franchise Leagues Banner (v2.8.0) -->
         <div id="franchiseLeaguesBanner" class="glass rounded-2xl p-4 sm:p-5 border border-amber-400/45 bg-gradient-to-r from-slate-900/90 via-indigo-950/65 to-amber-950/50 space-y-3.5">
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div class="flex items-center gap-3">
@@ -379,7 +379,7 @@
           </div>
         </div>
 
-                <!-- Live 1v1 Firebase Multiplayer Banner (v2.7.1) -->
+                <!-- Live 1v1 Firebase Multiplayer Banner (v2.8.0) -->
         <div id="live1v1Banner" class="glass rounded-2xl p-4 sm:p-5 border border-fuchsia-400/50 bg-gradient-to-r from-fuchsia-950/65 via-slate-900/85 to-sky-950/60 space-y-3">
           <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
             <div>
@@ -459,93 +459,79 @@
           </div>
         </div>
 
-        <div id="matchArena" class="hidden glass rounded-3xl p-5 sm:p-6 border border-amber-400/40 space-y-4">
-          <div class="flex flex-col sm:flex-row items-center justify-between gap-4 bg-slate-950/80 rounded-2xl p-4 border border-slate-800">
-            <div class="text-center sm:text-left">
-              <div class="text-xs text-sky-400 font-bold uppercase">Your Squad</div>
-              <div class="font-display text-3xl text-white"><span id="matchSquadName">GRIDIRON XI</span> <span id="matchUserOvr" class="text-amber-300">(0)</span></div>
+        <div id="matchArena" class="hidden glass rounded-3xl p-3 sm:p-5 border border-amber-400/50 space-y-3 shadow-2xl">
+          <!-- Retro Bowl Broadcast Scoreboard HUD -->
+          <div class="rb-scoreboard rounded-2xl p-2.5 sm:px-4 sm:py-3 border border-slate-700/80 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+              <div class="text-left">
+                <div class="text-[9px] text-sky-400 font-extrabold uppercase tracking-wider leading-none">YOU</div>
+                <div class="font-display text-xl sm:text-2xl text-white leading-none truncate max-w-[115px] sm:max-w-[170px]"><span id="matchSquadName">GRIDIRON XI</span></div>
+              </div>
+              <span id="matchUserOvr" class="hidden sm:inline-block px-1.5 py-0.5 rounded bg-amber-400/15 border border-amber-400/40 text-[10px] font-mono font-bold text-amber-300">(0)</span>
+              <span id="scoreUser" class="font-display text-4xl sm:text-5xl text-emerald-400 leading-none px-1">0</span>
             </div>
-            <div class="flex items-center gap-4">
-              <span id="scoreUser" class="font-display text-5xl text-emerald-400">0</span>
-              <span class="text-slate-500 font-display text-2xl">VS</span>
-              <span id="scoreAi" class="font-display text-5xl text-rose-400">0</span>
+
+            <div class="flex items-center gap-2 sm:gap-3 bg-slate-950/90 border border-amber-400/40 rounded-xl px-3 py-1.5">
+              <div class="text-center leading-none">
+                <div id="rbQuarterText" class="text-[10px] font-extrabold text-amber-300 tracking-widest">Q1</div>
+                <div id="rbClockText" class="font-mono text-base sm:text-lg font-black text-white leading-none mt-0.5">2:00</div>
+              </div>
+              <div class="w-px h-7 bg-slate-700"></div>
+              <div class="text-center leading-none">
+                <div id="rbDownDistText" class="text-[10px] font-extrabold text-sky-300 tracking-wider">1ST &amp; 10</div>
+                <div id="rbBallSpotText" class="text-[9px] font-mono text-slate-300 mt-0.5">OWN 25</div>
+              </div>
             </div>
-            <div class="text-center sm:text-right">
-              <div class="text-xs text-rose-400 font-bold uppercase">Opponent</div>
-              <div id="matchAiName" class="font-display text-3xl text-white">PRO BOWLERS (87)</div>
+
+            <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+              <span id="scoreAi" class="font-display text-4xl sm:text-5xl text-rose-400 leading-none px-1">0</span>
+              <div class="text-right">
+                <div class="text-[9px] text-rose-400 font-extrabold uppercase tracking-wider leading-none">OPP</div>
+                <div id="matchAiName" class="font-display text-xl sm:text-2xl text-white leading-none truncate max-w-[115px] sm:max-w-[170px]">PRO BOWLERS</div>
+              </div>
             </div>
           </div>
 
-          <!-- Interactive Play Calling Bar with Defensive Look Hint -->
-          <div id="playCallBar" class="hidden bg-slate-900/90 border border-sky-400/40 rounded-2xl p-4 text-center space-y-2.5">
-            <div id="playCallPrompt" class="font-display text-2xl text-sky-300 tracking-wide">QUARTER 1 • CALL YOUR PLAY!</div>
-            <div class="flex flex-wrap items-center justify-center gap-2">
-              <div id="opponentLookHint" class="text-xs text-amber-200 font-semibold">Scout Report: Opponent shows a balanced look.</div>
-              <button type="button" id="audibleBtn" onclick="useAudible()" class="px-2.5 py-1 rounded-full bg-amber-400/20 hover:bg-amber-400/35 border border-amber-300/60 text-amber-200 text-[10px] font-extrabold transition">
-                👀 Audible (1 Left)
+          <!-- Playable HiDPI Retro Bowl Field Canvas -->
+          <div class="relative rounded-2xl overflow-hidden border-2 border-emerald-500/50 shadow-[0_12px_40px_rgba(0,0,0,0.75)] bg-emerald-950 select-none">
+            <canvas id="rbCanvas" class="w-full block touch-none cursor-crosshair" style="aspect-ratio: 16 / 8.2; min-height: 250px; max-height: 520px;"></canvas>
+            <!-- Subtle overlay prompt bar -->
+            <div id="rbHintBadge" class="pointer-events-none absolute top-2.5 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-slate-950/80 border border-amber-300/60 text-amber-200 text-[10px] sm:text-xs font-extrabold tracking-wide shadow-lg whitespace-nowrap">
+              Tap SNAP or press SPACE to hike • Drag back from QB to pass!
+            </div>
+          </div>
+
+          <!-- Quick Action Controls Strip (Mouse & Touch Friendly) -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="rbSnapBtn" onclick="rbActionSnap()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-400 to-sky-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg hover:brightness-110 transition active:scale-95">
+                🏈 SNAP
+              </button>
+              <button type="button" id="rbRunBtn" onclick="rbActionHandoff()" class="px-3.5 py-2 rounded-xl bg-amber-400/20 hover:bg-amber-400/35 border border-amber-300/60 text-amber-200 font-bold text-xs sm:text-sm transition active:scale-95">
+                🏃 Hand Off RB
+              </button>
+              <button type="button" id="rbFgBtn" onclick="rbActionKickFG()" class="hidden px-3.5 py-2 rounded-xl bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-extrabold text-xs sm:text-sm shadow transition active:scale-95">
+                🥅 Kick FG (+3)
+              </button>
+              <button type="button" id="rbDiveBtn" onclick="rbActionDive()" class="hidden px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow transition active:scale-95">
+                ⚡ DIVE
               </button>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <button type="button" onclick="callShowdownPlay('pass')" class="py-2.5 px-3 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/60 text-sky-200 font-bold text-sm transition active:scale-95">🎯 Deep Bomb (SPD/IQ)</button>
-              <button type="button" onclick="callShowdownPlay('run')" class="py-2.5 px-3 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/60 text-emerald-200 font-bold text-sm transition active:scale-95">💪 Power Run (PWR)</button>
-              <button type="button" onclick="callShowdownPlay('blitz')" class="py-2.5 px-3 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/60 text-rose-200 font-bold text-sm transition active:scale-95">🛡️ Blitz (DEF)</button>
+            <div class="flex items-center gap-2 text-[10px] sm:text-xs text-slate-400">
+              <span class="hidden md:inline">Move: <strong class="text-slate-200">W/S</strong> or <strong class="text-slate-200">Drag Up/Down</strong> • Pass: <strong class="text-slate-200">Drag Back</strong></span>
+              <button type="button" onclick="rbActionQuitMatch()" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-rose-950/70 border border-slate-700 hover:border-rose-400/50 text-slate-300 hover:text-rose-200 font-bold text-[11px] transition">
+                End Game
+              </button>
             </div>
           </div>
-          <!-- Animated 100-Yard Field Bar (v2.7.1 Upgraded Stadium View) -->
-          <div id="fieldBarWrap" class="field-stadium-wrap rounded-2xl overflow-hidden border border-emerald-400/45 p-2.5 sm:p-3 space-y-1.5">
-            <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider px-1">
-              <span class="text-sky-300 flex items-center gap-1">🛡️ <span id="fieldUserTeamLabel">YOUR SIDE</span></span>
-              <span id="fieldBallStatus" class="px-2 py-0.5 rounded-full bg-slate-950/80 border border-amber-400/40 text-amber-300 font-mono text-[10px]">50 YD LINE • KICKOFF</span>
-              <span class="text-rose-300 flex items-center gap-1"><span id="fieldAiTeamLabel">OPPONENT</span> 🎯</span>
-            </div>
-            <div class="field-turf relative h-16 sm:h-20 rounded-xl border-2 border-white/40 overflow-hidden shadow-inner">
-              <!-- Mowed turf stripes -->
-              <div class="field-stripes absolute inset-0"></div>
-              <!-- Yard lines & hash marks -->
-              <div class="field-lines absolute inset-0"></div>
-              <div class="field-hashes absolute inset-x-0 top-[30%] h-[1px]"></div>
-              <div class="field-hashes absolute inset-x-0 bottom-[30%] h-[1px]"></div>
-              <!-- Midfield logo ring -->
-              <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-10 h-10 sm:w-12 sm:h-12 rounded-full border-2 border-amber-300/40 bg-emerald-950/40 flex items-center justify-center pointer-events-none">
-                <span class="font-display text-sm sm:text-base text-amber-200/70 leading-none">GL</span>
-              </div>
-              <!-- Yard numbers -->
-              <div class="absolute inset-x-[9%] top-1 flex justify-between text-[9px] sm:text-[10px] font-display font-bold text-white/65 tracking-wider pointer-events-none select-none">
-                <span>10</span><span>20</span><span>30</span><span>40</span><span class="text-amber-200/80">50</span><span>40</span><span>30</span><span>20</span><span>10</span>
-              </div>
-              <div class="absolute inset-x-[9%] bottom-1 flex justify-between text-[9px] sm:text-[10px] font-display font-bold text-white/65 tracking-wider pointer-events-none select-none">
-                <span>10</span><span>20</span><span>30</span><span>40</span><span class="text-amber-200/80">50</span><span>40</span><span>30</span><span>20</span><span>10</span>
-              </div>
-              <!-- Endzones & Goalposts -->
-              <div class="absolute inset-y-0 left-0 w-[7%] bg-gradient-to-b from-sky-700 via-sky-600 to-sky-800 border-r-2 border-white/80 flex items-center justify-center">
-                <span class="font-display text-[10px] sm:text-xs font-bold text-white/90 tracking-widest -rotate-90 whitespace-nowrap">HOME</span>
-              </div>
-              <div class="absolute inset-y-0 right-0 w-[7%] bg-gradient-to-b from-rose-700 via-rose-600 to-rose-800 border-l-2 border-white/80 flex items-center justify-center">
-                <span class="font-display text-[10px] sm:text-xs font-bold text-white/90 tracking-widest rotate-90 whitespace-nowrap">AWAY</span>
-              </div>
-              <div class="absolute inset-y-2 left-[1.2%] w-1 rounded-full bg-amber-300/80 shadow-[0_0_8px_rgba(251,191,36,0.7)] pointer-events-none"></div>
-              <div class="absolute inset-y-2 right-[1.2%] w-1 rounded-full bg-amber-300/80 shadow-[0_0_8px_rgba(251,191,36,0.7)] pointer-events-none"></div>
-              <!-- Trail / Momentum Glow Bar -->
-              <div id="fieldTrailBar" class="absolute inset-y-0 left-1/2 w-0 bg-gradient-to-r from-emerald-400/0 via-amber-300/35 to-amber-400/55 transition-all duration-700 ease-out pointer-events-none"></div>
-              <!-- First-down style glowing line of scrimmage -->
-              <div id="fieldScrimmageLine" class="absolute inset-y-0 w-[2.5px] bg-amber-300 shadow-[0_0_10px_#fde047] transition-all duration-700 ease-out pointer-events-none" style="left: 50%;"></div>
-              <!-- Animated Football Marker -->
-              <div id="fieldBallMarker" class="field-ball-marker absolute top-1/2 -translate-y-1/2 -translate-x-1/2 transition-all duration-700 ease-out z-10 flex items-center justify-center" style="left: 50%;">
-                <span class="text-xl sm:text-2xl drop-shadow-[0_4px_10px_rgba(0,0,0,0.85)]">🏈</span>
-              </div>
-            </div>
-            <div class="flex items-center justify-between text-[9px] text-slate-400 font-semibold px-1">
-              <span>← OPP MOMENTUM</span>
-              <span id="fieldLastPlayTag" class="text-emerald-300 truncate max-w-[60%] text-center">Ready for snap</span>
-              <span>YOUR MOMENTUM →</span>
-            </div>
-          </div>
-          <div id="playByPlay" class="space-y-2 max-h-64 overflow-y-auto pr-1 text-sm"></div>
+
+          <!-- Compact Live Drive Log -->
+          <div id="playByPlay" class="space-y-1.5 max-h-32 overflow-y-auto pr-1 text-xs"></div>
           <div id="matchResultBanner" class="hidden rounded-2xl p-4 text-center font-display text-3xl"></div>
         </div>
       </section>
 
-      <!-- ==================== TAB 4: FUSION LAB (v2.7.1 UPGRADE) ==================== -->
+      <!-- ==================== TAB 4: FUSION LAB (v2.8.0 UPGRADE) ==================== -->
       <section id="tab-lab" class="hidden space-y-5">
         <div class="glass rounded-3xl p-5 sm:p-6 border border-purple-400/40 space-y-3">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -610,7 +596,7 @@
         <div id="trophyGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </section>
 
-      <!-- ==================== TAB 6: TEAM PROFILE & CUSTOMIZATION PAGE (v2.7.1) ==================== -->
+      <!-- ==================== TAB 6: TEAM PROFILE & CUSTOMIZATION PAGE (v2.8.0) ==================== -->
       <section id="tab-profile" class="hidden space-y-5">
         <div class="glass rounded-3xl p-5 sm:p-7 border border-amber-400/45 flex flex-col md:flex-row items-center justify-between gap-5">
           <div class="flex items-center gap-4">
@@ -654,7 +640,7 @@
           </div>
 
 
-          <!-- Crest Forge: Buy & Equip Shield Shapes, Textures & Particles (v2.7.1) -->
+          <!-- Crest Forge: Buy & Equip Shield Shapes, Textures & Particles (v2.8.0) -->
           <div class="rounded-2xl bg-slate-950/80 border border-amber-400/40 p-4 sm:p-5 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -690,7 +676,7 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 7: FULL-PAGE GLOBAL RANKINGS (v2.7.1) ==================== -->
+      <!-- ==================== TAB 7: FULL-PAGE GLOBAL RANKINGS (v2.8.0) ==================== -->
       <section id="tab-rankings" class="hidden space-y-5">
         <div class="glass rounded-3xl p-5 sm:p-6 border border-sky-400/45 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
@@ -739,7 +725,7 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 8: FULL-PAGE TRADE MARKET (v2.7.1) ==================== -->
+      <!-- ==================== TAB 8: FULL-PAGE TRADE MARKET (v2.8.0) ==================== -->
       <section id="tab-trade" class="hidden space-y-5">
         <div class="glass rounded-3xl p-5 sm:p-6 border border-emerald-400/45 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
@@ -775,7 +761,7 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 9: FULL-PAGE GLOBAL & LEAGUE CHAT (v2.7.1) ==================== -->
+      <!-- ==================== TAB 9: FULL-PAGE GLOBAL & LEAGUE CHAT (v2.8.0) ==================== -->
       <section id="tab-chat" class="hidden space-y-5">
         <div class="glass rounded-3xl p-5 sm:p-6 border border-fuchsia-400/45 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
@@ -807,7 +793,7 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 10: INSPECT OTHER PLAYER PROFILE (v2.7.1) ==================== -->
+      <!-- ==================== TAB 10: INSPECT OTHER PLAYER PROFILE (v2.8.0) ==================== -->
       <section id="tab-player-profile" class="hidden space-y-5">
         <div class="glass rounded-3xl p-5 sm:p-7 border border-sky-400/45 flex flex-col md:flex-row items-center justify-between gap-5">
           <div class="flex items-center gap-4">
@@ -831,7 +817,7 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 11: GEM & EXCLUSIVES SHOP (v2.7.1) ==================== -->
+      <!-- ==================== TAB 11: GEM & EXCLUSIVES SHOP (v2.8.0) ==================== -->
       <section id="tab-shop" class="hidden space-y-6">
         <div class="glass rounded-3xl p-5 sm:p-6 border border-fuchsia-400/50 bg-gradient-to-r from-fuchsia-950/60 via-slate-900/90 to-sky-950/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
@@ -937,7 +923,7 @@
     </main>
 
     <footer class="max-w-7xl mx-auto px-3 sm:px-6 pt-8 pb-4 text-center text-[11px] text-slate-500 font-mono">
-      Gridiron Legends — Ultimate Card Collector • <span class="text-sky-400">v2.7.1</span> • GitHub Pages Release
+      Gridiron Legends — Ultimate Card Collector • <span class="text-sky-400">v2.8.0</span> • GitHub Pages Release
     </footer>
   </div>
 
@@ -1139,7 +1125,7 @@
   </div>
 
 
-  <!-- ==================== CUSTOM CARD BUILDER MODAL (v2.7.1) ==================== -->
+  <!-- ==================== CUSTOM CARD BUILDER MODAL (v2.8.0) ==================== -->
   <div id="customCardModal" class="hidden fixed inset-0 z-[125] bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass rounded-3xl p-5 sm:p-6 max-w-md w-full border border-yellow-400/60 space-y-4">
       <div class="flex items-center justify-between">
@@ -1187,7 +1173,7 @@
   </div>
 
 
-  <!-- ==================== CARD COMPARISON MODAL (v2.7.1) ==================== -->
+  <!-- ==================== CARD COMPARISON MODAL (v2.8.0) ==================== -->
   <div id="compareModal" class="hidden fixed inset-0 z-[126] bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass rounded-3xl p-5 sm:p-6 max-w-3xl w-full border border-emerald-400/50 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
@@ -1209,7 +1195,7 @@
   
 
 
-  <!-- ==================== APPLE-CLEAN MORE MENU MODAL (v2.7.1) ==================== -->
+  <!-- ==================== APPLE-CLEAN MORE MENU MODAL (v2.8.0) ==================== -->
   <div id="moreMenuModal" class="hidden fixed inset-0 z-[122] bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass rounded-3xl p-5 sm:p-6 max-w-sm w-full border border-slate-600/60 space-y-4">
       <div class="flex items-center justify-between">
@@ -1244,7 +1230,7 @@
   </div>
 
 
-  <!-- ==================== CREATE / BROWSE FRANCHISE LEAGUE MODAL (v2.7.1) ==================== -->
+  <!-- ==================== CREATE / BROWSE FRANCHISE LEAGUE MODAL (v2.8.0) ==================== -->
   <div id="leagueModal" class="hidden fixed inset-0 z-[128] bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass rounded-3xl p-5 sm:p-6 max-w-xl w-full max-h-[88vh] overflow-y-auto border border-amber-400/50 space-y-4">
       <div class="flex items-center justify-between">
@@ -1293,7 +1279,7 @@
   
 
 
-  <!-- ==================== BOTTOM-RIGHT CHALLENGE / TRADE POPUP (v2.7.1) ==================== -->
+  <!-- ==================== BOTTOM-RIGHT CHALLENGE / TRADE POPUP (v2.8.0) ==================== -->
   <div id="livePopupContainer" class="fixed bottom-4 right-4 z-[140] flex flex-col gap-2.5 max-w-xs w-[calc(100vw-2rem)] pointer-events-none"></div>
 
   <!-- ==================== INBOX MODAL (CHALLENGES & TRADES, 3-MIN TTL) ==================== -->
@@ -1313,8 +1299,8 @@
 
   
 
-  <script src="data.js?v=2.7.1"></script>
-  <script src="game.js?v=2.7.1"></script>
+  <script src="data.js?v=2.8.0"></script>
+  <script src="game.js?v=2.8.0"></script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
     import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";

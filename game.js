@@ -1220,7 +1220,7 @@
             </div>
             <div class="cb-bio">${p.bio}</div>
             <div class="cb-footer">
-              <span>GRIDIRON LEGENDS • v2.8.1</span>
+              <span>GRIDIRON LEGENDS • v2.9.0</span>
               <span>${state.wins}W–${state.losses}L</span>
             </div>
           </div>`;
@@ -5451,7 +5451,7 @@
     applyBackgroundTheme();
 
     /* =========================================================================
-       31. v2.8.1: START-TO-COUNT GEM QUESTS & DAILY ROTATING REPLACEMENT
+       31. v2.9.0: START-TO-COUNT GEM QUESTS & DAILY ROTATING REPLACEMENT
        ========================================================================= */
     const GEM_QUEST_POOL = [
       { id: 'gq_wins_5',    title: 'Hot Streak Wins',    desc: 'Win 5 Showdown games',         reward: 4,  stat: 'wins',        goal: 5 },
@@ -5604,7 +5604,7 @@
     };
 
     /* =========================================================================
-       32. v2.8.1: PRO RETRO BOWL-STYLE LIVE FOOTBALL ENGINE (2-MIN QUARTERS)
+       32. v2.9.0: PRO RETRO BOWL-STYLE LIVE FOOTBALL ENGINE (2-MIN QUARTERS)
            - Animated stadium stands & cheering crowd
            - Detailed 3D-feel players, turf particles, pass trails & screen shake
            - 5-play rotating playbook, target-lock slingshot + 1/2/3 quick-pass
@@ -6901,4 +6901,717 @@
         const y = arena.getBoundingClientRect().top + window.pageYOffset - 80;
         window.scrollTo({ top: Math.max(0, y), behavior: IS_TOUCH_DEVICE ? 'auto' : 'smooth' });
       }, 40);
+    };
+
+
+    /* =========================================================================
+       33. v2.9.0: SOCIAL SYSTEM (FOLLOW / MUTUAL FRIENDS / PRIVATE DM / GIFTS),
+           PLAYER LOOKUP (NO JOIN CODES), 150-MSG CHAT, CHAT GAME INVITE
+           & LIVE 1v1 RETRO BOWL SYNC
+       ========================================================================= */
+    let socialFollowing = new Set();
+    let socialFollowers = new Set();
+    let socialDirectory = [];
+    let socialUnsub = null;
+    let activeDmFriend = null;
+    let lookupMode = 'follow';
+    let giftTarget = null;
+    let live1v1SyncTimer = null;
+
+    function getDmPairId(idA, idB) {
+      return [idA, idB].sort().join('__');
+    }
+
+    function getMutualFriends() {
+      const ids = [];
+      socialFollowing.forEach(id => {
+        if (socialFollowers.has(id)) ids.push(id);
+      });
+      return ids;
+    }
+
+    function isFriend(playerId) {
+      return socialFollowing.has(playerId) && socialFollowers.has(playerId);
+    }
+
+    async function loadSocialDirectory() {
+      const fb = window.glFirebase;
+      if (!fb) return [];
+      try {
+        const snap = await fb.getDocs(fb.query(fb.collection(fb.db, 'leaderboard'), fb.limit(100)));
+        const myId = getPlayerDeviceId();
+        const list = [];
+        snap.forEach(d => {
+          const data = d.data();
+          const row = {
+            id: d.id,
+            name: data.displayName || data.squadName || 'Player',
+            logo: data.squadLogo || '🏈',
+            color: data.squadColor || '#38bdf8',
+            shieldShape: data.shieldShape || 'classic',
+            shieldTexture: data.shieldTexture || 'matte',
+            shieldParticle: data.shieldParticle || 'none',
+            score: Number(data.score || 0),
+            cards: Number(data.cards || 0),
+            wins: Number(data.wins || 0),
+            rings: Number(data.rings || 0),
+            tier: data.tier || getRankTier(Number(data.score || 0)),
+            logoTier: Number(data.logoTier || 1)
+          };
+          lastRankRowsCache[row.id] = row;
+          if (d.id !== myId) list.push(row);
+        });
+        list.sort((a, b) => b.score - a.score);
+        socialDirectory = list;
+        renderFriendsChips();
+        return list;
+      } catch (err) {
+        console.warn('Directory load failed:', err);
+        return socialDirectory;
+      }
+    }
+
+    function subscribeMySocialDoc() {
+      const fb = window.glFirebase;
+      if (!fb) return;
+      if (socialUnsub) { socialUnsub(); socialUnsub = null; }
+      const myId = getPlayerDeviceId();
+      const ref = fb.doc(fb.collection(fb.db, 'social'), myId);
+      socialUnsub = fb.onSnapshot(ref, (snap) => {
+        const d = snap.exists() ? snap.data() : {};
+        socialFollowing = new Set(Array.isArray(d.following) ? d.following : []);
+        socialFollowers = new Set(Array.isArray(d.followers) ? d.followers : []);
+        renderFriendsChips();
+        if (window.__currentInspectedOtherId) {
+          refreshOtherProfileSocialButtons(window.__currentInspectedOtherId, window.__currentInspectedOtherName || 'Player');
+        }
+      }, () => {});
+    }
+
+    async function toggleFollowPlayer(targetId, targetName = 'Player') {
+      const fb = window.glFirebase;
+      if (!fb || !targetId) return;
+      const myId = getPlayerDeviceId();
+      if (targetId === myId) return;
+      const already = socialFollowing.has(targetId);
+
+      // Optimistic local update
+      if (already) socialFollowing.delete(targetId);
+      else socialFollowing.add(targetId);
+      renderFriendsChips();
+      refreshOtherProfileSocialButtons(targetId, targetName);
+
+      try {
+        const myRef = fb.doc(fb.collection(fb.db, 'social'), myId);
+        const theirRef = fb.doc(fb.collection(fb.db, 'social'), targetId);
+        const mySnap = await fb.getDoc(myRef);
+        const myData = mySnap.exists() ? mySnap.data() : {};
+        const myFollowing = new Set(Array.isArray(myData.following) ? myData.following : []);
+        if (already) myFollowing.delete(targetId);
+        else myFollowing.add(targetId);
+        await fb.setDoc(myRef, { following: Array.from(myFollowing), updatedAt: Date.now() }, { merge: true });
+
+        const theirSnap = await fb.getDoc(theirRef);
+        const theirData = theirSnap.exists() ? theirSnap.data() : {};
+        const theirFollowers = new Set(Array.isArray(theirData.followers) ? theirData.followers : []);
+        if (already) theirFollowers.delete(myId);
+        else theirFollowers.add(myId);
+        await fb.setDoc(theirRef, { followers: Array.from(theirFollowers), updatedAt: Date.now() }, { merge: true });
+
+        if (!already && isFriend(targetId)) {
+          showToast(`🎉 You and ${targetName} are now FRIENDS! Private chat & gifts unlocked.`);
+          sfxStadiumHype();
+        } else {
+          showToast(already ? `Unfollowed ${targetName}.` : `Following ${targetName}!`);
+        }
+      } catch (err) {
+        showToast(`Follow error: ${err.message}`);
+      }
+    }
+
+    function refreshOtherProfileSocialButtons(playerId, playerName) {
+      const fBtn = document.getElementById('otherProfileFollowBtn');
+      const dmBtn = document.getElementById('otherProfileDmBtn');
+      const gBtn = document.getElementById('otherProfileGiftBtn');
+      const lgBtn = document.getElementById('otherProfileLeagueBtn');
+      const fr = isFriend(playerId);
+      const fol = socialFollowing.has(playerId);
+      if (fBtn) {
+        if (fr) {
+          fBtn.textContent = '✅ Friends';
+          fBtn.className = 'px-4 py-2.5 rounded-xl bg-emerald-500/25 border border-emerald-400/70 text-emerald-200 font-extrabold text-xs sm:text-sm transition';
+        } else if (fol) {
+          fBtn.textContent = '✓ Following';
+          fBtn.className = 'px-4 py-2.5 rounded-xl bg-slate-800 border border-sky-400/60 text-sky-200 font-extrabold text-xs sm:text-sm transition';
+        } else {
+          fBtn.textContent = socialFollowers.has(playerId) ? '➕ Follow Back' : '➕ Follow';
+          fBtn.className = 'px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs sm:text-sm transition';
+        }
+        fBtn.onclick = () => toggleFollowPlayer(playerId, playerName);
+      }
+      if (dmBtn) {
+        dmBtn.classList.toggle('hidden', !fr);
+        dmBtn.onclick = () => openPrivateChatWithFriend(playerId, playerName);
+      }
+      if (gBtn) {
+        gBtn.classList.toggle('hidden', !fr);
+        gBtn.onclick = () => openGiftModal(playerId, playerName);
+      }
+      if (lgBtn) {
+        lgBtn.onclick = () => sendLeagueInviteToPlayer(playerId, playerName);
+      }
+    }
+
+    // Override openOtherPlayerProfile to wire up Follow / DM / Gift / League Invite
+    const __origOpenOtherProfile290 = openOtherPlayerProfile;
+    openOtherPlayerProfile = async function(playerId, fallbackName = 'Player', fallbackLogo = '🏈', fallbackOvr = 80) {
+      window.__currentInspectedOtherId = playerId;
+      window.__currentInspectedOtherName = fallbackName;
+      await __origOpenOtherProfile290(playerId, fallbackName, fallbackLogo, fallbackOvr);
+      const cached = lastRankRowsCache[playerId];
+      const realName = (cached && cached.name) || fallbackName;
+      window.__currentInspectedOtherName = realName;
+      refreshOtherProfileSocialButtons(playerId, realName);
+    };
+
+    // --- Player Lookup Modal (replaces join codes for 1v1 & league invites!) ---
+    async function openPlayerLookupModal(mode = 'follow') {
+      lookupMode = mode;
+      const titleEl = document.getElementById('playerLookupTitle');
+      if (titleEl) {
+        titleEl.textContent = mode === 'challenge'
+          ? '⚔️ CHALLENGE A PLAYER'
+          : mode === 'league'
+            ? '🏆 INVITE TO LEAGUE'
+            : '🔍 FIND PLAYERS';
+      }
+      const inp = document.getElementById('playerLookupInput');
+      if (inp) inp.value = '';
+      document.getElementById('playerLookupModal').classList.remove('hidden');
+      const listEl = document.getElementById('playerLookupList');
+      if (listEl) listEl.innerHTML = '<div class="text-center py-6 text-slate-400">Loading players...</div>';
+      await loadSocialDirectory();
+      renderPlayerLookupResults();
+    }
+
+    function closePlayerLookupModal() {
+      document.getElementById('playerLookupModal').classList.add('hidden');
+    }
+
+    function renderPlayerLookupResults() {
+      const listEl = document.getElementById('playerLookupList');
+      if (!listEl) return;
+      const q = (document.getElementById('playerLookupInput')?.value || '').trim().toLowerCase();
+      const filtered = socialDirectory.filter(p => !q || p.name.toLowerCase().includes(q));
+      if (!filtered.length) {
+        listEl.innerHTML = '<div class="text-center py-6 text-slate-400">No players match your search.</div>';
+        return;
+      }
+      listEl.innerHTML = filtered.slice(0, 30).map(p => {
+        const idx = Math.max(0, TEAM_LOGOS.indexOf(p.logo || '🏈'));
+        const opts = { shape: p.shieldShape, texture: p.shieldTexture, particle: p.shieldParticle };
+        const svg = buildTeamLogoSVG(p.logo || '🏈', idx, p.color || '#38bdf8', p.logoTier || 1, opts).replace('w-9 h-9', 'w-8 h-8');
+        const safeName = (p.name || 'Player').replace(/'/g, '');
+        const fr = isFriend(p.id);
+        let actionBtn = '';
+        if (lookupMode === 'challenge') {
+          actionBtn = `<button type="button" onclick="event.stopPropagation(); closePlayerLookupModal(); challengePlayerTo1v1('${p.id}', '${safeName}')" class="px-3 py-1.5 rounded-lg bg-fuchsia-500 hover:bg-fuchsia-400 text-slate-950 font-extrabold text-[11px] shrink-0">⚔️ Challenge</button>`;
+        } else if (lookupMode === 'league') {
+          actionBtn = `<button type="button" onclick="event.stopPropagation(); closePlayerLookupModal(); sendLeagueInviteToPlayer('${p.id}', '${safeName}')" class="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-[11px] shrink-0">Invite</button>`;
+        } else {
+          actionBtn = `<button type="button" onclick="event.stopPropagation(); toggleFollowPlayer('${p.id}', '${safeName}').then(renderPlayerLookupResults)" class="px-3 py-1.5 rounded-lg ${fr ? 'bg-emerald-500/25 border border-emerald-400 text-emerald-200' : socialFollowing.has(p.id) ? 'bg-slate-800 border border-sky-400/50 text-sky-200' : 'bg-sky-500 text-slate-950'} font-extrabold text-[11px] shrink-0">${fr ? 'Friends' : socialFollowing.has(p.id) ? 'Following' : 'Follow'}</button>`;
+        }
+        return `
+          <div onclick="closePlayerLookupModal(); openOtherPlayerProfile('${p.id}', '${safeName}', '${p.logo || '🏈'}', 80)" role="button" class="flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-slate-900/90 hover:border-sky-400/60 border border-slate-800 cursor-pointer transition">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="shrink-0">${svg}</div>
+              <div class="min-w-0">
+                <div class="font-bold text-white truncate">${p.name} ${fr ? '<span class="ml-1 text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/25 text-emerald-300">FRIEND</span>' : ''}</div>
+                <div class="text-[10px] text-slate-400">${p.tier} • ${p.score.toLocaleString()} PTS</div>
+              </div>
+            </div>
+            ${actionBtn}
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function sendLeagueInviteToPlayer(targetId, targetName) {
+      if (!currentLeagueId) { showToast('Create or join a league first!'); return; }
+      const fb = window.glFirebase;
+      if (!fb) { showToast('Firebase is connecting...'); return; }
+      const myName = `${state.squadCity ? state.squadCity + ' ' : ''}${state.squadName || 'GRIDIRON XI'}`;
+      const id = `lg_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      try {
+        await fb.setDoc(fb.doc(fb.collection(fb.db, 'inbox'), id), {
+          type: 'league_invite',
+          toId: targetId,
+          fromId: getPlayerDeviceId(),
+          fromName: myName,
+          leagueCode: currentLeagueId,
+          status: 'pending',
+          createdAt: Date.now(),
+          expiresAt: Date.now() + 180000
+        });
+        showToast(`League invite sent to ${targetName}'s inbox!`);
+      } catch (err) {
+        showToast(`Invite failed: ${err.message}`);
+      }
+    }
+
+    async function challengePlayerTo1v1(targetId, targetName) {
+      await createFirebaseRoom();
+      const fb = window.glFirebase;
+      if (!fb || !activeMpRoom || !activeMpRoom.code) return;
+      const myName = `${state.squadCity ? state.squadCity + ' ' : ''}${state.squadName || 'GRIDIRON XI'}`;
+      const id = `ch_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      try {
+        await fb.setDoc(fb.doc(fb.collection(fb.db, 'inbox'), id), {
+          type: 'challenge',
+          toId: targetId,
+          fromId: getPlayerDeviceId(),
+          fromName: myName,
+          roomCode: activeMpRoom.code,
+          status: 'pending',
+          createdAt: Date.now(),
+          expiresAt: Date.now() + 180000
+        });
+        showToast(`1v1 Retro Bowl challenge sent to ${targetName}!`);
+        switchTab('play');
+      } catch (err) {
+        showToast(`Challenge failed: ${err.message}`);
+      }
+    }
+
+    // --- Gifts to Mutual Friends ---
+    function openGiftModal(targetId, targetName) {
+      if (!isFriend(targetId)) { showToast('You must be mutual friends to send gifts!'); return; }
+      giftTarget = { id: targetId, name: targetName };
+      const tn = document.getElementById('giftTargetName');
+      if (tn) tn.textContent = targetName;
+      document.getElementById('giftModal').classList.remove('hidden');
+    }
+
+    function openGiftModalForActiveFriend() {
+      if (!activeDmFriend) { showToast('Pick a friend first!'); return; }
+      openGiftModal(activeDmFriend.id, activeDmFriend.name);
+    }
+
+    function closeGiftModal() {
+      document.getElementById('giftModal').classList.add('hidden');
+    }
+
+    async function sendGiftToFriend(kind, amount) {
+      if (!giftTarget) return;
+      const fb = window.glFirebase;
+      if (!fb) { showToast('Firebase is connecting...'); return; }
+      if (kind === 'coins') {
+        if (state.coins < amount) { showToast(`Need ${amount} Coins!`); return; }
+        state.coins -= amount;
+      } else if (kind === 'gems') {
+        if ((state.gems || 0) < amount) { showToast(`Need ${amount} Gems!`); return; }
+        state.gems -= amount;
+      } else if (kind === 'pack') {
+        if (state.coins < 250) { showToast('Need 250 Coins to gift a pack!'); return; }
+        state.coins -= 250;
+      }
+      saveState();
+      const myName = `${state.squadCity ? state.squadCity + ' ' : ''}${state.squadName || 'GRIDIRON XI'}`;
+      const label = kind === 'coins' ? `${amount} Coins` : kind === 'gems' ? `${amount} Gems` : '1 Free Starter Pack';
+      const id = `gf_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      try {
+        await fb.setDoc(fb.doc(fb.collection(fb.db, 'inbox'), id), {
+          type: 'gift',
+          toId: giftTarget.id,
+          fromId: getPlayerDeviceId(),
+          fromName: myName,
+          giftKind: kind,
+          giftAmount: amount,
+          giftLabel: label,
+          status: 'pending',
+          createdAt: Date.now(),
+          expiresAt: Date.now() + 86400000 // Gifts last 24 hours
+        });
+        closeGiftModal();
+        sfxCoin();
+        showToast(`🎁 Sent ${label} to ${giftTarget.name}!`);
+      } catch (err) {
+        showToast(`Gift error: ${err.message}`);
+      }
+    }
+
+    // --- Handle League Invites, Gifts, Challenges & Trades cleanly in Inbox ---
+    const __origRenderInboxList290 = renderInboxList;
+    renderInboxList = function() {
+      const list = document.getElementById('inboxList');
+      if (!list) return;
+      if (!inboxItems.length) {
+        list.innerHTML = '<div class="text-center py-8 text-slate-400">Your inbox is empty.</div>';
+        return;
+      }
+      const now = Date.now();
+      list.innerHTML = inboxItems.map(it => {
+        const secsLeft = Math.max(0, Math.round(((it.expiresAt || (it.createdAt + 180000)) - now) / 1000));
+        let icon = '⚔️', desc = `1v1 Retro Bowl Challenge`;
+        if (it.type === 'trade') {
+          icon = '🤝';
+          desc = `Offers <strong>${it.offerLabel || 'a card'}</strong>${it.wantLabel ? ` for <strong>${it.wantLabel}</strong>` : ''}`;
+        } else if (it.type === 'league_invite') {
+          icon = '🏆';
+          desc = `Invited you to join their Franchise League`;
+        } else if (it.type === 'gift') {
+          icon = '🎁';
+          desc = `Sent you a gift: <strong class="text-amber-300">${it.giftLabel || 'Gift'}</strong>`;
+        }
+        return `
+          <div class="rounded-2xl bg-slate-900/90 border border-slate-700/80 p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-white">${icon} ${it.fromName || 'Player'}</span>
+              <span class="text-[10px] font-mono text-rose-300">${secsLeft > 300 ? Math.round(secsLeft/60)+'m' : secsLeft+'s'} left</span>
+            </div>
+            <div class="text-[11px] text-slate-300">${desc}</div>
+            <div class="flex gap-2">
+              <button type="button" onclick="respondInboxItem('${it.id}', 'accept')" class="flex-1 py-1.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-[11px]">${it.type === 'gift' ? 'Claim Gift' : 'Accept'}</button>
+              <button type="button" onclick="respondInboxItem('${it.id}', 'decline')" class="flex-1 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/50 text-rose-200 font-bold text-[11px]">Decline</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    };
+
+    const __origRespondInbox290 = respondInboxItem;
+    respondInboxItem = async function(itemId, action) {
+      const item = inboxItems.find(x => x.id === itemId);
+      if (item && item.type === 'challenge' && action === 'accept' && item.roomCode) {
+        await __origRespondInbox290(itemId, 'decline'); // mark handled without old join-code input
+        closeInboxModal();
+        switchTab('play');
+        await acceptAndJoin1v1Room(item.roomCode);
+        return;
+      }
+      if (item && item.type === 'league_invite') {
+        await __origRespondInbox290(itemId, action === 'accept' ? 'decline' : 'decline');
+        if (action === 'accept' && item.leagueCode) {
+          closeInboxModal();
+          await joinLeagueByCode(item.leagueCode);
+          switchTab('play');
+        }
+        return;
+      }
+      if (item && item.type === 'gift') {
+        await __origRespondInbox290(itemId, 'decline');
+        if (action === 'accept') {
+          if (item.giftKind === 'coins') state.coins += Number(item.giftAmount || 100);
+          else if (item.giftKind === 'gems') state.gems = (state.gems || 0) + Number(item.giftAmount || 2);
+          else if (item.giftKind === 'pack') state.freePacks = (state.freePacks || 0) + Number(item.giftAmount || 1);
+          saveState();
+          sfxStadiumHype();
+          showToast(`🎁 Claimed ${item.giftLabel || 'Gift'} from ${item.fromName}!`);
+        }
+        return;
+      }
+      await __origRespondInbox290(itemId, action);
+    };
+
+    // --- Friends DM Bar & Chat Upgrades (150 messages + Invite Chat to Play!) ---
+    function renderFriendsChips() {
+      const bar = document.getElementById('friendsDmBar');
+      const chips = document.getElementById('friendsListChips');
+      const cnt = document.getElementById('friendsCountLabel');
+      if (!chips) return;
+      const fIds = getMutualFriends();
+      if (cnt) cnt.textContent = fIds.length;
+      if (!fIds.length) {
+        chips.innerHTML = '<span class="text-slate-400">No mutual friends yet — tap Find Players to follow someone!</span>';
+        return;
+      }
+      chips.innerHTML = fIds.map(id => {
+        const p = lastRankRowsCache[id] || socialDirectory.find(x => x.id === id) || { id, name: 'Friend' };
+        const active = activeDmFriend && activeDmFriend.id === id;
+        const safeName = (p.name || 'Friend').replace(/'/g, '');
+        return `<button type="button" onclick="openPrivateChatWithFriend('${id}', '${safeName}')" class="px-3 py-1.5 rounded-full border font-bold transition ${active ? 'bg-emerald-500/30 border-emerald-300 text-white' : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-emerald-400/60'}">👥 ${p.name}</button>`;
+      }).join('');
+    }
+
+    function openPrivateChatWithFriend(friendId, friendName) {
+      activeDmFriend = { id: friendId, name: friendName };
+      switchTab('chat');
+      setChatChannel('dm');
+    }
+
+    setChatChannel = function(ch) {
+      window.__chatChannel = ch;
+      const gBtn = document.getElementById('chatTabGlobal');
+      const lBtn = document.getElementById('chatTabLeague');
+      const dBtn = document.getElementById('chatTabDm');
+      const fBar = document.getElementById('friendsDmBar');
+      const gGift = document.getElementById('dmGiftBtn');
+
+      const activeCls = 'px-3.5 py-2 rounded-xl bg-fuchsia-500/25 border border-fuchsia-400/60 text-fuchsia-200 text-xs font-bold';
+      const idleCls = 'px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 text-xs font-bold';
+      if (gBtn) gBtn.className = ch === 'global' ? activeCls : idleCls;
+      if (lBtn) lBtn.className = ch === 'league' ? 'px-3.5 py-2 rounded-xl bg-amber-400/25 border border-amber-300/65 text-amber-200 text-xs font-bold' : idleCls;
+      if (dBtn) dBtn.className = ch === 'dm' ? 'px-3.5 py-2 rounded-xl bg-emerald-500/25 border border-emerald-400/65 text-emerald-200 text-xs font-bold' : idleCls;
+      if (fBar) fBar.classList.toggle('hidden', ch !== 'dm');
+      if (gGift) gGift.classList.toggle('hidden', !(ch === 'dm' && activeDmFriend));
+
+      if (ch === 'dm') renderFriendsChips();
+      subscribeChatFeed();
+    };
+
+    getChatCollectionPath = function() {
+      if (window.__chatChannel === 'league' && currentLeagueId) {
+        return ['leagues', currentLeagueId, 'chat'];
+      }
+      if (window.__chatChannel === 'dm' && activeDmFriend) {
+        return ['dms', getDmPairId(getPlayerDeviceId(), activeDmFriend.id), 'messages'];
+      }
+      return ['global_chat'];
+    };
+
+    postMessageToChat = async function(text, extra = {}) {
+      if (!window.__chatEnabled) { showToast('Chat is turned OFF in ••• Settings.'); return; }
+      const fb = window.glFirebase;
+      if (!fb) { showToast('Firebase is connecting...'); return; }
+      if (window.__chatChannel === 'dm' && !activeDmFriend) {
+        showToast('Pick a mutual friend above to start a private chat!');
+        return;
+      }
+      const clean = (text || '').trim().slice(0, 140);
+      if (!clean) return;
+      const myName = `${state.squadCity ? state.squadCity + ' ' : ''}${state.squadName || 'GRIDIRON XI'}`;
+      const msgId = `msg_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      try {
+        const path = getChatCollectionPath();
+        const colRef = path.length === 3
+          ? fb.collection(fb.db, path[0], path[1], path[2])
+          : fb.collection(fb.db, path[0]);
+        await fb.setDoc(fb.doc(colRef, msgId), {
+          sender: myName,
+          senderId: getPlayerDeviceId(),
+          logo: state.squadLogo || '🏈',
+          text: clean,
+          createdAt: Date.now(),
+          ...extra
+        });
+      } catch (err) {
+        showToast(`Chat error: ${err.message}`);
+      }
+    };
+
+    async function sendChatGameInvite(forceChannel = null) {
+      if (forceChannel) window.__chatChannel = forceChannel;
+      await createFirebaseRoom();
+      if (!activeMpRoom || !activeMpRoom.code) return;
+      await postMessageToChat(`⚔️ Open 1v1 Retro Bowl challenge! Tap Join to play live (2-min quarters).`, {
+        inviteRoomCode: activeMpRoom.code
+      });
+      showToast('Posted 1v1 game invite to the chat!');
+      if (forceChannel) switchTab('chat');
+    }
+
+    // Override subscribeChatFeed to load LAST 150 MESSAGES & render clickable game invite buttons!
+    subscribeChatFeed = function() {
+      syncChatUI();
+      if (!window.__chatEnabled) return;
+      const fb = window.glFirebase;
+      const feedEl = document.getElementById('glChatFeed');
+      const hintEl = document.getElementById('chatStatusHint');
+      if (!fb || !feedEl) return;
+      if (chatUnsub) { chatUnsub(); chatUnsub = null; }
+
+      if (window.__chatChannel === 'league' && !currentLeagueId) {
+        if (hintEl) hintEl.textContent = 'Join a league to use League Chat';
+        feedEl.innerHTML = '<div class="text-slate-400 text-xs py-6 text-center">Join or create a league in Showdown to chat with league members.</div>';
+        return;
+      }
+      if (window.__chatChannel === 'dm' && !activeDmFriend) {
+        if (hintEl) hintEl.textContent = 'Select a Mutual Friend';
+        feedEl.innerHTML = '<div class="text-slate-400 text-xs py-6 text-center">Select a mutual friend above to open your private chat!</div>';
+        return;
+      }
+
+      if (hintEl) {
+        hintEl.textContent = window.__chatChannel === 'league'
+          ? `League Chat (${currentLeagueId}) • Last 150`
+          : window.__chatChannel === 'dm'
+            ? `Private Chat: ${activeDmFriend.name} • Last 150`
+            : 'Global Chat • Last 150';
+      }
+
+      const path = getChatCollectionPath();
+      const colRef = path.length === 3
+        ? fb.collection(fb.db, path[0], path[1], path[2])
+        : fb.collection(fb.db, path[0]);
+      const q = fb.query(colRef, fb.orderBy('createdAt', 'desc'), fb.limit(150));
+      chatUnsub = fb.onSnapshot(q, (snap) => {
+        const msgs = [];
+        snap.forEach(d => msgs.push(d.data()));
+        msgs.reverse();
+        if (!msgs.length) {
+          feedEl.innerHTML = '<div class="text-slate-500 text-xs py-6 text-center">No messages yet. Say hi or invite the chat to play!</div>';
+          return;
+        }
+        feedEl.innerHTML = msgs.map(m => {
+          const inviteBtn = m.inviteRoomCode
+            ? `<button type="button" onclick="acceptAndJoin1v1Room('${m.inviteRoomCode}')" class="mt-1.5 px-3 py-1 rounded-lg bg-gradient-to-r from-emerald-400 to-sky-400 text-slate-950 font-extrabold text-[11px] shadow hover:brightness-110 transition">🏈 JOIN 1v1 GAME</button>`
+            : '';
+          const senderTag = m.senderId
+            ? `<button type="button" onclick="openOtherPlayerProfile('${m.senderId}', '${(m.sender || 'Player').replace(/'/g, '')}')" class="text-amber-300 font-bold hover:underline">${m.sender || 'Player'}</button>`
+            : `<strong class="text-amber-300">${m.sender || 'Player'}</strong>`;
+          return `
+            <div class="px-3 py-2 rounded-xl bg-slate-900/90 border ${m.inviteRoomCode ? 'border-fuchsia-400/55 bg-fuchsia-950/25' : 'border-slate-800/90'}">
+              <div class="text-xs text-slate-200 leading-snug">${senderTag}: ${m.text}</div>
+              ${inviteBtn}
+            </div>
+          `;
+        }).join('');
+        feedEl.scrollTop = feedEl.scrollHeight;
+      });
+    };
+
+    // --- Live 1v1 Retro Bowl Multiplayer (replaces old play-calling 1v1!) ---
+    async function acceptAndJoin1v1Room(code) {
+      const fb = window.glFirebase;
+      if (!fb) { showToast('Firebase is connecting...'); return; }
+      const myName = `${state.squadCity ? state.squadCity + ' ' : ''}${state.squadName || 'GRIDIRON XI'}`;
+      try {
+        const ref = fb.doc(fb.collection(fb.db, 'rooms'), code);
+        const snap = await fb.getDoc(ref);
+        if (!snap.exists()) { showToast('This 1v1 match has already ended.'); return; }
+        await fb.updateDoc(ref, { guestName: myName, status: 'active' });
+        activeMpRoom = { code, role: 'guest' };
+        switchTab('play');
+        subscribeMpRoom(code, 'guest');
+        showToast('Joined Live 1v1 Retro Bowl match!');
+      } catch (err) {
+        showToast(`Could not join match: ${err.message}`);
+      }
+    }
+
+    function leaveMpRoom() {
+      if (mpUnsub) { mpUnsub(); mpUnsub = null; }
+      if (live1v1SyncTimer) { clearInterval(live1v1SyncTimer); live1v1SyncTimer = null; }
+      activeMpRoom = null;
+      const p = document.getElementById('live1v1RoomPanel');
+      if (p) p.classList.add('hidden');
+    }
+
+    subscribeMpRoom = function(code, role) {
+      const fb = window.glFirebase;
+      if (mpUnsub) { mpUnsub(); mpUnsub = null; }
+      document.getElementById('live1v1RoomPanel').classList.remove('hidden');
+      document.getElementById('mpActiveCode').textContent = 'LIVE';
+      document.getElementById('mpRoleTag').textContent = role.toUpperCase();
+      document.getElementById('mpStatusBadge').textContent = 'Match Live';
+
+      mpUnsub = fb.onSnapshot(fb.doc(fb.collection(fb.db, 'rooms'), code), (snap) => {
+        if (!snap.exists()) return;
+        const d = snap.data();
+        document.getElementById('mpHostName').textContent = d.hostName || 'Host';
+        document.getElementById('mpGuestName').textContent = d.guestName || 'Waiting...';
+        document.getElementById('mpHostPts').textContent = d.hostScore || 0;
+        document.getElementById('mpGuestPts').textContent = d.guestScore || 0;
+        document.getElementById('mpQuarterLabel').textContent = d.status === 'finished' ? 'FINAL' : `QUARTER ${d.quarter || 1}/4`;
+
+        const promptEl = document.getElementById('mpTurnPrompt');
+        const btn = document.getElementById('mpLaunchLiveBtn');
+        if (d.status === 'waiting') {
+          if (promptEl) promptEl.textContent = 'Waiting for your opponent to accept your invite...';
+          if (btn) btn.classList.add('hidden');
+        } else if (d.status === 'active') {
+          if (promptEl) promptEl.textContent = 'Opponent connected! Hit Play Live 1v1 to launch Retro Bowl (2-min quarters).';
+          if (btn) btn.classList.remove('hidden');
+          // Mirror opponent's live score into your active Retro Bowl match!
+          if (rb && rb.isLive1v1 && rb.roomCode === code) {
+            rb.aScore = role === 'host' ? (d.guestScore || 0) : (d.hostScore || 0);
+          }
+        } else if (d.status === 'finished') {
+          if (promptEl) promptEl.textContent = `FINAL SCORE: ${d.hostName} ${d.hostScore} – ${d.guestScore} ${d.guestName}`;
+          if (btn) btn.classList.add('hidden');
+        }
+      });
+    };
+
+    function launchLive1v1RetroBowl() {
+      if (!activeMpRoom || !activeMpRoom.code) return;
+      const ovr = getSquadOvr();
+      if (!ovr) { showToast('Auto-fill your lineup first!'); return; }
+      const oppName = activeMpRoom.role === 'host'
+        ? (document.getElementById('mpGuestName')?.textContent || 'OPPONENT')
+        : (document.getElementById('mpHostName')?.textContent || 'OPPONENT');
+
+      const opp = { name: oppName, aiOvr: Math.max(78, ovr), reward: 500, bonusPack: false };
+      if (rbRafId) { cancelAnimationFrame(rbRafId); rbRafId = null; }
+      rbLastTime = 0;
+
+      rb = {
+        opp,
+        ovr,
+        isPlayoff: false,
+        isLive1v1: true,
+        roomCode: activeMpRoom.code,
+        mpRole: activeMpRoom.role,
+        qtr: 1,
+        isOT: false,
+        clock: 120,
+        uScore: 0,
+        aScore: 0,
+        los: RB_FIELD.ezLeft + 25,
+        down: 1,
+        firstDown: RB_FIELD.ezLeft + 35,
+        phase: 'pre_snap',
+        cameraX: 8,
+        flashText: '',
+        flashTimer: 0,
+        playName: 'DEEP POST',
+        particles: [],
+        shake: 0,
+        time: 0
+      };
+
+      const arena = document.getElementById('matchArena');
+      arena.classList.remove('hidden');
+      document.getElementById('matchSquadName').textContent = state.squadName || 'GRIDIRON XI';
+      document.getElementById('matchUserOvr').textContent = `(${ovr})`;
+      document.getElementById('matchAiName').textContent = oppName;
+      document.getElementById('playByPlay').innerHTML = '';
+      document.getElementById('matchResultBanner').classList.add('hidden');
+
+      rbBindInputs();
+      rbSetupPlay(true);
+      rbLogPlay(`LIVE 1v1 RETRO BOWL vs ${oppName} — 2-Minute Quarters!`, true);
+      rbRafId = requestAnimationFrame(rbLoop);
+
+      // Push live score & quarter to Firestore every 2 seconds
+      if (live1v1SyncTimer) clearInterval(live1v1SyncTimer);
+      live1v1SyncTimer = setInterval(async () => {
+        const fb = window.glFirebase;
+        if (!fb || !rb || !rb.isLive1v1 || !rb.roomCode) {
+          clearInterval(live1v1SyncTimer);
+          live1v1SyncTimer = null;
+          return;
+        }
+        const field = rb.mpRole === 'host' ? 'hostScore' : 'guestScore';
+        try {
+          await fb.updateDoc(fb.doc(fb.collection(fb.db, 'rooms'), rb.roomCode), {
+            [field]: rb.uScore,
+            quarter: rb.qtr,
+            status: rb.phase === 'gameover' ? 'finished' : 'active'
+          });
+        } catch (e) {}
+      }, 2000);
+
+      setTimeout(() => {
+        const y = arena.getBoundingClientRect().top + window.pageYOffset - 80;
+        window.scrollTo({ top: Math.max(0, y), behavior: IS_TOUCH_DEVICE ? 'auto' : 'smooth' });
+      }, 40);
+    }
+
+    // Initialize social listener & directory when Firebase is ready
+    const __origFbReady290 = window.onFirebaseReady;
+    window.onFirebaseReady = function() {
+      if (typeof __origFbReady290 === 'function') __origFbReady290();
+      subscribeMySocialDoc();
+      loadSocialDirectory();
     };

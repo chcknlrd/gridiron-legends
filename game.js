@@ -1,3 +1,19 @@
+
+    /* v3.0.2: Safe roundRect polyfill for iPhone / older iOS Safari */
+    if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
+      CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
+        const rad = Math.min(Array.isArray(r) ? r[0] : (r || 0), w / 2, h / 2);
+        this.beginPath();
+        this.moveTo(x + rad, y);
+        this.arcTo(x + w, y, x + w, y + h, rad);
+        this.arcTo(x + w, y + h, x, y + h, rad);
+        this.arcTo(x, y + h, x, y, rad);
+        this.arcTo(x, y, x + w, y, rad);
+        this.closePath();
+        return this;
+      };
+    }
+
 /* =========================================================================
        1. WEB AUDIO SYNTH ENGINE
        ========================================================================= */
@@ -656,25 +672,7 @@
             </svg>
           </div>`;
       } else if (variant === 'rainbow') {
-        eventOverlayHTML = `
-          <div class="galaxy-orbit-overlay">
-            <svg viewBox="0 0 200 288" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <linearGradient id="prismBand_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.85" />
-                  <stop offset="33%" stop-color="#34d399" stop-opacity="0.75" />
-                  <stop offset="66%" stop-color="#f472b6" stop-opacity="0.85" />
-                  <stop offset="100%" stop-color="#fde047" stop-opacity="0.9" />
-                </linearGradient>
-              </defs>
-              <polygon points="100,26 176,134 100,242 24,134" fill="none" stroke="url(#prismBand_${uid})" stroke-width="2" opacity="0.75" />
-              <polygon points="100,52 152,134 100,216 48,134" fill="none" stroke="#ffffff" stroke-width="1" stroke-dasharray="5 4" opacity="0.55" />
-              <g fill="#ffffff">
-                <circle cx="26" cy="44" r="2" /><circle cx="174" cy="46" r="1.8" />
-                <circle cx="24" cy="224" r="1.8" /><circle cx="176" cy="226" r="2" />
-              </g>
-            </svg>
-          </div>`;
+        eventOverlayHTML = `<div class="pointer-events-none absolute inset-0 z-10 rounded-[14px]" style="box-shadow: inset 0 0 22px rgba(0,0,0,0.38);"></div>`;
       } else if (variant === 'neon') {
         eventOverlayHTML = `
           <div class="neon-lightning-overlay">
@@ -1240,7 +1238,7 @@
             </div>
             <div class="cb-bio">${p.bio}</div>
             <div class="cb-footer">
-              <span>GRIDIRON LEGENDS • v3.0.1</span>
+              <span>GRIDIRON LEGENDS • v3.0.2</span>
               <span>${state.wins}W–${state.losses}L</span>
             </div>
           </div>`;
@@ -2390,7 +2388,7 @@
         st.lastX = e.clientX;
         st.lastY = e.clientY;
         st.velYaw = 0;
-        if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId);
+        try { if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId); } catch (_) {}
       });
       canvas.addEventListener('pointermove', (e) => {
         if (!st.dragging) return;
@@ -5471,7 +5469,7 @@
     applyBackgroundTheme();
 
     /* =========================================================================
-       31. v3.0.1: START-TO-COUNT GEM QUESTS & DAILY ROTATING REPLACEMENT
+       31. v3.0.2: START-TO-COUNT GEM QUESTS & DAILY ROTATING REPLACEMENT
        ========================================================================= */
     const GEM_QUEST_POOL = [
       { id: 'gq_wins_5',    title: 'Hot Streak Wins',    desc: 'Win 5 Showdown games',         reward: 4,  stat: 'wins',        goal: 5 },
@@ -5624,7 +5622,7 @@
     };
 
     /* =========================================================================
-       32. v3.0.1: PRO RETRO BOWL-STYLE LIVE FOOTBALL ENGINE (2-MIN QUARTERS)
+       32. v3.0.2: PRO RETRO BOWL-STYLE LIVE FOOTBALL ENGINE (2-MIN QUARTERS)
            - Animated stadium stands & cheering crowd
            - Detailed 3D-feel players, turf particles, pass trails & screen shake
            - 5-play rotating playbook, target-lock slingshot + 1/2/3 quick-pass
@@ -5821,7 +5819,7 @@
         { x: rb.los - 1.0, y: midY + 4.0, step: 2 }
       ];
 
-      const dSpd = 8.4 + (rb.opp.aiOvr - 75) * 0.11;
+      const dSpd = 10.2 + (rb.opp.aiOvr - 75) * 0.14;
       rb.defenders = [
         { id: 'dl1', num: 97, x: rb.los + 2.2, y: midY - 4.0, spd: dSpd * 0.64, role: 'DL', target: 'qb', step: 0, stunned: 0 },
         { id: 'dl2', num: 99, x: rb.los + 2.2, y: midY + 4.0, spd: dSpd * 0.64, role: 'DL', target: 'qb', step: 2, stunned: 0 },
@@ -6056,11 +6054,11 @@
         return;
       }
       rb.qtr++;
-      rb.clock = 120;
+      rb.clock = 30;
       rb.phase = 'qtr_break';
       rb.phaseTimer = 1.2;
       rbShowCallout(`QUARTER ${rb.qtr}`, '#fde047', 1.2);
-      rbLogPlay(`--- START OF QUARTER ${rb.qtr} (2:00) ---`, true);
+      rbLogPlay(`--- START OF QUARTER ${rb.qtr} (0:30) ---`, true);
       rbUpdateHUD();
     }
 
@@ -6231,7 +6229,7 @@
           let tx = rb.qb.x, ty = rb.qb.y;
           let spd = def.spd;
           if (def.role === 'DL') {
-            if (rb.pocketTime < 2.2) spd *= 0.30; // OL holds the pocket nicely
+            if (rb.pocketTime < 1.35) spd *= 0.42; // OL holds the pocket nicely
           } else {
             const tgt = rb.receivers.find(x => x.id === def.target);
             if (tgt) { tx = tgt.x + 1.5; ty = tgt.y; }
@@ -6272,7 +6270,7 @@
         if (p >= 1) {
           rb.ball.z = 0;
           let caughtRec = null;
-          let bestDist = 5.2; // Generous satisfying catch radius
+          let bestDist = 3.6; // Generous satisfying catch radius
           rb.receivers.forEach(r => {
             const d = Math.hypot(r.x - rb.ball.x, r.y - rb.ball.y);
             if (d < bestDist) { bestDist = d; caughtRec = r; }
@@ -6351,7 +6349,7 @@
           }
           if (d < 1.85 && !c.diving) {
             // Broken tackle chance based on player OVR!
-            const breakChance = (c.jukeTimer > 0 ? 0.55 : 0.16) + Math.max(0, ((c.ovr || 85) - rb.opp.aiOvr) * 0.015);
+            const breakChance = (c.jukeTimer > 0 ? 0.34 : 0.07) + Math.max(0, ((c.ovr || 85) - rb.opp.aiOvr) * 0.01);
             if ((c.brokenTackles || 0) < 2 && Math.random() < breakChance) {
               c.brokenTackles = (c.brokenTackles || 0) + 1;
               def.stunned = 0.85;
@@ -6831,7 +6829,7 @@
         } else if (rb.phase === 'run') {
           rbPointer.mode = 'run';
         }
-        if (cv.setPointerCapture) cv.setPointerCapture(e.pointerId);
+        try { if (cv.setPointerCapture) cv.setPointerCapture(e.pointerId); } catch (_) {}
       });
 
       cv.addEventListener('pointermove', (e) => {
@@ -6890,7 +6888,7 @@
         isPlayoff,
         qtr: 1,
         isOT: false,
-        clock: 120,
+        clock: 30,
         uScore: 0,
         aScore: 0,
         los: RB_FIELD.ezLeft + 25,
@@ -6916,7 +6914,7 @@
 
       rbBindInputs();
       rbSetupPlay(true);
-      rbLogPlay(`Kickoff vs ${opp.name} (${opp.aiOvr} OVR) — 2-Minute Quarters!`, true);
+      rbLogPlay(`Kickoff vs ${opp.name} (${opp.aiOvr} OVR) — 30-Second Quarters!`, true);
       rbRafId = requestAnimationFrame(rbLoop);
 
       setTimeout(() => {
@@ -6927,7 +6925,7 @@
 
 
     /* =========================================================================
-       33. v3.0.1: SOCIAL SYSTEM (FOLLOW / MUTUAL FRIENDS / PRIVATE DM / GIFTS),
+       33. v3.0.2: SOCIAL SYSTEM (FOLLOW / MUTUAL FRIENDS / PRIVATE DM / GIFTS),
            PLAYER LOOKUP (NO JOIN CODES), 150-MSG CHAT, CHAT GAME INVITE
            & LIVE 1v1 RETRO BOWL SYNC
        ========================================================================= */
@@ -7576,7 +7574,7 @@
         mpRole: activeMpRoom.role,
         qtr: 1,
         isOT: false,
-        clock: 120,
+        clock: 30,
         uScore: 0,
         aScore: 0,
         los: RB_FIELD.ezLeft + 25,
@@ -7602,7 +7600,7 @@
 
       rbBindInputs();
       rbSetupPlay(true);
-      rbLogPlay(`LIVE 1v1 RETRO BOWL vs ${oppName} — 2-Minute Quarters!`, true);
+      rbLogPlay(`LIVE 1v1 RETRO BOWL vs ${oppName} — 30-Second Quarters!`, true);
       rbRafId = requestAnimationFrame(rbLoop);
 
       // Push live score & quarter to Firestore every 2 seconds
@@ -7640,7 +7638,7 @@
 
 
     /* =========================================================================
-       34. v3.0.1: MASSIVE UPDATE ENGINE
+       34. v3.0.2: MASSIVE UPDATE ENGINE
            - Customizable Stadiums + Gameplay Boosts + Weather + TD Celebrations
            - 12-Game Season Mode & MVP Rewards
            - Gridiron Pass (XP & Tier Rewards)
@@ -8077,3 +8075,372 @@
 
     ensureV3State();
     renderSeasonAndStadiumUI();
+
+
+    /* =========================================================================
+       35. v3.0.2: AUCTION DUPE PICKER MODAL + REAL TURN-BASED LIVE 1v1
+           - Watch your opponent's live drive while on defense!
+           - 30-second quarters & harder AI defense
+           - Safe iPhone canvas sizing & touch handling
+       ========================================================================= */
+    function openAuctionDupesModal() {
+      const modal = document.getElementById('auctionDupesModal');
+      const listEl = document.getElementById('auctionDupesList');
+      if (!modal || !listEl) return;
+
+      const dupes = [];
+      Object.entries(state.collection || {}).forEach(([k, c]) => {
+        if (c > 1) {
+          const { playerId, variant } = parseCardKey(k);
+          const p = PLAYERS.find(x => x.id === playerId);
+          if (p) {
+            dupes.push({
+              key: k,
+              name: p.name,
+              pos: p.pos,
+              team: p.team,
+              rarity: p.rarity,
+              ovr: getEffectiveOvr(p, variant),
+              variantLabel: VARIANTS[variant]?.label || 'Normal',
+              dupeCount: c - 1
+            });
+          }
+        }
+      });
+      dupes.sort((a, b) => b.ovr - a.ovr);
+
+      if (!dupes.length) {
+        listEl.innerHTML = '<div class="text-center py-8 text-slate-400">No duplicate cards to list yet! Open packs to pull duplicates.</div>';
+      } else {
+        listEl.innerHTML = dupes.map(d => {
+          const safeKey = d.key.replace(/'/g, "\\'");
+          return `
+            <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-slate-700/80">
+              <div class="min-w-0">
+                <div class="font-bold text-white truncate">${d.name} <span class="text-emerald-300 text-[11px]">(x${d.dupeCount} dupe)</span></div>
+                <div class="text-[10px] text-slate-400 uppercase">${d.pos} • ${d.team} • ${d.ovr} OVR • ${d.variantLabel} • ${d.rarity}</div>
+              </div>
+              <button type="button" onclick="confirmListAuctionDupe('${safeKey}')" class="px-3.5 py-1.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-[11px] shrink-0 transition active:scale-95">
+                List Dupe
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+      modal.classList.remove('hidden');
+    }
+
+    function closeAuctionDupesModal() {
+      const m = document.getElementById('auctionDupesModal');
+      if (m) m.classList.add('hidden');
+    }
+
+    async function confirmListAuctionDupe(key) {
+      const fb = window.glFirebase;
+      if (!fb) { showToast('Firebase is connecting...'); return; }
+      const price = Math.max(100, Math.min(50000, parseInt(document.getElementById('modalAuctionPriceInput')?.value, 10) || 500));
+      if (!key || (state.collection[key] || 0) <= 1) {
+        showToast('No duplicate left for that card!');
+        openAuctionDupesModal();
+        return;
+      }
+      const { playerId, variant } = parseCardKey(key);
+      const p = PLAYERS.find(x => x.id === playerId);
+      if (!p) return;
+
+      state.collection[key]--;
+      saveState();
+      closeAuctionDupesModal();
+
+      const id = `auc_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      const myName = `${state.squadCity ? state.squadCity + ' ' : ''}${state.squadName || 'GRIDIRON XI'}`;
+      try {
+        await fb.setDoc(fb.doc(fb.collection(fb.db, 'auctions'), id), {
+          cardKey: key,
+          cardName: p.name,
+          ovr: getEffectiveOvr(p, variant),
+          variantLabel: VARIANTS[variant]?.label || 'Normal',
+          price,
+          sellerId: getPlayerDeviceId(),
+          sellerName: myName,
+          sold: false,
+          createdAt: Date.now()
+        });
+        showToast(`Listed ${p.name} for ${price.toLocaleString()} Coins!`);
+        refreshAuctionHouseUI();
+      } catch (err) {
+        state.collection[key]++;
+        saveState();
+        showToast(`Auction error: ${err.message}`);
+      }
+    }
+
+    listCardOnAuctionHouse = openAuctionDupesModal;
+
+    // --- Real Turn-Based Live 1v1: Offense plays, Defense WATCHES live! ---
+    let rbLivePushTimer = 0;
+
+    function isLive1v1Defense() {
+      return !!(rb && rb.isLive1v1 && rb.offenseRole && rb.offenseRole !== rb.mpRole);
+    }
+
+    async function pushLive1v1Frame(extra = {}) {
+      const fb = window.glFirebase;
+      if (!fb || !rb || !rb.isLive1v1 || !rb.roomCode) return;
+      if (isLive1v1Defense()) return; // Only the player on offense pushes frames!
+      const scoreField = rb.mpRole === 'host' ? 'hostScore' : 'guestScore';
+      try {
+        await fb.updateDoc(fb.doc(fb.collection(fb.db, 'rooms'), rb.roomCode), {
+          [scoreField]: rb.uScore,
+          quarter: rb.qtr,
+          clock: Math.max(0, Math.round(rb.clock)),
+          los: rb.los,
+          down: rb.down,
+          firstDown: rb.firstDown,
+          offenseRole: rb.offenseRole || rb.mpRole,
+          livePhase: rb.phase,
+          liveBallX: rb.ball ? rb.ball.x : rb.los,
+          liveBallY: rb.ball ? rb.ball.y : RB_FIELD.worldH / 2,
+          liveBallZ: rb.ball ? rb.ball.z : 0,
+          liveCallout: rb.flashTimer > 0 ? rb.flashText : '',
+          status: rb.phase === 'gameover' ? 'finished' : 'active',
+          ...extra
+        });
+      } catch (_) {}
+    }
+
+    // Override rbStartOpponentDrive so in Live 1v1 possession switches to the OTHER player!
+    const __origRbStartOpp302 = rbStartOpponentDrive;
+    rbStartOpponentDrive = function() {
+      if (rb && rb.isLive1v1) {
+        const nextOffense = rb.offenseRole === 'host' ? 'guest' : 'host';
+        rb.offenseRole = nextOffense;
+        rb.los = RB_FIELD.ezLeft + 25;
+        rb.down = 1;
+        rb.firstDown = rb.los + 10;
+        rb.phase = 'watching';
+        rb.flashText = 'DEFENSE — WATCHING OPPONENT';
+        rb.flashColor = '#fb7185';
+        rb.flashTimer = 1.6;
+        rbUpdateHUD();
+        // Push turnover/possession swap to Firestore
+        const fb = window.glFirebase;
+        if (fb && rb.roomCode) {
+          const scoreField = rb.mpRole === 'host' ? 'hostScore' : 'guestScore';
+          fb.updateDoc(fb.doc(fb.collection(fb.db, 'rooms'), rb.roomCode), {
+            [scoreField]: rb.uScore,
+            offenseRole: nextOffense,
+            los: RB_FIELD.ezLeft + 25,
+            down: 1,
+            firstDown: RB_FIELD.ezLeft + 35,
+            livePhase: 'pre_snap',
+            liveCallout: 'POSSESSION SWITCH!'
+          }).catch(() => {});
+        }
+        return;
+      }
+      __origRbStartOpp302();
+    };
+
+    // Override rbUpdate so defense watches instead of taking input, and offense pushes live updates
+    const __origRbUpdate302 = rbUpdate;
+    rbUpdate = function(dt) {
+      if (rb && rb.isLive1v1 && isLive1v1Defense()) {
+        rb.time = (rb.time || 0) + dt;
+        if (rb.flashTimer > 0) rb.flashTimer = Math.max(0, rb.flashTimer - dt);
+        const focusX = rb.ball ? rb.ball.x : rb.los;
+        const targetCam = Math.max(0, Math.min(RB_FIELD.worldW - 68, focusX - 21));
+        rb.cameraX += (targetCam - rb.cameraX) * Math.min(1, dt * 6.5);
+        rbUpdateHUD();
+        return;
+      }
+      __origRbUpdate302(dt);
+      if (rb && rb.isLive1v1 && !isLive1v1Defense()) {
+        rbLivePushTimer += dt;
+        if (rbLivePushTimer >= 0.35) {
+          rbLivePushTimer = 0;
+          pushLive1v1Frame();
+        }
+      }
+    };
+
+    // Show clean WATCHING DEFENSE banner in HUD
+    const __origRbUpdateHUD302 = rbUpdateHUD;
+    rbUpdateHUD = function() {
+      __origRbUpdateHUD302();
+      if (!rb || !rb.isLive1v1) return;
+      const onDef = isLive1v1Defense();
+      const hint = document.getElementById('rbHintBadge');
+      const snapBtn = document.getElementById('rbSnapBtn');
+      const runBtn = document.getElementById('rbRunBtn');
+      const fgBtn = document.getElementById('rbFgBtn');
+      const diveBtn = document.getElementById('rbDiveBtn');
+      const jukeBtn = document.getElementById('rbJukeBtn');
+      const qpBtns = document.getElementById('rbQuickPassBtns');
+      if (onDef) {
+        if (hint) hint.textContent = `🛡️ ON DEFENSE — Watching ${rb.opp.name}'s live drive!`;
+        [snapBtn, runBtn, fgBtn, diveBtn, jukeBtn, qpBtns].forEach(el => { if (el) el.classList.add('hidden'); });
+      }
+    };
+
+    // Override createFirebaseRoom to initialize offenseRole = 'host' and 30s clock
+    createFirebaseRoom = async function() {
+      const fb = window.glFirebase;
+      if (!fb) { showToast('Firebase is still connecting...'); return; }
+      const code = genRoomCode();
+      const myName = `${state.squadCity ? state.squadCity + ' ' : ''}${state.squadName || 'GRIDIRON XI'}`;
+      activeMpRoom = { code, role: 'host' };
+      try {
+        await fb.setDoc(fb.doc(fb.collection(fb.db, 'rooms'), code), {
+          hostName: myName,
+          guestName: '',
+          quarter: 1,
+          clock: 30,
+          status: 'waiting',
+          offenseRole: 'host',
+          hostScore: 0,
+          guestScore: 0,
+          los: RB_FIELD.ezLeft + 25,
+          down: 1,
+          firstDown: RB_FIELD.ezLeft + 35,
+          livePhase: 'pre_snap',
+          liveBallX: RB_FIELD.ezLeft + 20,
+          liveBallY: RB_FIELD.worldH / 2,
+          liveBallZ: 0,
+          liveCallout: '',
+          createdAt: Date.now()
+        });
+        subscribeMpRoom(code, 'host');
+        showToast('Live 1v1 match ready!');
+      } catch (err) {
+        showToast(`Room error: ${err.message}`);
+      }
+    };
+
+    // Sync opponent's live play position & possession switches into rb
+    subscribeMpRoom = function(code, role) {
+      const fb = window.glFirebase;
+      if (mpUnsub) { mpUnsub(); mpUnsub = null; }
+      document.getElementById('live1v1RoomPanel').classList.remove('hidden');
+      document.getElementById('mpActiveCode').textContent = 'LIVE';
+      document.getElementById('mpRoleTag').textContent = role.toUpperCase();
+      document.getElementById('mpStatusBadge').textContent = 'Match Live';
+
+      mpUnsub = fb.onSnapshot(fb.doc(fb.collection(fb.db, 'rooms'), code), (snap) => {
+        if (!snap.exists()) return;
+        const d = snap.data();
+        document.getElementById('mpHostName').textContent = d.hostName || 'Host';
+        document.getElementById('mpGuestName').textContent = d.guestName || 'Waiting...';
+        document.getElementById('mpHostPts').textContent = d.hostScore || 0;
+        document.getElementById('mpGuestPts').textContent = d.guestScore || 0;
+        document.getElementById('mpQuarterLabel').textContent = d.status === 'finished' ? 'FINAL' : `Q${d.quarter || 1}/4 • ${rbFormatClock(d.clock ?? 30)}`;
+
+        const promptEl = document.getElementById('mpTurnPrompt');
+        const btn = document.getElementById('mpLaunchLiveBtn');
+        if (d.status === 'waiting') {
+          if (promptEl) promptEl.textContent = 'Waiting for opponent to accept...';
+          if (btn) btn.classList.add('hidden');
+        } else if (d.status === 'active') {
+          const who = d.offenseRole === role ? 'YOUR TURN ON OFFENSE' : 'WATCHING DEFENSE';
+          if (promptEl) promptEl.textContent = `Connected! ${who} (30-sec quarters)`;
+          if (btn) btn.classList.remove('hidden');
+
+          if (rb && rb.isLive1v1 && rb.roomCode === code) {
+            rb.aScore = role === 'host' ? (d.guestScore || 0) : (d.hostScore || 0);
+            const wasDef = isLive1v1Defense();
+            rb.offenseRole = d.offenseRole || 'host';
+            const nowDef = isLive1v1Defense();
+
+            // If we just got the ball back, set up our offensive snap!
+            if (wasDef && !nowDef) {
+              rb.los = RB_FIELD.ezLeft + 25;
+              rb.down = 1;
+              rb.firstDown = rb.los + 10;
+              rbSetupPlay(true);
+              rbShowCallout('YOUR BALL — OFFENSE!', '#34d399', 1.4);
+              sfxCoin();
+            } else if (nowDef) {
+              // Mirror opponent's live ball & clock while we watch on defense
+              rb.los = d.los ?? rb.los;
+              rb.down = d.down ?? rb.down;
+              rb.firstDown = d.firstDown ?? rb.firstDown;
+              rb.clock = d.clock ?? rb.clock;
+              rb.qtr = d.quarter ?? rb.qtr;
+              if (rb.ball) {
+                rb.ball.x = d.liveBallX ?? rb.los;
+                rb.ball.y = d.liveBallY ?? RB_FIELD.worldH / 2;
+                rb.ball.z = d.liveBallZ ?? 0;
+              }
+              if (d.liveCallout) {
+                rbShowCallout(d.liveCallout, '#fb7185', 1.0);
+              }
+            }
+          }
+        } else if (d.status === 'finished') {
+          if (promptEl) promptEl.textContent = `FINAL: ${d.hostName} ${d.hostScore} – ${d.guestScore} ${d.guestName}`;
+          if (btn) btn.classList.add('hidden');
+          if (rb && rb.isLive1v1 && rb.phase !== 'gameover') {
+            rb.phase = 'gameover';
+            rbUpdateHUD();
+          }
+        }
+      });
+    };
+
+    // Update launchLive1v1RetroBowl to use 30-second quarters & offenseRole = 'host'
+    launchLive1v1RetroBowl = function() {
+      if (!activeMpRoom || !activeMpRoom.code) return;
+      const ovr = getSquadOvr();
+      if (!ovr) { showToast('Auto-fill your lineup first!'); return; }
+      const oppName = activeMpRoom.role === 'host'
+        ? (document.getElementById('mpGuestName')?.textContent || 'OPPONENT')
+        : (document.getElementById('mpHostName')?.textContent || 'OPPONENT');
+
+      const opp = { name: oppName, aiOvr: Math.max(82, ovr + 2), reward: 500, bonusPack: false };
+      if (rbRafId) { cancelAnimationFrame(rbRafId); rbRafId = null; }
+      rbLastTime = 0;
+
+      rb = {
+        opp,
+        ovr,
+        isPlayoff: false,
+        isLive1v1: true,
+        roomCode: activeMpRoom.code,
+        mpRole: activeMpRoom.role,
+        offenseRole: 'host',
+        qtr: 1,
+        isOT: false,
+        clock: 30,
+        uScore: 0,
+        aScore: 0,
+        los: RB_FIELD.ezLeft + 25,
+        down: 1,
+        firstDown: RB_FIELD.ezLeft + 35,
+        phase: 'pre_snap',
+        cameraX: 8,
+        flashText: '',
+        flashTimer: 0,
+        playName: 'DEEP POST',
+        particles: [],
+        shake: 0,
+        time: 0
+      };
+
+      const arena = document.getElementById('matchArena');
+      arena.classList.remove('hidden');
+      document.getElementById('matchSquadName').textContent = state.squadName || 'GRIDIRON XI';
+      document.getElementById('matchUserOvr').textContent = `(${ovr})`;
+      document.getElementById('matchAiName').textContent = oppName;
+      document.getElementById('playByPlay').innerHTML = '';
+      document.getElementById('matchResultBanner').classList.add('hidden');
+
+      rbBindInputs();
+      rbSetupPlay(true);
+      rbLogPlay(`LIVE 1v1 vs ${oppName} — 30-Second Quarters! ${activeMpRoom.role === 'host' ? 'You start on Offense!' : 'Watching Defense first!'}`, true);
+      rbRafId = requestAnimationFrame(rbLoop);
+
+      setTimeout(() => {
+        const y = arena.getBoundingClientRect().top + window.pageYOffset - 80;
+        window.scrollTo({ top: Math.max(0, y), behavior: 'auto' });
+      }, 40);
+    };

@@ -1,5 +1,5 @@
 
-    /* v3.0.2: Safe roundRect polyfill for iPhone / older iOS Safari */
+    /* v3.0.3: Safe roundRect polyfill for iPhone / older iOS Safari */
     if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
       CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
         const rad = Math.min(Array.isArray(r) ? r[0] : (r || 0), w / 2, h / 2);
@@ -952,8 +952,15 @@
       const vis = document.getElementById('ripPackVisual');
       vis.style.background = pk.gradient;
       vis.style.borderColor = pk.border;
+      vis.classList.remove('pack-ripping');
       vis.innerHTML = `
-        <div class="pack-teeth-top"></div>
+        <div class="pack-tear-strip"><div class="pack-teeth-top"></div></div>
+        <div class="pack-burst-glow"></div>
+        <div class="flying-card-dummy" style="--fly-x:-110px; --fly-r:-26deg; --fly-delay:0.10s;">GL</div>
+        <div class="flying-card-dummy" style="--fly-x:-55px;  --fly-r:-12deg; --fly-delay:0.15s;">GL</div>
+        <div class="flying-card-dummy" style="--fly-x:0px;    --fly-r:2deg;   --fly-delay:0.12s;">GL</div>
+        <div class="flying-card-dummy" style="--fly-x:55px;   --fly-r:14deg;  --fly-delay:0.17s;">GL</div>
+        <div class="flying-card-dummy" style="--fly-x:110px;  --fly-r:28deg;  --fly-delay:0.20s;">GL</div>
         <div class="relative z-10 flex-1 flex flex-col items-center justify-center p-4 gap-2">
           <div class="px-3 py-0.5 rounded-full bg-black/45 border border-white/25 text-[9px] font-extrabold uppercase tracking-[0.22em]" style="color:${pk.accent};">SEALED FOIL PACK</div>
           <div class="pack-crest text-5xl my-1">🏈</div>
@@ -978,11 +985,15 @@
 
     function ripOpenPack() {
       const vis = document.getElementById('ripPackVisual');
-      if (!state.fastRip) vis.classList.add('shaking');
+      if (!state.fastRip) {
+        vis.classList.add('shaking');
+        setTimeout(() => vis.classList.add('pack-ripping'), 120);
+      }
       sfxPackRip();
 
       setTimeout(() => {
         vis.classList.remove('shaking');
+        vis.classList.remove('pack-ripping');
         triggerFlash();
         const pkId = activePack.id || '';
         const burstPalette = pkId.includes('galaxy') ? ['#a855f7','#ec4899','#38bdf8','#ffffff'] :
@@ -1033,7 +1044,7 @@
         document.getElementById('packRipStage').classList.add('hidden');
         document.getElementById('packRevealStage').classList.remove('hidden');
         if (state.fastRip) revealAllCards();
-      }, state.fastRip ? 60 : 450);
+      }, state.fastRip ? 60 : 780);
     }
 
     function revealCardElement(sceneEl, player) {
@@ -1238,7 +1249,7 @@
             </div>
             <div class="cb-bio">${p.bio}</div>
             <div class="cb-footer">
-              <span>GRIDIRON LEGENDS • v3.0.2</span>
+              <span>GRIDIRON LEGENDS • v3.0.3</span>
               <span>${state.wins}W–${state.losses}L</span>
             </div>
           </div>`;
@@ -5469,7 +5480,7 @@
     applyBackgroundTheme();
 
     /* =========================================================================
-       31. v3.0.2: START-TO-COUNT GEM QUESTS & DAILY ROTATING REPLACEMENT
+       31. v3.0.3: START-TO-COUNT GEM QUESTS & DAILY ROTATING REPLACEMENT
        ========================================================================= */
     const GEM_QUEST_POOL = [
       { id: 'gq_wins_5',    title: 'Hot Streak Wins',    desc: 'Win 5 Showdown games',         reward: 4,  stat: 'wins',        goal: 5 },
@@ -5622,7 +5633,7 @@
     };
 
     /* =========================================================================
-       32. v3.0.2: PRO RETRO BOWL-STYLE LIVE FOOTBALL ENGINE (2-MIN QUARTERS)
+       32. v3.0.3: PRO RETRO BOWL-STYLE LIVE FOOTBALL ENGINE (2-MIN QUARTERS)
            - Animated stadium stands & cheering crowd
            - Detailed 3D-feel players, turf particles, pass trails & screen shake
            - 5-play rotating playbook, target-lock slingshot + 1/2/3 quick-pass
@@ -6925,7 +6936,7 @@
 
 
     /* =========================================================================
-       33. v3.0.2: SOCIAL SYSTEM (FOLLOW / MUTUAL FRIENDS / PRIVATE DM / GIFTS),
+       33. v3.0.3: SOCIAL SYSTEM (FOLLOW / MUTUAL FRIENDS / PRIVATE DM / GIFTS),
            PLAYER LOOKUP (NO JOIN CODES), 150-MSG CHAT, CHAT GAME INVITE
            & LIVE 1v1 RETRO BOWL SYNC
        ========================================================================= */
@@ -7638,7 +7649,7 @@
 
 
     /* =========================================================================
-       34. v3.0.2: MASSIVE UPDATE ENGINE
+       34. v3.0.3: MASSIVE UPDATE ENGINE
            - Customizable Stadiums + Gameplay Boosts + Weather + TD Celebrations
            - 12-Game Season Mode & MVP Rewards
            - Gridiron Pass (XP & Tier Rewards)
@@ -8078,7 +8089,7 @@
 
 
     /* =========================================================================
-       35. v3.0.2: AUCTION DUPE PICKER MODAL + REAL TURN-BASED LIVE 1v1
+       35. v3.0.3: AUCTION DUPE PICKER MODAL + REAL TURN-BASED LIVE 1v1
            - Watch your opponent's live drive while on defense!
            - 30-second quarters & harder AI defense
            - Safe iPhone canvas sizing & touch handling
@@ -8444,3 +8455,182 @@
         window.scrollTo({ top: Math.max(0, y), behavior: 'auto' });
       }, 40);
     };
+
+
+    /* =========================================================================
+       36. v3.0.3: "Chcknlrd presents" -> "Gridiron Legends" INTRO SPLASH
+           WITH ANIMATED PIXELATED STADIUM BACKGROUND (EVERY RELOAD)
+       ========================================================================= */
+    let introAnimId = null;
+    let introActive = true;
+
+    function startIntroPixelStadium() {
+      const cv = document.getElementById('introPixelCanvas');
+      if (!cv) return;
+      const ctx = cv.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+
+      // Render low-res pixel buffer and upscale crisply for true retro pixel-art look
+      const pw = 160;
+      const ph = 96;
+      const buf = document.createElement('canvas');
+      buf.width = pw;
+      buf.height = ph;
+      const b = buf.getContext('2d');
+      b.imageSmoothingEnabled = false;
+
+      const crowdColors = ['#ef4444','#f59e0b','#fde047','#22c55e','#38bdf8','#a855f7','#f472b6','#ffffff'];
+      const stars = Array.from({ length: 28 }, (_, i) => ({
+        x: (i * 23 + 7) % pw,
+        y: (i * 11 + 3) % 34,
+        phase: i * 1.1
+      }));
+
+      let t = 0;
+      function frame() {
+        if (!introActive) return;
+        t += 0.04;
+
+        const rect = cv.getBoundingClientRect();
+        if (rect.width > 10 && rect.height > 10) {
+          if (cv.width !== Math.round(rect.width) || cv.height !== Math.round(rect.height)) {
+            cv.width = Math.round(rect.width);
+            cv.height = Math.round(rect.height);
+          }
+        }
+
+        // 1. Pixel night sky
+        b.fillStyle = '#070b1a';
+        b.fillRect(0, 0, pw, 42);
+        b.fillStyle = '#0f172a';
+        b.fillRect(0, 22, pw, 20);
+
+        // Twinkling pixel stars
+        for (const s of stars) {
+          const on = Math.sin(t * 2.2 + s.phase) > -0.2;
+          b.fillStyle = on ? '#fef9c3' : '#475569';
+          b.fillRect(s.x, s.y, 1, 1);
+        }
+
+        // 2. Sweeping pixel floodlight beams
+        const sway = Math.round(Math.sin(t * 0.9) * 6);
+        b.fillStyle = 'rgba(253, 224, 71, 0.14)';
+        b.beginPath();
+        b.moveTo(14, 16); b.lineTo(44 + sway, 68); b.lineTo(20 + sway, 68);
+        b.closePath(); b.fill();
+
+        b.fillStyle = 'rgba(56, 189, 248, 0.14)';
+        b.beginPath();
+        b.moveTo(pw - 14, 16); b.lineTo(pw - 20 - sway, 68); b.lineTo(pw - 44 - sway, 68);
+        b.closePath(); b.fill();
+
+        // Floodlight towers
+        b.fillStyle = '#1e293b';
+        b.fillRect(10, 14, 4, 28);
+        b.fillRect(pw - 14, 14, 4, 28);
+        b.fillStyle = '#fef08a';
+        b.fillRect(7, 11, 10, 5);
+        b.fillRect(pw - 17, 11, 10, 5);
+
+        // 3. Pixel stadium upper tier & roof
+        b.fillStyle = '#111827';
+        b.fillRect(0, 36, pw, 22);
+        b.fillStyle = '#334155';
+        b.fillRect(0, 36, pw, 2);
+
+        // 4. Cheering pixelated crowd
+        for (let row = 0; row < 6; row++) {
+          const y = 39 + row * 3;
+          for (let x = 1; x < pw - 1; x += 2) {
+            const cIdx = (x * 7 + row * 13) % crowdColors.length;
+            const hop = Math.sin(t * 6.5 + x * 0.4 + row) > 0.55 ? -1 : 0;
+            b.fillStyle = crowdColors[cIdx];
+            b.fillRect(x, y + hop, 1, 2);
+          }
+        }
+
+        // Stadium wall / LED ribbon board
+        b.fillStyle = '#0f172a';
+        b.fillRect(0, 57, pw, 4);
+        for (let x = 0; x < pw; x += 6) {
+          const lit = ((Math.floor(t * 6) + x / 6) % 3) === 0;
+          b.fillStyle = lit ? '#fde047' : '#38bdf8';
+          b.fillRect(x, 58, 3, 2);
+        }
+
+        // 5. Perspective pixel football field
+        for (let sy = 61; sy < ph; sy++) {
+          const strip = Math.floor((sy - 61) / 3) % 2 === 0;
+          b.fillStyle = strip ? '#059669' : '#047857';
+          b.fillRect(0, sy, pw, 1);
+        }
+        // Perspective yard lines
+        b.fillStyle = 'rgba(255,255,255,0.55)';
+        for (let i = -5; i <= 5; i++) {
+          const xTop = pw / 2 + i * 11;
+          const xBot = pw / 2 + i * 22;
+          b.beginPath();
+          b.moveTo(xTop, 61);
+          b.lineTo(xBot, ph);
+          b.lineWidth = 1;
+          b.strokeStyle = 'rgba(255,255,255,0.48)';
+          b.stroke();
+        }
+        // Endzone tint
+        b.fillStyle = '#dc2626';
+        b.fillRect(0, 61, 6, ph - 61);
+        b.fillStyle = '#0284c7';
+        b.fillRect(pw - 6, 61, 6, ph - 61);
+
+        // Pixel yellow goalposts
+        b.fillStyle = '#facc15';
+        b.fillRect(pw / 2 - 1, 55, 2, 7);
+        b.fillRect(pw / 2 - 10, 53, 20, 2);
+        b.fillRect(pw / 2 - 10, 42, 2, 12);
+        b.fillRect(pw / 2 + 8, 42, 2, 12);
+
+        // Upscale crisp pixel buffer to fullscreen canvas
+        ctx.imageSmoothingEnabled = false;
+        ctx.clearRect(0, 0, cv.width, cv.height);
+        ctx.drawImage(buf, 0, 0, cv.width, cv.height);
+
+        introAnimId = requestAnimationFrame(frame);
+      }
+      frame();
+    }
+
+    function runIntroSequence() {
+      const ov = document.getElementById('introOverlay');
+      const p1 = document.getElementById('introPhase1');
+      const p2 = document.getElementById('introPhase2');
+      if (!ov || !p1 || !p2) return;
+      introActive = true;
+      ov.classList.remove('hidden', 'is-leaving');
+      p1.classList.remove('hidden');
+      p2.classList.add('hidden');
+      startIntroPixelStadium();
+
+      window.__introTimer = setTimeout(() => {
+        if (!introActive) return;
+        p1.classList.add('hidden');
+        p2.classList.remove('hidden');
+      }, 2400);
+    }
+
+    function dismissIntroOverlay() {
+      const ov = document.getElementById('introOverlay');
+      if (!ov) return;
+      clearTimeout(window.__introTimer);
+      introActive = false;
+      if (introAnimId) { cancelAnimationFrame(introAnimId); introAnimId = null; }
+      try { sfxStadiumHype(); } catch (_) {}
+      ov.classList.add('is-leaving');
+      setTimeout(() => ov.classList.add('hidden'), 460);
+    }
+
+    // Launch intro on EVERY page reload
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', runIntroSequence);
+    } else {
+      setTimeout(runIntroSequence, 40);
+    }

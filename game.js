@@ -820,7 +820,15 @@
     function updateHUD() {
       document.getElementById('coinDisplay').textContent = state.coins.toLocaleString();
       const ovr = getSquadOvr();
-      document.getElementById('headerOvr').textContent = ovr > 0 ? ovr : '--';
+      const hOvr = document.getElementById('headerOvr');
+      if (hOvr) hOvr.textContent = ovr > 0 ? ovr : '--';
+      const hTeamName = document.getElementById('headerTeamName');
+      if (hTeamName) hTeamName.textContent = `${state.squadCity ? state.squadCity + ' ' : ''}${state.squadName || 'GRIDIRON XI'}`;
+      const hLogoBox = document.getElementById('headerTeamLogoBox');
+      if (hLogoBox && typeof buildTeamLogoSVG === 'function') {
+        const lIdx = Math.max(0, TEAM_LOGOS.indexOf(state.squadLogo || '🏈'));
+        hLogoBox.innerHTML = buildTeamLogoSVG(state.squadLogo || '🏈', lIdx, state.squadColor || '#f5b942').replace('w-9 h-9', 'w-7 h-7');
+      }
       document.getElementById('storeCollectionStat').textContent = `${getUniqueOwnedCount()}/${getTotalCardVariantsCount()}`;
       const freeBanner = document.getElementById('freePacksBanner');
       const freeBadge = document.getElementById('navFreePackBadge');
@@ -1178,7 +1186,7 @@
             </div>
             <div class="cb-bio">${p.bio}</div>
             <div class="cb-footer">
-              <span>GRIDIRON LEGENDS • v2.3.2</span>
+              <span>GRIDIRON LEGENDS • v2.3.3</span>
               <span>${state.wins}W–${state.losses}L</span>
             </div>
           </div>`;
@@ -3572,11 +3580,20 @@
       });
     }
 
-    const __origOpenRankings = openRankingsModal;
-    openRankingsModal = async function() {
-      await __origOpenRankings();
+
+    function openChatModal() {
+      if (!window.__chatEnabled) {
+        showToast('Chat is turned OFF. Turn it back ON in ••• Settings.');
+        return;
+      }
+      document.getElementById('chatModal').classList.remove('hidden');
       subscribeChatFeed();
-    };
+    }
+
+    function closeChatModal() {
+      document.getElementById('chatModal').classList.add('hidden');
+    }
+
 
     const __origOnFirebaseReady = window.onFirebaseReady;
     window.onFirebaseReady = function() {

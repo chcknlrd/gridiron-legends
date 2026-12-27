@@ -1936,3 +1936,7 @@
       border: 1.5px solid rgba(251, 146, 60, 0.5);
       color: #fed7aa;
     }
+
+    /* ========== v2.3.3: DUOLINGO-STYLE SINGLE-ROW TOP BAR ========== */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }

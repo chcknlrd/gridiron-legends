@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Gridiron Legends v2.3.3 — Ultimate Card Collector</title>
+  <title>Gridiron Legends v2.4.0 — Ultimate Card Collector</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700&family=Inter:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&family=Teko:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=2.3.3" />
+  <link rel="stylesheet" href="style.css?v=2.4.0" />
 </head>
 <body class="pb-20">
   <div class="stadium-bg">
@@ -47,6 +47,9 @@
           <button type="button" onclick="openRankingsModal()" class="nav-btn px-3 sm:px-3.5 py-2 rounded-xl border border-slate-700/60 text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition flex items-center gap-1.5 whitespace-nowrap shrink-0">
             <span>🌍</span> <span>Rankings</span>
           </button>
+          <button type="button" id="navTradeBtn" onclick="openTradeModal()" class="nav-btn px-3 sm:px-3.5 py-2 rounded-xl border border-slate-700/60 text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition flex items-center gap-1.5 whitespace-nowrap shrink-0">
+            <span>🤝</span> <span>Trade</span>
+          </button>
           <button type="button" id="navChatBtn" onclick="openChatModal()" class="nav-btn px-3 sm:px-3.5 py-2 rounded-xl border border-slate-700/60 text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition flex items-center gap-1.5 whitespace-nowrap shrink-0">
             <span>💬</span> <span>Chat</span>
           </button>
@@ -55,12 +58,20 @@
           </button>
         </nav>
 
-        <!-- Right: Coins, Sound & More -->
+        <!-- Right: Streak, Coins, Inbox, Sound & More -->
         <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div id="dailyStreakPill" title="Daily Play Streak" class="hidden sm:flex items-center gap-1 bg-orange-950/75 border border-orange-400/50 rounded-xl px-2.5 py-1.5">
+            <span class="text-sm">🔥</span>
+            <span id="dailyStreakCount" class="font-display text-lg text-orange-300 leading-none">1</span>
+          </div>
           <div class="flex items-center gap-1 bg-slate-900/90 border border-amber-400/45 rounded-xl px-2.5 sm:px-3 py-1.5 shadow-inner">
             <span class="text-amber-400 text-xs sm:text-sm">🪙</span>
             <span id="coinDisplay" class="font-display text-lg sm:text-xl text-amber-300 leading-none">500</span>
           </div>
+          <button type="button" id="inboxBtn" onclick="openInboxModal()" title="Inbox (Challenges & Trades)" class="relative p-2 rounded-xl bg-slate-900/90 border border-slate-700/70 text-slate-200 hover:border-sky-400 transition">
+            <span>📬</span>
+            <span id="inboxBadge" class="hidden absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-white text-[9px] font-black flex items-center justify-center">0</span>
+          </button>
           <button type="button" id="soundToggle" onclick="toggleSound()" title="Toggle Sound" class="p-2 rounded-xl bg-slate-900/90 border border-slate-700/70 text-slate-200 hover:border-amber-400 transition">
             <span id="soundIcon">🔊</span>
           </button>
@@ -80,7 +91,7 @@
           <div class="relative flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <div>
               <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/15 border border-red-400/40 text-red-300 text-xs font-bold uppercase tracking-wider mb-2">
-                2026 Vault Edition • 145 Real NFL Stars &amp; Legends • v2.3.3
+                2026 Vault Edition • 145 Real NFL Stars &amp; Legends • v2.4.0
               </div>
               <h1 class="font-display text-4xl sm:text-6xl font-bold leading-none text-white">
                 RIP PACKS. PULL <span class="bg-gradient-to-r from-amber-300 via-yellow-200 to-red-400 bg-clip-text text-transparent">G.O.A.T.</span> CARDS.
@@ -108,7 +119,7 @@
           </div>
         </div>
 
-        <!-- Daily Mini-Missions Strip (v2.3.3) -->
+        <!-- Daily Mini-Missions Strip (v2.4.0) -->
         <div id="dailyMissionsCard" class="glass rounded-2xl p-4 sm:p-5 border border-emerald-400/35 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -312,7 +323,7 @@
 
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4" id="lineupSlots"></div>
 
-        <!-- Madden-Style Franchise Leagues Banner (v2.3.3) -->
+        <!-- Madden-Style Franchise Leagues Banner (v2.4.0) -->
         <div id="franchiseLeaguesBanner" class="glass rounded-2xl p-4 sm:p-5 border border-amber-400/45 bg-gradient-to-r from-slate-900/90 via-indigo-950/65 to-amber-950/50 space-y-3.5">
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div class="flex items-center gap-3">
@@ -350,7 +361,7 @@
           </div>
         </div>
 
-                <!-- Live 1v1 Firebase Multiplayer Banner (v2.3.3) -->
+                <!-- Live 1v1 Firebase Multiplayer Banner (v2.4.0) -->
         <div id="live1v1Banner" class="glass rounded-2xl p-4 sm:p-5 border border-fuchsia-400/50 bg-gradient-to-r from-fuchsia-950/65 via-slate-900/85 to-sky-950/60 space-y-3">
           <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
             <div>
@@ -400,24 +411,6 @@
           </div>
           <button type="button" onclick="startPlayoffGame()" class="w-full md:w-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-300 to-orange-400 text-slate-950 font-extrabold text-sm shadow-lg hover:brightness-110 transition active:scale-95 whitespace-nowrap">
             PLAY ROUND <span id="playoffRoundNum">1</span> (100 🪙)
-          </button>
-        </div>
-
-        <!-- 2-Minute Drill / Quick Blitz Mode -->
-        <div class="glass rounded-2xl p-4 sm:p-5 border border-cyan-400/45 bg-gradient-to-r from-cyan-950/60 via-slate-900/85 to-indigo-950/60 flex flex-col md:flex-row items-center justify-between gap-4">
-          <div class="flex items-center gap-3.5">
-            <div class="text-4xl">⏱️</div>
-            <div>
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="px-2 py-0.5 rounded-full bg-cyan-400/20 border border-cyan-300/60 text-[10px] font-extrabold uppercase tracking-wider text-cyan-200">NEW • 2-MINUTE DRILL</span>
-                <span class="text-xs font-bold text-amber-300">3 Plays • Score a TD</span>
-              </div>
-              <div class="font-display text-2xl sm:text-3xl text-white leading-tight">QUICK BLITZ MINI-GAME</div>
-              <div class="text-xs text-slate-300">Free to play! Call 3 fast plays down the field to reach the end zone for <strong class="text-amber-300">+250 Coins</strong>.</div>
-            </div>
-          </div>
-          <button type="button" onclick="openDrillModal()" class="w-full md:w-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-400 to-sky-400 text-slate-950 font-extrabold text-sm shadow-lg hover:brightness-110 transition active:scale-95 whitespace-nowrap">
-            START 2-MIN DRILL
           </button>
         </div>
 
@@ -480,7 +473,7 @@
               <button type="button" onclick="callShowdownPlay('blitz')" class="py-2.5 px-3 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/60 text-rose-200 font-bold text-sm transition active:scale-95">🛡️ Blitz (DEF)</button>
             </div>
           </div>
-          <!-- Animated 100-Yard Field Bar (v2.3.3 Upgraded Stadium View) -->
+          <!-- Animated 100-Yard Field Bar (v2.4.0 Upgraded Stadium View) -->
           <div id="fieldBarWrap" class="field-stadium-wrap rounded-2xl overflow-hidden border border-emerald-400/45 p-2.5 sm:p-3 space-y-1.5">
             <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider px-1">
               <span class="text-sky-300 flex items-center gap-1">🛡️ <span id="fieldUserTeamLabel">YOUR SIDE</span></span>
@@ -597,7 +590,7 @@
     </main>
 
     <footer class="max-w-7xl mx-auto px-3 sm:px-6 pt-8 pb-4 text-center text-[11px] text-slate-500 font-mono">
-      Gridiron Legends — Ultimate Card Collector • <span class="text-sky-400">v2.3.3</span> • GitHub Pages Release
+      Gridiron Legends — Ultimate Card Collector • <span class="text-sky-400">v2.4.0</span> • GitHub Pages Release
     </footer>
   </div>
 
@@ -735,36 +728,6 @@
     </div>
   </div>
 
-
-  <!-- ==================== 2-MINUTE DRILL MODAL ==================== -->
-  <div id="drillModal" class="hidden fixed inset-0 z-[116] bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="glass rounded-3xl p-5 sm:p-6 max-w-lg w-full border border-cyan-400/50 space-y-4">
-      <div class="flex items-center justify-between">
-        <div>
-          <span class="px-2 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-400/50 text-cyan-200 text-[10px] font-extrabold uppercase">2-MINUTE DRILL</span>
-          <h3 class="font-display text-3xl text-white leading-none mt-1">MARCH FOR THE TOUCHDOWN</h3>
-        </div>
-        <button type="button" onclick="closeDrillModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-white font-bold">✕</button>
-      </div>
-      <div class="flex items-center justify-between text-xs font-mono bg-slate-900/90 border border-slate-700 rounded-xl px-3.5 py-2">
-        <span id="drillPlaysLeft" class="text-cyan-300 font-bold">Plays Left: 3</span>
-        <span id="drillYardLine" class="text-amber-300 font-bold">Ball on OWN 25</span>
-      </div>
-      <div class="relative h-10 rounded-xl bg-gradient-to-r from-emerald-900 via-emerald-700 to-rose-800 border border-white/30 overflow-hidden">
-        <div class="field-lines absolute inset-0"></div>
-        <div id="drillBall" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 transition-all duration-500 text-xl" style="left: 25%;">🏈</div>
-      </div>
-      <div id="drillLog" class="text-xs text-slate-300 bg-slate-950/80 border border-slate-800 rounded-xl p-3 min-h-[56px]">
-        You need to reach the 100-yard end zone in 3 plays to win +250 Coins!
-      </div>
-      <div id="drillButtons" class="grid grid-cols-3 gap-2">
-        <button type="button" onclick="playDrillMove('bomb')" class="py-2.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/50 text-sky-200 font-bold text-xs transition active:scale-95">🚀 Bomb (+35–55y)</button>
-        <button type="button" onclick="playDrillMove('slant')" class="py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/50 text-emerald-200 font-bold text-xs transition active:scale-95">⚡ Slant (+25–35y)</button>
-        <button type="button" onclick="playDrillMove('run')" class="py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 font-bold text-xs transition active:scale-95">💪 Run (+15–30y)</button>
-      </div>
-    </div>
-  </div>
-
   <!-- ==================== TROPHY CLAIM 3D CELEBRATION OVERLAY ==================== -->
   <div id="trophyClaimOverlay" class="hidden fixed inset-0 z-[130] bg-slate-950/85 backdrop-blur-md flex flex-col items-center justify-center p-4 pointer-events-auto" onclick="closeTrophyClaimOverlay()">
     <div class="trophy-claim-stage text-center space-y-4">
@@ -811,7 +774,7 @@
   </div>
 
 
-  <!-- ==================== CUSTOM CARD BUILDER MODAL (v2.3.3) ==================== -->
+  <!-- ==================== CUSTOM CARD BUILDER MODAL (v2.4.0) ==================== -->
   <div id="customCardModal" class="hidden fixed inset-0 z-[125] bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass rounded-3xl p-5 sm:p-6 max-w-md w-full border border-yellow-400/60 space-y-4">
       <div class="flex items-center justify-between">
@@ -859,7 +822,7 @@
   </div>
 
 
-  <!-- ==================== CARD COMPARISON MODAL (v2.3.3) ==================== -->
+  <!-- ==================== CARD COMPARISON MODAL (v2.4.0) ==================== -->
   <div id="compareModal" class="hidden fixed inset-0 z-[126] bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass rounded-3xl p-5 sm:p-6 max-w-3xl w-full border border-emerald-400/50 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
@@ -878,13 +841,19 @@
   </div>
 
 
-  <!-- ==================== GLOBAL RANKINGS MODAL (v2.3.3) ==================== -->
+  <!-- ==================== GLOBAL RANKINGS MODAL (v2.4.0) ==================== -->
   <div id="rankingsModal" class="hidden fixed inset-0 z-[127] bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass rounded-3xl p-5 sm:p-6 max-w-2xl w-full border border-sky-400/50 space-y-4 max-h-[88vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
           <span class="px-2 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/50 text-sky-200 text-[10px] font-extrabold uppercase tracking-wider">LEADERBOARD</span>
-          <h3 class="font-display text-3xl text-white leading-none mt-1">🌍 GLOBAL RANKINGS</h3>
+          <div class="flex items-center gap-2 mt-1">
+            <h3 class="font-display text-3xl text-white leading-none">🌍 GLOBAL RANKINGS</h3>
+            <div class="flex items-center gap-1 ml-1">
+              <button type="button" id="rankEntityPlayersBtn" onclick="setRankEntity('players')" class="px-2.5 py-1 rounded-lg bg-sky-500/25 border border-sky-400/60 text-sky-200 text-[10px] font-bold">Players</button>
+              <button type="button" id="rankEntityLeaguesBtn" onclick="setRankEntity('leagues')" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 text-[10px] font-bold">Leagues</button>
+            </div>
+          </div>
         </div>
         <button type="button" onclick="closeRankingsModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-white font-bold">✕</button>
       </div>
@@ -931,7 +900,7 @@
   </div>
 
 
-  <!-- ==================== APPLE-CLEAN MORE MENU MODAL (v2.3.3) ==================== -->
+  <!-- ==================== APPLE-CLEAN MORE MENU MODAL (v2.4.0) ==================== -->
   <div id="moreMenuModal" class="hidden fixed inset-0 z-[122] bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass rounded-3xl p-5 sm:p-6 max-w-sm w-full border border-slate-600/60 space-y-4">
       <div class="flex items-center justify-between">
@@ -966,7 +935,7 @@
   </div>
 
 
-  <!-- ==================== CREATE / BROWSE FRANCHISE LEAGUE MODAL (v2.3.3) ==================== -->
+  <!-- ==================== CREATE / BROWSE FRANCHISE LEAGUE MODAL (v2.4.0) ==================== -->
   <div id="leagueModal" class="hidden fixed inset-0 z-[128] bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass rounded-3xl p-5 sm:p-6 max-w-xl w-full max-h-[88vh] overflow-y-auto border border-amber-400/50 space-y-4">
       <div class="flex items-center justify-between">
@@ -992,6 +961,10 @@
           </div>
         </div>
         <div>
+          <label class="text-[10px] font-bold uppercase tracking-wider text-slate-400">League Logo Color</label>
+          <div id="leagueColorSwatches" class="flex flex-wrap gap-2 mt-1.5"></div>
+        </div>
+        <div>
           <label class="text-[10px] font-bold uppercase tracking-wider text-slate-400">League Logo (50 Vector Crests)</label>
           <div id="leagueLogoGrid" class="grid grid-cols-5 sm:grid-cols-10 gap-1.5 mt-1.5 max-h-40 overflow-y-auto p-1 rounded-xl bg-slate-950/70 border border-slate-800"></div>
         </div>
@@ -1008,7 +981,7 @@
   </div>
 
 
-  <!-- ==================== DEDICATED GLOBAL & LEAGUE CHAT MODAL (v2.3.3) ==================== -->
+  <!-- ==================== DEDICATED GLOBAL & LEAGUE CHAT MODAL (v2.4.0) ==================== -->
   <div id="chatModal" class="hidden fixed inset-0 z-[128] bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass rounded-3xl p-5 sm:p-6 max-w-lg w-full border border-fuchsia-400/50 space-y-4">
       <div class="flex items-center justify-between">
@@ -1036,8 +1009,60 @@
     </div>
   </div>
 
-  <script src="data.js?v=2.3.3"></script>
-  <script src="game.js?v=2.3.3"></script>
+
+  <!-- ==================== BOTTOM-RIGHT CHALLENGE / TRADE POPUP (v2.4.0) ==================== -->
+  <div id="livePopupContainer" class="fixed bottom-4 right-4 z-[140] flex flex-col gap-2.5 max-w-xs w-[calc(100vw-2rem)] pointer-events-none"></div>
+
+  <!-- ==================== INBOX MODAL (CHALLENGES & TRADES, 3-MIN TTL) ==================== -->
+  <div id="inboxModal" class="hidden fixed inset-0 z-[129] bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass rounded-3xl p-5 sm:p-6 max-w-md w-full max-h-[85vh] flex flex-col border border-sky-400/50 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="px-2 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/50 text-sky-200 text-[10px] font-extrabold uppercase tracking-wider">EXPIRES AFTER 3 MIN</span>
+          <h3 class="font-display text-3xl text-white leading-none mt-1">📬 INBOX</h3>
+        </div>
+        <button type="button" onclick="closeInboxModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-white font-bold">✕</button>
+      </div>
+      <div id="inboxList" class="space-y-2.5 overflow-y-auto flex-1 pr-1 text-xs"></div>
+      <button type="button" onclick="closeInboxModal()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm transition">Close</button>
+    </div>
+  </div>
+
+  <!-- ==================== PROPOSE TRADE MODAL (v2.4.0) ==================== -->
+  <div id="tradeModal" class="hidden fixed inset-0 z-[129] bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="glass rounded-3xl p-5 sm:p-6 max-w-lg w-full max-h-[88vh] overflow-y-auto border border-emerald-400/50 space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-[10px] font-extrabold uppercase tracking-wider">PLAYER MARKET</span>
+          <h3 class="font-display text-3xl text-white leading-none mt-1">🤝 PROPOSE A TRADE</h3>
+        </div>
+        <button type="button" onclick="closeTradeModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-white font-bold">✕</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Target Player (from Leaderboard)</label>
+          <select id="tradeTargetSelect" class="w-full mt-1 rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-400">
+            <option value="">Loading players...</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Card You Offer</label>
+          <select id="tradeOfferSelect" class="w-full mt-1 rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-400"></select>
+        </div>
+        <div>
+          <label class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Card You Request (Optional)</label>
+          <select id="tradeWantSelect" class="w-full mt-1 rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-400"></select>
+        </div>
+        <button type="button" onclick="submitTradeOffer()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-sky-400 text-slate-950 font-extrabold text-sm shadow-lg hover:brightness-110 transition active:scale-95">
+          SEND TRADE OFFER
+        </button>
+      </div>
+      <button type="button" onclick="closeTradeModal()" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs transition">Cancel</button>
+    </div>
+  </div>
+
+  <script src="data.js?v=2.4.0"></script>
+  <script src="game.js?v=2.4.0"></script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
     import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";

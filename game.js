@@ -306,7 +306,10 @@
       totalCoinsEarned: 500,
       customCards: {},
       fastRip: false,
-      volume: 1.0
+      volume: 1.0,
+      dailyStreak: 1,
+      lastPlayDate: null,
+      dailyProgress: { date: '', packs: 0, wins: 0, newCards: 0 }
     };
 
     function loadState() {
@@ -329,6 +332,8 @@
         if (!state.customCards || typeof state.customCards !== 'object') state.customCards = {};
         if (typeof state.fastRip !== 'boolean') state.fastRip = false;
         if (typeof state.volume !== 'number') state.volume = 1.0;
+        if (typeof state.dailyStreak !== 'number') state.dailyStreak = 1;
+        if (!state.dailyProgress || typeof state.dailyProgress !== 'object') state.dailyProgress = { date: '', packs: 0, wins: 0, newCards: 0 };
       } catch (e) { console.warn('Load failed', e); }
     }
 
@@ -819,6 +824,12 @@
 
     function updateHUD() {
       document.getElementById('coinDisplay').textContent = state.coins.toLocaleString();
+      const sPill = document.getElementById('dailyStreakPill');
+      const sCnt = document.getElementById('dailyStreakCount');
+      if (sPill && sCnt) {
+        sCnt.textContent = state.dailyStreak || 1;
+        sPill.classList.remove('hidden');
+      }
       const ovr = getSquadOvr();
       const hOvr = document.getElementById('headerOvr');
       if (hOvr) hOvr.textContent = ovr > 0 ? ovr : '--';
@@ -945,6 +956,7 @@
         spawnBurst(window.innerWidth / 2, window.innerHeight / 2, burstPalette, 78);
 
         state.packsOpened = (state.packsOpened || 0) + 1;
+        ensureTodayProgress(); state.dailyProgress.packs++;
         currentPulledCards = [];
         for (let i = 0; i < activePack.cards; i++) {
           const minR = (i === activePack.cards - 1) ? activePack.guaranteedMin : null;
@@ -956,6 +968,7 @@
           const key = getCardKey(player.id, variant);
           const isNew = (state.collection[key] || 0) === 0;
           currentPulledCards.push({ ...player, variant, isNew });
+          if (isNew) { ensureTodayProgress(); state.dailyProgress.newCards++; }
           const effOvr = getEffectiveOvr(player, variant);
           if (effOvr > (state.bestOvrPulled || 0)) state.bestOvrPulled = effOvr;
           state.collection[key] = (state.collection[key] || 0) + 1;
@@ -1186,7 +1199,7 @@
             </div>
             <div class="cb-bio">${p.bio}</div>
             <div class="cb-footer">
-              <span>GRIDIRON LEGENDS • v2.3.3</span>
+              <span>GRIDIRON LEGENDS • v2.4.0</span>
               <span>${state.wins}W–${state.losses}L</span>
             </div>
           </div>`;
@@ -1553,6 +1566,7 @@
         const userWins = activeMatch.uScore > activeMatch.aScore;
         if (userWins) {
           state.wins++;
+          ensureTodayProgress(); state.dailyProgress.wins++;
           state.winStreak = (state.winStreak || 0) + 1;
           state.bestStreak = Math.max(state.bestStreak || 0, state.winStreak);
           const streakMult = state.winStreak >= 5 ? 1.5 : state.winStreak >= 3 ? 1.25 : 1.0;
@@ -1886,6 +1900,8 @@
         if (!state.customCards || typeof state.customCards !== 'object') state.customCards = {};
         if (typeof state.fastRip !== 'boolean') state.fastRip = false;
         if (typeof state.volume !== 'number') state.volume = 1.0;
+        if (typeof state.dailyStreak !== 'number') state.dailyStreak = 1;
+        if (!state.dailyProgress || typeof state.dailyProgress !== 'object') state.dailyProgress = { date: '', packs: 0, wins: 0, newCards: 0 };
         saveState();
         renderStore();
         resetAndRenderBinder();
@@ -1899,14 +1915,38 @@
       }
     }
 
+    function getTodayISO() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function ensureTodayProgress() {
+      const today = getTodayISO();
+      if (!state.dailyProgress || state.dailyProgress.date !== today) {
+        state.dailyProgress = { date: today, packs: 0, wins: 0, newCards: 0 };
+      }
+    }
+
     function checkDailyLoginBonus() {
-      const today = new Date().toISOString().slice(0, 10);
+      const today = getTodayISO();
       if (state.lastDailyClaim !== today) {
+        // Compute Duolingo-style consecutive daily streak
+        const prev = state.lastPlayDate;
+        if (prev) {
+          const d1 = new Date(prev + 'T00:00:00Z');
+          const d2 = new Date(today + 'T00:00:00Z');
+          const diffDays = Math.round((d2 - d1) / 86400000);
+          if (diffDays === 1) state.dailyStreak = (state.dailyStreak || 1) + 1;
+          else if (diffDays > 1) state.dailyStreak = 1;
+        } else {
+          state.dailyStreak = 1;
+        }
+        state.lastPlayDate = today;
         state.lastDailyClaim = today;
+        ensureTodayProgress();
         state.coins += 150;
         state.freePacks = (state.freePacks || 0) + 1;
         saveState();
-        setTimeout(() => showToast('🎁 Daily Login Bonus: +150 Coins & +1 Free Pack!'), 600);
+        setTimeout(() => showToast(`🔥 Day ${state.dailyStreak} Streak! +150 Coins & +1 Free Pack!`), 600);
       }
     }
 
@@ -1962,6 +2002,8 @@
         if (!state.customCards || typeof state.customCards !== 'object') state.customCards = {};
         if (typeof state.fastRip !== 'boolean') state.fastRip = false;
         if (typeof state.volume !== 'number') state.volume = 1.0;
+        if (typeof state.dailyStreak !== 'number') state.dailyStreak = 1;
+        if (!state.dailyProgress || typeof state.dailyProgress !== 'object') state.dailyProgress = { date: '', packs: 0, wins: 0, newCards: 0 };
       const idx = state.favorites.indexOf(key);
       if (idx !== -1) {
         state.favorites.splice(idx, 1);
@@ -3149,13 +3191,14 @@
 
     function getDailyMissions() {
       const dayKey = getMissionDayKey();
-      const pCount = state.packsOpened || 0;
-      const wCount = state.wins || 0;
-      const cCount = getUniqueOwnedCount();
+      ensureTodayProgress();
+      const pCount = state.dailyProgress.packs || 0;
+      const wCount = state.dailyProgress.wins || 0;
+      const cCount = state.dailyProgress.newCards || 0;
       return [
-        { id: `m_pack_${dayKey}`, title: 'Pack Ripper', desc: 'Open 2 packs', cur: Math.min(2, pCount), goal: 2, reward: 150 },
-        { id: `m_win_${dayKey}`,  title: 'Gridiron Win', desc: 'Win 1 Showdown', cur: Math.min(1, wCount), goal: 1, reward: 200 },
-        { id: `m_bind_${dayKey}`, title: 'Binder Hunter', desc: 'Own 10 unique cards', cur: Math.min(10, cCount), goal: 10, reward: 250 }
+        { id: `m_pack_${dayKey}`, title: 'Pack Ripper', desc: 'Open 2 packs today', cur: Math.min(2, pCount), goal: 2, reward: 150 },
+        { id: `m_win_${dayKey}`,  title: 'Gridiron Win', desc: 'Win 1 Showdown today', cur: Math.min(1, wCount), goal: 1, reward: 200 },
+        { id: `m_bind_${dayKey}`, title: 'New Pulls', desc: 'Pull 3 new cards today', cur: Math.min(3, cCount), goal: 3, reward: 250 }
       ];
     }
 
@@ -3394,7 +3437,7 @@
         const listEl = document.getElementById('leagueMembersList');
 
         const lIdx = Math.max(0, TEAM_LOGOS.indexOf(d.logo || '🏈'));
-        if (logoBox) logoBox.innerHTML = buildTeamLogoSVG(d.logo || '🏈', lIdx, '#f5b942');
+        if (logoBox) logoBox.innerHTML = buildTeamLogoSVG(d.logo || '🏈', lIdx, d.color || '#f5b942');
         if (tag) tag.textContent = d.privacy === 'invite' ? '🔒 INVITE-ONLY' : '🌐 PUBLIC LEAGUE';
         if (title) title.textContent = d.name || 'FRANCHISE LEAGUE';
         if (sub) sub.textContent = `Invite Code: ${d.inviteCode} • Challenge any member below to a live 1v1 game.`;
@@ -3413,7 +3456,7 @@
                 <span class="text-[10px] text-amber-300 font-mono">${m.ovr || 80} OVR</span>
               </div>
               ${m.id !== myId
-                ? `<button type="button" onclick="inviteLeagueMemberToGame('${m.name.replace(/'/g, '')}')" class="px-2.5 py-1 rounded-lg bg-fuchsia-500/20 hover:bg-fuchsia-500/35 border border-fuchsia-400/50 text-fuchsia-200 text-[10px] font-extrabold shrink-0">⚔️ Play Game</button>`
+                ? `<button type="button" onclick="inviteLeagueMemberToGame('${m.name.replace(/'/g, '')}', '${m.id}')" class="px-2.5 py-1 rounded-lg bg-fuchsia-500/20 hover:bg-fuchsia-500/35 border border-fuchsia-400/50 text-fuchsia-200 text-[10px] font-extrabold shrink-0">⚔️ Play Game</button>`
                 : `<span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-200 font-bold">YOU</span>`
               }
             </div>
@@ -3603,3 +3646,400 @@
     };
 
     syncChatUI();
+
+    /* =========================================================================
+       25. v2.4.0: LEAGUE COLORS, TOP LEAGUES RANKINGS, INBOX (3-MIN TTL),
+           BOTTOM-RIGHT POPUP CHALLENGES & PLAYER-TO-PLAYER TRADES
+       ========================================================================= */
+    let selectedLeagueColorDraft = '#f5b942';
+    window.__rankEntity = 'players';
+    let inboxUnsub = null;
+    let inboxItems = [];
+    let seenPopupIds = new Set();
+
+    // --- League Color Picker override ---
+    const __origOpenLeagueCreator = openLeagueCreatorModal;
+    openLeagueCreatorModal = function(showPublicOnly = false) {
+      if (!selectedLeagueColorDraft) selectedLeagueColorDraft = '#f5b942';
+      __origOpenLeagueCreator(showPublicOnly);
+      if (!showPublicOnly) {
+        const sw = document.getElementById('leagueColorSwatches');
+        if (sw) {
+          sw.innerHTML = SQUAD_COLORS.map(c =>
+            `<button type="button" onclick="selectedLeagueColorDraft='${c}'; openLeagueCreatorModal(false);" class="w-7 h-7 rounded-full border-2 ${selectedLeagueColorDraft === c ? 'border-white scale-110' : 'border-transparent'}" style="background:${c};"></button>`
+          ).join('');
+        }
+        const lg = document.getElementById('leagueLogoGrid');
+        if (lg) {
+          lg.innerHTML = TEAM_LOGOS.map((e, i) =>
+            `<button type="button" onclick="selectedLeagueLogoDraft='${e}'; openLeagueCreatorModal(false);" class="logo-svg-btn ${selectedLeagueLogoDraft === e ? 'is-selected' : ''}" title="Crest #${i+1}">${buildTeamLogoSVG(e, i, selectedLeagueColorDraft)}</button>`
+          ).join('');
+        }
+      }
+    };
+
+    // Update saveNewFirebaseLeague to persist selected color
+    game_saveLeaguePatch = async function() {
+      const fb = window.glFirebase;
+      if (!fb) { showToast('Firebase is connecting...'); return; }
+      const name = (document.getElementById('leagueNameInput').value || '').trim().slice(0, 24) || 'Legends League';
+      const privacy = document.getElementById('leaguePrivacySelect').value || 'public';
+      const code = genRoomCode() + 'L';
+      const myId = getPlayerDeviceId();
+      const myName = `${state.squadCity ? state.squadCity + ' ' : ''}${state.squadName || 'GRIDIRON XI'}`;
+      try {
+        await fb.setDoc(fb.doc(fb.collection(fb.db, 'leagues'), code), {
+          name,
+          privacy,
+          logo: selectedLeagueLogoDraft || '🏈',
+          color: selectedLeagueColorDraft || '#f5b942',
+          inviteCode: code,
+          ownerId: myId,
+          members: [{ id: myId, name: myName, logo: state.squadLogo || '🏈', ovr: getSquadOvr() || 80, score: computeRankScore() }],
+          createdAt: Date.now()
+        });
+        currentLeagueId = code;
+        localStorage.setItem('gl_league_id', code);
+        closeLeagueModal();
+        subscribeCurrentLeague(code);
+        showToast(`Created ${privacy === 'public' ? 'Public' : 'Invite-Only'} league "${name}"!`);
+      } catch (err) {
+        showToast(`League error: ${err.message}`);
+      }
+    };
+    saveNewFirebaseLeague = game_saveLeaguePatch;
+
+    // --- Rankings: Players vs Top Ranked Leagues ---
+    function setRankEntity(entity) {
+      window.__rankEntity = entity;
+      const pBtn = document.getElementById('rankEntityPlayersBtn');
+      const lBtn = document.getElementById('rankEntityLeaguesBtn');
+      if (pBtn && lBtn) {
+        pBtn.className = entity === 'players'
+          ? 'px-2.5 py-1 rounded-lg bg-sky-500/25 border border-sky-400/60 text-sky-200 text-[10px] font-bold'
+          : 'px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 text-[10px] font-bold';
+        lBtn.className = entity === 'leagues'
+          ? 'px-2.5 py-1 rounded-lg bg-amber-400/25 border border-amber-300/65 text-amber-200 text-[10px] font-bold'
+          : 'px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 text-[10px] font-bold';
+      }
+      if (entity === 'leagues') renderTopLeaguesRankings();
+      else openRankingsModal();
+    }
+
+    async function renderTopLeaguesRankings() {
+      const fb = window.glFirebase;
+      const tbl = document.getElementById('rankingsTable');
+      const lbl = document.getElementById('rankWindowLabel');
+      if (lbl) lbl.textContent = 'TOP RANKED FRANCHISE LEAGUES';
+      if (!fb || !tbl) return;
+      tbl.innerHTML = '<div class="text-center py-4 text-slate-400">Loading top leagues...</div>';
+      try {
+        const snap = await fb.getDocs(fb.query(fb.collection(fb.db, 'leagues'), fb.limit(50)));
+        const leagues = [];
+        snap.forEach(d => {
+          const x = d.data();
+          const members = Array.isArray(x.members) ? x.members : [];
+          const leagueScore = members.reduce((s, m) => s + Number(m.score || (m.ovr || 80) * 15), 0);
+          leagues.push({
+            id: d.id,
+            name: x.name || 'League',
+            logo: x.logo || '🏈',
+            color: x.color || '#f5b942',
+            members: members.length,
+            score: leagueScore,
+            privacy: x.privacy || 'public'
+          });
+        });
+        leagues.sort((a, b) => b.score - a.score);
+        if (!leagues.length) {
+          tbl.innerHTML = '<div class="text-center py-4 text-slate-400">No leagues created yet. Start one in Showdown!</div>';
+          return;
+        }
+        renderPodiumSlot('podiumSlot1', leagues[0] ? { name: leagues[0].name, logo: leagues[0].logo, color: leagues[0].color, score: leagues[0].score } : null, 1);
+        renderPodiumSlot('podiumSlot2', leagues[1] ? { name: leagues[1].name, logo: leagues[1].logo, color: leagues[1].color, score: leagues[1].score } : null, 2);
+        renderPodiumSlot('podiumSlot3', leagues[2] ? { name: leagues[2].name, logo: leagues[2].logo, color: leagues[2].color, score: leagues[2].score } : null, 3);
+        tbl.innerHTML = leagues.slice(0, 10).map((lg, i) => {
+          const idx = Math.max(0, TEAM_LOGOS.indexOf(lg.logo || '🏈'));
+          const svg = buildTeamLogoSVG(lg.logo || '🏈', idx, lg.color || '#f5b942').replace('w-9 h-9', 'w-7 h-7');
+          return `
+            <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl border ${lg.id === currentLeagueId ? 'bg-amber-400/15 border-amber-400/60 text-white' : 'bg-slate-900/80 border-slate-800 text-slate-300'}">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="font-display text-2xl text-amber-300 w-7 text-center">#${i + 1}</span>
+                ${svg}
+                <div class="min-w-0">
+                  <div class="font-bold text-xs truncate">${lg.name}</div>
+                  <div class="text-[10px] text-slate-400">${lg.members} member(s) • ${lg.privacy === 'invite' ? 'Invite-Only' : 'Public'}</div>
+                </div>
+              </div>
+              <div class="font-display text-2xl text-amber-300">${lg.score.toLocaleString()}</div>
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        tbl.innerHTML = `<div class="text-center py-4 text-rose-300">Could not load leagues (${err.message}).</div>`;
+      }
+    }
+
+    // --- Real-time Inbox & Bottom-Right Challenge/Trade Popup (3-Minute Expiry) ---
+    function subscribeInbox() {
+      const fb = window.glFirebase;
+      if (!fb) return;
+      if (inboxUnsub) { inboxUnsub(); inboxUnsub = null; }
+      const myId = getPlayerDeviceId();
+      const q = fb.query(
+        fb.collection(fb.db, 'inbox'),
+        fb.orderBy('createdAt', 'desc'),
+        fb.limit(30)
+      );
+      inboxUnsub = fb.onSnapshot(q, (snap) => {
+        const now = Date.now();
+        const mine = [];
+        snap.forEach(d => {
+          const item = { id: d.id, ...d.data() };
+          if (item.toId !== myId) return;
+          if (item.status && item.status !== 'pending') return;
+          if ((item.expiresAt || (item.createdAt + 180000)) < now) return;
+          mine.push(item);
+        });
+        inboxItems = mine;
+        updateInboxBadge();
+        renderInboxList();
+        mine.forEach(it => {
+          if (!seenPopupIds.has(it.id)) {
+            seenPopupIds.add(it.id);
+            showBottomRightPopup(it);
+          }
+        });
+      });
+    }
+
+    setInterval(() => {
+      const now = Date.now();
+      const before = inboxItems.length;
+      inboxItems = inboxItems.filter(it => (it.expiresAt || (it.createdAt + 180000)) > now);
+      if (inboxItems.length !== before) {
+        updateInboxBadge();
+        renderInboxList();
+      }
+    }, 5000);
+
+    function updateInboxBadge() {
+      const b = document.getElementById('inboxBadge');
+      if (!b) return;
+      if (inboxItems.length > 0) {
+        b.textContent = inboxItems.length;
+        b.classList.remove('hidden');
+      } else {
+        b.classList.add('hidden');
+      }
+    }
+
+    function showBottomRightPopup(item) {
+      const box = document.getElementById('livePopupContainer');
+      if (!box) return;
+      const el = document.createElement('div');
+      el.className = 'pointer-events-auto glass rounded-2xl p-3.5 border border-amber-400/60 shadow-2xl space-y-2.5 deal-in';
+      const title = item.type === 'trade' ? '🤝 Trade Offer' : '⚔️ Game Challenge';
+      const desc = item.type === 'trade'
+        ? `<strong>${item.fromName}</strong> offers <strong>${item.offerLabel || 'a card'}</strong>${item.wantLabel ? ` for <strong>${item.wantLabel}</strong>` : ''}.`
+        : `<strong>${item.fromName}</strong> challenged you to 1v1 (Room ${item.roomCode || 'LIVE'}).`;
+      el.innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <div class="text-xs font-extrabold text-amber-300">${title}</div>
+          <button type="button" onclick="this.closest('.glass').remove()" class="text-slate-400 hover:text-white text-xs">✕</button>
+        </div>
+        <div class="text-[11px] text-slate-200 leading-snug">${desc}</div>
+        <div class="flex gap-2">
+          <button type="button" onclick="respondInboxItem('${item.id}', 'accept'); this.closest('.glass').remove();" class="flex-1 py-1.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-[11px]">Accept</button>
+          <button type="button" onclick="respondInboxItem('${item.id}', 'decline'); this.closest('.glass').remove();" class="flex-1 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/50 text-rose-200 font-bold text-[11px]">Decline</button>
+        </div>
+      `;
+      box.appendChild(el);
+      // Auto-dismiss popup into Inbox after 15 seconds if unanswered
+      setTimeout(() => { if (el.parentNode) el.remove(); }, 15000);
+    }
+
+    function openInboxModal() {
+      renderInboxList();
+      document.getElementById('inboxModal').classList.remove('hidden');
+    }
+    function closeInboxModal() {
+      document.getElementById('inboxModal').classList.add('hidden');
+    }
+
+    function renderInboxList() {
+      const list = document.getElementById('inboxList');
+      if (!list) return;
+      if (!inboxItems.length) {
+        list.innerHTML = '<div class="text-center py-8 text-slate-400">Your inbox is empty. Challenges and trade offers expire after 3 minutes.</div>';
+        return;
+      }
+      const now = Date.now();
+      list.innerHTML = inboxItems.map(it => {
+        const secsLeft = Math.max(0, Math.round(((it.expiresAt || (it.createdAt + 180000)) - now) / 1000));
+        const desc = it.type === 'trade'
+          ? `Offers <strong>${it.offerLabel || 'a card'}</strong>${it.wantLabel ? ` for <strong>${it.wantLabel}</strong>` : ''}`
+          : `1v1 Challenge • Room <strong class="font-mono text-amber-300">${it.roomCode || '----'}</strong>`;
+        return `
+          <div class="rounded-2xl bg-slate-900/90 border border-slate-700/80 p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-white">${it.type === 'trade' ? '🤝' : '⚔️'} ${it.fromName || 'Player'}</span>
+              <span class="text-[10px] font-mono text-rose-300">${secsLeft}s left</span>
+            </div>
+            <div class="text-[11px] text-slate-300">${desc}</div>
+            <div class="flex gap-2">
+              <button type="button" onclick="respondInboxItem('${it.id}', 'accept')" class="flex-1 py-1.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-[11px]">Accept</button>
+              <button type="button" onclick="respondInboxItem('${it.id}', 'decline')" class="flex-1 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/50 text-rose-200 font-bold text-[11px]">Decline</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function respondInboxItem(itemId, action) {
+      const fb = window.glFirebase;
+      const item = inboxItems.find(x => x.id === itemId);
+      if (fb) {
+        try {
+          await fb.updateDoc(fb.doc(fb.collection(fb.db, 'inbox'), itemId), { status: action === 'accept' ? 'accepted' : 'declined' });
+        } catch (e) {}
+      }
+      if (!item) return;
+      if (action === 'decline') {
+        showToast('Declined.');
+        return;
+      }
+      if (item.type === 'challenge' && item.roomCode) {
+        closeInboxModal();
+        switchTab('play');
+        const inp = document.getElementById('joinRoomCodeInput');
+        if (inp) inp.value = item.roomCode;
+        joinFirebaseRoom();
+      } else if (item.type === 'trade') {
+        if (item.offerKey) {
+          state.collection[item.offerKey] = (state.collection[item.offerKey] || 0) + 1;
+        }
+        if (item.wantKey && (state.collection[item.wantKey] || 0) > 0) {
+          state.collection[item.wantKey]--;
+        }
+        saveState();
+        renderBinder();
+        showToast(`Trade accepted! Received ${item.offerLabel || 'card'}!`);
+      }
+    }
+
+    // --- Trade Proposer Modal ---
+    async function openTradeModal() {
+      const targetSel = document.getElementById('tradeTargetSelect');
+      const offerSel = document.getElementById('tradeOfferSelect');
+      const wantSel = document.getElementById('tradeWantSelect');
+      if (!targetSel || !offerSel || !wantSel) return;
+
+      // Owned cards to offer
+      const owned = [];
+      Object.entries(state.collection || {}).forEach(([k, c]) => {
+        if (c <= 0) return;
+        const { playerId, variant } = parseCardKey(k);
+        const p = PLAYERS.find(x => x.id === playerId);
+        if (p) owned.push({ key: k, label: `${p.name} (${getEffectiveOvr(p, variant)} • ${VARIANTS[variant]?.label || variant}) x${c}` });
+      });
+      offerSel.innerHTML = owned.length
+        ? owned.map(o => `<option value="${o.key}">${o.label}</option>`).join('')
+        : '<option value="">Open a pack first!</option>';
+
+      wantSel.innerHTML = '<option value="">Any fair offer</option>' +
+        PLAYERS.slice(0, 40).map(p => `<option value="${getCardKey(p.id, 'normal')}">${p.name} (${p.ovr} • ${p.pos})</option>`).join('');
+
+      document.getElementById('tradeModal').classList.remove('hidden');
+
+      const fb = window.glFirebase;
+      const myId = getPlayerDeviceId();
+      if (fb) {
+        try {
+          const snap = await fb.getDocs(fb.query(fb.collection(fb.db, 'leaderboard'), fb.limit(25)));
+          const players = [];
+          snap.forEach(d => {
+            if (d.id === myId) return;
+            const data = d.data();
+            players.push({ id: d.id, name: data.displayName || data.squadName || 'Player' });
+          });
+          targetSel.innerHTML = players.length
+            ? players.map(p => `<option value="${p.id}">${p.name}</option>`).join('')
+            : '<option value="">No other players online yet</option>';
+        } catch (err) {
+          targetSel.innerHTML = `<option value="">Error loading players</option>`;
+        }
+      }
+    }
+
+    function closeTradeModal() {
+      document.getElementById('tradeModal').classList.add('hidden');
+    }
+
+    async function submitTradeOffer() {
+      const fb = window.glFirebase;
+      if (!fb) { showToast('Firebase is connecting...'); return; }
+      const toId = document.getElementById('tradeTargetSelect').value;
+      const offerKey = document.getElementById('tradeOfferSelect').value;
+      const wantKey = document.getElementById('tradeWantSelect').value;
+      if (!toId || !offerKey) { showToast('Select a player and a card to offer!'); return; }
+      const { playerId, variant } = parseCardKey(offerKey);
+      const op = PLAYERS.find(x => x.id === playerId);
+      const offerLabel = op ? `${op.name} (${VARIANTS[variant]?.label || variant})` : offerKey;
+      let wantLabel = '';
+      if (wantKey) {
+        const w = parseCardKey(wantKey);
+        const wp = PLAYERS.find(x => x.id === w.playerId);
+        if (wp) wantLabel = wp.name;
+      }
+      const myName = `${state.squadCity ? state.squadCity + ' ' : ''}${state.squadName || 'GRIDIRON XI'}`;
+      const id = `tr_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      try {
+        await fb.setDoc(fb.doc(fb.collection(fb.db, 'inbox'), id), {
+          type: 'trade',
+          toId,
+          fromId: getPlayerDeviceId(),
+          fromName: myName,
+          offerKey,
+          offerLabel,
+          wantKey,
+          wantLabel,
+          status: 'pending',
+          createdAt: Date.now(),
+          expiresAt: Date.now() + 180000
+        });
+        closeTradeModal();
+        showToast('Trade offer sent to their inbox! (Expires in 3 min)');
+      } catch (err) {
+        showToast(`Trade failed: ${err.message}`);
+      }
+    }
+
+    // Hook league member challenge button to send a real Inbox popup too
+    const __origInviteLeagueMember = inviteLeagueMemberToGame;
+    inviteLeagueMemberToGame = async function(memberName, memberId) {
+      await __origInviteLeagueMember(memberName);
+      const fb = window.glFirebase;
+      if (fb && activeMpRoom && activeMpRoom.code && memberId) {
+        const myName = `${state.squadCity ? state.squadCity + ' ' : ''}${state.squadName || 'GRIDIRON XI'}`;
+        const id = `ch_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        try {
+          await fb.setDoc(fb.doc(fb.collection(fb.db, 'inbox'), id), {
+            type: 'challenge',
+            toId: memberId,
+            fromId: getPlayerDeviceId(),
+            fromName: myName,
+            roomCode: activeMpRoom.code,
+            status: 'pending',
+            createdAt: Date.now(),
+            expiresAt: Date.now() + 180000
+          });
+        } catch (e) {}
+      }
+    };
+
+    const __origFbReady240 = window.onFirebaseReady;
+    window.onFirebaseReady = function() {
+      if (typeof __origFbReady240 === 'function') __origFbReady240();
+      subscribeInbox();
+    };

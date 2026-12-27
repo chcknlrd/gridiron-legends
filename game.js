@@ -1,5 +1,5 @@
 
-    /* v3.0.4: Safe roundRect polyfill for iPhone / older iOS Safari */
+    /* v3.1.0: Safe roundRect polyfill for iPhone / older iOS Safari */
     if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
       CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
         const rad = Math.min(Array.isArray(r) ? r[0] : (r || 0), w / 2, h / 2);
@@ -1260,7 +1260,7 @@
             </div>
             <div class="cb-bio">${p.bio}</div>
             <div class="cb-footer">
-              <span>GRIDIRON LEGENDS • v3.0.4</span>
+              <span>GRIDIRON LEGENDS • v3.1.0</span>
               <span>${state.wins}W–${state.losses}L</span>
             </div>
           </div>`;
@@ -5491,7 +5491,7 @@
     applyBackgroundTheme();
 
     /* =========================================================================
-       31. v3.0.4: START-TO-COUNT GEM QUESTS & DAILY ROTATING REPLACEMENT
+       31. v3.1.0: START-TO-COUNT GEM QUESTS & DAILY ROTATING REPLACEMENT
        ========================================================================= */
     const GEM_QUEST_POOL = [
       { id: 'gq_wins_5',    title: 'Hot Streak Wins',    desc: 'Win 5 Showdown games',         reward: 4,  stat: 'wins',        goal: 5 },
@@ -5644,7 +5644,7 @@
     };
 
     /* =========================================================================
-       32. v3.0.4: PRO RETRO BOWL-STYLE LIVE FOOTBALL ENGINE (2-MIN QUARTERS)
+       32. v3.1.0: PRO RETRO BOWL-STYLE LIVE FOOTBALL ENGINE (2-MIN QUARTERS)
            - Animated stadium stands & cheering crowd
            - Detailed 3D-feel players, turf particles, pass trails & screen shake
            - 5-play rotating playbook, target-lock slingshot + 1/2/3 quick-pass
@@ -6947,7 +6947,7 @@
 
 
     /* =========================================================================
-       33. v3.0.4: SOCIAL SYSTEM (FOLLOW / MUTUAL FRIENDS / PRIVATE DM / GIFTS),
+       33. v3.1.0: SOCIAL SYSTEM (FOLLOW / MUTUAL FRIENDS / PRIVATE DM / GIFTS),
            PLAYER LOOKUP (NO JOIN CODES), 150-MSG CHAT, CHAT GAME INVITE
            & LIVE 1v1 RETRO BOWL SYNC
        ========================================================================= */
@@ -7660,7 +7660,7 @@
 
 
     /* =========================================================================
-       34. v3.0.4: MASSIVE UPDATE ENGINE
+       34. v3.1.0: MASSIVE UPDATE ENGINE
            - Customizable Stadiums + Gameplay Boosts + Weather + TD Celebrations
            - 12-Game Season Mode & MVP Rewards
            - Gridiron Pass (XP & Tier Rewards)
@@ -8100,7 +8100,7 @@
 
 
     /* =========================================================================
-       35. v3.0.4: AUCTION DUPE PICKER MODAL + REAL TURN-BASED LIVE 1v1
+       35. v3.1.0: AUCTION DUPE PICKER MODAL + REAL TURN-BASED LIVE 1v1
            - Watch your opponent's live drive while on defense!
            - 30-second quarters & harder AI defense
            - Safe iPhone canvas sizing & touch handling
@@ -8469,7 +8469,7 @@
 
 
     /* =========================================================================
-       36. v3.0.4: "Chcknlrd presents" -> "Gridiron Legends" INTRO SPLASH
+       36. v3.1.0: "Chcknlrd presents" -> "Gridiron Legends" INTRO SPLASH
            WITH ANIMATED PIXELATED STADIUM BACKGROUND (EVERY RELOAD)
        ========================================================================= */
     let introAnimId = null;
@@ -8645,3 +8645,432 @@
     } else {
       setTimeout(runIntroSequence, 40);
     }
+
+
+    /* =========================================================================
+       36. v3.1.0: WEATHER FX/PHYSICS, VARIANT AURAS, HOT STREAK, DEFENSE CALLS,
+           PAT/2PT, PACK TEASERS, SPIN WHEEL, DRAFT ARENA, TEAM SETS,
+           PROMO CODES, EXTRA SFX & REPLAY CHAT CARD
+       ========================================================================= */
+
+    // --- A. Extra SFX (G.O.A.T. bass drop & TD horn) ---
+    const __origSfxReveal310 = sfxCardReveal;
+    sfxCardReveal = function(rarity) {
+      if (rarity === 'goat') {
+        playTone(65.41, 0.65, 'sawtooth', 0.2, 0);
+        playTone(98.0, 0.55, 'triangle', 0.16, 0.05);
+        [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => playTone(f, 0.45, 'triangle', 0.14, 0.12 + i * 0.05));
+        return;
+      }
+      __origSfxReveal310(rarity);
+    };
+
+    function sfxTouchdownHorn() {
+      if (!soundEnabled) return;
+      initAudio();
+      if (!audioCtx) return;
+      playTone(174.61, 0.55, 'sawtooth', 0.12, 0);
+      playTone(261.63, 0.55, 'sawtooth', 0.1, 0.02);
+      playTone(349.23, 0.55, 'triangle', 0.12, 0.04);
+    }
+
+    // --- B. Promo Code Redeemer (Settings •••) ---
+    const PROMO_CODES = {
+      CHCKNLRD: { label: '+500 Coins & +2 Gems', grant: () => { state.coins += 500; state.gems = (state.gems || 0) + 2; } },
+      GRIDIRON31: { label: '+300 Coins & 1 Free Pack', grant: () => { state.coins += 300; state.freePacks = (state.freePacks || 0) + 1; } },
+      GOATVAULT: { label: '+3 Gems & 1 Lucky Charm', grant: () => { state.gems = (state.gems || 0) + 3; state.luckyCharms = (state.luckyCharms || 0) + 1; } }
+    };
+
+    function redeemPromoCode() {
+      const inp = document.getElementById('promoCodeInput');
+      if (!inp) return;
+      const code = inp.value.trim().toUpperCase();
+      if (!code) { showToast('Type a promo code first.'); return; }
+      if (!Array.isArray(state.usedPromoCodes)) state.usedPromoCodes = [];
+      if (state.usedPromoCodes.includes(code)) { showToast('You already redeemed that code.'); return; }
+      const def = PROMO_CODES[code];
+      if (!def) { showToast('Invalid promo code.'); return; }
+      state.usedPromoCodes.push(code);
+      def.grant();
+      saveState();
+      sfxStadiumHype();
+      inp.value = '';
+      showToast(`Redeemed ${code}! ${def.label}`);
+    }
+
+    // --- C. Daily Free Spin Wheel ---
+    const SPIN_PRIZES = [
+      { label: '+150 🪙', grant: () => { state.coins += 150; } },
+      { label: '+2 💎', grant: () => { state.gems = (state.gems || 0) + 2; } },
+      { label: '+1 Free Pack', grant: () => { state.freePacks = (state.freePacks || 0) + 1; } },
+      { label: '+400 🪙', grant: () => { state.coins += 400; } },
+      { label: '+1 Lucky Charm', grant: () => { state.luckyCharms = (state.luckyCharms || 0) + 1; } },
+      { label: '+1 Event Pack', grant: () => { launchPackModal(buildEventPackObj(currentEvent)); } }
+    ];
+
+    function openSpinWheelModal() {
+      const today = getTodayISO();
+      const ready = state.lastSpinDate !== today;
+      const btn = document.getElementById('spinGoBtn');
+      const txt = document.getElementById('spinResultText');
+      if (btn) btn.disabled = !ready;
+      if (txt) txt.textContent = ready ? 'Tap Spin to test your luck!' : 'Already spun today — come back tomorrow!';
+      document.getElementById('spinModal').classList.remove('hidden');
+    }
+
+    function runDailySpin() {
+      const today = getTodayISO();
+      if (state.lastSpinDate === today) { showToast('Come back tomorrow for your next free spin!'); return; }
+      const idx = Math.floor(Math.random() * SPIN_PRIZES.length);
+      const wheel = document.getElementById('spinWheelVisual');
+      const btn = document.getElementById('spinGoBtn');
+      if (btn) btn.disabled = true;
+      if (wheel) wheel.style.transform = `rotate(${1440 + idx * 60 + 30}deg)`;
+      state.lastSpinDate = today;
+      saveState();
+      setTimeout(() => {
+        const prize = SPIN_PRIZES[idx];
+        document.getElementById('spinResultText').textContent = `You won ${prize.label}!`;
+        if (prize.label.includes('Event Pack')) document.getElementById('spinModal').classList.add('hidden');
+        prize.grant();
+        saveState();
+        sfxStadiumHype();
+        const sTxt = document.getElementById('spinStatusText');
+        if (sTxt) sTxt.textContent = 'Used today • resets tomorrow!';
+      }, 2850);
+    }
+
+    // --- D. Team Sets Completion Bonus ---
+    function renderTeamSets() {
+      const grid = document.getElementById('teamSetsGrid');
+      if (!grid) return;
+      if (!Array.isArray(state.claimedTeamSets)) state.claimedTeamSets = [];
+      const teams = Array.from(new Set(PLAYERS.map(p => p.team))).sort();
+      grid.innerHTML = teams.slice(0, 18).map(tm => {
+        const all = PLAYERS.filter(p => p.team === tm);
+        const owned = all.filter(p => getPlayerTotalOwned(p.id) > 0).length;
+        const done = owned >= all.length && all.length > 0;
+        const claimed = state.claimedTeamSets.includes(tm);
+        return `
+          <div class="rounded-xl p-2 bg-slate-900/90 border ${claimed ? 'border-emerald-400/50' : done ? 'border-amber-400' : 'border-slate-800'} text-center">
+            <div class="font-bold text-white">${tm}</div>
+            <div class="text-[10px] text-slate-400">${owned}/${all.length}</div>
+            ${claimed
+              ? '<div class="text-[9px] font-extrabold text-emerald-300 mt-1">CLAIMED</div>'
+              : done
+                ? `<button type="button" onclick="claimTeamSet('${tm}')" class="mt-1 w-full py-0.5 rounded bg-amber-400 text-slate-950 font-extrabold text-[9px]">Claim</button>`
+                : ''
+            }
+          </div>
+        `;
+      }).join('');
+    }
+
+    function claimTeamSet(team) {
+      if (!Array.isArray(state.claimedTeamSets)) state.claimedTeamSets = [];
+      if (state.claimedTeamSets.includes(team)) return;
+      state.claimedTeamSets.push(team);
+      state.coins += 250;
+      state.gems = (state.gems || 0) + 2;
+      saveState();
+      sfxStadiumHype();
+      showToast(`🏈 ${team} Set complete! +250 Coins & +2 Gems!`);
+      renderTeamSets();
+    }
+
+    const __origRenderBinder310 = renderBinder;
+    renderBinder = function() {
+      __origRenderBinder310();
+      renderTeamSets();
+    };
+
+    // --- E. Draft / Arena Mode (5 temp picks, win 3 for +8 Gems) ---
+    let draftState = { picks: [], step: 0, wins: 0, active: false };
+    function openDraftArenaModal() {
+      if (draftState.active && draftState.picks.length === 5) {
+        renderDraftReadyUI();
+        document.getElementById('draftModal').classList.remove('hidden');
+        return;
+      }
+      if (state.coins < 250) { showToast('Need 250 Coins to enter a 5-Pick Draft Run!'); return; }
+      state.coins -= 250;
+      saveState();
+      draftState = { picks: [], step: 0, wins: 0, active: true };
+      renderDraftStepUI();
+      document.getElementById('draftModal').classList.remove('hidden');
+    }
+
+    function renderDraftStepUI() {
+      const slot = SLOTS[draftState.step];
+      const body = document.getElementById('draftBody');
+      const pool = PLAYERS.filter(p => p.pos === slot).sort(() => Math.random() - 0.5).slice(0, 3);
+      document.getElementById('draftTitle').textContent = `PICK ${draftState.step + 1}/5 • CHOOSE ${slot}`;
+      body.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">${pool.map(p => `
+        <div onclick="selectDraftPick('${p.id}')" class="rounded-2xl p-3 bg-slate-900 border border-slate-700 hover:border-sky-400 cursor-pointer text-center space-y-1">
+          <div class="font-display text-3xl text-amber-300 leading-none">${p.ovr}</div>
+          <div class="font-bold text-white">${p.name}</div>
+          <div class="text-[10px] uppercase text-sky-300">${p.pos} • ${p.team} • ${p.rarity}</div>
+        </div>
+      `).join('')}</div>`;
+    }
+
+    function selectDraftPick(pid) {
+      const p = PLAYERS.find(x => x.id === pid);
+      if (!p) return;
+      draftState.picks.push(p);
+      draftState.step++;
+      playTone(560, 0.1, 'triangle', 0.1);
+      if (draftState.step >= 5) renderDraftReadyUI();
+      else renderDraftStepUI();
+    }
+
+    function renderDraftReadyUI() {
+      const avg = Math.round(draftState.picks.reduce((s, p) => s + p.ovr, 0) / draftState.picks.length);
+      document.getElementById('draftTitle').textContent = `ARENA RUN (${draftState.wins}/3 WINS • ${avg} OVR)`;
+      document.getElementById('draftBody').innerHTML = `
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center text-xs">${draftState.picks.map(p => `
+          <div class="rounded-xl p-2 bg-slate-900 border border-slate-700">
+            <div class="font-bold text-amber-300">${p.pos}</div>
+            <div class="font-bold text-white truncate">${p.name}</div>
+            <div class="text-[10px] text-sky-300">${p.ovr} OVR</div>
+          </div>
+        `).join('')}</div>
+        <button type="button" onclick="playDraftArenaGame(${avg})" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-400 to-sky-400 text-slate-950 font-extrabold text-sm">
+          🏈 Play Arena Match ${draftState.wins + 1}/3
+        </button>
+      `;
+    }
+
+    function playDraftArenaGame(draftOvr) {
+      const oppOvr = 80 + draftState.wins * 4;
+      const winChance = Math.max(0.25, Math.min(0.85, 0.55 + (draftOvr - oppOvr) * 0.03));
+      if (Math.random() < winChance) {
+        draftState.wins++;
+        sfxStadiumHype();
+        if (draftState.wins >= 3) {
+          state.gems = (state.gems || 0) + 8;
+          state.coins += 500;
+          draftState.active = false;
+          saveState();
+          document.getElementById('draftModal').classList.add('hidden');
+          showToast('🏆 3-0 ARENA CHAMPION! +8 Gems & +500 Coins!');
+          return;
+        }
+        showToast(`Arena Win ${draftState.wins}/3! Keep going!`);
+        renderDraftReadyUI();
+      } else {
+        draftState.active = false;
+        state.coins += draftState.wins * 120;
+        saveState();
+        document.getElementById('draftModal').classList.add('hidden');
+        showToast(`Arena run ended at ${draftState.wins} win(s). +${draftState.wins * 120} Coins consolation!`);
+      }
+    }
+
+    // --- F. Pack Walkout Glow Teaser (G.O.A.T. / Legend / Event) ---
+    const __origRipOpenPack310 = ripOpenPack;
+    ripOpenPack = function() {
+      const vis = document.getElementById('ripPackVisual');
+      if (vis && activePack) {
+        vis.classList.remove('tease-goat', 'tease-event', 'tease-legend');
+        const pkId = activePack.id || '';
+        if (pkId.includes('event_')) vis.classList.add('tease-event');
+        else if (pkId.includes('goat') || Math.random() < (activePack.odds?.goat || 0) * 5) vis.classList.add('tease-goat');
+        else if (activePack.guaranteedMin === 'legend') vis.classList.add('tease-legend');
+      }
+      __origRipOpenPack310();
+    };
+
+    // --- G. Better Rain & Snow + Weather Physics + Variant Auras + On-Fire Hot Streak ---
+    let lastCatchRecId = null;
+    let catchStreak = 0;
+
+    const __origRbRender310 = rbRender;
+    rbRender = function() {
+      __origRbRender310();
+      const cv = document.getElementById('rbCanvas');
+      if (!cv || !rb) return;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const rect = cv.getBoundingClientRect();
+      const ctx = cv.getContext('2d');
+      const t = rb.time || 0;
+
+      ctx.save();
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // Subtle variant aura glow behind ball carrier & On-Fire streak
+      if (rb.carrier) {
+        const slotKey = rb.carrier.role === 'QB' ? 'QB' : rb.carrier.id?.toUpperCase();
+        const entry = slotKey ? getLineupEntry(slotKey) : null;
+        const isFire = catchStreak >= 2 && rb.carrier.id === lastCatchRecId;
+        if ((entry && entry.variant !== 'normal') || isFire) {
+          const scaleX = rect.width / 68;
+          const scaleY = rect.height / RB_FIELD.worldH;
+          const cx = (rb.carrier.x - rb.cameraX) * scaleX;
+          const cy = rb.carrier.y * scaleY;
+          const col = isFire ? 'rgba(249,115,22,0.55)' : entry.variant === 'ice' ? 'rgba(125,211,252,0.5)' : entry.variant === 'galaxy' ? 'rgba(192,132,252,0.55)' : 'rgba(253,224,71,0.45)';
+          const g = ctx.createRadialGradient(cx, cy, 2, cx, cy, 28);
+          g.addColorStop(0, col);
+          g.addColorStop(1, 'transparent');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 28, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Upgraded atmospheric Rain (two parallax layers + turf splash ripples)
+      if (rb.weather === 'rain') {
+        ctx.fillStyle = 'rgba(10, 20, 40, 0.22)';
+        ctx.fillRect(0, 0, rect.width, rect.height);
+        for (let layer = 0; layer < 2; layer++) {
+          ctx.strokeStyle = layer === 0 ? 'rgba(186,230,253,0.28)' : 'rgba(224,242,254,0.52)';
+          ctx.lineWidth = layer === 0 ? 1.0 : 1.7;
+          const count = layer === 0 ? 70 : 45;
+          const spdY = layer === 0 ? 520 : 760;
+          const len = layer === 0 ? 14 : 22;
+          ctx.beginPath();
+          for (let i = 0; i < count; i++) {
+            const rx = ((i * (layer === 0 ? 41 : 67) + t * (layer === 0 ? 160 : 240)) % (rect.width + 60)) - 30;
+            const ry = ((i * (layer === 0 ? 53 : 89) + t * spdY) % (rect.height + 40)) - 20;
+            ctx.moveTo(rx, ry);
+            ctx.lineTo(rx - (layer === 0 ? 4 : 7), ry + len);
+          }
+          ctx.stroke();
+        }
+        // Turf splash ripples
+        ctx.strokeStyle = 'rgba(224, 242, 254, 0.35)';
+        ctx.lineWidth = 1;
+        for (let i = 0; i < 16; i++) {
+          const ph = (t * 2.2 + i * 0.41) % 1;
+          const sx = ((i * 97.3) % rect.width);
+          const sy = rect.height * (0.18 + ((i * 0.19) % 0.68));
+          ctx.globalAlpha = (1 - ph) * 0.5;
+          ctx.beginPath();
+          ctx.ellipse(sx, sy, 2 + ph * 9, 1 + ph * 3.5, 0, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      // Upgraded layered Snow (soft frost haze + glowing varied-size drifting flakes)
+      if (rb.weather === 'snow') {
+        ctx.fillStyle = 'rgba(226, 232, 240, 0.12)';
+        ctx.fillRect(0, 0, rect.width, rect.height);
+        for (let i = 0; i < 85; i++) {
+          const big = i % 5 === 0;
+          const spd = big ? 68 : (i % 2 === 0 ? 42 : 28);
+          const drift = Math.sin(t * (big ? 1.8 : 1.2) + i) * (big ? 24 : 14);
+          const sx = ((i * 73.1 + drift + t * 22) % (rect.width + 40) + (rect.width + 40)) % (rect.width + 40) - 20;
+          const sy = ((i * 47.7 + t * spd) % (rect.height + 30)) - 15;
+          const r = big ? 3.2 : (i % 3 === 0 ? 2.1 : 1.4);
+          ctx.globalAlpha = big ? 0.92 : 0.62;
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(sx, sy, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      ctx.restore();
+    };
+
+    // Weather Physics: High Wind slightly curves long passes; Rain extends dive lunge
+    const __origRbThrowPass310 = rbThrowPass;
+    rbThrowPass = function() {
+      if (rb && rb.weather === 'wind') {
+        rb.aimVec.dy += (Math.random() - 0.5) * 1.1;
+      }
+      __origRbThrowPass310();
+    };
+    const __origRbDive310 = rbActionDive;
+    rbActionDive = function() {
+      __origRbDive310();
+      if (rb && rb.weather === 'rain' && rb.carrier) rb.carrier.diveTimer = 0.44;
+    };
+
+    // --- H. PAT (+1) vs 2-Point (+2) & Playable Defense Choice ---
+    function openDefCallModal(title, sub, buttons) {
+      document.getElementById('defCallTitle').textContent = title;
+      document.getElementById('defCallSub').textContent = sub;
+      const wrap = document.getElementById('defCallButtons');
+      wrap.innerHTML = buttons.map((b, idx) =>
+        `<button type="button" onclick="window.__defChoiceCb(${idx})" class="py-2.5 px-2 rounded-xl ${b.cls} font-extrabold text-xs">${b.label}</button>`
+      ).join('');
+      window.__defChoiceCb = (i) => {
+        document.getElementById('defCallModal').classList.add('hidden');
+        buttons[i].onClick();
+      };
+      document.getElementById('defCallModal').classList.remove('hidden');
+    }
+
+    const __origRbStartOpp310 = rbStartOpponentDrive;
+    rbStartOpponentDrive = function() {
+      if (!rb) return;
+      openDefCallModal(
+        'CALL YOUR DEFENSE',
+        `${rb.opp.name} is lining up. Pick your defensive call:`,
+        [
+          { label: '⚡ Blitz', cls: 'bg-rose-500 text-white', onClick: () => { rb.lastDefCall = 'blitz'; __origRbStartOpp310(); } },
+          { label: '🔒 Man Cover', cls: 'bg-sky-500 text-slate-950', onClick: () => { rb.lastDefCall = 'man'; __origRbStartOpp310(); } },
+          { label: '🛡️ Zone', cls: 'bg-emerald-400 text-slate-950', onClick: () => { rb.lastDefCall = 'zone'; __origRbStartOpp310(); } }
+        ]
+      );
+    };
+
+    const __origRbEndPlay310 = rbEndPlay;
+    rbEndPlay = function(reason, gainedYds, turnover = false, scored = false) {
+      if (rb && reason.includes('CATCH')) {
+        const recId = rb.carrier?.id || null;
+        if (recId && recId === lastCatchRecId) catchStreak++;
+        else { lastCatchRecId = recId; catchStreak = 1; }
+        if (catchStreak === 2) rbShowCallout('ON FIRE! 🔥', '#fb923c', 1.1);
+      }
+      if (scored && rb) {
+        sfxTouchdownHorn();
+        rb.uScore += 6;
+        rbLogPlay(`Q${rb.qtr} • TOUCHDOWN! ${reason} (+6)`, true);
+        rbShake(1.1);
+        rbSpawnBurst(0.75, 0.5, ['#34d399', '#fde047', '#38bdf8', '#ffffff'], 78);
+        openDefCallModal(
+          'TOUCHDOWN! +6',
+          'Go for the safe Extra Point (+1) or try a 2-Point Conversion (+2)?',
+          [
+            { label: '🥅 Kick XP (+1)', cls: 'bg-amber-400 text-slate-950', onClick: () => {
+              const good = Math.random() < 0.94;
+              if (good) { rb.uScore += 1; rbLogPlay('Extra Point is GOOD (+1)!', true); }
+              else rbLogPlay('Extra Point missed!', false);
+              rbStartOpponentDrive();
+            }},
+            { label: '🔥 Go for 2 (+2)', cls: 'bg-emerald-400 text-slate-950', onClick: () => {
+              const good = Math.random() < 0.58;
+              if (good) { rb.uScore += 2; rbLogPlay('2-Point Conversion GOOD (+2)!', true); }
+              else rbLogPlay('2-Point Conversion stopped.', false);
+              rbStartOpponentDrive();
+            }}
+          ]
+        );
+        return;
+      }
+      __origRbEndPlay310(reason, gainedYds, turnover, scored);
+    };
+
+    // --- I. Post Formatted Replay Card to Chat after a Match ---
+    const __origRbFinish310 = rbFinishMatch;
+    rbFinishMatch = function() {
+      __origRbFinish310();
+      if (!rb) return;
+      const banner = document.getElementById('matchResultBanner');
+      if (!banner) return;
+      const u = rb.uScore, a = rb.aScore, opp = rb.opp.name;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'mt-3 block mx-auto px-4 py-1.5 rounded-xl bg-fuchsia-500/25 border border-fuchsia-400/70 text-fuchsia-100 text-xs font-extrabold';
+      btn.textContent = '📣 Post Game Card to Chat';
+      btn.onclick = () => {
+        postMessageToChat(`GAME FINAL: ${state.squadName || 'GRIDIRON XI'} ${u} – ${a} ${opp} (${u > a ? 'WIN' : 'LOSS'})!`);
+        switchTab('chat');
+      };
+      banner.appendChild(btn);
+    };

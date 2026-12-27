@@ -309,7 +309,8 @@
       volume: 1.0,
       dailyStreak: 1,
       lastPlayDate: null,
-      dailyProgress: { date: '', packs: 0, wins: 0, newCards: 0 }
+      dailyProgress: { date: '', packs: 0, wins: 0, newCards: 0 },
+      logoTier: 1
     };
 
     function loadState() {
@@ -334,6 +335,7 @@
         if (typeof state.volume !== 'number') state.volume = 1.0;
         if (typeof state.dailyStreak !== 'number') state.dailyStreak = 1;
         if (!state.dailyProgress || typeof state.dailyProgress !== 'object') state.dailyProgress = { date: '', packs: 0, wins: 0, newCards: 0 };
+        if (typeof state.logoTier !== 'number' || state.logoTier < 1) state.logoTier = 1;
       } catch (e) { console.warn('Load failed', e); }
     }
 
@@ -758,7 +760,7 @@
        6. NAVIGATION & HUD
        ========================================================================= */
     function switchTab(tab) {
-      ['store', 'binder', 'play', 'lab', 'trophies', 'profile'].forEach(t => {
+      ['store', 'binder', 'play', 'lab', 'trophies', 'profile', 'rankings', 'trade', 'chat', 'player-profile'].forEach(t => {
         const el = document.getElementById(`tab-${t}`);
         if (el) el.classList.toggle('hidden', t !== tab);
       });
@@ -771,6 +773,9 @@
       if (tab === 'store') renderDailyMissions();
       if (tab === 'trophies') renderTrophies();
       if (tab === 'profile') renderProfilePage();
+      if (tab === 'rankings') { if (window.__rankEntity === 'leagues') renderTopLeaguesRankings(); else loadFullRankingsPage(); }
+      if (tab === 'trade') loadFullTradePage();
+      if (tab === 'chat') { if (!window.__chatEnabled) showToast('Chat is turned OFF in ••• Settings.'); else subscribeChatFeed(); }
       start3DTrophyLoop();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -1200,7 +1205,7 @@
             </div>
             <div class="cb-bio">${p.bio}</div>
             <div class="cb-footer">
-              <span>GRIDIRON LEGENDS • v2.4.1</span>
+              <span>GRIDIRON LEGENDS • v2.5.0</span>
               <span>${state.wins}W–${state.losses}L</span>
             </div>
           </div>`;
@@ -1903,6 +1908,7 @@
         if (typeof state.volume !== 'number') state.volume = 1.0;
         if (typeof state.dailyStreak !== 'number') state.dailyStreak = 1;
         if (!state.dailyProgress || typeof state.dailyProgress !== 'object') state.dailyProgress = { date: '', packs: 0, wins: 0, newCards: 0 };
+        if (typeof state.logoTier !== 'number' || state.logoTier < 1) state.logoTier = 1;
         saveState();
         renderStore();
         resetAndRenderBinder();
@@ -2005,6 +2011,7 @@
         if (typeof state.volume !== 'number') state.volume = 1.0;
         if (typeof state.dailyStreak !== 'number') state.dailyStreak = 1;
         if (!state.dailyProgress || typeof state.dailyProgress !== 'object') state.dailyProgress = { date: '', packs: 0, wins: 0, newCards: 0 };
+        if (typeof state.logoTier !== 'number' || state.logoTier < 1) state.logoTier = 1;
       const idx = state.favorites.indexOf(key);
       if (idx !== -1) {
         state.favorites.splice(idx, 1);
@@ -2951,6 +2958,7 @@
           cards: getUniqueOwnedCount(),
           wins: state.wins || 0,
           rings: state.rings || 0,
+          logoTier: state.logoTier || 1,
           updatedAt: Date.now()
         }, { merge: true });
         return { ok: true };
@@ -4229,4 +4237,393 @@
           showToast(`Challenge failed (${err.message}). Publish the /inbox Firestore rule!`);
         }
       }
+    };
+
+    /* =========================================================================
+       27. v2.5.0: FULL-PAGE TRADE/CHAT/RANKINGS, VIEW OTHER PROFILES,
+           UPGRADABLE LOGOS & ENHANCED FUSION LAB
+       ========================================================================= */
+    const LOGO_TIER_COSTS = { 2: 500, 3: 1500, 4: 3500, 5: 7500 };
+    const LOGO_TIER_NAMES = {
+      1: 'TIER 1 • STANDARD SHIELD',
+      2: 'TIER 2 • BRUSHED STEEL',
+      3: 'TIER 3 • CARBON TEXTURE',
+      4: 'TIER 4 • NEON AURA',
+      5: 'TIER 5 • MYTHIC SPARK'
+    };
+    window.__labFilter = 'all';
+    let lastRankRowsCache = {};
+
+    // Wrap buildTeamLogoSVG to apply tier wrapper class & particles
+    const __origBuildLogoSVG = buildTeamLogoSVG;
+    buildTeamLogoSVG = function(emblemKey, idx = 0, accent = '#f5b942', tier = null) {
+      const t = tier || (state && state.logoTier) || 1;
+      const svg = __origBuildLogoSVG(emblemKey, idx, accent);
+      if (t <= 1) return svg;
+      return `<span class="logo-tier-wrap logo-tier-${Math.min(5, t)}">${svg}</span>`;
+    };
+
+    function updateLogoTierUI() {
+      const t = state.logoTier || 1;
+      const titleEl = document.getElementById('logoTierTitle');
+      const btn = document.getElementById('upgradeLogoBtn');
+      if (titleEl) titleEl.textContent = LOGO_TIER_NAMES[t] || LOGO_TIER_NAMES[1];
+      if (btn) {
+        if (t >= 5) {
+          btn.textContent = '✨ MAX TIER (T5)';
+          btn.disabled = true;
+        } else {
+          const cost = LOGO_TIER_COSTS[t + 1];
+          btn.textContent = `⬆️ Upgrade to T${t + 1} (${cost.toLocaleString()} 🪙)`;
+          btn.disabled = false;
+        }
+      }
+      for (let i = 1; i <= 5; i++) {
+        const b = document.getElementById(`ltBadge${i}`);
+        if (!b) continue;
+        b.className = i <= t
+          ? 'py-1.5 rounded-lg bg-amber-400/20 border border-amber-300/60 text-amber-200 font-bold'
+          : 'py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-500 font-bold';
+      }
+    }
+
+    function upgradeTeamLogo() {
+      const t = state.logoTier || 1;
+      if (t >= 5) { showToast('Logo is already max Tier 5!'); return; }
+      const cost = LOGO_TIER_COSTS[t + 1];
+      if (state.coins < cost) { showToast(`Need ${cost.toLocaleString()} Coins to upgrade logo!`); return; }
+      state.coins -= cost;
+      state.logoTier = t + 1;
+      saveState();
+      sfxStadiumHype();
+      spawnBurst(window.innerWidth / 2, window.innerHeight / 2, ['#fde047', '#e879f9', '#38bdf8'], 56);
+      renderProfilePage();
+      updateLogoTierUI();
+      showToast(`Logo upgraded to ${LOGO_TIER_NAMES[state.logoTier]}!`);
+    }
+
+    const __origRenderProfilePage = renderProfilePage;
+    renderProfilePage = function() {
+      __origRenderProfilePage();
+      updateLogoTierUI();
+    };
+
+    // Redirect old modal openers to full pages
+    openRankingsModal = function() { switchTab('rankings'); };
+    closeRankingsModal = function() { switchTab('store'); };
+    openTradeModal = function() { switchTab('trade'); };
+    closeTradeModal = function() { switchTab('store'); };
+    openChatModal = function() { switchTab('chat'); };
+    closeChatModal = function() { switchTab('store'); };
+
+    async function loadFullRankingsPage() {
+      const myScore = computeRankScore();
+      const myName = `${state.squadCity ? state.squadCity + ' ' : ''}${state.squadName || 'GRIDIRON XI'}`;
+      const myLogoIdx = Math.max(0, TEAM_LOGOS.indexOf(state.squadLogo || '🏈'));
+      const myLogoBox = document.getElementById('myRankLogoBox');
+      if (myLogoBox) myLogoBox.innerHTML = buildTeamLogoSVG(state.squadLogo || '🏈', myLogoIdx, state.squadColor || '#f5b942', state.logoTier || 1);
+      const mrS = document.getElementById('myRankScore'); if (mrS) mrS.textContent = `${myScore.toLocaleString()} PTS`;
+      const mrT = document.getElementById('myRankTier'); if (mrT) mrT.textContent = getRankTier(myScore);
+      const rC = document.getElementById('rankCardsStat'); if (rC) rC.textContent = getUniqueOwnedCount();
+      const rW = document.getElementById('rankWinsStat'); if (rW) rW.textContent = state.wins || 0;
+      const rR = document.getElementById('rankRingsStat'); if (rR) rR.textContent = state.rings || 0;
+      const tbl = document.getElementById('rankingsTable');
+      if (tbl) tbl.innerHTML = '<div class="text-center py-4 text-slate-400">Syncing global leaderboard...</div>';
+
+      await submitGlobalScore();
+      const fb = window.glFirebase;
+      if (!fb || !tbl) return;
+      try {
+        const q = fb.query(fb.collection(fb.db, 'leaderboard'), fb.orderBy('score', 'desc'), fb.limit(50));
+        const snap = await fb.getDocs(q);
+        const myId = getPlayerDeviceId();
+        const rows = [];
+        lastRankRowsCache = {};
+        snap.forEach(d => {
+          const data = d.data();
+          const row = {
+            id: d.id,
+            name: data.displayName || data.squadName || 'Player',
+            logo: data.squadLogo || '🏈',
+            color: data.squadColor || '#f5b942',
+            score: Number(data.score || 0),
+            cards: Number(data.cards || 0),
+            wins: Number(data.wins || 0),
+            rings: Number(data.rings || 0),
+            tier: data.tier || getRankTier(Number(data.score || 0)),
+            logoTier: Number(data.logoTier || 1),
+            isMe: d.id === myId
+          };
+          rows.push(row);
+          lastRankRowsCache[row.id] = row;
+        });
+        if (!rows.some(r => r.isMe)) {
+          const meObj = {
+            id: myId, name: myName, logo: state.squadLogo || '🏈', color: state.squadColor || '#f5b942',
+            score: myScore, cards: getUniqueOwnedCount(), wins: state.wins || 0, rings: state.rings || 0,
+            tier: getRankTier(myScore), logoTier: state.logoTier || 1, isMe: true
+          };
+          rows.push(meObj);
+          lastRankRowsCache[myId] = meObj;
+        }
+        rows.sort((a, b) => b.score - a.score);
+        rows.forEach((r, idx) => { r.rank = idx + 1; });
+
+        const meRow = rows.find(r => r.isMe) || rows[0];
+        const posEl = document.getElementById('myRankPosLabel');
+        if (posEl && meRow) posEl.textContent = `#${meRow.rank} of ${rows.length}`;
+
+        renderPodiumSlot('podiumSlot1', rows[0], 1);
+        renderPodiumSlot('podiumSlot2', rows[1], 2);
+        renderPodiumSlot('podiumSlot3', rows[2], 3);
+
+        tbl.innerHTML = rows.slice(0, 25).map(row => {
+          const lIdx = Math.max(0, TEAM_LOGOS.indexOf(row.logo || '🏈'));
+          const miniLogo = buildTeamLogoSVG(row.logo || '🏈', lIdx, row.color || '#f5b942', row.logoTier || 1).replace('w-9 h-9', 'w-7 h-7');
+          return `
+            <div onclick="openOtherPlayerProfile('${row.id}')" role="button" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl border cursor-pointer transition hover:border-sky-400/70 ${row.isMe ? 'bg-amber-400/15 border-amber-400/65 text-white' : 'bg-slate-900/80 border-slate-800/90 text-slate-300'}">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="font-display text-2xl ${row.rank === 1 ? 'text-amber-300' : row.rank === 2 ? 'text-slate-200' : row.rank === 3 ? 'text-amber-500' : 'text-slate-400'} w-8 text-center shrink-0">#${row.rank}</span>
+                <div class="shrink-0">${miniLogo}</div>
+                <div class="min-w-0">
+                  <div class="font-bold text-xs truncate">${row.name} ${row.isMe ? '<span class="ml-1 text-[9px] px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 font-black">YOU</span>' : ''}</div>
+                  <div class="text-[10px] text-sky-300">${row.tier} • Tap to view profile</div>
+                </div>
+              </div>
+              <div class="font-display text-2xl text-amber-300 shrink-0 ml-2">${row.score.toLocaleString()}</div>
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        tbl.innerHTML = `<div class="text-center py-4 text-rose-300">Could not load leaderboard (${err.message}).</div>`;
+      }
+    }
+
+    async function openOtherPlayerProfile(playerId, fallbackName = 'Player', fallbackLogo = '🏈', fallbackOvr = 80) {
+      if (!playerId) return;
+      if (playerId === getPlayerDeviceId()) { switchTab('profile'); return; }
+      let p = lastRankRowsCache[playerId];
+      const fb = window.glFirebase;
+      if (!p && fb) {
+        try {
+          const snap = await fb.getDoc(fb.doc(fb.collection(fb.db, 'leaderboard'), playerId));
+          if (snap.exists()) {
+            const d = snap.data();
+            p = {
+              id: playerId, name: d.displayName || d.squadName || fallbackName,
+              logo: d.squadLogo || fallbackLogo, color: d.squadColor || '#38bdf8',
+              score: Number(d.score || 0), cards: Number(d.cards || 0),
+              wins: Number(d.wins || 0), rings: Number(d.rings || 0),
+              tier: d.tier || getRankTier(Number(d.score || 0)), logoTier: Number(d.logoTier || 1)
+            };
+          }
+        } catch (e) {}
+      }
+      if (!p) {
+        p = { id: playerId, name: fallbackName, logo: fallbackLogo, color: '#38bdf8', score: fallbackOvr * 15, cards: 0, wins: 0, rings: 0, tier: 'Contender', logoTier: 1 };
+      }
+      const lIdx = Math.max(0, TEAM_LOGOS.indexOf(p.logo || '🏈'));
+      document.getElementById('otherProfileLogoBox').innerHTML = buildTeamLogoSVG(p.logo || '🏈', lIdx, p.color || '#38bdf8', p.logoTier || 1).replace('w-9 h-9', 'w-14 h-14');
+      document.getElementById('otherProfileTierBadge').textContent = p.tier || 'CONTENDER';
+      document.getElementById('otherProfileName').textContent = p.name || 'PLAYER';
+      document.getElementById('otherProfileScore').textContent = Number(p.score || 0).toLocaleString();
+      document.getElementById('otherProfileCards').textContent = p.cards || 0;
+      document.getElementById('otherProfileWins').textContent = p.wins || 0;
+      document.getElementById('otherProfileRings').textContent = p.rings || 0;
+
+      document.getElementById('otherProfileTradeBtn').onclick = () => {
+        switchTab('trade');
+        setTimeout(() => {
+          const sel = document.getElementById('tradeTargetSelect');
+          if (sel) sel.value = p.id;
+        }, 350);
+      };
+      document.getElementById('otherProfileChallengeBtn').onclick = () => {
+        inviteLeagueMemberToGame(p.name, p.id);
+      };
+      switchTab('player-profile');
+    }
+
+    async function loadFullTradePage() {
+      const targetSel = document.getElementById('tradeTargetSelect');
+      const offerSel = document.getElementById('tradeOfferSelect');
+      const wantSel = document.getElementById('tradeWantSelect');
+      if (!targetSel || !offerSel || !wantSel) return;
+
+      const owned = [];
+      Object.entries(state.collection || {}).forEach(([k, c]) => {
+        if (c <= 0) return;
+        const { playerId, variant } = parseCardKey(k);
+        const p = PLAYERS.find(x => x.id === playerId);
+        if (p) owned.push({ key: k, label: `${p.name} (${getEffectiveOvr(p, variant)} • ${VARIANTS[variant]?.label || variant}) x${c}` });
+      });
+      offerSel.innerHTML = owned.length
+        ? owned.map(o => `<option value="${o.key}">${o.label}</option>`).join('')
+        : '<option value="">Open a pack first!</option>';
+
+      wantSel.innerHTML = '<option value="">Any fair offer</option>' +
+        PLAYERS.slice(0, 60).map(p => `<option value="${getCardKey(p.id, 'normal')}">${p.name} (${p.ovr} • ${p.pos})</option>`).join('');
+
+      const fb = window.glFirebase;
+      const myId = getPlayerDeviceId();
+      if (fb) {
+        try {
+          const snap = await fb.getDocs(fb.query(fb.collection(fb.db, 'leaderboard'), fb.limit(40)));
+          const players = [];
+          snap.forEach(d => {
+            if (d.id === myId) return;
+            const data = d.data();
+            players.push({ id: d.id, name: data.displayName || data.squadName || 'Player' });
+          });
+          targetSel.innerHTML = players.length
+            ? players.map(p => `<option value="${p.id}">${p.name}</option>`).join('')
+            : '<option value="">No other players online yet</option>';
+        } catch (err) {
+          targetSel.innerHTML = `<option value="">Error loading players</option>`;
+        }
+      }
+    }
+
+    // --- Make clicking league members open their profile too ---
+    const __origSubLeague = subscribeCurrentLeague;
+    subscribeCurrentLeague = function(code) {
+      const fb = window.glFirebase;
+      if (!fb || !code) return;
+      if (leagueUnsub) { leagueUnsub(); leagueUnsub = null; }
+      leagueUnsub = fb.onSnapshot(fb.doc(fb.collection(fb.db, 'leagues'), code), (snap) => {
+        if (!snap.exists()) return;
+        const d = snap.data();
+        const logoBox = document.getElementById('activeLeagueLogoBox');
+        const tag = document.getElementById('activeLeaguePrivacyTag');
+        const title = document.getElementById('activeLeagueTitle');
+        const sub = document.getElementById('activeLeagueSub');
+        const panel = document.getElementById('activeLeagueRosterPanel');
+        const leaveBtn = document.getElementById('leaveLeagueBtn');
+        const codeBadge = document.getElementById('leagueCodeBadge');
+        const cntTxt = document.getElementById('leagueMemberCountText');
+        const listEl = document.getElementById('leagueMembersList');
+
+        const lIdx = Math.max(0, TEAM_LOGOS.indexOf(d.logo || '🏈'));
+        if (logoBox) logoBox.innerHTML = buildTeamLogoSVG(d.logo || '🏈', lIdx, d.color || '#f5b942');
+        if (tag) tag.textContent = d.privacy === 'invite' ? '🔒 INVITE-ONLY' : '🌐 PUBLIC LEAGUE';
+        if (title) title.textContent = d.name || 'FRANCHISE LEAGUE';
+        if (sub) sub.textContent = `Invite Code: ${d.inviteCode} • Tap any member to view profile or challenge.`;
+        if (panel) panel.classList.remove('hidden');
+        if (leaveBtn) leaveBtn.classList.remove('hidden');
+        if (codeBadge) codeBadge.textContent = d.inviteCode;
+
+        const members = Array.isArray(d.members) ? d.members : [];
+        if (cntTxt) cntTxt.textContent = `${members.length} Member${members.length === 1 ? '' : 's'}`;
+        const myId = getPlayerDeviceId();
+        if (listEl) {
+          listEl.innerHTML = members.map(m => `
+            <div onclick="openOtherPlayerProfile('${m.id}', '${(m.name || 'Player').replace(/'/g, '')}', '${m.logo || '🏈'}', ${m.ovr || 80})" role="button" class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-900/90 hover:border-sky-400/60 border border-slate-800 cursor-pointer transition">
+              <div class="flex items-center gap-2 truncate">
+                <span class="font-bold text-white truncate">${m.name}</span>
+                <span class="text-[10px] text-amber-300 font-mono">${m.ovr || 80} OVR</span>
+              </div>
+              ${m.id !== myId
+                ? `<button type="button" onclick="event.stopPropagation(); inviteLeagueMemberToGame('${m.name.replace(/'/g, '')}', '${m.id}')" class="px-2.5 py-1 rounded-lg bg-fuchsia-500/20 hover:bg-fuchsia-500/35 border border-fuchsia-400/50 text-fuchsia-200 text-[10px] font-extrabold shrink-0">⚔️ Play Game</button>`
+                : `<span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-200 font-bold">YOU</span>`
+              }
+            </div>
+          `).join('');
+        }
+      });
+    };
+
+    // --- Enhanced Fusion Lab with filters & extra exchanges ---
+    function setLabFilter(f) {
+      window.__labFilter = f;
+      document.querySelectorAll('#tab-lab .qf-pill').forEach(b => b.classList.toggle('is-active', b.dataset.lf === f));
+      renderLab();
+    }
+
+    function buyMysteryLegendWithCoins() {
+      const cost = 1200;
+      if (state.coins < cost) { showToast(`Need ${cost.toLocaleString()} Coins for a Mystery Legend!`); return; }
+      state.coins -= cost;
+      const pool = PLAYERS.filter(p => p.rarity === 'legend' || p.rarity === 'goat');
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      const key = getCardKey(pick.id, 'normal');
+      state.collection[key] = (state.collection[key] || 0) + 1;
+      saveState();
+      sfxStadiumHype();
+      spawnBurst(window.innerWidth / 2, window.innerHeight / 2, ['#38bdf8', '#fde047', '#f472b6'], 56);
+      showToast(`Mystery Drafted: ${pick.rarity.toUpperCase()} ${pick.name} (${pick.ovr} OVR)!`);
+      renderLab();
+    }
+
+    const __origRenderLab250 = renderLab;
+    renderLab = function() {
+      const grid = document.getElementById('labGrid');
+      if (!grid) return;
+      const f = window.__labFilter || 'all';
+      const cards = [];
+
+      if (f === 'all' || f === 'tradeup') {
+        const commonDupes = getCommonDupeCount();
+        cards.push(`
+          <div class="glass rounded-2xl p-4 border border-purple-400/50 flex items-center justify-between gap-3">
+            <div>
+              <div class="font-display text-2xl text-white leading-none">♻️ RECYCLE COMMONS</div>
+              <div class="text-xs text-slate-400 mt-1">5 ANY Common dupes → 1 Random Rare+</div>
+              <div class="text-[11px] ${commonDupes >= 5 ? 'text-emerald-300' : 'text-slate-500'} mt-0.5">Common dupes: ${commonDupes} / 5</div>
+            </div>
+            <button type="button" onclick="recycleCommonsToRare()" ${commonDupes < 5 ? 'disabled' : ''} class="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-400 to-sky-400 text-slate-950 font-extrabold text-xs shadow disabled:opacity-40">RECYCLE</button>
+          </div>
+        `);
+        const epicDupes = getEpicDupeCount();
+        cards.push(`
+          <div class="glass rounded-2xl p-4 border border-pink-400/50 flex items-center justify-between gap-3">
+            <div>
+              <div class="font-display text-2xl text-white leading-none">🌌 EVENT TRADE-UP</div>
+              <div class="text-xs text-slate-400 mt-1">3 ANY Epic dupes → 1 Random Event Card</div>
+              <div class="text-[11px] ${epicDupes >= 3 ? 'text-emerald-300' : 'text-slate-500'} mt-0.5">Epic dupes: ${epicDupes} / 3</div>
+            </div>
+            <button type="button" onclick="tradeEpicsForEvent()" ${epicDupes < 3 ? 'disabled' : ''} class="px-4 py-2 rounded-xl bg-gradient-to-r from-pink-400 to-purple-400 text-slate-950 font-extrabold text-xs shadow disabled:opacity-40">TRADE</button>
+          </div>
+        `);
+      }
+
+      if (f === 'all' || f === 'exchange') {
+        cards.push(`
+          <div class="glass rounded-2xl p-4 border border-amber-400/55 flex items-center justify-between gap-3">
+            <div>
+              <div class="font-display text-2xl text-white leading-none">🌟 LEGEND MYSTERY DRAFT</div>
+              <div class="text-xs text-slate-400 mt-1">Guaranteed Legend or G.O.A.T. pull!</div>
+              <div class="text-[11px] text-amber-300 mt-0.5">Cost: 1,200 🪙</div>
+            </div>
+            <button type="button" onclick="buyMysteryLegendWithCoins()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 font-extrabold text-xs shadow">DRAFT</button>
+          </div>
+        `);
+      }
+
+      if (f === 'all' || f === 'craft') {
+        let craftCount = 0;
+        PLAYERS.forEach(p => {
+          if (craftCount >= 18) return;
+          RECIPES.forEach(r => {
+            if (craftCount >= 18) return;
+            const dupes = Math.max(0, (state.collection[getCardKey(p.id, r.from)] || 0) - 1);
+            if (dupes >= r.cost) {
+              craftCount++;
+              cards.push(`
+                <div class="glass rounded-2xl p-4 border border-sky-400/40 flex items-center justify-between gap-3">
+                  <div>
+                    <div class="font-display text-2xl text-white leading-none">${p.name}</div>
+                    <div class="text-xs text-slate-400 mt-1">${r.label}</div>
+                    <div class="text-[11px] text-emerald-300 mt-0.5">Available dupes: ${dupes}</div>
+                  </div>
+                  <button type="button" onclick="craftUpgrade('${p.id}', '${r.from}', '${r.to}', ${r.cost})" class="px-4 py-2 rounded-xl bg-gradient-to-r from-sky-400 to-emerald-400 text-slate-950 font-extrabold text-xs shadow">CRAFT</button>
+                </div>
+              `);
+            }
+          });
+        });
+      }
+
+      grid.innerHTML = cards.length
+        ? cards.join('')
+        : '<div class="col-span-full text-center py-8 text-slate-400 text-sm">No craftable recipes right now — open more packs to collect duplicates!</div>';
     };

@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Gridiron Legends v2.4.1 — Ultimate Card Collector</title>
+  <title>Gridiron Legends v2.5.0 — Ultimate Card Collector</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700&family=Inter:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&family=Teko:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=2.4.1" />
+  <link rel="stylesheet" href="style.css?v=2.5.0" />
 </head>
 <body class="pb-20">
   <div class="stadium-bg">
@@ -47,13 +47,13 @@
           <button type="button" data-tab="binder" onclick="switchTab('binder')" class="nav-btn px-3 sm:px-3.5 py-2 rounded-xl border border-slate-700/60 text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition flex items-center gap-1.5 whitespace-nowrap shrink-0">
             <span>🗂️</span> <span>Binder</span>
           </button>
-          <button type="button" onclick="openRankingsModal()" class="nav-btn px-3 sm:px-3.5 py-2 rounded-xl border border-slate-700/60 text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition flex items-center gap-1.5 whitespace-nowrap shrink-0">
+          <button type="button" data-tab="rankings" onclick="switchTab('rankings')" class="nav-btn px-3 sm:px-3.5 py-2 rounded-xl border border-slate-700/60 text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition flex items-center gap-1.5 whitespace-nowrap shrink-0">
             <span>🌍</span> <span>Rankings</span>
           </button>
-          <button type="button" id="navTradeBtn" onclick="openTradeModal()" class="nav-btn px-3 sm:px-3.5 py-2 rounded-xl border border-slate-700/60 text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition flex items-center gap-1.5 whitespace-nowrap shrink-0">
+          <button type="button" data-tab="trade" id="navTradeBtn" onclick="switchTab('trade')" class="nav-btn px-3 sm:px-3.5 py-2 rounded-xl border border-slate-700/60 text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition flex items-center gap-1.5 whitespace-nowrap shrink-0">
             <span>🤝</span> <span>Trade</span>
           </button>
-          <button type="button" id="navChatBtn" onclick="openChatModal()" class="nav-btn px-3 sm:px-3.5 py-2 rounded-xl border border-slate-700/60 text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition flex items-center gap-1.5 whitespace-nowrap shrink-0">
+          <button type="button" data-tab="chat" id="navChatBtn" onclick="switchTab('chat')" class="nav-btn px-3 sm:px-3.5 py-2 rounded-xl border border-slate-700/60 text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition flex items-center gap-1.5 whitespace-nowrap shrink-0">
             <span>💬</span> <span>Chat</span>
           </button>
           <button type="button" data-tab="trophies" onclick="switchTab('trophies')" class="nav-btn px-3 sm:px-3.5 py-2 rounded-xl border border-slate-700/60 text-xs sm:text-sm font-bold text-slate-300 hover:text-white transition flex items-center gap-1.5 whitespace-nowrap shrink-0">
@@ -94,7 +94,7 @@
           <div class="relative flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <div>
               <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/15 border border-red-400/40 text-red-300 text-xs font-bold uppercase tracking-wider mb-2">
-                2026 Vault Edition • 145 Real NFL Stars &amp; Legends • v2.4.1
+                2026 Vault Edition • 1,145+ NFL Stars &amp; Legends • v2.5.0
               </div>
               <h1 class="font-display text-4xl sm:text-6xl font-bold leading-none text-white">
                 RIP PACKS. PULL <span class="bg-gradient-to-r from-amber-300 via-yellow-200 to-red-400 bg-clip-text text-transparent">G.O.A.T.</span> CARDS.
@@ -122,7 +122,7 @@
           </div>
         </div>
 
-        <!-- Daily Mini-Missions Strip (v2.4.1) -->
+        <!-- Daily Mini-Missions Strip (v2.5.0) -->
         <div id="dailyMissionsCard" class="glass rounded-2xl p-4 sm:p-5 border border-emerald-400/35 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -323,7 +323,7 @@
 
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4" id="lineupSlots"></div>
 
-        <!-- Madden-Style Franchise Leagues Banner (v2.4.1) -->
+        <!-- Madden-Style Franchise Leagues Banner (v2.5.0) -->
         <div id="franchiseLeaguesBanner" class="glass rounded-2xl p-4 sm:p-5 border border-amber-400/45 bg-gradient-to-r from-slate-900/90 via-indigo-950/65 to-amber-950/50 space-y-3.5">
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div class="flex items-center gap-3">
@@ -361,7 +361,7 @@
           </div>
         </div>
 
-                <!-- Live 1v1 Firebase Multiplayer Banner (v2.4.1) -->
+                <!-- Live 1v1 Firebase Multiplayer Banner (v2.5.0) -->
         <div id="live1v1Banner" class="glass rounded-2xl p-4 sm:p-5 border border-fuchsia-400/50 bg-gradient-to-r from-fuchsia-950/65 via-slate-900/85 to-sky-950/60 space-y-3">
           <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
             <div>
@@ -473,7 +473,7 @@
               <button type="button" onclick="callShowdownPlay('blitz')" class="py-2.5 px-3 rounded-xl bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/60 text-rose-200 font-bold text-sm transition active:scale-95">🛡️ Blitz (DEF)</button>
             </div>
           </div>
-          <!-- Animated 100-Yard Field Bar (v2.4.1 Upgraded Stadium View) -->
+          <!-- Animated 100-Yard Field Bar (v2.5.0 Upgraded Stadium View) -->
           <div id="fieldBarWrap" class="field-stadium-wrap rounded-2xl overflow-hidden border border-emerald-400/45 p-2.5 sm:p-3 space-y-1.5">
             <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider px-1">
               <span class="text-sky-300 flex items-center gap-1">🛡️ <span id="fieldUserTeamLabel">YOUR SIDE</span></span>
@@ -527,17 +527,21 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 4: FUSION LAB ==================== -->
+      <!-- ==================== TAB 4: FUSION LAB (v2.5.0 UPGRADE) ==================== -->
       <section id="tab-lab" class="hidden space-y-5">
-        <div class="glass rounded-3xl p-5 space-y-2">
-          <h2 class="font-display text-3xl sm:text-4xl text-white leading-none">🔄 FUSION LAB (CRAFT UP!)</h2>
-          <p class="text-xs sm:text-sm text-slate-300">Trade in duplicate cards to craft rarer variants or recycle Commons into a random Rare+ pull!</p>
-          <div class="flex flex-wrap gap-2 text-xs pt-1">
-            <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-sky-300">5 Normal dupes → 1 Holo Foil</span>
-            <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-emerald-300">3 Holo dupes → 1 Jersey Patch</span>
-            <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-amber-300">3 Jersey dupes → 1 Gold Auto</span>
-            <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-purple-500/50 text-purple-300">5 ANY Common dupes → 1 Random Rare+</span>
-            <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-pink-500/50 text-pink-300">3 ANY Epic dupes → 1 Random Event Card</span>
+        <div class="glass rounded-3xl p-5 sm:p-6 border border-purple-400/40 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <span class="px-2 py-0.5 rounded-full bg-purple-500/20 border border-purple-400/50 text-purple-200 text-[10px] font-extrabold uppercase tracking-wider">CRAFT &amp; EXCHANGE</span>
+              <h2 class="font-display text-4xl text-white leading-none mt-1">🔄 FUSION LAB</h2>
+              <p class="text-xs sm:text-sm text-slate-300 mt-1">Turn duplicate cards into rare variants, event cards, mystery Legend pulls, or extra Coins.</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5 text-xs">
+              <button type="button" onclick="setLabFilter('all')" data-lf="all" class="qf-pill is-active">All</button>
+              <button type="button" onclick="setLabFilter('tradeup')" data-lf="tradeup" class="qf-pill">Trade-Ups</button>
+              <button type="button" onclick="setLabFilter('craft')" data-lf="craft" class="qf-pill">Variant Craft</button>
+              <button type="button" onclick="setLabFilter('exchange')" data-lf="exchange" class="qf-pill">Coin Exchanges</button>
+            </div>
           </div>
         </div>
         <div id="labGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
@@ -588,7 +592,7 @@
         <div id="trophyGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </section>
 
-      <!-- ==================== TAB 6: TEAM PROFILE & CUSTOMIZATION PAGE (v2.4.1) ==================== -->
+      <!-- ==================== TAB 6: TEAM PROFILE & CUSTOMIZATION PAGE (v2.5.0) ==================== -->
       <section id="tab-profile" class="hidden space-y-5">
         <div class="glass rounded-3xl p-5 sm:p-7 border border-amber-400/45 flex flex-col md:flex-row items-center justify-between gap-5">
           <div class="flex items-center gap-4">
@@ -631,6 +635,27 @@
             <div id="profileLogoGrid" class="grid grid-cols-5 sm:grid-cols-10 gap-2 mt-2 p-2.5 rounded-2xl bg-slate-950/75 border border-slate-800"></div>
           </div>
 
+
+          <!-- Upgradable Team Logo Panel (v2.5.0) -->
+          <div class="rounded-2xl bg-slate-950/75 border border-amber-400/35 p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="text-[10px] font-extrabold uppercase tracking-widest text-amber-300">UPGRADABLE CREST TIER</div>
+                <div id="logoTierTitle" class="font-display text-2xl text-white leading-tight">TIER 1 • STANDARD SHIELD</div>
+                <div id="logoTierDesc" class="text-xs text-slate-400">Unlock metallic textures, double-ring shields, and animated particles!</div>
+              </div>
+              <button type="button" id="upgradeLogoBtn" onclick="upgradeTeamLogo()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-300 to-orange-400 text-slate-950 font-extrabold text-xs shadow hover:brightness-110 transition active:scale-95">
+                ⬆️ Upgrade Logo (500 🪙)
+              </button>
+            </div>
+            <div class="grid grid-cols-5 gap-2 text-[10px] text-center">
+              <div id="ltBadge1" class="py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 font-bold">T1 Basic</div>
+              <div id="ltBadge2" class="py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-400 font-bold">T2 Brushed</div>
+              <div id="ltBadge3" class="py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-400 font-bold">T3 Carbon</div>
+              <div id="ltBadge4" class="py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-400 font-bold">T4 Neon Aura</div>
+              <div id="ltBadge5" class="py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-400 font-bold">T5 Mythic Spark</div>
+            </div>
+          </div>
           <div class="flex flex-wrap items-center gap-3 pt-1">
             <button type="button" onclick="saveProfileCustomization()" class="flex-1 min-w-[180px] py-3 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 font-extrabold text-sm shadow-lg hover:brightness-110 transition active:scale-95">
               SAVE TEAM CHANGES
@@ -641,10 +666,146 @@
           </div>
         </div>
       </section>
+
+      <!-- ==================== TAB 7: FULL-PAGE GLOBAL RANKINGS (v2.5.0) ==================== -->
+      <section id="tab-rankings" class="hidden space-y-5">
+        <div class="glass rounded-3xl p-5 sm:p-6 border border-sky-400/45 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="px-2 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/50 text-sky-200 text-[10px] font-extrabold uppercase tracking-wider">LEADERBOARD</span>
+            <h2 class="font-display text-4xl sm:text-5xl text-white leading-none mt-1">🌍 GLOBAL RANKINGS</h2>
+            <p class="text-xs text-slate-400 mt-1">Tap any player or league to inspect their profile.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="rankEntityPlayersBtn" onclick="setRankEntity('players')" class="px-3.5 py-2 rounded-xl bg-sky-500/25 border border-sky-400/60 text-sky-200 text-xs font-bold">Players</button>
+            <button type="button" id="rankEntityLeaguesBtn" onclick="setRankEntity('leagues')" class="px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 text-xs font-bold">Leagues</button>
+            <button type="button" id="boardModeAllBtn" onclick="setLeaderboardMode('alltime')" class="px-3 py-2 rounded-xl bg-sky-500/20 border border-sky-400/50 text-sky-200 text-xs font-bold">All-Time</button>
+            <button type="button" id="boardModeSeasonBtn" onclick="setLeaderboardMode('season')" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 text-xs font-bold">Weekly</button>
+            <button type="button" onclick="shareRankBrag()" class="px-3 py-2 rounded-xl bg-amber-400/20 hover:bg-amber-400/35 border border-amber-300/60 text-amber-200 text-xs font-extrabold">📣 Brag</button>
+          </div>
+        </div>
+
+        <div id="topThreePedestal" class="podium-stage rounded-3xl border border-amber-400/35 bg-gradient-to-b from-slate-900/95 via-slate-950/95 to-black/95 pt-6 pb-4 px-3 sm:px-6">
+          <div class="grid grid-cols-3 gap-2 sm:gap-4 items-end max-w-3xl mx-auto">
+            <div id="podiumSlot2" class="podium-col podium-silver"></div>
+            <div id="podiumSlot1" class="podium-col podium-gold"></div>
+            <div id="podiumSlot3" class="podium-col podium-bronze"></div>
+          </div>
+        </div>
+
+        <div id="myRankCard" class="glass rounded-2xl p-4 sm:p-5 border border-amber-400/40 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3.5">
+            <div id="myRankLogoBox" class="w-12 h-12 rounded-xl bg-slate-950/90 border border-amber-400/40 flex items-center justify-center shrink-0"></div>
+            <div>
+              <div class="text-[10px] font-bold uppercase tracking-wider text-amber-300">Your Rank (<span id="myRankPosLabel">#--</span>)</div>
+              <div id="myRankScore" class="font-display text-4xl text-white leading-none mt-0.5">0 PTS</div>
+              <div id="myRankTier" class="text-xs font-bold text-sky-300 mt-0.5">Rookie Collector</div>
+            </div>
+          </div>
+          <div class="text-right text-xs text-slate-300 space-y-0.5">
+            <div>Cards: <strong id="rankCardsStat" class="text-white">0</strong></div>
+            <div>Wins: <strong id="rankWinsStat" class="text-emerald-300">0</strong></div>
+            <div>Rings: <strong id="rankRingsStat" class="text-yellow-300">0</strong></div>
+          </div>
+        </div>
+
+        <div class="glass rounded-3xl p-4 sm:p-5 border border-slate-700/70 space-y-3">
+          <div class="flex items-center justify-between px-1">
+            <span id="rankWindowLabel" class="text-[11px] font-bold uppercase tracking-widest text-slate-400">TOP CONTENDERS • CLICK TO VIEW PROFILE</span>
+          </div>
+          <div id="rankingsTable" class="space-y-2 text-xs"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 8: FULL-PAGE TRADE MARKET (v2.5.0) ==================== -->
+      <section id="tab-trade" class="hidden space-y-5">
+        <div class="glass rounded-3xl p-5 sm:p-6 border border-emerald-400/45 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-[10px] font-extrabold uppercase tracking-wider">PLAYER MARKET</span>
+            <h2 class="font-display text-4xl sm:text-5xl text-white leading-none mt-1">🤝 PROPOSE A TRADE</h2>
+            <p class="text-xs text-slate-400 mt-1">Offer one of your cards to any player on the leaderboard. Offers appear in their Inbox for 3 minutes.</p>
+          </div>
+          <button type="button" onclick="openInboxModal()" class="px-4 py-2.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/50 text-sky-200 font-bold text-xs">📬 View Inbox</button>
+        </div>
+
+        <div class="glass rounded-3xl p-5 sm:p-6 border border-slate-700/70 max-w-3xl space-y-4">
+          <div class="space-y-3 text-sm">
+            <div>
+              <label class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Target Player (from Leaderboard)</label>
+              <select id="tradeTargetSelect" class="w-full mt-1.5 rounded-xl bg-slate-900 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400">
+                <option value="">Loading players...</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Card You Offer</label>
+                <select id="tradeOfferSelect" class="w-full mt-1.5 rounded-xl bg-slate-900 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400"></select>
+              </div>
+              <div>
+                <label class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Card You Request (Optional)</label>
+                <select id="tradeWantSelect" class="w-full mt-1.5 rounded-xl bg-slate-900 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-400"></select>
+              </div>
+            </div>
+            <button type="button" onclick="submitTradeOffer()" class="w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-400 to-sky-400 text-slate-950 font-extrabold text-sm shadow-lg hover:brightness-110 transition active:scale-95">
+              SEND TRADE OFFER
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 9: FULL-PAGE GLOBAL & LEAGUE CHAT (v2.5.0) ==================== -->
+      <section id="tab-chat" class="hidden space-y-5">
+        <div class="glass rounded-3xl p-5 sm:p-6 border border-fuchsia-400/45 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="px-2 py-0.5 rounded-full bg-fuchsia-500/20 border border-fuchsia-400/50 text-fuchsia-200 text-[10px] font-extrabold uppercase tracking-wider">LIVE FEED</span>
+            <h2 class="font-display text-4xl sm:text-5xl text-white leading-none mt-1">💬 GLOBAL &amp; LEAGUE CHAT</h2>
+            <p class="text-xs text-slate-400 mt-1">Talk trades, post pulls, or rally your league. You can turn chat off anytime in ••• Settings.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" id="chatTabGlobal" onclick="setChatChannel('global')" class="px-3.5 py-2 rounded-xl bg-fuchsia-500/25 border border-fuchsia-400/60 text-fuchsia-200 text-xs font-bold">Global Chat</button>
+            <button type="button" id="chatTabLeague" onclick="setChatChannel('league')" class="px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-300 text-xs font-bold">League Chat</button>
+          </div>
+        </div>
+
+        <div id="glChatSection" class="glass rounded-3xl p-5 sm:p-6 border border-slate-700/70 space-y-4">
+          <div class="flex items-center justify-between text-xs">
+            <span id="chatStatusHint" class="text-fuchsia-300 font-bold uppercase tracking-wider">Global Chat</span>
+            <button type="button" onclick="postPullToChat()" class="px-3 py-1 rounded-lg bg-amber-400/20 hover:bg-amber-400/35 border border-amber-300/60 text-amber-200 text-[11px] font-bold">📣 Brag Best Pull</button>
+          </div>
+          <div id="glChatFeed" class="space-y-2 text-xs min-h-[260px] max-h-[55vh] overflow-y-auto pr-1"></div>
+          <div class="flex gap-2 pt-1">
+            <input id="glChatInput" type="text" maxlength="120" placeholder="Send a message..." onkeydown="if(event.key==='Enter') sendCustomChatMessage()" class="flex-1 rounded-xl bg-slate-900 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-fuchsia-400" />
+            <button type="button" onclick="sendCustomChatMessage()" class="px-5 py-2.5 rounded-xl bg-fuchsia-500 hover:bg-fuchsia-400 text-slate-950 font-extrabold text-sm transition">Send</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 10: INSPECT OTHER PLAYER PROFILE (v2.5.0) ==================== -->
+      <section id="tab-player-profile" class="hidden space-y-5">
+        <div class="glass rounded-3xl p-5 sm:p-7 border border-sky-400/45 flex flex-col md:flex-row items-center justify-between gap-5">
+          <div class="flex items-center gap-4">
+            <div id="otherProfileLogoBox" class="w-20 h-20 rounded-2xl bg-slate-950/90 border-2 border-sky-400/60 flex items-center justify-center shrink-0 shadow-xl"></div>
+            <div>
+              <span id="otherProfileTierBadge" class="px-2.5 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/50 text-sky-200 text-[10px] font-extrabold uppercase tracking-wider">CONTENDER</span>
+              <h2 id="otherProfileName" class="font-display text-4xl sm:text-5xl text-white leading-none mt-1">PLAYER</h2>
+              <div class="flex flex-wrap items-center gap-2 mt-2 text-xs text-slate-300">
+                <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700">Score: <strong id="otherProfileScore" class="text-amber-300">0</strong></span>
+                <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700">Cards: <strong id="otherProfileCards" class="text-sky-300">0</strong></span>
+                <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700">Wins: <strong id="otherProfileWins" class="text-emerald-300">0</strong></span>
+                <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700">Rings: <strong id="otherProfileRings" class="text-yellow-300">0</strong></span>
+              </div>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="otherProfileTradeBtn" class="px-4 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-xs sm:text-sm transition">🤝 Propose Trade</button>
+            <button type="button" id="otherProfileChallengeBtn" class="px-4 py-2.5 rounded-xl bg-fuchsia-500 hover:bg-fuchsia-400 text-slate-950 font-extrabold text-xs sm:text-sm transition">⚔️ Challenge 1v1</button>
+            <button type="button" onclick="switchTab('rankings')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/70 text-white font-bold text-xs sm:text-sm transition">← Back</button>
+          </div>
+        </div>
+      </section>
     </main>
 
     <footer class="max-w-7xl mx-auto px-3 sm:px-6 pt-8 pb-4 text-center text-[11px] text-slate-500 font-mono">
-      Gridiron Legends — Ultimate Card Collector • <span class="text-sky-400">v2.4.1</span> • GitHub Pages Release
+      Gridiron Legends — Ultimate Card Collector • <span class="text-sky-400">v2.5.0</span> • GitHub Pages Release
     </footer>
   </div>
 
@@ -828,7 +989,7 @@
   </div>
 
 
-  <!-- ==================== CUSTOM CARD BUILDER MODAL (v2.4.1) ==================== -->
+  <!-- ==================== CUSTOM CARD BUILDER MODAL (v2.5.0) ==================== -->
   <div id="customCardModal" class="hidden fixed inset-0 z-[125] bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass rounded-3xl p-5 sm:p-6 max-w-md w-full border border-yellow-400/60 space-y-4">
       <div class="flex items-center justify-between">
@@ -876,7 +1037,7 @@
   </div>
 
 
-  <!-- ==================== CARD COMPARISON MODAL (v2.4.1) ==================== -->
+  <!-- ==================== CARD COMPARISON MODAL (v2.5.0) ==================== -->
   <div id="compareModal" class="hidden fixed inset-0 z-[126] bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass rounded-3xl p-5 sm:p-6 max-w-3xl w-full border border-emerald-400/50 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
@@ -895,66 +1056,10 @@
   </div>
 
 
-  <!-- ==================== GLOBAL RANKINGS MODAL (v2.4.1) ==================== -->
-  <div id="rankingsModal" class="hidden fixed inset-0 z-[127] bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="glass rounded-3xl p-5 sm:p-6 max-w-2xl w-full border border-sky-400/50 space-y-4 max-h-[88vh] overflow-y-auto">
-      <div class="flex items-center justify-between">
-        <div>
-          <span class="px-2 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/50 text-sky-200 text-[10px] font-extrabold uppercase tracking-wider">LEADERBOARD</span>
-          <div class="flex items-center gap-2 mt-1">
-            <h3 class="font-display text-3xl text-white leading-none">🌍 GLOBAL RANKINGS</h3>
-            <div class="flex items-center gap-1 ml-1">
-              <button type="button" id="rankEntityPlayersBtn" onclick="setRankEntity('players')" class="px-2.5 py-1 rounded-lg bg-sky-500/25 border border-sky-400/60 text-sky-200 text-[10px] font-bold">Players</button>
-              <button type="button" id="rankEntityLeaguesBtn" onclick="setRankEntity('leagues')" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 text-[10px] font-bold">Leagues</button>
-            </div>
-          </div>
-        </div>
-        <button type="button" onclick="closeRankingsModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-white font-bold">✕</button>
-      </div>
-      <!-- Massive Top-3 Championship Pedestal -->
-      <div id="topThreePedestal" class="podium-stage rounded-2xl border border-amber-400/35 bg-gradient-to-b from-slate-900/95 via-slate-950/95 to-black/95 pt-5 pb-3 px-2 sm:px-4">
-        <div class="grid grid-cols-3 gap-2 sm:gap-3 items-end">
-          <div id="podiumSlot2" class="podium-col podium-silver"></div>
-          <div id="podiumSlot1" class="podium-col podium-gold"></div>
-          <div id="podiumSlot3" class="podium-col podium-bronze"></div>
-        </div>
-      </div>
-
-      <!-- Your Rank Summary Strip -->
-      <div id="myRankCard" class="rounded-2xl p-4 bg-gradient-to-r from-sky-950/75 via-slate-900/90 to-amber-950/45 border border-amber-400/40 flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <div id="myRankLogoBox" class="w-11 h-11 rounded-xl bg-slate-950/90 border border-amber-400/40 flex items-center justify-center shrink-0"></div>
-          <div>
-            <div class="text-[10px] font-bold uppercase tracking-wider text-amber-300">Your Rank (<span id="myRankPosLabel">#--</span>)</div>
-            <div id="myRankScore" class="font-display text-4xl text-white leading-none mt-0.5">0 PTS</div>
-            <div id="myRankTier" class="text-xs font-bold text-sky-300 mt-0.5">Rookie Collector</div>
-          </div>
-        </div>
-        <div class="text-right text-[11px] text-slate-300 space-y-0.5">
-          <div>Cards: <strong id="rankCardsStat" class="text-white">0</strong></div>
-          <div>Wins: <strong id="rankWinsStat" class="text-emerald-300">0</strong></div>
-          <div>Rings: <strong id="rankRingsStat" class="text-yellow-300">0</strong></div>
-        </div>
-      </div>
-
-      <!-- Nearby Contenders: 3 Above You + You + 3 Below You (No scrollbar!) -->
-      <div class="space-y-2">
-        <div class="flex flex-wrap items-center justify-between gap-2 px-1">
-          <span id="rankWindowLabel" class="text-[10px] font-bold uppercase tracking-widest text-slate-400">3 ABOVE YOU • YOU • 3 BELOW YOU</span>
-          <div class="flex items-center gap-1.5">
-            <button type="button" id="boardModeAllBtn" onclick="setLeaderboardMode('alltime')" class="px-2.5 py-1 rounded-lg bg-sky-500/25 border border-sky-400/60 text-sky-200 text-[10px] font-bold transition">All-Time</button>
-            <button type="button" id="boardModeSeasonBtn" onclick="setLeaderboardMode('season')" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 text-[10px] font-bold transition">Weekly Season</button>
-            <button type="button" onclick="shareRankBrag()" class="px-2.5 py-1 rounded-lg bg-amber-400/20 hover:bg-amber-400/35 border border-amber-300/60 text-amber-200 text-[10px] font-extrabold transition">📣 Brag Rank</button>
-          </div>
-        </div>
-        <div id="rankingsTable" class="space-y-2 text-xs"></div>
-      </div>
-            <button type="button" onclick="closeRankingsModal()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm transition">Close</button>
-    </div>
-  </div>
+  
 
 
-  <!-- ==================== APPLE-CLEAN MORE MENU MODAL (v2.4.1) ==================== -->
+  <!-- ==================== APPLE-CLEAN MORE MENU MODAL (v2.5.0) ==================== -->
   <div id="moreMenuModal" class="hidden fixed inset-0 z-[122] bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass rounded-3xl p-5 sm:p-6 max-w-sm w-full border border-slate-600/60 space-y-4">
       <div class="flex items-center justify-between">
@@ -989,7 +1094,7 @@
   </div>
 
 
-  <!-- ==================== CREATE / BROWSE FRANCHISE LEAGUE MODAL (v2.4.1) ==================== -->
+  <!-- ==================== CREATE / BROWSE FRANCHISE LEAGUE MODAL (v2.5.0) ==================== -->
   <div id="leagueModal" class="hidden fixed inset-0 z-[128] bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass rounded-3xl p-5 sm:p-6 max-w-xl w-full max-h-[88vh] overflow-y-auto border border-amber-400/50 space-y-4">
       <div class="flex items-center justify-between">
@@ -1035,36 +1140,10 @@
   </div>
 
 
-  <!-- ==================== DEDICATED GLOBAL & LEAGUE CHAT MODAL (v2.4.1) ==================== -->
-  <div id="chatModal" class="hidden fixed inset-0 z-[128] bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="glass rounded-3xl p-5 sm:p-6 max-w-lg w-full border border-fuchsia-400/50 space-y-4">
-      <div class="flex items-center justify-between">
-        <div>
-          <span class="px-2 py-0.5 rounded-full bg-fuchsia-500/20 border border-fuchsia-400/50 text-fuchsia-200 text-[10px] font-extrabold uppercase tracking-wider">LIVE FEED</span>
-          <h3 class="font-display text-3xl text-white leading-none mt-1">💬 GLOBAL &amp; LEAGUE CHAT</h3>
-        </div>
-        <button type="button" onclick="closeChatModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-white font-bold">✕</button>
-      </div>
-      <div id="glChatSection" class="rounded-2xl bg-slate-950/85 border border-slate-800 p-3.5 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-1.5">
-            <button type="button" id="chatTabGlobal" onclick="setChatChannel('global')" class="px-2.5 py-1 rounded-lg bg-fuchsia-500/25 border border-fuchsia-400/60 text-fuchsia-200 text-[10px] font-bold">Global Chat</button>
-            <button type="button" id="chatTabLeague" onclick="setChatChannel('league')" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 text-[10px] font-bold">League Chat</button>
-          </div>
-          <span id="chatStatusHint" class="text-[10px] text-slate-400">Live Feed</span>
-        </div>
-        <div id="glChatFeed" class="space-y-1.5 text-xs max-h-72 overflow-y-auto pr-1"></div>
-        <div class="flex gap-2 pt-1">
-          <input id="glChatInput" type="text" maxlength="120" placeholder="Send a message..." onkeydown="if(event.key==='Enter') sendCustomChatMessage()" class="flex-1 rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-fuchsia-400" />
-          <button type="button" onclick="sendCustomChatMessage()" class="px-4 py-2 rounded-xl bg-fuchsia-500 hover:bg-fuchsia-400 text-slate-950 font-extrabold text-xs transition">Send</button>
-        </div>
-      </div>
-      <button type="button" onclick="closeChatModal()" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm transition">Close</button>
-    </div>
-  </div>
+  
 
 
-  <!-- ==================== BOTTOM-RIGHT CHALLENGE / TRADE POPUP (v2.4.1) ==================== -->
+  <!-- ==================== BOTTOM-RIGHT CHALLENGE / TRADE POPUP (v2.5.0) ==================== -->
   <div id="livePopupContainer" class="fixed bottom-4 right-4 z-[140] flex flex-col gap-2.5 max-w-xs w-[calc(100vw-2rem)] pointer-events-none"></div>
 
   <!-- ==================== INBOX MODAL (CHALLENGES & TRADES, 3-MIN TTL) ==================== -->
@@ -1082,41 +1161,10 @@
     </div>
   </div>
 
-  <!-- ==================== PROPOSE TRADE MODAL (v2.4.1) ==================== -->
-  <div id="tradeModal" class="hidden fixed inset-0 z-[129] bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="glass rounded-3xl p-5 sm:p-6 max-w-lg w-full max-h-[88vh] overflow-y-auto border border-emerald-400/50 space-y-4">
-      <div class="flex items-center justify-between">
-        <div>
-          <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-200 text-[10px] font-extrabold uppercase tracking-wider">PLAYER MARKET</span>
-          <h3 class="font-display text-3xl text-white leading-none mt-1">🤝 PROPOSE A TRADE</h3>
-        </div>
-        <button type="button" onclick="closeTradeModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-white font-bold">✕</button>
-      </div>
-      <div class="space-y-3 text-xs">
-        <div>
-          <label class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Target Player (from Leaderboard)</label>
-          <select id="tradeTargetSelect" class="w-full mt-1 rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-400">
-            <option value="">Loading players...</option>
-          </select>
-        </div>
-        <div>
-          <label class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Card You Offer</label>
-          <select id="tradeOfferSelect" class="w-full mt-1 rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-400"></select>
-        </div>
-        <div>
-          <label class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Card You Request (Optional)</label>
-          <select id="tradeWantSelect" class="w-full mt-1 rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-400"></select>
-        </div>
-        <button type="button" onclick="submitTradeOffer()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-sky-400 text-slate-950 font-extrabold text-sm shadow-lg hover:brightness-110 transition active:scale-95">
-          SEND TRADE OFFER
-        </button>
-      </div>
-      <button type="button" onclick="closeTradeModal()" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-xs transition">Cancel</button>
-    </div>
-  </div>
+  
 
-  <script src="data.js?v=2.4.1"></script>
-  <script src="game.js?v=2.4.1"></script>
+  <script src="data.js?v=2.5.0"></script>
+  <script src="game.js?v=2.5.0"></script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
     import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";

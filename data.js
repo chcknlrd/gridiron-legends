@@ -279,3 +279,99 @@ const TEAM_LOGOS = [
   '🦖','🦂','🐍','🦏','🦍','🐎','🐂','🦌','🐏','⚓'
 ];
 const SQUAD_COLORS = ['#f5b942','#38bdf8','#ef4444','#10b981','#a855f7','#fb923c','#ec4899','#22d3ee','#e2e8f0','#84cc16'];
+
+// =========================================================================
+// v2.5.0 EXPANSION: 1,000 ADDITIONAL COLLECTIBLE PLAYERS (TOTAL 1,145+)
+// =========================================================================
+(function addThousandPlayers() {
+  const FIRSTS = [
+    'Jalen','Marcus','Devon','Trevon','Caleb','Malik','Darius','Tanner','Kyler','Bryce',
+    'Devin','Brandon','Austin','Jordan','Christian','Tyreek','Stefon','Amon','Zay','Drake',
+    'Garrett','Jaylen','Chase','Bijan','Breece','Kyren','Isiah','Kenneth','Derrick','Josh',
+    'Lamar','Dak','Kirk','Tua','Brock','Justin','Trevor','Jared','Geno','Baker',
+    'Micah','Nick','Myles','Trey','Maxx','Fred','Roquan','Sauce','Pat','Tariq',
+    'George','Sam','Mark','Evan','Cole','Dalton','Trey','Jake','Logan','Hunter',
+    'Andre','Antonio','Calvin','Chad','Chris','Corey','Curtis','Damon','Dante','Darrell',
+    'Demarcus','Deshaun','Dominic','Donald','Dustin','Eddie','Eli','Eric','Frank','Gabe',
+    'Grant','Greg','Isaiah','Ivan','Jamar','Jamal','James','Jason','Javier','Jeff',
+    'Jerome','Jesse','Joey','John','Jonathan','Julian','Kareem','Keith','Kelvin','Kendall'
+  ];
+  const LASTS = [
+    'Carter','Brooks','Hayes','Mitchell','Foster','Sanders','Bennett','Griffin','Coleman','Price',
+    'Washington','Jefferson','Robinson','Williams','Jackson','Thompson','Davis','Anderson','Taylor','Moore',
+    'Martin','Lee','Perez','White','Harris','Sanchez','Clark','Ramirez','Lewis','Walker',
+    'Hall','Allen','Young','Hernandez','King','Wright','Lopez','Hill','Scott','Green',
+    'Adams','Baker','Gonzalez','Nelson','Rivera','Campbell','Roberts','Phillips','Evans','Turner',
+    'Diaz','Parker','Cruz','Edwards','Collins','Reyes','Stewart','Morris','Morales','Murphy',
+    'Cook','Rogers','Gutierrez','Ortiz','Morgan','Cooper','Peterson','Bailey','Reed','Kelly',
+    'Howard','Ramos','Kim','Cox','Ward','Richardson','Watson','Chavez','Wood','James',
+    'Gray','Mendoza','Ruiz','Hughes','Alvarez','Castillo','Patel','Myers','Long','Ross',
+    'Foster','Jimenez','Powell','Jenkins','Perry','Russell','Sullivan','Bell','Butler','Barnes'
+  ];
+  const TEAMS = [
+    ['KC','#e31837','#ffb81c'],['SF','#aa0000','#b3995d'],['BUF','#00338d','#c60c30'],['BAL','#241773','#9e7c0c'],
+    ['PHI','#004c54','#a5acaf'],['DAL','#003594','#869397'],['DET','#0076b6','#b0b7bc'],['CIN','#fb4f14','#000000'],
+    ['MIA','#008e97','#fc4c02'],['MIN','#4f2683','#ffc62f'],['GB','#203731','#ffb612'],['HOU','#03202f','#a71930'],
+    ['NYJ','#125740','#ffffff'],['NYG','#0b2265','#a71930'],['CHI','#0b162a','#c83803'],['LAR','#003594','#ffa300'],
+    ['SEA','#002244','#69be28'],['TB','#d50a0a','#34302b'],['ATL','#a71930','#000000'],['NO','#d3bc8d','#101820'],
+    ['CAR','#0085ca','#101820'],['DEN','#fb4f14','#002244'],['LAC','#0080c6','#ffc20e'],['LV','#000000','#a5acaf'],
+    ['PIT','#ffb612','#101820'],['CLE','#311d00','#ff3c00'],['IND','#002c5f','#a2aaad'],['TEN','#0c2340','#4b92db'],
+    ['JAX','#006778','#d7a22a'],['NE','#002244','#c60c30'],['ARI','#97233f','#000000'],['WAS','#5a1414','#ffb612']
+  ];
+  const POS_LIST = ['QB','RB','WR','TE','DEF'];
+  const ERAS = ['2020s','2010s','2000s','90s','RISING STAR','ALL-PRO','CLASSIC','PRO BOWL'];
+  const STAT_KEYS = {
+    QB: ['ARM','IQ','SPD','CLU'],
+    RB: ['SPD','PWR','AGI','CAT'],
+    WR: ['SPD','RTE','CAT','CLU'],
+    TE: ['CAT','PWR','RTE','BLK'],
+    DEF:['TAK','SPD','IQ','PWR']
+  };
+  const BIOS = [
+    'Dynamic playmaker known for big moments under bright stadium lights.',
+    'Consistent franchise cornerstone who raises the level of the entire roster.',
+    'Explosive athlete with rare burst and game-breaking upside.',
+    'Veteran technician celebrated for film study and clutch execution.',
+    'High-motor standout who thrives in fourth-quarter pressure drives.',
+    'Physical force on the gridiron with unmatched toughness every snap.'
+  ];
+
+  // Deterministic pseudo-random so every player gets the exact same 1,000 IDs
+  let seed = 20261227;
+  function rand() {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  }
+
+  for (let i = 1; i <= 1000; i++) {
+    const fn = FIRSTS[Math.floor(rand() * FIRSTS.length)];
+    const ln = LASTS[Math.floor(rand() * LASTS.length)];
+    const teamObj = TEAMS[i % TEAMS.length];
+    const pos = POS_LIST[i % POS_LIST.length];
+    const rRoll = rand();
+    let rarity = 'common', ovr = 72 + Math.floor(rand() * 8);
+    if (rRoll > 0.985) { rarity = 'goat'; ovr = 97 + Math.floor(rand() * 3); }
+    else if (rRoll > 0.93) { rarity = 'legend'; ovr = 92 + Math.floor(rand() * 5); }
+    else if (rRoll > 0.78) { rarity = 'epic'; ovr = 86 + Math.floor(rand() * 6); }
+    else if (rRoll > 0.45) { rarity = 'rare'; ovr = 80 + Math.floor(rand() * 6); }
+
+    const keys = STAT_KEYS[pos];
+    const stats = keys.map(k => [k, Math.min(99, Math.max(60, ovr + Math.floor(rand() * 9) - 4))]);
+    const num = Math.floor(rand() * 99);
+    const era = rarity === 'goat' ? 'G.O.A.T.' : rarity === 'legend' ? 'LEGEND' : ERAS[Math.floor(rand() * ERAS.length)];
+    PLAYERS.push({
+      id: `exp_${i}`,
+      name: `${fn} ${ln}`,
+      pos,
+      num,
+      team: teamObj[0],
+      c1: teamObj[1],
+      c2: teamObj[2],
+      ovr,
+      rarity,
+      era,
+      stats,
+      bio: BIOS[i % BIOS.length]
+    });
+  }
+})();

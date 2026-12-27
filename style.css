@@ -1940,3 +1940,48 @@
     /* ========== v2.3.3: DUOLINGO-STYLE SINGLE-ROW TOP BAR ========== */
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* ========== v2.5.0: UPGRADABLE TEAM LOGO SHIELDS, TEXTURES & PARTICLES ========== */
+    .logo-tier-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+    }
+    .logo-tier-2 { filter: drop-shadow(0 0 6px rgba(226, 232, 240, 0.45)); }
+    .logo-tier-3 { filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.65)); }
+    .logo-tier-4 {
+      filter: drop-shadow(0 0 12px rgba(250, 204, 21, 0.8));
+      animation: logoPulse 2.4s ease-in-out infinite alternate;
+    }
+    .logo-tier-5 {
+      filter: drop-shadow(0 0 16px rgba(232, 121, 249, 0.95)) drop-shadow(0 0 6px rgba(253, 224, 71, 0.9));
+      animation: logoPulse 1.8s ease-in-out infinite alternate;
+    }
+    @keyframes logoPulse {
+      0% { transform: scale(1); }
+      100% { transform: scale(1.06); }
+    }
+    .logo-tier-4::after, .logo-tier-5::after {
+      content: '✦';
+      position: absolute;
+      top: -4px;
+      right: -3px;
+      font-size: 10px;
+      color: #fde047;
+      text-shadow: 0 0 8px #f59e0b;
+      pointer-events: none;
+      animation: starTwinkle 1.6s ease-in-out infinite alternate;
+    }
+    .logo-tier-5::before {
+      content: '✧';
+      position: absolute;
+      bottom: -3px;
+      left: -3px;
+      font-size: 10px;
+      color: #e879f9;
+      text-shadow: 0 0 8px #a855f7;
+      pointer-events: none;
+      animation: starTwinkle 1.4s ease-in-out infinite alternate-reverse;
+    }

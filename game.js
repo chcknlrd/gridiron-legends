@@ -655,6 +655,26 @@
               <rect x="3" y="3" width="194" height="282" rx="11" fill="none" stroke="#e2e8f0" stroke-opacity="0.4" stroke-width="1.2" />
             </svg>
           </div>`;
+      } else if (variant === 'rainbow') {
+        eventOverlayHTML = `
+          <div class="galaxy-orbit-overlay">
+            <svg viewBox="0 0 200 288" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="prismBand_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.85" />
+                  <stop offset="33%" stop-color="#34d399" stop-opacity="0.75" />
+                  <stop offset="66%" stop-color="#f472b6" stop-opacity="0.85" />
+                  <stop offset="100%" stop-color="#fde047" stop-opacity="0.9" />
+                </linearGradient>
+              </defs>
+              <polygon points="100,26 176,134 100,242 24,134" fill="none" stroke="url(#prismBand_${uid})" stroke-width="2" opacity="0.75" />
+              <polygon points="100,52 152,134 100,216 48,134" fill="none" stroke="#ffffff" stroke-width="1" stroke-dasharray="5 4" opacity="0.55" />
+              <g fill="#ffffff">
+                <circle cx="26" cy="44" r="2" /><circle cx="174" cy="46" r="1.8" />
+                <circle cx="24" cy="224" r="1.8" /><circle cx="176" cy="226" r="2" />
+              </g>
+            </svg>
+          </div>`;
       } else if (variant === 'neon') {
         eventOverlayHTML = `
           <div class="neon-lightning-overlay">
@@ -1220,7 +1240,7 @@
             </div>
             <div class="cb-bio">${p.bio}</div>
             <div class="cb-footer">
-              <span>GRIDIRON LEGENDS • v3.0.0</span>
+              <span>GRIDIRON LEGENDS • v3.0.1</span>
               <span>${state.wins}W–${state.losses}L</span>
             </div>
           </div>`;
@@ -5451,7 +5471,7 @@
     applyBackgroundTheme();
 
     /* =========================================================================
-       31. v3.0.0: START-TO-COUNT GEM QUESTS & DAILY ROTATING REPLACEMENT
+       31. v3.0.1: START-TO-COUNT GEM QUESTS & DAILY ROTATING REPLACEMENT
        ========================================================================= */
     const GEM_QUEST_POOL = [
       { id: 'gq_wins_5',    title: 'Hot Streak Wins',    desc: 'Win 5 Showdown games',         reward: 4,  stat: 'wins',        goal: 5 },
@@ -5604,7 +5624,7 @@
     };
 
     /* =========================================================================
-       32. v3.0.0: PRO RETRO BOWL-STYLE LIVE FOOTBALL ENGINE (2-MIN QUARTERS)
+       32. v3.0.1: PRO RETRO BOWL-STYLE LIVE FOOTBALL ENGINE (2-MIN QUARTERS)
            - Animated stadium stands & cheering crowd
            - Detailed 3D-feel players, turf particles, pass trails & screen shake
            - 5-play rotating playbook, target-lock slingshot + 1/2/3 quick-pass
@@ -6527,10 +6547,12 @@
       ctx.globalAlpha = 1;
 
       // 2. Rich Mowed Turf Stripes
+      const tA = (rb && rb.__v3TurfA) || '#10b981';
+      const tB = (rb && rb.__v3TurfB) || '#059669';
       for (let yd = 0; yd < RB_FIELD.worldW; yd += 5) {
         const x1 = toSX(yd);
         const w = 5 * scaleX + 1;
-        ctx.fillStyle = (Math.floor(yd / 5) % 2 === 0) ? '#0e744f' : '#0b6041';
+        ctx.fillStyle = (Math.floor(yd / 5) % 2 === 0) ? tA : tB;
         ctx.fillRect(x1, topY, w, ezH);
       }
 
@@ -6905,7 +6927,7 @@
 
 
     /* =========================================================================
-       33. v3.0.0: SOCIAL SYSTEM (FOLLOW / MUTUAL FRIENDS / PRIVATE DM / GIFTS),
+       33. v3.0.1: SOCIAL SYSTEM (FOLLOW / MUTUAL FRIENDS / PRIVATE DM / GIFTS),
            PLAYER LOOKUP (NO JOIN CODES), 150-MSG CHAT, CHAT GAME INVITE
            & LIVE 1v1 RETRO BOWL SYNC
        ========================================================================= */
@@ -7618,7 +7640,7 @@
 
 
     /* =========================================================================
-       34. v3.0.0: MASSIVE UPDATE ENGINE
+       34. v3.0.1: MASSIVE UPDATE ENGINE
            - Customizable Stadiums + Gameplay Boosts + Weather + TD Celebrations
            - 12-Game Season Mode & MVP Rewards
            - Gridiron Pass (XP & Tier Rewards)

@@ -169,11 +169,22 @@ const VARIANTS = {
       neon:   { label: 'Neon', mult: 2.8, ovrBonus: 1, eventOnly: true },
       ice:    { label: 'Ice', mult: 2.8, ovrBonus: 1, eventOnly: true },
       toxic:  { label: 'Toxic', mult: 2.8, ovrBonus: 1, eventOnly: true },
-      pixel:  { label: 'Pixel', mult: 2.8, ovrBonus: 1, eventOnly: true },
-      custom: { label: 'CUSTOM', mult: 4.0, ovrBonus: 2 }
+      pixel:      { label: 'Pixel', mult: 2.8, ovrBonus: 1, eventOnly: true },
+      rainbow:    { label: 'Rainbow', mult: 3.0, ovrBonus: 1, eventOnly: true },
+      forest:     { label: 'Forest', mult: 2.8, ovrBonus: 1, eventOnly: true },
+      music:      { label: 'Music', mult: 2.8, ovrBonus: 1, eventOnly: true },
+      underwater: { label: 'Underwater', mult: 2.9, ovrBonus: 1, eventOnly: true },
+      rainforest: { label: 'Rainforest', mult: 2.9, ovrBonus: 1, eventOnly: true },
+      desert:     { label: 'Desert', mult: 2.8, ovrBonus: 1, eventOnly: true },
+      dark:       { label: 'Dark', mult: 3.0, ovrBonus: 1, eventOnly: true },
+      pink:       { label: 'Pink', mult: 2.8, ovrBonus: 1, eventOnly: true },
+      candy:      { label: 'Candy', mult: 2.9, ovrBonus: 1, eventOnly: true },
+      blackgreen: { label: 'Venom', mult: 3.0, ovrBonus: 1, eventOnly: true },
+      bluegold:   { label: 'Blue & Gold', mult: 3.0, ovrBonus: 1, eventOnly: true },
+      custom:     { label: 'CUSTOM', mult: 4.0, ovrBonus: 2 }
     };
 
-const EVENT_ONLY_VARIANTS = new Set(['galaxy', 'flames', 'iron', 'neon', 'ice', 'toxic', 'pixel']);
+const EVENT_ONLY_VARIANTS = new Set(['galaxy', 'flames', 'iron', 'neon', 'ice', 'toxic', 'pixel', 'rainbow', 'forest', 'music', 'underwater', 'rainforest', 'desert', 'dark', 'pink', 'candy', 'blackgreen', 'bluegold']);
 
 const SPECIAL_EVENTS = [
       { id: 'galaxy', variant: 'galaxy', icon: '🌌', name: 'GALAXY STORM', desc: 'Event-only! Pull exclusive <strong class="text-purple-300">Galaxy</strong> cards!', gradient: 'linear-gradient(145deg, #1e1b4b 0%, #581c87 50%, #09090b 100%)', border: '#c084fc', accent: '#e9d5ff' },
@@ -182,7 +193,18 @@ const SPECIAL_EVENTS = [
       { id: 'neon', variant: 'neon', icon: '⚡', name: 'NEON SURGE', desc: 'Event-only! Pull exclusive <strong class="text-cyan-300">Neon</strong> cards!', gradient: 'linear-gradient(145deg, #083344 0%, #be185d 55%, #09090b 100%)', border: '#22d3ee', accent: '#cffafe' },
       { id: 'ice', variant: 'ice', icon: '❄️', name: 'FROSTBITE ICE', desc: 'Event-only! Pull exclusive <strong class="text-sky-200">Ice</strong> cards!', gradient: 'linear-gradient(145deg, #0c4a6e 0%, #0284c7 50%, #082f49 100%)', border: '#bae6fd', accent: '#e0f2fe' },
       { id: 'toxic', variant: 'toxic', icon: '☢️', name: 'TOXIC HAZARD', desc: 'Event-only! Pull exclusive <strong class="text-lime-300">Toxic</strong> cards!', gradient: 'linear-gradient(145deg, #1a2e05 0%, #4d7c0f 52%, #052e16 100%)', border: '#a3e635', accent: '#ecfccb' },
-      { id: 'pixel', variant: 'pixel', icon: '👾', name: '8-BIT ARCADE', desc: 'Event-only! Pull exclusive retro <strong class="text-emerald-300">Pixel</strong> cards!', gradient: 'linear-gradient(145deg, #052e16 0%, #701a75 50%, #451a03 100%)', border: '#22c55e', accent: '#fef08a' }
+      { id: 'pixel', variant: 'pixel', icon: '👾', name: '8-BIT ARCADE', desc: 'Event-only! Pull exclusive retro <strong class="text-emerald-300">Pixel</strong> cards!', gradient: 'linear-gradient(145deg, #052e16 0%, #701a75 50%, #451a03 100%)', border: '#22c55e', accent: '#fef08a' },
+      { id: 'rainbow', variant: 'rainbow', icon: '🌈', name: 'PRISM RAINBOW', desc: 'Event-only! Pull dazzling <strong class="text-pink-300">Rainbow</strong> cards!', gradient: 'linear-gradient(135deg, #ef4444 0%, #f59e0b 25%, #22c55e 50%, #38bdf8 75%, #a855f7 100%)', border: '#fef08a', accent: '#ffffff' },
+      { id: 'forest', variant: 'forest', icon: '🌲', name: 'DEEP FOREST', desc: 'Event-only! Pull rugged <strong class="text-emerald-300">Forest</strong> cards!', gradient: 'linear-gradient(145deg, #052e16 0%, #14532d 50%, #1c1917 100%)', border: '#34d399', accent: '#a7f3d0' },
+      { id: 'music', variant: 'music', icon: '🎵', name: 'STADIUM BEATS', desc: 'Event-only! Pull electric <strong class="text-violet-300">Music</strong> cards!', gradient: 'linear-gradient(145deg, #1e1b4b 0%, #4c1d95 50%, #0f172a 100%)', border: '#a78bfa', accent: '#fde047' },
+      { id: 'underwater', variant: 'underwater', icon: '🌊', name: 'ABYSSAL TIDE', desc: 'Event-only! Pull sleek <strong class="text-cyan-300">Underwater</strong> cards!', gradient: 'linear-gradient(145deg, #082f49 0%, #0369a1 50%, #042f2e 100%)', border: '#38bdf8', accent: '#bae6fd' },
+      { id: 'rainforest', variant: 'rainforest', icon: '🌿', name: 'TROPICAL RAINFOREST', desc: 'Event-only! Pull vivid <strong class="text-lime-300">Rainforest</strong> cards!', gradient: 'linear-gradient(145deg, #064e3b 0%, #15803d 48%, #022c22 100%)', border: '#4ade80', accent: '#bef264' },
+      { id: 'desert', variant: 'desert', icon: '🏜️', name: 'GOLDEN DESERT', desc: 'Event-only! Pull scorching <strong class="text-amber-300">Desert</strong> cards!', gradient: 'linear-gradient(145deg, #451a03 0%, #b45309 50%, #78350f 100%)', border: '#fbbf24', accent: '#fef3c7' },
+      { id: 'dark', variant: 'dark', icon: '🌑', name: 'SHADOW ECLIPSE', desc: 'Event-only! Pull stealth <strong class="text-slate-300">Dark</strong> cards!', gradient: 'linear-gradient(145deg, #020617 0%, #18181b 52%, #000000 100%)', border: '#64748b', accent: '#e2e8f0' },
+      { id: 'pink', variant: 'pink', icon: '🌸', name: 'SAKURA PINK', desc: 'Event-only! Pull vibrant <strong class="text-pink-300">Pink</strong> cards!', gradient: 'linear-gradient(145deg, #500724 0%, #db2777 50%, #831843 100%)', border: '#f472b6', accent: '#fce7f3' },
+      { id: 'candy', variant: 'candy', icon: '🍬', name: 'SUGAR RUSH', desc: 'Event-only! Pull sweet <strong class="text-rose-300">Candy</strong> cards!', gradient: 'linear-gradient(135deg, #ec4899 0%, #a855f7 48%, #22d3ee 100%)', border: '#f9a8d4', accent: '#fef08a' },
+      { id: 'blackgreen', variant: 'blackgreen', icon: '🐍', name: 'VENOM STRIKE', desc: 'Event-only! Pull fierce <strong class="text-emerald-400">Black &amp; Green</strong> cards!', gradient: 'linear-gradient(145deg, #000000 0%, #052e16 55%, #16a34a 100%)', border: '#22c55e', accent: '#86efac' },
+      { id: 'bluegold', variant: 'bluegold', icon: '👑', name: 'BLUE & GOLD ROYAL', desc: 'Event-only! Pull elite <strong class="text-amber-300">Blue &amp; Gold</strong> cards!', gradient: 'linear-gradient(145deg, #0c1f4a 0%, #1d4ed8 52%, #78350f 100%)', border: '#fbbf24', accent: '#fde047' }
     ];
 
 const RARITY_ORDER = { common: 1, rare: 2, epic: 3, legend: 4, goat: 5 };

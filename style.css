@@ -1986,92 +1986,203 @@
       animation: starTwinkle 1.4s ease-in-out infinite alternate-reverse;
     }
 
-    /* ========== v2.5.1: CREST FORGE — TEXTURES & ANIMATED PARTICLES ========== */
+    /* ========== v2.6.0: 11 NEW EVENT CARD VARIANTS ========== */
+    .variant-rainbow .variant-badge {
+      background: linear-gradient(90deg,#ef4444,#f59e0b,#eab308,#22c55e,#38bdf8,#a855f7,#ec4899);
+      background-size: 260% 260%; animation: rainbowFlow 2.6s linear infinite;
+      color: #05070e; border: 1px solid #fff;
+    }
+    .variant-rainbow .card-front {
+      border: 2.5px solid #fde047 !important;
+      background: linear-gradient(135deg, rgba(239,68,68,0.28), rgba(245,158,11,0.22), rgba(34,197,94,0.22), rgba(56,189,248,0.26), rgba(168,85,247,0.3)), #0b1020 !important;
+      box-shadow: 0 0 26px rgba(250,204,21,0.42), inset 0 0 22px rgba(236,72,153,0.25) !important;
+    }
+
+    .variant-forest .variant-badge { background: linear-gradient(90deg,#15803d,#34d399); color: #052e16; border: 1px solid #a7f3d0; }
+    .variant-forest .card-front {
+      border: 2.5px solid #34d399 !important;
+      background: linear-gradient(155deg,#052e16 0%,#14532d 50%,#0b1a13 100%) !important;
+      box-shadow: 0 0 22px rgba(16,185,129,0.4), inset 0 0 24px rgba(5,46,22,0.7) !important;
+    }
+
+    .variant-music .variant-badge { background: linear-gradient(90deg,#7c3aed,#ec4899,#fde047); color: #fff; border: 1px solid #ddd6fe; }
+    .variant-music .card-front {
+      border: 2.5px solid #a78bfa !important;
+      background: linear-gradient(155deg,#1e1b4b 0%,#4c1d95 48%,#0f172a 100%) !important;
+      box-shadow: 0 0 24px rgba(139,92,246,0.5), inset 0 0 24px rgba(236,72,153,0.22) !important;
+    }
+
+    .variant-underwater .variant-badge { background: linear-gradient(90deg,#0284c7,#38bdf8,#2dd4bf); color: #042f2e; border: 1px solid #bae6fd; }
+    .variant-underwater .card-front {
+      border: 2.5px solid #38bdf8 !important;
+      background: linear-gradient(160deg,#082f49 0%,#0369a1 45%,#042f2e 100%) !important;
+      box-shadow: 0 0 24px rgba(56,189,248,0.48), inset 0 0 26px rgba(45,212,191,0.25) !important;
+    }
+
+    .variant-rainforest .variant-badge { background: linear-gradient(90deg,#16a34a,#84cc16); color: #052e16; border: 1px solid #bef264; }
+    .variant-rainforest .card-front {
+      border: 2.5px solid #4ade80 !important;
+      background: linear-gradient(155deg,#064e3b 0%,#15803d 48%,#022c22 100%) !important;
+      box-shadow: 0 0 24px rgba(74,222,128,0.42), inset 0 0 24px rgba(132,204,22,0.2) !important;
+    }
+
+    .variant-desert .variant-badge { background: linear-gradient(90deg,#d97706,#fbbf24,#fef3c7); color: #451a03; border: 1px solid #fef3c7; }
+    .variant-desert .card-front {
+      border: 2.5px solid #fbbf24 !important;
+      background: linear-gradient(160deg,#451a03 0%,#b45309 50%,#78350f 100%) !important;
+      box-shadow: 0 0 22px rgba(245,158,11,0.45), inset 0 0 24px rgba(251,191,36,0.22) !important;
+    }
+
+    .variant-dark .variant-badge { background: linear-gradient(90deg,#09090b,#334155,#09090b); color: #e2e8f0; border: 1px solid #94a3b8; }
+    .variant-dark .card-front {
+      border: 2.5px solid #475569 !important;
+      background: linear-gradient(155deg,#020617 0%,#09090b 52%,#000000 100%) !important;
+      box-shadow: 0 0 22px rgba(15,23,42,0.9), inset 0 0 28px rgba(148,163,184,0.14) !important;
+    }
+
+    .variant-pink .variant-badge { background: linear-gradient(90deg,#ec4899,#f472b6,#fce7f3); color: #500724; border: 1px solid #fbcfe8; }
+    .variant-pink .card-front {
+      border: 2.5px solid #f472b6 !important;
+      background: linear-gradient(155deg,#500724 0%,#be185d 48%,#831843 100%) !important;
+      box-shadow: 0 0 24px rgba(244,114,182,0.5), inset 0 0 24px rgba(252,231,243,0.2) !important;
+    }
+
+    .variant-candy .variant-badge { background: linear-gradient(90deg,#f472b6,#c084fc,#22d3ee); color: #1e1b4b; border: 1px solid #fff; }
+    .variant-candy .card-front {
+      border: 2.5px solid #f9a8d4 !important;
+      background: linear-gradient(135deg,#831843 0%,#6b21a8 48%,#155e75 100%) !important;
+      box-shadow: 0 0 26px rgba(249,168,212,0.5), inset 0 0 24px rgba(34,211,238,0.22) !important;
+    }
+
+    .variant-blackgreen .variant-badge { background: linear-gradient(90deg,#052e16,#22c55e,#052e16); color: #dcfce7; border: 1px solid #4ade80; }
+    .variant-blackgreen .card-front {
+      border: 2.5px solid #22c55e !important;
+      background: linear-gradient(155deg,#000000 0%,#052e16 55%,#000000 100%) !important;
+      box-shadow: 0 0 24px rgba(34,197,94,0.52), inset 0 0 24px rgba(22,163,74,0.28) !important;
+    }
+
+    .variant-bluegold .variant-badge { background: linear-gradient(90deg,#1d4ed8,#fbbf24); color: #050814; border: 1px solid #fef08a; }
+    .variant-bluegold .card-front {
+      border: 2.5px solid #fbbf24 !important;
+      background: linear-gradient(155deg,#0c1f4a 0%,#1e3a8a 52%,#78350f 100%) !important;
+      box-shadow: 0 0 26px rgba(251,191,36,0.48), inset 0 0 24px rgba(29,78,216,0.35) !important;
+    }
+
+    /* ========== v2.6.0: TRUE CSS/SVG CREST EFFECTS (NO FLOATING EMOJIS!) ========== */
     .crest-fx-wrap {
       position: relative;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      border-radius: 14px;
     }
-    .crest-fx-sparks::after, .crest-fx-sparks::before {
-      content: '✦';
+    .crest-fx-sparks {
+      filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.72));
+    }
+    .crest-fx-sparks::after {
+      content: '';
       position: absolute;
-      font-size: 11px;
-      color: #fde047;
-      text-shadow: 0 0 8px #f59e0b;
+      inset: -4px;
+      border-radius: 50%;
       pointer-events: none;
-      animation: crestFloat 1.9s ease-in-out infinite;
+      background:
+        radial-gradient(circle at 18% 22%, #fef08a 0 1.6px, transparent 2.5px),
+        radial-gradient(circle at 84% 26%, #ffffff 0 1.3px, transparent 2.2px),
+        radial-gradient(circle at 74% 82%, #fde047 0 1.5px, transparent 2.4px),
+        radial-gradient(circle at 24% 78%, #fbbf24 0 1.4px, transparent 2.2px);
+      animation: crestSpinSlow 4.5s linear infinite;
     }
-    .crest-fx-sparks::after { top: -5px; right: -4px; }
-    .crest-fx-sparks::before { bottom: -4px; left: -4px; animation-delay: -0.9s; color: #ffffff; }
 
+    .crest-fx-fire {
+      filter: drop-shadow(0 0 10px rgba(249, 115, 22, 0.9)) drop-shadow(0 0 18px rgba(220, 38, 38, 0.55));
+      animation: crestHeatPulse 1.3s ease-in-out infinite alternate;
+    }
     .crest-fx-fire::after {
-      content: '🔥';
+      content: '';
       position: absolute;
-      top: -8px;
-      right: -6px;
-      font-size: 12px;
+      inset: -5px;
+      border-radius: 50%;
       pointer-events: none;
-      animation: crestFlicker 1.1s ease-in-out infinite alternate;
+      background: conic-gradient(from 0deg, transparent 0%, rgba(251,146,60,0.65) 25%, rgba(253,224,71,0.75) 50%, rgba(220,38,38,0.5) 75%, transparent 100%);
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+      mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+      animation: crestSpinSlow 2.1s linear infinite;
     }
-    .crest-fx-fire { filter: drop-shadow(0 0 12px rgba(249, 115, 22, 0.85)); }
 
+    .crest-fx-frost {
+      filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.85)) drop-shadow(0 0 18px rgba(186, 230, 253, 0.45));
+    }
     .crest-fx-frost::after {
-      content: '❄️';
+      content: '';
       position: absolute;
-      top: -6px;
-      left: -6px;
-      font-size: 11px;
+      inset: -4px;
+      border-radius: 50%;
       pointer-events: none;
-      animation: crestFloat 2.4s ease-in-out infinite;
+      border: 1.5px solid rgba(186, 230, 253, 0.72);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.65), inset 0 0 8px rgba(224, 242, 254, 0.4);
+      animation: crestBreath 2.6s ease-in-out infinite alternate;
     }
-    .crest-fx-frost { filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.85)); }
 
+    .crest-fx-lightning {
+      filter: drop-shadow(0 0 10px rgba(34, 211, 238, 0.95));
+      animation: crestZap 1.4s steps(3, end) infinite;
+    }
     .crest-fx-lightning::after {
-      content: '⚡';
+      content: '';
       position: absolute;
-      bottom: -6px;
-      right: -5px;
-      font-size: 12px;
+      inset: -4px;
+      border-radius: 14px;
       pointer-events: none;
-      animation: crestFlicker 0.8s steps(2, end) infinite;
+      border: 1.5px solid rgba(34, 211, 238, 0.85);
+      box-shadow: 0 0 12px rgba(244, 114, 182, 0.65);
+      animation: crestZap 0.9s steps(2, end) infinite;
     }
-    .crest-fx-lightning { filter: drop-shadow(0 0 14px rgba(34, 211, 238, 0.9)); }
 
-    .crest-fx-cosmic::after, .crest-fx-cosmic::before {
-      content: '✧';
+    .crest-fx-cosmic {
+      filter: drop-shadow(0 0 12px rgba(192, 132, 252, 0.9)) drop-shadow(0 0 20px rgba(56, 189, 248, 0.55));
+    }
+    .crest-fx-cosmic::after {
+      content: '';
       position: absolute;
-      font-size: 12px;
-      color: #e879f9;
-      text-shadow: 0 0 10px #a855f7;
+      inset: -5px;
+      border-radius: 50%;
       pointer-events: none;
-      animation: crestOrbit 2.2s ease-in-out infinite alternate;
+      background: conic-gradient(from 0deg, #38bdf8, #a855f7, #ec4899, transparent 60%, #38bdf8);
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 1.5px));
+      mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 1.5px));
+      animation: crestSpinSlow 3.2s linear infinite;
     }
-    .crest-fx-cosmic::after { top: -6px; left: 50%; }
-    .crest-fx-cosmic::before { bottom: -6px; left: 20%; color: #38bdf8; animation-delay: -1.1s; }
-    .crest-fx-cosmic { filter: drop-shadow(0 0 16px rgba(192, 132, 252, 0.95)); }
 
+    .crest-fx-royal {
+      filter: drop-shadow(0 0 12px rgba(253, 224, 71, 0.95)) drop-shadow(0 0 22px rgba(245, 158, 11, 0.6));
+      animation: crestHeatPulse 1.8s ease-in-out infinite alternate;
+    }
     .crest-fx-royal::after {
-      content: '👑';
+      content: '';
       position: absolute;
-      top: -10px;
-      left: 50%;
-      transform: translateX(-50%);
-      font-size: 12px;
+      inset: -5px;
+      border-radius: 50%;
       pointer-events: none;
-      animation: crestFloat 2s ease-in-out infinite;
+      background: conic-gradient(from 0deg, #fde047, #ffffff, #f59e0b, transparent 45%, #fde047, #ffffff, transparent 90%);
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+      mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+      animation: crestSpinSlow 2.6s linear infinite;
     }
-    .crest-fx-royal { filter: drop-shadow(0 0 15px rgba(253, 224, 71, 0.95)); }
 
-    @keyframes crestFloat {
-      0%, 100% { transform: translateY(0) scale(0.95); opacity: 0.75; }
-      50% { transform: translateY(-4px) scale(1.18); opacity: 1; }
+    @keyframes crestSpinSlow {
+      from { transform: rotate(0deg); }
+      to   { transform: rotate(360deg); }
     }
-    @keyframes crestFlicker {
-      0%, 100% { opacity: 1; transform: scale(1.08); }
-      50% { opacity: 0.45; transform: scale(0.9); }
+    @keyframes crestHeatPulse {
+      from { transform: scale(1); }
+      to   { transform: scale(1.06); }
     }
-    @keyframes crestOrbit {
-      0% { transform: translateX(-8px) scale(0.85); opacity: 0.65; }
-      100% { transform: translateX(8px) scale(1.25); opacity: 1; }
+    @keyframes crestBreath {
+      from { opacity: 0.45; transform: scale(0.95); }
+      to   { opacity: 1; transform: scale(1.07); }
+    }
+    @keyframes crestZap {
+      0%, 100% { opacity: 1; }
+      40% { opacity: 0.55; }
+      70% { opacity: 1; }
     }

@@ -685,7 +685,7 @@
               ${chemBadgeHTML}
               ${topBadge}
               ${eventOverlayHTML}
-              ${(p.rarity === 'epic' || p.rarity === 'legend' || p.rarity === 'goat' || ['holo','auto','galaxy','flames','iron','neon','ice','toxic','pixel'].includes(variant)) ? '<div class="foil-sweep"></div>' : ''}
+              ${(p.rarity === 'epic' || p.rarity === 'legend' || p.rarity === 'goat' || ['holo','auto','galaxy','flames','iron','neon','ice','toxic','pixel','rainbow','forest','music','underwater','rainforest','desert','dark','pink','candy','blackgreen','bluegold'].includes(variant)) ? '<div class="foil-sweep"></div>' : ''}
               <div class="card-glare"></div>
 
               <div class="relative z-10 flex items-start justify-between gap-1">
@@ -1211,7 +1211,7 @@
             </div>
             <div class="cb-bio">${p.bio}</div>
             <div class="cb-footer">
-              <span>GRIDIRON LEGENDS • v2.5.1</span>
+              <span>GRIDIRON LEGENDS • v2.6.0</span>
               <span>${state.wins}W–${state.losses}L</span>
             </div>
           </div>`;
@@ -4784,4 +4784,306 @@
     renderProfilePage = function() {
       __origRenderProfile251();
       renderCrestForge();
+    };
+
+    /* =========================================================================
+       29. v2.6.0: TRUE SVG/CSS CREST TEXTURES, ISOLATED PER-PLAYER CRESTS
+           & LIVE FIRESTORE SYNC FOR EVERYONE'S LOGOS
+       ========================================================================= */
+    function getMyCrestOpts() {
+      ensureCrestState();
+      return {
+        shape: state.shieldShape || 'classic',
+        texture: state.shieldTexture || 'matte',
+        particle: state.shieldParticle || 'none'
+      };
+    }
+
+    // Override buildTeamLogoSVG: DO NOT leak local player's crest onto other players!
+    buildTeamLogoSVG = function(emblemKey, idx = 0, accent = '#f5b942', tier = null, customOpts = null) {
+      const rawSvg = __baseLogoSVG251(emblemKey, idx, accent);
+      const opts = customOpts || { shape: 'classic', texture: 'matte', particle: 'none' };
+      const shapeId = opts.shape || 'classic';
+      const texId = opts.texture || 'matte';
+      const partId = opts.particle || 'none';
+
+      const shapeObj = SHIELD_SHAPES.find(s => s.id === shapeId) || SHIELD_SHAPES[0];
+      const partObj = SHIELD_PARTICLES.find(p => p.id === partId) || SHIELD_PARTICLES[0];
+
+      let svg = rawSvg.replace(/<path d="[^"]+" fill="url\(/, `<path d="${shapeObj.path}" fill="url(`);
+      svg = svg.replace(/<path d="[^"]+" fill="none" stroke=/, `<path d="${shapeObj.path}" fill="none" stroke=`);
+
+      const gradId = `cf_${idx}_${texId}_${String(accent).replace('#','')}_${Math.random().toString(36).slice(2,5)}`;
+      let gradStops = `<stop offset="0%" stop-color="${accent}" /><stop offset="55%" stop-color="#1e293b" /><stop offset="100%" stop-color="#050814" />`;
+      if (texId === 'steel') {
+        gradStops = `<stop offset="0%" stop-color="#f8fafc" /><stop offset="30%" stop-color="#94a3b8" /><stop offset="68%" stop-color="#1e293b" /><stop offset="100%" stop-color="#cbd5e1" />`;
+      } else if (texId === 'carbon') {
+        gradStops = `<stop offset="0%" stop-color="#334155" /><stop offset="50%" stop-color="#0f172a" /><stop offset="100%" stop-color="#020617" />`;
+      } else if (texId === 'gold') {
+        gradStops = `<stop offset="0%" stop-color="#fef08a" /><stop offset="35%" stop-color="#f59e0b" /><stop offset="72%" stop-color="#b45309" /><stop offset="100%" stop-color="#fde047" />`;
+      } else if (texId === 'holo') {
+        gradStops = `<stop offset="0%" stop-color="#38bdf8" /><stop offset="33%" stop-color="#a855f7" /><stop offset="66%" stop-color="#f472b6" /><stop offset="100%" stop-color="#fde047" />`;
+      } else if (texId === 'magma') {
+        gradStops = `<stop offset="0%" stop-color="#fde047" /><stop offset="42%" stop-color="#ea580c" /><stop offset="100%" stop-color="#450a0a" />`;
+      } else if (texId === 'glacier') {
+        gradStops = `<stop offset="0%" stop-color="#ffffff" /><stop offset="42%" stop-color="#7dd3fc" /><stop offset="100%" stop-color="#0c4a6e" />`;
+      } else if (texId === 'galaxy') {
+        gradStops = `<stop offset="0%" stop-color="#312e81" /><stop offset="48%" stop-color="#7e22ce" /><stop offset="100%" stop-color="#09090b" />`;
+      }
+
+      svg = svg.replace(/<linearGradient[^>]*>[\s\S]*?<\/linearGradient>/, `<linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%">${gradStops}</linearGradient>`);
+      svg = svg.replace(/fill="url\(#[^"]+\)"/, `fill="url(#${gradId})"`);
+
+      // Add real subtle SVG texture overlay linework for carbon / steel / magma / galaxy
+      let texOverlay = '';
+      if (texId === 'carbon') {
+        texOverlay = `<g opacity="0.28" stroke="#94a3b8" stroke-width="0.9"><line x1="8" y1="14" x2="40" y2="14"/><line x1="6" y1="22" x2="42" y2="22"/><line x1="8" y1="30" x2="40" y2="30"/><line x1="16" y1="6" x2="16" y2="40"/><line x1="32" y1="6" x2="32" y2="40"/></g>`;
+      } else if (texId === 'steel') {
+        texOverlay = `<g opacity="0.25" stroke="#ffffff" stroke-width="1"><line x1="6" y1="10" x2="38" y2="42"/><line x1="14" y1="6" x2="42" y2="34"/></g>`;
+      } else if (texId === 'galaxy') {
+        texOverlay = `<g fill="#ffffff" opacity="0.85"><circle cx="14" cy="14" r="1.1"/><circle cx="34" cy="12" r="0.9"/><circle cx="16" cy="34" r="1"/><circle cx="32" cy="32" r="1.2"/></g>`;
+      } else if (texId === 'glacier') {
+        texOverlay = `<g stroke="#ffffff" stroke-opacity="0.5" stroke-width="0.8"><line x1="10" y1="8" x2="24" y2="22"/><line x1="38" y1="8" x2="24" y2="22"/></g>`;
+      }
+      if (texOverlay) {
+        svg = svg.replace('</svg>', `${texOverlay}</svg>`);
+      }
+
+      if (!partObj.cls) return svg;
+      return `<span class="crest-fx-wrap ${partObj.cls}">${svg}</span>`;
+    };
+
+    // Header uses YOUR crest options explicitly
+    const __origUpdateHUD260 = updateHUD;
+    updateHUD = function() {
+      __origUpdateHUD260();
+      const hLogoBox = document.getElementById('headerTeamLogoBox');
+      if (hLogoBox) {
+        const lIdx = Math.max(0, TEAM_LOGOS.indexOf(state.squadLogo || '🏈'));
+        hLogoBox.innerHTML = buildTeamLogoSVG(state.squadLogo || '🏈', lIdx, state.squadColor || '#f5b942', state.logoTier || 1, getMyCrestOpts()).replace('w-9 h-9', 'w-7 h-7');
+      }
+    };
+
+    // Profile page preview uses YOUR crest options explicitly
+    updateProfilePreview = function() {
+      const city = (document.getElementById('profileCityInput')?.value || '').trim().slice(0, 18);
+      const name = (document.getElementById('profileNameInput')?.value || '').trim().slice(0, 20).toUpperCase() || 'GRIDIRON XI';
+      const titleEl = document.getElementById('profilePreviewTitle');
+      if (titleEl) {
+        titleEl.textContent = `${city ? city + ' ' : ''}${name}`;
+        titleEl.style.color = profileColorDraft;
+      }
+      const logoBox = document.getElementById('profilePreviewLogoBox');
+      if (logoBox) {
+        const idx = Math.max(0, TEAM_LOGOS.indexOf(profileLogoDraft || '🏈'));
+        logoBox.innerHTML = buildTeamLogoSVG(profileLogoDraft || '🏈', idx, profileColorDraft, state.logoTier || 1, getMyCrestOpts()).replace('w-9 h-9', 'w-14 h-14');
+        logoBox.style.borderColor = profileColorDraft;
+      }
+    };
+
+    // Save your crest opts to Firestore leaderboard so EVERYONE sees your exact logo!
+    submitGlobalScore = async function() {
+      const fb = window.glFirebase;
+      if (!fb) return { ok: false, reason: 'Firebase SDK still loading...' };
+      try {
+        const score = computeRankScore();
+        const myName = `${state.squadCity ? state.squadCity + ' ' : ''}${state.squadName || 'GRIDIRON XI'}`;
+        const docId = getPlayerDeviceId();
+        const cOpts = getMyCrestOpts();
+        await fb.setDoc(fb.doc(fb.collection(fb.db, 'leaderboard'), docId), {
+          squadName: state.squadName || 'GRIDIRON XI',
+          squadCity: state.squadCity || '',
+          squadLogo: state.squadLogo || '🏈',
+          squadColor: state.squadColor || '#f5b942',
+          shieldShape: cOpts.shape,
+          shieldTexture: cOpts.texture,
+          shieldParticle: cOpts.particle,
+          displayName: myName,
+          score,
+          tier: getRankTier(score),
+          cards: getUniqueOwnedCount(),
+          wins: state.wins || 0,
+          rings: state.rings || 0,
+          logoTier: state.logoTier || 1,
+          updatedAt: Date.now()
+        }, { merge: true });
+        return { ok: true };
+      } catch (err) {
+        console.warn('Leaderboard submit failed:', err);
+        return { ok: false, reason: err.message };
+      }
+    };
+
+    // Pass each player's OWN crest opts into podium slots
+    renderPodiumSlot = function(elId, row, place) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      if (!row) {
+        el.innerHTML = `<div class="podium-cap text-slate-500">#${place}<div class="text-[10px]">OPEN</div></div>`;
+        return;
+      }
+      const logoIdx = Math.max(0, TEAM_LOGOS.indexOf(row.logo || '🏈'));
+      const accent = row.color || (place === 1 ? '#fde047' : place === 2 ? '#cbd5e1' : '#f59e0b');
+      const opts = row.isMe ? getMyCrestOpts() : { shape: row.shieldShape || 'classic', texture: row.shieldTexture || 'matte', particle: row.shieldParticle || 'none' };
+      const logoSVG = buildTeamLogoSVG(row.logo || '🏈', logoIdx, accent, row.logoTier || 1, opts).replace('w-9 h-9', place === 1 ? 'w-11 h-11' : 'w-9 h-9');
+      const medal = place === 1 ? '👑 #1' : place === 2 ? '#2' : '#3';
+      el.innerHTML = `
+        <div class="podium-avatar ${row.isMe ? 'ring-2 ring-amber-300' : ''}">${logoSVG}</div>
+        <div class="podium-name">${row.name}</div>
+        <div class="podium-pts">${row.score.toLocaleString()}</div>
+        <div class="podium-cap"><span>${medal}</span></div>
+      `;
+    };
+
+    // Sync immediately to Firestore when buying/equipping any Crest Forge item or saving profile
+    const __origSelectCrest260 = selectOrBuyCrestItem;
+    selectOrBuyCrestItem = function(kind, id, cost) {
+      __origSelectCrest260(kind, id, cost);
+      submitGlobalScore();
+    };
+
+    const __origSaveProfile260 = saveProfileCustomization;
+    saveProfileCustomization = function() {
+      __origSaveProfile260();
+      submitGlobalScore();
+    };
+
+    // Ensure loadFullRankingsPage passes each player's own crest opts!
+    loadFullRankingsPage = async function() {
+      const myScore = computeRankScore();
+      const myName = `${state.squadCity ? state.squadCity + ' ' : ''}${state.squadName || 'GRIDIRON XI'}`;
+      const myLogoIdx = Math.max(0, TEAM_LOGOS.indexOf(state.squadLogo || '🏈'));
+      const myLogoBox = document.getElementById('myRankLogoBox');
+      if (myLogoBox) myLogoBox.innerHTML = buildTeamLogoSVG(state.squadLogo || '🏈', myLogoIdx, state.squadColor || '#f5b942', state.logoTier || 1, getMyCrestOpts());
+      const mrS = document.getElementById('myRankScore'); if (mrS) mrS.textContent = `${myScore.toLocaleString()} PTS`;
+      const mrT = document.getElementById('myRankTier'); if (mrT) mrT.textContent = getRankTier(myScore);
+      const rC = document.getElementById('rankCardsStat'); if (rC) rC.textContent = getUniqueOwnedCount();
+      const rW = document.getElementById('rankWinsStat'); if (rW) rW.textContent = state.wins || 0;
+      const rR = document.getElementById('rankRingsStat'); if (rR) rR.textContent = state.rings || 0;
+      const tbl = document.getElementById('rankingsTable');
+      if (tbl) tbl.innerHTML = '<div class="text-center py-4 text-slate-400">Syncing global leaderboard...</div>';
+
+      await submitGlobalScore();
+      const fb = window.glFirebase;
+      if (!fb || !tbl) return;
+      try {
+        const q = fb.query(fb.collection(fb.db, 'leaderboard'), fb.orderBy('score', 'desc'), fb.limit(50));
+        const snap = await fb.getDocs(q);
+        const myId = getPlayerDeviceId();
+        const rows = [];
+        lastRankRowsCache = {};
+        snap.forEach(d => {
+          const data = d.data();
+          const row = {
+            id: d.id,
+            name: data.displayName || data.squadName || 'Player',
+            logo: data.squadLogo || '🏈',
+            color: data.squadColor || '#f5b942',
+            shieldShape: data.shieldShape || 'classic',
+            shieldTexture: data.shieldTexture || 'matte',
+            shieldParticle: data.shieldParticle || 'none',
+            score: Number(data.score || 0),
+            cards: Number(data.cards || 0),
+            wins: Number(data.wins || 0),
+            rings: Number(data.rings || 0),
+            tier: data.tier || getRankTier(Number(data.score || 0)),
+            logoTier: Number(data.logoTier || 1),
+            isMe: d.id === myId
+          };
+          rows.push(row);
+          lastRankRowsCache[row.id] = row;
+        });
+        if (!rows.some(r => r.isMe)) {
+          const meC = getMyCrestOpts();
+          const meObj = {
+            id: myId, name: myName, logo: state.squadLogo || '🏈', color: state.squadColor || '#f5b942',
+            shieldShape: meC.shape, shieldTexture: meC.texture, shieldParticle: meC.particle,
+            score: myScore, cards: getUniqueOwnedCount(), wins: state.wins || 0, rings: state.rings || 0,
+            tier: getRankTier(myScore), logoTier: state.logoTier || 1, isMe: true
+          };
+          rows.push(meObj);
+          lastRankRowsCache[myId] = meObj;
+        }
+        rows.sort((a, b) => b.score - a.score);
+        rows.forEach((r, idx) => { r.rank = idx + 1; });
+
+        const meRow = rows.find(r => r.isMe) || rows[0];
+        const posEl = document.getElementById('myRankPosLabel');
+        if (posEl && meRow) posEl.textContent = `#${meRow.rank} of ${rows.length}`;
+
+        renderPodiumSlot('podiumSlot1', rows[0], 1);
+        renderPodiumSlot('podiumSlot2', rows[1], 2);
+        renderPodiumSlot('podiumSlot3', rows[2], 3);
+
+        tbl.innerHTML = rows.slice(0, 25).map(row => {
+          const lIdx = Math.max(0, TEAM_LOGOS.indexOf(row.logo || '🏈'));
+          const opts = row.isMe ? getMyCrestOpts() : { shape: row.shieldShape || 'classic', texture: row.shieldTexture || 'matte', particle: row.shieldParticle || 'none' };
+          const miniLogo = buildTeamLogoSVG(row.logo || '🏈', lIdx, row.color || '#f5b942', row.logoTier || 1, opts).replace('w-9 h-9', 'w-7 h-7');
+          return `
+            <div onclick="openOtherPlayerProfile('${row.id}')" role="button" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl border cursor-pointer transition hover:border-sky-400/70 ${row.isMe ? 'bg-amber-400/15 border-amber-400/65 text-white' : 'bg-slate-900/80 border-slate-800/90 text-slate-300'}">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="font-display text-2xl ${row.rank === 1 ? 'text-amber-300' : row.rank === 2 ? 'text-slate-200' : row.rank === 3 ? 'text-amber-500' : 'text-slate-400'} w-8 text-center shrink-0">#${row.rank}</span>
+                <div class="shrink-0">${miniLogo}</div>
+                <div class="min-w-0">
+                  <div class="font-bold text-xs truncate">${row.name} ${row.isMe ? '<span class="ml-1 text-[9px] px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 font-black">YOU</span>' : ''}</div>
+                  <div class="text-[10px] text-sky-300">${row.tier} • Tap to view profile</div>
+                </div>
+              </div>
+              <div class="font-display text-2xl text-amber-300 shrink-0 ml-2">${row.score.toLocaleString()}</div>
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        tbl.innerHTML = `<div class="text-center py-4 text-rose-300">Could not load leaderboard (${err.message}).</div>`;
+      }
+    };
+
+    // Ensure inspecting another player's profile shows THEIR crest opts, not yours!
+    openOtherPlayerProfile = async function(playerId, fallbackName = 'Player', fallbackLogo = '🏈', fallbackOvr = 80) {
+      if (!playerId) return;
+      if (playerId === getPlayerDeviceId()) { switchTab('profile'); return; }
+      let p = lastRankRowsCache[playerId];
+      const fb = window.glFirebase;
+      if (!p && fb) {
+        try {
+          const snap = await fb.getDoc(fb.doc(fb.collection(fb.db, 'leaderboard'), playerId));
+          if (snap.exists()) {
+            const d = snap.data();
+            p = {
+              id: playerId, name: d.displayName || d.squadName || fallbackName,
+              logo: d.squadLogo || fallbackLogo, color: d.squadColor || '#38bdf8',
+              shieldShape: d.shieldShape || 'classic',
+              shieldTexture: d.shieldTexture || 'matte',
+              shieldParticle: d.shieldParticle || 'none',
+              score: Number(d.score || 0), cards: Number(d.cards || 0),
+              wins: Number(d.wins || 0), rings: Number(d.rings || 0),
+              tier: d.tier || getRankTier(Number(d.score || 0)), logoTier: Number(d.logoTier || 1)
+            };
+          }
+        } catch (e) {}
+      }
+      if (!p) {
+        p = { id: playerId, name: fallbackName, logo: fallbackLogo, color: '#38bdf8', shieldShape: 'classic', shieldTexture: 'matte', shieldParticle: 'none', score: fallbackOvr * 15, cards: 0, wins: 0, rings: 0, tier: 'Contender', logoTier: 1 };
+      }
+      const lIdx = Math.max(0, TEAM_LOGOS.indexOf(p.logo || '🏈'));
+      const pOpts = { shape: p.shieldShape || 'classic', texture: p.shieldTexture || 'matte', particle: p.shieldParticle || 'none' };
+      document.getElementById('otherProfileLogoBox').innerHTML = buildTeamLogoSVG(p.logo || '🏈', lIdx, p.color || '#38bdf8', p.logoTier || 1, pOpts).replace('w-9 h-9', 'w-14 h-14');
+      document.getElementById('otherProfileTierBadge').textContent = p.tier || 'CONTENDER';
+      document.getElementById('otherProfileName').textContent = p.name || 'PLAYER';
+      document.getElementById('otherProfileScore').textContent = Number(p.score || 0).toLocaleString();
+      document.getElementById('otherProfileCards').textContent = p.cards || 0;
+      document.getElementById('otherProfileWins').textContent = p.wins || 0;
+      document.getElementById('otherProfileRings').textContent = p.rings || 0;
+
+      document.getElementById('otherProfileTradeBtn').onclick = () => {
+        switchTab('trade');
+        setTimeout(() => {
+          const sel = document.getElementById('tradeTargetSelect');
+          if (sel) sel.value = p.id;
+        }, 350);
+      };
+      document.getElementById('otherProfileChallengeBtn').onclick = () => {
+        inviteLeagueMemberToGame(p.name, p.id);
+      };
+      switchTab('player-profile');
     };

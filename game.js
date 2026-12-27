@@ -1,5 +1,5 @@
 
-    /* v3.0.3: Safe roundRect polyfill for iPhone / older iOS Safari */
+    /* v3.0.4: Safe roundRect polyfill for iPhone / older iOS Safari */
     if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
       CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
         const rad = Math.min(Array.isArray(r) ? r[0] : (r || 0), w / 2, h / 2);
@@ -950,24 +950,30 @@
       activePack = pk;
       document.getElementById('packModalTitle').textContent = pk.name.toUpperCase();
       const vis = document.getElementById('ripPackVisual');
-      vis.style.background = pk.gradient;
-      vis.style.borderColor = pk.border;
-      vis.classList.remove('pack-ripping');
+      vis.style.background = 'transparent';
+      vis.style.borderColor = 'transparent';
+      vis.classList.remove('pack-ripping', 'shaking');
       vis.innerHTML = `
-        <div class="pack-tear-strip"><div class="pack-teeth-top"></div></div>
-        <div class="pack-burst-glow"></div>
-        <div class="flying-card-dummy" style="--fly-x:-110px; --fly-r:-26deg; --fly-delay:0.10s;">GL</div>
-        <div class="flying-card-dummy" style="--fly-x:-55px;  --fly-r:-12deg; --fly-delay:0.15s;">GL</div>
-        <div class="flying-card-dummy" style="--fly-x:0px;    --fly-r:2deg;   --fly-delay:0.12s;">GL</div>
-        <div class="flying-card-dummy" style="--fly-x:55px;   --fly-r:14deg;  --fly-delay:0.17s;">GL</div>
-        <div class="flying-card-dummy" style="--fly-x:110px;  --fly-r:28deg;  --fly-delay:0.20s;">GL</div>
-        <div class="relative z-10 flex-1 flex flex-col items-center justify-center p-4 gap-2">
-          <div class="px-3 py-0.5 rounded-full bg-black/45 border border-white/25 text-[9px] font-extrabold uppercase tracking-[0.22em]" style="color:${pk.accent};">SEALED FOIL PACK</div>
-          <div class="pack-crest text-5xl my-1">🏈</div>
-          <div class="font-display text-4xl text-white tracking-wider drop-shadow">${pk.name}</div>
-          <div class="text-xs font-bold uppercase tracking-widest" style="color:${pk.accent};">${pk.cards} HOLO CARDS</div>
+        <div class="pack-top-piece" style="background:${pk.gradient}; border-color:${pk.border};">
+          <div class="pack-teeth-top"></div>
+          <div class="pack-tear-label">✂ TEAR HERE ✂</div>
         </div>
-        <div class="pack-teeth-bottom"></div>
+        <div class="pack-open-mouth"></div>
+        <div class="pack-burst-glow"></div>
+        <div class="flying-card-dummy" style="--fly-x:-115px; --fly-r:-26deg; --fly-delay:0.30s;">GL</div>
+        <div class="flying-card-dummy" style="--fly-x:-58px;  --fly-r:-12deg; --fly-delay:0.36s;">GL</div>
+        <div class="flying-card-dummy" style="--fly-x:0px;    --fly-r:2deg;   --fly-delay:0.32s;">GL</div>
+        <div class="flying-card-dummy" style="--fly-x:58px;   --fly-r:14deg;  --fly-delay:0.38s;">GL</div>
+        <div class="flying-card-dummy" style="--fly-x:115px;  --fly-r:28deg;  --fly-delay:0.42s;">GL</div>
+        <div class="pack-body-piece" style="background:${pk.gradient}; border-color:${pk.border};">
+          <div class="relative z-10 flex-1 flex flex-col items-center justify-center p-4 gap-2">
+            <div class="px-3 py-0.5 rounded-full bg-black/45 border border-white/25 text-[9px] font-extrabold uppercase tracking-[0.22em]" style="color:${pk.accent};">SEALED FOIL PACK</div>
+            <div class="pack-crest text-5xl my-1">🏈</div>
+            <div class="font-display text-4xl text-white tracking-wider drop-shadow">${pk.name}</div>
+            <div class="text-xs font-bold uppercase tracking-widest" style="color:${pk.accent};">${pk.cards} HOLO CARDS</div>
+          </div>
+          <div class="pack-teeth-bottom"></div>
+        </div>
       `;
       document.getElementById('packRipStage').classList.remove('hidden');
       document.getElementById('packRevealStage').classList.add('hidden');
@@ -985,9 +991,14 @@
 
     function ripOpenPack() {
       const vis = document.getElementById('ripPackVisual');
+      if (vis.classList.contains('pack-ripping')) return;
       if (!state.fastRip) {
         vis.classList.add('shaking');
-        setTimeout(() => vis.classList.add('pack-ripping'), 120);
+        setTimeout(() => {
+          vis.classList.remove('shaking');
+          void vis.offsetWidth;
+          vis.classList.add('pack-ripping');
+        }, 240);
       }
       sfxPackRip();
 
@@ -1044,7 +1055,7 @@
         document.getElementById('packRipStage').classList.add('hidden');
         document.getElementById('packRevealStage').classList.remove('hidden');
         if (state.fastRip) revealAllCards();
-      }, state.fastRip ? 60 : 780);
+      }, state.fastRip ? 60 : 1220);
     }
 
     function revealCardElement(sceneEl, player) {
@@ -1249,7 +1260,7 @@
             </div>
             <div class="cb-bio">${p.bio}</div>
             <div class="cb-footer">
-              <span>GRIDIRON LEGENDS • v3.0.3</span>
+              <span>GRIDIRON LEGENDS • v3.0.4</span>
               <span>${state.wins}W–${state.losses}L</span>
             </div>
           </div>`;
@@ -5480,7 +5491,7 @@
     applyBackgroundTheme();
 
     /* =========================================================================
-       31. v3.0.3: START-TO-COUNT GEM QUESTS & DAILY ROTATING REPLACEMENT
+       31. v3.0.4: START-TO-COUNT GEM QUESTS & DAILY ROTATING REPLACEMENT
        ========================================================================= */
     const GEM_QUEST_POOL = [
       { id: 'gq_wins_5',    title: 'Hot Streak Wins',    desc: 'Win 5 Showdown games',         reward: 4,  stat: 'wins',        goal: 5 },
@@ -5633,7 +5644,7 @@
     };
 
     /* =========================================================================
-       32. v3.0.3: PRO RETRO BOWL-STYLE LIVE FOOTBALL ENGINE (2-MIN QUARTERS)
+       32. v3.0.4: PRO RETRO BOWL-STYLE LIVE FOOTBALL ENGINE (2-MIN QUARTERS)
            - Animated stadium stands & cheering crowd
            - Detailed 3D-feel players, turf particles, pass trails & screen shake
            - 5-play rotating playbook, target-lock slingshot + 1/2/3 quick-pass
@@ -6936,7 +6947,7 @@
 
 
     /* =========================================================================
-       33. v3.0.3: SOCIAL SYSTEM (FOLLOW / MUTUAL FRIENDS / PRIVATE DM / GIFTS),
+       33. v3.0.4: SOCIAL SYSTEM (FOLLOW / MUTUAL FRIENDS / PRIVATE DM / GIFTS),
            PLAYER LOOKUP (NO JOIN CODES), 150-MSG CHAT, CHAT GAME INVITE
            & LIVE 1v1 RETRO BOWL SYNC
        ========================================================================= */
@@ -7649,7 +7660,7 @@
 
 
     /* =========================================================================
-       34. v3.0.3: MASSIVE UPDATE ENGINE
+       34. v3.0.4: MASSIVE UPDATE ENGINE
            - Customizable Stadiums + Gameplay Boosts + Weather + TD Celebrations
            - 12-Game Season Mode & MVP Rewards
            - Gridiron Pass (XP & Tier Rewards)
@@ -8089,7 +8100,7 @@
 
 
     /* =========================================================================
-       35. v3.0.3: AUCTION DUPE PICKER MODAL + REAL TURN-BASED LIVE 1v1
+       35. v3.0.4: AUCTION DUPE PICKER MODAL + REAL TURN-BASED LIVE 1v1
            - Watch your opponent's live drive while on defense!
            - 30-second quarters & harder AI defense
            - Safe iPhone canvas sizing & touch handling
@@ -8458,7 +8469,7 @@
 
 
     /* =========================================================================
-       36. v3.0.3: "Chcknlrd presents" -> "Gridiron Legends" INTRO SPLASH
+       36. v3.0.4: "Chcknlrd presents" -> "Gridiron Legends" INTRO SPLASH
            WITH ANIMATED PIXELATED STADIUM BACKGROUND (EVERY RELOAD)
        ========================================================================= */
     let introAnimId = null;

@@ -1,5 +1,5 @@
 
-    /* v3.3.0: Safe roundRect polyfill for iPhone / older iOS Safari */
+    /* v3.4.0: Safe roundRect polyfill for iPhone / older iOS Safari */
     if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
       CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
         const rad = Math.min(Array.isArray(r) ? r[0] : (r || 0), w / 2, h / 2);
@@ -1260,7 +1260,7 @@
             </div>
             <div class="cb-bio">${p.bio}</div>
             <div class="cb-footer">
-              <span>GRIDIRON LEGENDS • v3.3.0</span>
+              <span>GRIDIRON LEGENDS • v3.4.0</span>
               <span>${state.wins}W–${state.losses}L</span>
             </div>
           </div>`;
@@ -5491,7 +5491,7 @@
     applyBackgroundTheme();
 
     /* =========================================================================
-       31. v3.3.0: START-TO-COUNT GEM QUESTS & DAILY ROTATING REPLACEMENT
+       31. v3.4.0: START-TO-COUNT GEM QUESTS & DAILY ROTATING REPLACEMENT
        ========================================================================= */
     const GEM_QUEST_POOL = [
       { id: 'gq_wins_5',    title: 'Hot Streak Wins',    desc: 'Win 5 Showdown games',         reward: 4,  stat: 'wins',        goal: 5 },
@@ -5644,7 +5644,7 @@
     };
 
     /* =========================================================================
-       32. v3.3.0: PRO RETRO BOWL-STYLE LIVE FOOTBALL ENGINE (2-MIN QUARTERS)
+       32. v3.4.0: PRO RETRO BOWL-STYLE LIVE FOOTBALL ENGINE (2-MIN QUARTERS)
            - Animated stadium stands & cheering crowd
            - Detailed 3D-feel players, turf particles, pass trails & screen shake
            - 5-play rotating playbook, target-lock slingshot + 1/2/3 quick-pass
@@ -6947,7 +6947,7 @@
 
 
     /* =========================================================================
-       33. v3.3.0: SOCIAL SYSTEM (FOLLOW / MUTUAL FRIENDS / PRIVATE DM / GIFTS),
+       33. v3.4.0: SOCIAL SYSTEM (FOLLOW / MUTUAL FRIENDS / PRIVATE DM / GIFTS),
            PLAYER LOOKUP (NO JOIN CODES), 150-MSG CHAT, CHAT GAME INVITE
            & LIVE 1v1 RETRO BOWL SYNC
        ========================================================================= */
@@ -7660,7 +7660,7 @@
 
 
     /* =========================================================================
-       34. v3.3.0: MASSIVE UPDATE ENGINE
+       34. v3.4.0: MASSIVE UPDATE ENGINE
            - Customizable Stadiums + Gameplay Boosts + Weather + TD Celebrations
            - 12-Game Season Mode & MVP Rewards
            - Gridiron Pass (XP & Tier Rewards)
@@ -8100,7 +8100,7 @@
 
 
     /* =========================================================================
-       35. v3.3.0: AUCTION DUPE PICKER MODAL + REAL TURN-BASED LIVE 1v1
+       35. v3.4.0: AUCTION DUPE PICKER MODAL + REAL TURN-BASED LIVE 1v1
            - Watch your opponent's live drive while on defense!
            - 30-second quarters & harder AI defense
            - Safe iPhone canvas sizing & touch handling
@@ -8469,7 +8469,7 @@
 
 
     /* =========================================================================
-       36. v3.3.0: "Chcknlrd presents" -> "Gridiron Legends" INTRO SPLASH
+       36. v3.4.0: "Chcknlrd presents" -> "Gridiron Legends" INTRO SPLASH
            WITH ANIMATED PIXELATED STADIUM BACKGROUND (EVERY RELOAD)
        ========================================================================= */
     let introAnimId = null;
@@ -8648,7 +8648,7 @@
 
 
     /* =========================================================================
-       36. v3.3.0: WEATHER FX/PHYSICS, VARIANT AURAS, HOT STREAK, DEFENSE CALLS,
+       36. v3.4.0: WEATHER FX/PHYSICS, VARIANT AURAS, HOT STREAK, DEFENSE CALLS,
            PAT/2PT, PACK TEASERS, SPIN WHEEL, DRAFT ARENA, TEAM SETS,
            PROMO CODES, EXTRA SFX & REPLAY CHAT CARD
        ========================================================================= */
@@ -9094,7 +9094,7 @@
 
 
     /* =========================================================================
-       37. v3.3.0: CLEAN ODDS & PITY, CARD LOCK, FLEX SHARE, PROMO DROPS,
+       37. v3.4.0: CLEAN ODDS & PITY, CARD LOCK, FLEX SHARE, PROMO DROPS,
            LOW-COIN SAFETY NET & BEAT-THE-DEV RIVAL
        ========================================================================= */
 
@@ -9274,7 +9274,7 @@
 
 
     /* =========================================================================
-       38. v3.3.0:
+       38. v3.4.0:
            - RANDOM FIRST TEAM NAME (City + Animal or Color)
            - LIVE NAME SYNC IN CHAT & LEAGUES
            - LEAGUE OWNER EDIT & KICK MEMBER CONTROLS
@@ -9729,7 +9729,7 @@
       return __origPostMsg320(text, extra);
     };
 
-    // --- 6. One-Time Chest-Up Pixelated Drake Maye Spotlight Tutorial (v3.3.0) ---
+    // --- 6. One-Time Chest-Up Pixelated Drake Maye Spotlight Tutorial (v3.4.0) ---
     function drawPixelDrakeMaye() {
       const cv = document.getElementById('drakeMayePixelCanvas');
       if (!cv) return;
@@ -9967,7 +9967,7 @@
 
 
     /* =========================================================================
-       39. v3.3.0: MANAGER DASHBOARD INTEGRATION
+       39. v3.4.0: MANAGER DASHBOARD INTEGRATION
            - Live Firestore Limited-Time Event Override (`config/active_event`)
            - Temporary Block / Ban Enforcement (`bans/{deviceId}`)
            - Chcknlrd Official Creator Messages in Inbox & Chat
@@ -10287,7 +10287,7 @@
 
 
     /* =========================================================================
-       41. v3.3.0:
+       41. v3.4.0:
            - Creator Feedback / Bug Report Submission (`feedback` collection)
            - Auction House Anti-Duplicate Listing & Remove Own Listing
            - Fixed Turn-Based Live 1v1 Retro Bowl (Random Coin Flip, Spectator Mode,
@@ -10712,7 +10712,7 @@
 
 
     /* =========================================================================
-       42. v3.3.0: FULL FEATURE UPDATE
+       42. v3.4.0: FULL FEATURE UPDATE
            - Auto-Skip Intro Setting
            - 1v1 Live Defensive Play Call (Blitz / Zone / Man)
            - Custom Playbook Builder + Hail Mary & QB Sneak
@@ -11088,5 +11088,529 @@
         if (d2) d2.classList.add('hidden');
       }
       __origSetChatCh330(ch);
+    };
+
+
+    /* =========================================================================
+       43. v3.4.0:
+           - X-Factor / Signature Abilities
+           - Two-Point Conversions & Onside Kicks
+           - True Weather Gameplay Effects
+           - Practice / Freeplay Mode
+           - Card Evolution (Play-to-Upgrade)
+           - Pull History Log (Last 20)
+           - Trade Block (Toggle & Other Profiles)
+           - Hourly Flash Deals
+           - 1v1 Live Crowd Reactions
+           - Global Community Goal (`config/community_goal`)
+           - Live Polls from Chcknlrd (`config/live_poll`)
+           - League Commissioner Announcements
+           - Stadium Jukebox Music Toggle
+       ========================================================================= */
+
+    // --- 43A. X-Factor / Signature Abilities ---
+    function getCardXFactor(p) {
+      if (!p || (p.rarity !== 'legend' && p.rarity !== 'goat')) return null;
+      if (p.pos === 'QB') return { name: 'Cannon Arm', icon: '⚡', desc: '+18% throw power & faster pass speed' };
+      if (p.pos === 'RB') return { name: 'Truck Stick', icon: '💪', desc: '+15% broken-tackle chance' };
+      if (p.pos === 'WR' || p.pos === 'TE') return { name: "Moss'd", icon: '🙌', desc: 'Larger catch radius on deep balls' };
+      return { name: 'Lockdown', icon: '🔒', desc: 'Tighter coverage & fewer opp TDs' };
+    }
+
+    const __origOpenInspect340 = openInspectModal;
+    openInspectModal = function(id, variant = 'normal') {
+      __origOpenInspect340(id, variant);
+      const p = PLAYERS.find(x => x.id === id);
+      const xf = getCardXFactor(p);
+      const xfEl = document.getElementById('inspectXFactorBadge');
+      if (xfEl) {
+        if (xf) {
+          xfEl.textContent = `${xf.icon} X-Factor: ${xf.name} — ${xf.desc}`;
+          xfEl.classList.remove('hidden');
+        } else {
+          xfEl.classList.add('hidden');
+        }
+      }
+      refreshTradeBlockBtnUI();
+    };
+
+    // --- 43B. Trade Block ---
+    function refreshTradeBlockBtnUI() {
+      const btn = document.getElementById('inspectTradeBlockBtn');
+      if (!btn || !inspectedPlayerId) return;
+      if (!Array.isArray(state.tradeBlock)) state.tradeBlock = [];
+      const key = getCardKey(inspectedPlayerId, inspectedVariant);
+      const onBlock = state.tradeBlock.includes(key);
+      btn.textContent = onBlock ? '✅ On Trade Block (Remove)' : '🔄 Add to Trade Block';
+    }
+
+    function toggleTradeBlockCard() {
+      if (!inspectedPlayerId) return;
+      if (!Array.isArray(state.tradeBlock)) state.tradeBlock = [];
+      const key = getCardKey(inspectedPlayerId, inspectedVariant);
+      const idx = state.tradeBlock.indexOf(key);
+      if (idx !== -1) {
+        state.tradeBlock.splice(idx, 1);
+        showToast('Removed from your Trade Block.');
+      } else {
+        if (state.tradeBlock.length >= 6) { showToast('Trade Block holds up to 6 cards.'); return; }
+        state.tradeBlock.push(key);
+        showToast('Added to your Trade Block!');
+      }
+      saveState();
+      refreshTradeBlockBtnUI();
+      if (typeof submitGlobalScore === 'function') submitGlobalScore();
+    }
+
+    const __origSubmit340 = submitGlobalScore;
+    submitGlobalScore = async function() {
+      const res = await __origSubmit340();
+      const fb = window.glFirebase;
+      if (fb) {
+        try {
+          await fb.setDoc(fb.doc(fb.collection(fb.db, 'leaderboard'), getPlayerDeviceId()), {
+            tradeBlock: (state.tradeBlock || []).slice(0, 6)
+          }, { merge: true });
+        } catch (_) {}
+      }
+      return res;
+    };
+
+    const __origOpenOther340 = openOtherPlayerProfile;
+    openOtherPlayerProfile = async function(playerId, fallbackName = 'Player', fallbackLogo = '🏈', fallbackOvr = 80) {
+      await __origOpenOther340(playerId, fallbackName, fallbackLogo, fallbackOvr);
+      const tbGrid = document.getElementById('otherProfileTradeBlockGrid');
+      const fb = window.glFirebase;
+      if (!tbGrid || !fb || !playerId) return;
+      try {
+        const snap = await fb.getDoc(fb.doc(fb.collection(fb.db, 'leaderboard'), playerId));
+        const keys = (snap.exists() && Array.isArray(snap.data().tradeBlock)) ? snap.data().tradeBlock : [];
+        tbGrid.innerHTML = keys.length
+          ? keys.map(k => {
+              const { playerId: pid, variant } = parseCardKey(k);
+              const p = PLAYERS.find(x => x.id === pid);
+              return p ? `<span class="px-2.5 py-1 rounded-full bg-fuchsia-500/20 border border-fuchsia-400/55 text-fuchsia-100 font-bold text-[11px]">${p.name} (${VARIANTS[variant]?.label || variant})</span>` : '';
+            }).join('')
+          : '<span class="text-slate-400 text-xs">No cards on Trade Block.</span>';
+      } catch (_) {}
+    };
+
+    // --- 43C. Pull History Log (Last 20) ---
+    function recordPullHistory(cards) {
+      if (!Array.isArray(state.pullHistory)) state.pullHistory = [];
+      const ts = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      cards.forEach(c => {
+        state.pullHistory.unshift({ name: c.name, rarity: c.rarity, variant: c.variant || 'normal', time: ts });
+      });
+      state.pullHistory = state.pullHistory.slice(0, 20);
+      saveState();
+      renderPullHistoryUI();
+    }
+
+    function renderPullHistoryUI() {
+      const box = document.getElementById('pullHistoryList');
+      if (!box) return;
+      const list = Array.isArray(state.pullHistory) ? state.pullHistory : [];
+      if (!list.length) {
+        box.innerHTML = '<div class="text-slate-400 py-2">Open a pack to start tracking your pull history!</div>';
+        return;
+      }
+      box.innerHTML = list.map(h => `
+        <div class="flex items-center justify-between px-3 py-1.5 rounded-lg bg-slate-900/90 border border-slate-800">
+          <span><strong class="${h.rarity === 'goat' ? 'text-rose-400' : h.rarity === 'legend' ? 'text-sky-300' : h.rarity === 'epic' ? 'text-amber-300' : 'text-slate-200'}">${h.name}</strong> <span class="text-[10px] text-slate-400 uppercase">${h.rarity} • ${h.variant}</span></span>
+          <span class="text-[10px] font-mono text-slate-500">${h.time}</span>
+        </div>
+      `).join('');
+    }
+
+    const __origRenderBinder340 = renderBinder;
+    renderBinder = function() {
+      __origRenderBinder340();
+      renderPullHistoryUI();
+    };
+
+    // Hook ripOpenPack to log pulls & increment Global Community Goal
+    const __origRip340 = ripOpenPack;
+    ripOpenPack = function() {
+      __origRip340();
+      setTimeout(() => {
+        if (currentPulledCards && currentPulledCards.length) recordPullHistory(currentPulledCards);
+        incrementCommunityGoal();
+      }, 1350);
+    };
+
+    // --- 43D. Practice / Freeplay Mode ---
+    function startPracticeMatch() {
+      const ovr = getSquadOvr() || 80;
+      if (rbRafId) { cancelAnimationFrame(rbRafId); rbRafId = null; }
+      rbLastTime = 0;
+      rb = {
+        opp: { name: 'PRACTICE D', aiOvr: Math.max(70, ovr - 12), reward: 0, bonusPack: false },
+        ovr, isPlayoff: false, isPractice: true, qtr: 1, isOT: false, clock: 99,
+        uScore: 0, aScore: 0, los: RB_FIELD.ezLeft + 25, down: 1, firstDown: RB_FIELD.ezLeft + 35,
+        phase: 'pre_snap', cameraX: 8, flashText: '', flashTimer: 0, playName: 'DEEP POST',
+        particles: [], shake: 0, time: 0
+      };
+      const arena = document.getElementById('matchArena');
+      arena.classList.remove('hidden');
+      document.getElementById('matchSquadName').textContent = state.squadName || 'GRIDIRON XI';
+      document.getElementById('matchUserOvr').textContent = `(${ovr})`;
+      document.getElementById('matchAiName').textContent = 'PRACTICE D';
+      document.getElementById('playByPlay').innerHTML = '';
+      document.getElementById('matchResultBanner').classList.add('hidden');
+      rbBindInputs();
+      rbSetupPlay(true);
+      rbLogPlay('Practice Field (Free) — Test your plays, throws, Jukes & Dives!', true);
+      rbRafId = requestAnimationFrame(rbLoop);
+      setTimeout(() => {
+        const y = arena.getBoundingClientRect().top + window.pageYOffset - 110;
+        window.scrollTo({ top: Math.max(0, y), behavior: IS_TOUCH_DEVICE ? 'auto' : 'smooth' });
+      }, 40);
+    }
+
+    // --- 43E. Post-TD Conversion (XP vs 2-PT) & Onside Kick ---
+    let pendingTdConversion = false;
+    const __origRbEndPlay340 = rbEndPlay;
+    rbEndPlay = function(reason, gainedYds, turnover = false, scored = false) {
+      if (scored && rb && !rb.isPractice && !pendingTdConversion) {
+        rb.uScore += 6;
+        rbShake(1.1);
+        sfxStadiumHype();
+        rbShowCallout('TOUCHDOWN! +6', '#fde047', 1.5);
+        rbLogPlay(`Q${rb.qtr} • TOUCHDOWN! ${reason} (+6)`, true);
+        rbSpawnBurst(0.75, 0.5, ['#34d399', '#fde047', '#38bdf8', '#ffffff'], 70);
+        pendingTdConversion = true;
+        document.getElementById('tdConvModal').classList.remove('hidden');
+        rbUpdateHUD();
+        return;
+      }
+      __origRbEndPlay340(reason, gainedYds, turnover, scored);
+    };
+
+    function resolveTdConversion(pts) {
+      document.getElementById('tdConvModal').classList.add('hidden');
+      pendingTdConversion = false;
+      if (!rb) return;
+      if (pts === 1) {
+        const good = Math.random() < 0.92;
+        if (good) { rb.uScore += 1; rbShowCallout('XP GOOD! +1', '#34d399', 1.1); rbLogPlay('Extra point kick is GOOD (+1)!', true); }
+        else { rbShowCallout('XP MISSED', '#fb7185', 1.1); rbLogPlay('Extra point missed!', false); }
+      } else {
+        const good = Math.random() < 0.52;
+        if (good) { rb.uScore += 2; rbShowCallout('2-PT GOOD! +2', '#fde047', 1.2); rbLogPlay('2-Point conversion GOOD (+2)!', true); sfxCoin(); }
+        else { rbShowCallout('2-PT FAILED', '#fb7185', 1.2); rbLogPlay('2-Point conversion stopped!', false); }
+      }
+      rbUpdateHUD();
+      rbStartOpponentDrive();
+    }
+
+    function rbActionOnsideKick() {
+      if (!rb || rb.phase !== 'pre_snap') return;
+      const recovered = Math.random() < 0.32;
+      if (recovered) {
+        rb.los = RB_FIELD.ezLeft + 48;
+        rb.down = 1;
+        rb.firstDown = rb.los + 10;
+        sfxStadiumHype();
+        rbShowCallout('ONSIDE RECOVERED!', '#fde047', 1.6);
+        rbLogPlay('🔥 Recovered the ONSIDE KICK at midfield!', true);
+        rbSetupPlay(true);
+      } else {
+        rbShowCallout('ONSIDE FAILED', '#fb7185', 1.3);
+        rbLogPlay('Onside kick recovered by opponent.', false);
+        rbStartOpponentDrive();
+      }
+    }
+
+    const __origRbUpdateHUD340 = rbUpdateHUD;
+    rbUpdateHUD = function() {
+      __origRbUpdateHUD340();
+      const osBtn = document.getElementById('rbOnsideBtn');
+      if (osBtn && rb) {
+        osBtn.classList.toggle('hidden', !(rb.phase === 'pre_snap' && rb.qtr === 4 && rb.uScore < rb.aScore));
+      }
+    };
+
+    // --- 43F. True Weather Gameplay Effects ---
+    const __origRbUpdate340 = rbUpdate;
+    rbUpdate = function(dt) {
+      if (rb && rb.weather === 'wind' && rb.phase === 'air' && rb.ball) {
+        rb.ball.targetY = Math.max(RB_FIELD.topPad + 1, Math.min(RB_FIELD.worldH - RB_FIELD.botPad - 1, rb.ball.targetY + Math.sin(rb.time * 2) * 0.04));
+      }
+      if (rb && rb.weather === 'snow' && rb.defenders) {
+        rb.defenders.forEach(d => { if (!d.__snowApplied) { d.spd *= 0.9; d.__snowApplied = true; } });
+      }
+      __origRbUpdate340(dt);
+    };
+
+    // --- 43G. Card Evolution (Play-to-Upgrade) ---
+    const __origRbFinish340 = rbFinishMatch;
+    rbFinishMatch = function() {
+      if (rb && !rb.isPractice) {
+        if (!state.cardMatchXp || typeof state.cardMatchXp !== 'object') state.cardMatchXp = {};
+        SLOTS.forEach(slot => {
+          const rawKey = state.lineup[slot];
+          if (!rawKey) return;
+          state.cardMatchXp[rawKey] = (state.cardMatchXp[rawKey] || 0) + 1;
+          const { playerId, variant } = parseCardKey(rawKey);
+          if (variant === 'normal' && state.cardMatchXp[rawKey] >= 3) {
+            const holoKey = getCardKey(playerId, 'holo');
+            state.collection[holoKey] = (state.collection[holoKey] || 0) + 1;
+            state.lineup[slot] = holoKey;
+            state.cardMatchXp[rawKey] = 0;
+            const p = PLAYERS.find(x => x.id === playerId);
+            if (p) showToast(`✨ ${p.name} evolved from Normal → HOLO FOIL!`);
+          }
+        });
+        saveState();
+      }
+      __origRbFinish340();
+    };
+
+    // --- 43H. Hourly Flash Deals ---
+    function getHourlyFlashDeal() {
+      const hourSlot = Math.floor(Date.now() / 3600000);
+      const deals = [
+        { id: 'fd_charm',  title: '🍀 Lucky Charm (40% OFF)', desc: '+20% Gem upgrade odds', cost: 5, cur: 'gems', grant: () => { state.luckyCharms = (state.luckyCharms || 0) + 1; } },
+        { id: 'fd_packs',  title: '🎁 3x Starter Packs',      desc: 'Bundle discount!',      cost: 450, cur: 'coins', grant: () => { state.freePacks = (state.freePacks || 0) + 3; } },
+        { id: 'fd_gems',   title: '💎 3 Gems Flash Deal',     desc: 'Limited hourly price',  cost: 1800, cur: 'coins', grant: () => { state.gems = (state.gems || 0) + 3; } },
+        { id: 'fd_legend', title: '🌟 Random Legend Card',    desc: 'Instant binder signing', cost: 750, cur: 'coins', grant: () => {
+          const pool = PLAYERS.filter(p => p.rarity === 'legend');
+          const pick = pool[hourSlot % pool.length] || PLAYERS[0];
+          state.collection[getCardKey(pick.id, 'normal')] = (state.collection[getCardKey(pick.id, 'normal')] || 0) + 1;
+        }}
+      ];
+      return { slot: hourSlot, ...deals[hourSlot % deals.length] };
+    }
+
+    function renderHourlyFlashDeal() {
+      const d = getHourlyFlashDeal();
+      const tEl = document.getElementById('flashDealTitle');
+      const dEl = document.getElementById('flashDealDesc');
+      const btn = document.getElementById('flashDealBuyBtn');
+      const timerEl = document.getElementById('flashDealTimer');
+      if (tEl) tEl.textContent = d.title;
+      if (dEl) dEl.textContent = d.desc;
+      if (timerEl) {
+        const rem = Math.max(0, (d.slot + 1) * 3600000 - Date.now());
+        const m = String(Math.floor(rem / 60000)).padStart(2, '0');
+        const s = String(Math.floor((rem % 60000) / 1000)).padStart(2, '0');
+        timerEl.textContent = `${m}:${s}`;
+      }
+      if (btn) {
+        const bought = state.lastFlashDealSlot === d.slot;
+        btn.disabled = bought;
+        btn.textContent = bought ? 'Claimed ✓' : `Buy (${d.cost.toLocaleString()} ${d.cur === 'gems' ? '💎' : '🪙'})`;
+      }
+    }
+
+    function buyHourlyFlashDeal() {
+      const d = getHourlyFlashDeal();
+      if (state.lastFlashDealSlot === d.slot) { showToast('Already claimed this hour!'); return; }
+      if (d.cur === 'gems') {
+        if ((state.gems || 0) < d.cost) { showToast(`Need ${d.cost} Gems!`); return; }
+        state.gems -= d.cost;
+      } else {
+        if (state.coins < d.cost) { showToast(`Need ${d.cost.toLocaleString()} Coins!`); return; }
+        state.coins -= d.cost;
+      }
+      d.grant();
+      state.lastFlashDealSlot = d.slot;
+      saveState();
+      sfxStadiumHype();
+      showToast(`Claimed Flash Deal: ${d.title}!`);
+      renderHourlyFlashDeal();
+    }
+    setInterval(renderHourlyFlashDeal, 1000);
+
+    // --- 43I. 1v1 Live Crowd Reactions ---
+    async function sendMpReaction(emoji) {
+      const fb = window.glFirebase;
+      if (!fb || !activeMpRoom || !activeMpRoom.code) return;
+      try {
+        await fb.updateDoc(fb.doc(fb.collection(fb.db, 'rooms'), activeMpRoom.code), {
+          reaction: emoji,
+          reactionAt: Date.now()
+        });
+      } catch (_) {}
+    }
+
+    let lastSeenReactionAt = 0;
+    const __origSubMp340 = subscribeMpRoom;
+    subscribeMpRoom = function(code, role) {
+      __origSubMp340(code, role);
+      const fb = window.glFirebase;
+      if (!fb) return;
+      fb.onSnapshot(fb.doc(fb.collection(fb.db, 'rooms'), code), (snap) => {
+        if (!snap.exists()) return;
+        const d = snap.data();
+        if (d.reaction && d.reactionAt && d.reactionAt !== lastSeenReactionAt) {
+          lastSeenReactionAt = d.reactionAt;
+          const el = document.getElementById('rbReactionPop');
+          if (el) {
+            el.textContent = d.reaction;
+            el.classList.remove('hidden', 'reaction-pop');
+            void el.offsetWidth;
+            el.classList.add('reaction-pop');
+            setTimeout(() => el.classList.add('hidden'), 1850);
+          }
+        }
+      }, () => {});
+    };
+
+    // --- 43J. Global Community Goal & Live Polls ---
+    async function incrementCommunityGoal() {
+      const fb = window.glFirebase;
+      if (!fb) return;
+      try {
+        const ref = fb.doc(fb.collection(fb.db, 'config'), 'community_goal');
+        const snap = await fb.getDoc(ref);
+        const cur = snap.exists() ? Number(snap.data().count || 0) : 0;
+        const goal = snap.exists() ? Number(snap.data().goal || 500) : 500;
+        await fb.setDoc(ref, { count: cur + 1, goal, updatedAt: Date.now() }, { merge: true });
+      } catch (_) {}
+    }
+
+    function claimCommunityGoalReward() {
+      const slot = localStorage.getItem('gl_comm_goal_claimed') || '';
+      if (slot === 'v340') { showToast('Already claimed!'); return; }
+      localStorage.setItem('gl_comm_goal_claimed', 'v340');
+      state.freePacks = (state.freePacks || 0) + 1;
+      saveState();
+      sfxStadiumHype();
+      showToast('🎁 Claimed 1 Free Pack from the Community Goal!');
+      const btn = document.getElementById('commGoalClaimBtn');
+      if (btn) btn.classList.add('hidden');
+    }
+
+    function subscribeCommunityAndPolls() {
+      const fb = window.glFirebase;
+      if (!fb) return;
+      try {
+        fb.onSnapshot(fb.doc(fb.collection(fb.db, 'config'), 'community_goal'), (snap) => {
+          const d = snap.exists() ? snap.data() : { count: 0, goal: 500 };
+          const count = Number(d.count || 0);
+          const goal = Number(d.goal || 500);
+          const pct = Math.min(100, Math.round((count / goal) * 100));
+          const tEl = document.getElementById('commGoalCountText');
+          const bEl = document.getElementById('commGoalBar');
+          const cBtn = document.getElementById('commGoalClaimBtn');
+          if (tEl) tEl.textContent = `${count.toLocaleString()} / ${goal.toLocaleString()} Packs`;
+          if (bEl) bEl.style.width = `${pct}%`;
+          if (cBtn) {
+            const done = count >= goal && localStorage.getItem('gl_comm_goal_claimed') !== 'v340';
+            cBtn.classList.toggle('hidden', !done);
+          }
+        }, () => {});
+      } catch (_) {}
+
+      try {
+        fb.onSnapshot(fb.doc(fb.collection(fb.db, 'config'), 'live_poll'), (snap) => {
+          const card = document.getElementById('livePollCard');
+          if (!card) return;
+          if (!snap.exists() || snap.data().active === false) { card.classList.add('hidden'); return; }
+          const d = snap.data();
+          card.classList.remove('hidden');
+          const qEl = document.getElementById('livePollQuestion');
+          const oEl = document.getElementById('livePollOptions');
+          const totEl = document.getElementById('livePollVotesTotal');
+          const opts = Array.isArray(d.options) ? d.options : [];
+          const votes = Array.isArray(d.votes) ? d.votes : opts.map(() => 0);
+          const total = votes.reduce((a, b) => a + Number(b || 0), 0);
+          if (qEl) qEl.textContent = d.question || 'Community Poll';
+          if (totEl) totEl.textContent = `${total} vote${total === 1 ? '' : 's'}`;
+          const votedId = localStorage.getItem('gl_poll_voted_' + (d.id || '1'));
+          if (oEl) {
+            oEl.innerHTML = opts.map((opt, idx) => {
+              const v = Number(votes[idx] || 0);
+              const pct = total ? Math.round((v / total) * 100) : 0;
+              return `<button type="button" onclick="voteInLivePoll('${d.id || '1'}', ${idx})" ${votedId ? 'disabled' : ''} class="w-full text-left px-3 py-2 rounded-xl bg-slate-900/90 hover:border-fuchsia-400 border border-slate-700 transition">
+                <div class="flex justify-between font-bold text-slate-100"><span>${opt}</span><span class="text-fuchsia-300">${pct}%</span></div>
+                <div class="w-full h-1 rounded-full bg-slate-800 mt-1 overflow-hidden"><div class="h-full bg-fuchsia-400" style="width:${pct}%"></div></div>
+              </button>`;
+            }).join('');
+          }
+        }, () => {});
+      } catch (_) {}
+    }
+
+    async function voteInLivePoll(pollId, optIdx) {
+      const fb = window.glFirebase;
+      if (!fb) return;
+      if (localStorage.getItem('gl_poll_voted_' + pollId)) { showToast('You already voted!'); return; }
+      try {
+        const ref = fb.doc(fb.collection(fb.db, 'config'), 'live_poll');
+        const snap = await fb.getDoc(ref);
+        if (!snap.exists()) return;
+        const d = snap.data();
+        const votes = Array.isArray(d.votes) ? [...d.votes] : (d.options || []).map(() => 0);
+        votes[optIdx] = Number(votes[optIdx] || 0) + 1;
+        await fb.updateDoc(ref, { votes });
+        localStorage.setItem('gl_poll_voted_' + pollId, '1');
+        showToast('Thanks for voting!');
+      } catch (_) {}
+    }
+
+    // --- 43K. League Commissioner Announcements ---
+    const __origSubLeague340 = subscribeCurrentLeague;
+    subscribeCurrentLeague = function(code) {
+      __origSubLeague340(code);
+      const fb = window.glFirebase;
+      if (!fb || !code) return;
+      fb.getDoc(fb.doc(fb.collection(fb.db, 'leagues'), code)).then(snap => {
+        if (!snap.exists()) return;
+        const d = snap.data();
+        const txt = document.getElementById('leagueCommAnnouncementText');
+        const btn = document.getElementById('editLeagueCommBtn');
+        if (txt) txt.textContent = d.announcement ? `📢 Commissioner: ${d.announcement}` : '📢 Commissioner Note: Welcome to the league!';
+        if (btn) btn.classList.toggle('hidden', d.ownerId !== getPlayerDeviceId());
+      }).catch(() => {});
+    };
+
+    async function editLeagueAnnouncement() {
+      const fb = window.glFirebase;
+      if (!fb || !currentLeagueId) return;
+      const msg = prompt('Enter pinned announcement for your league (max 120 chars):', '');
+      if (msg === null) return;
+      try {
+        await fb.updateDoc(fb.doc(fb.collection(fb.db, 'leagues'), currentLeagueId), {
+          announcement: msg.trim().slice(0, 120)
+        });
+        showToast('League announcement updated!');
+      } catch (err) {
+        showToast('Error: ' + err.message);
+      }
+    }
+
+    // --- 43L. Stadium Jukebox Music Toggle (subtle retro organ loop) ---
+    let jukeboxOn = false;
+    let jukeboxTimer = null;
+    function toggleJukeboxMusic() {
+      jukeboxOn = !jukeboxOn;
+      const lbl = document.getElementById('jukeboxMusicLabel');
+      if (lbl) {
+        lbl.textContent = jukeboxOn ? 'ON' : 'OFF';
+        lbl.className = jukeboxOn ? 'text-emerald-300 font-extrabold' : 'text-slate-400';
+      }
+      if (jukeboxOn) {
+        const notes = [261.63, 329.63, 392.00, 329.63, 293.66, 349.23, 392.00, 440.00];
+        let step = 0;
+        jukeboxTimer = setInterval(() => {
+          if (!jukeboxOn) return;
+          try { playTone(notes[step % notes.length], 0.22, 'triangle', 0.035); } catch (_) {}
+          step++;
+        }, 420);
+        showToast('Stadium Jukebox ON 🎵');
+      } else {
+        if (jukeboxTimer) { clearInterval(jukeboxTimer); jukeboxTimer = null; }
+        showToast('Stadium Jukebox OFF');
+      }
+    }
+
+    const __origFbReady340 = window.onFirebaseReady;
+    window.onFirebaseReady = function() {
+      if (typeof __origFbReady340 === 'function') __origFbReady340();
+      subscribeCommunityAndPolls();
+      renderHourlyFlashDeal();
     };
 

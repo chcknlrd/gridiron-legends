@@ -93,6 +93,7 @@
       <button type="button" data-mtab="chat" onclick="switchManagerTab('chat')" class="tab-btn px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-300">💬 Chat as Chcknlrd</button>
       <button type="button" data-mtab="bans" onclick="switchManagerTab('bans')" class="tab-btn px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-300">⛔ Temp Blocks</button>
       <button type="button" data-mtab="feedback" onclick="switchManagerTab('feedback')" class="tab-btn px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-300">🐞 Feedback / Ideas</button>
+      <button type="button" data-mtab="community" onclick="switchManagerTab('community')" class="tab-btn px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-300">📊 Polls &amp; Raffle</button>
       <button type="button" data-mtab="promos" onclick="switchManagerTab('promos')" class="tab-btn px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-300">🎟️ Promo Codes</button>
       <button type="button" data-mtab="events" onclick="switchManagerTab('events')" class="tab-btn px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-300">🔥 Limited-Time Events</button>
     </div>
@@ -285,6 +286,40 @@
         <div id="mgrPromosList" class="space-y-2 max-h-[50vh] overflow-y-auto pr-1"></div>
       </div>
     </section>
+
+    <!-- TAB: LIVE POLLS & GIVEAWAY RAFFLE -->
+    <section id="mtab-community" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="panel p-5 space-y-3 text-xs">
+        <h2 class="font-display text-3xl text-white leading-none">📊 LIVE COMMUNITY POLL</h2>
+        <input id="pollQuestionInput" type="text" maxlength="80" placeholder="Question (e.g. Next Event Pack?)" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white" />
+        <input id="pollOpt1Input" type="text" maxlength="32" placeholder="Option 1 (e.g. Underwater)" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white" />
+        <input id="pollOpt2Input" type="text" maxlength="32" placeholder="Option 2 (e.g. Candy)" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white" />
+        <div class="flex gap-2">
+          <button type="button" onclick="publishLivePoll()" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-fuchsia-400 to-sky-400 text-slate-950 font-extrabold text-sm">Publish Poll</button>
+          <button type="button" onclick="endLivePoll()" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-200 font-bold text-xs">End Poll</button>
+        </div>
+      </div>
+
+      <div class="panel p-5 space-y-3 text-xs">
+        <h2 class="font-display text-3xl text-white leading-none">🎉 GIVEAWAY / RAFFLE TOOL</h2>
+        <p class="text-slate-400">Randomly picks 1 player from the leaderboard and drops a prize + congrats message straight into their Inbox as ★ Chcknlrd.</p>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-slate-400 font-bold">Prize Type</label>
+            <select id="raffleGiftKind" class="w-full mt-1 rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-2 text-sm text-white">
+              <option value="coins">Coins 🪙</option>
+              <option value="gems">Gems 💎</option>
+              <option value="pack">Free Starter Pack 🎁</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-slate-400 font-bold">Amount</label>
+            <input id="raffleGiftAmt" type="number" min="1" value="500" class="w-full mt-1 rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-2 text-sm text-white" />
+          </div>
+        </div>
+        <button type="button" onclick="runGiveawayRaffle()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-emerald-400 text-slate-950 font-extrabold text-sm">🎲 Pick Random Winner &amp; Send Prize</button>
+      </div>
+    </section>
   </div>
 
   <!-- Player Profile Quick-View Modal -->
@@ -360,7 +395,7 @@
     };
 
     window.switchManagerTab = function(tab) {
-      ['players', 'inbox', 'chat', 'bans', 'events', 'feedback', 'promos'].forEach(t => {
+      ['players', 'inbox', 'chat', 'bans', 'events', 'feedback', 'promos', 'community'].forEach(t => {
         document.getElementById(`mtab-${t}`).classList.toggle('hidden', t !== tab);
       });
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.mtab === tab));
@@ -787,6 +822,64 @@
           </div>
         `).join('');
       });
+    };
+
+    window.publishLivePoll = async function() {
+      const question = (document.getElementById('pollQuestionInput')?.value || '').trim();
+      const o1 = (document.getElementById('pollOpt1Input')?.value || '').trim();
+      const o2 = (document.getElementById('pollOpt2Input')?.value || '').trim();
+      if (!question || !o1 || !o2) { toast('Fill in the question and both options.'); return; }
+      try {
+        await setDoc(doc(collection(db, 'config'), 'live_poll'), {
+          id: 'poll_' + Date.now(),
+          active: true,
+          question,
+          options: [o1, o2],
+          votes: [0, 0],
+          createdAt: Date.now()
+        });
+        toast('Published live poll to every Home screen!');
+      } catch (err) {
+        toast('Poll error: ' + err.message);
+      }
+    };
+
+    window.endLivePoll = async function() {
+      try {
+        await setDoc(doc(collection(db, 'config'), 'live_poll'), { active: false }, { merge: true });
+        toast('Ended live poll.');
+      } catch (err) {
+        toast('Error: ' + err.message);
+      }
+    };
+
+    window.runGiveawayRaffle = async function() {
+      if (!window.playersCache.length) { toast('No players synced yet — click Sync Data first.'); return; }
+      const winner = window.playersCache[Math.floor(Math.random() * window.playersCache.length)];
+      const kind = document.getElementById('raffleGiftKind')?.value || 'coins';
+      const amt = Math.max(1, parseInt(document.getElementById('raffleGiftAmt')?.value, 10) || 500);
+      const label = kind === 'coins' ? `${amt} Coins` : kind === 'gems' ? `${amt} Gems` : `${amt} Free Starter Pack(s)`;
+      try {
+        const id = `raf_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        await setDoc(doc(collection(db, 'inbox'), id), {
+          type: 'admin_message',
+          toId: winner.id,
+          fromId: 'chcknlrd_creator',
+          fromName: 'Chcknlrd',
+          isCreator: true,
+          title: '🎉 Raffle Winner!',
+          text: `Congrats ${winner.displayName || 'Player'}! You won the random giveaway from Chcknlrd.`,
+          giftKind: kind,
+          giftAmount: amt,
+          giftLabel: label,
+          status: 'pending',
+          createdAt: Date.now(),
+          expiresAt: Date.now() + 7 * 86400000
+        });
+        toast(`🎉 Picked ${winner.displayName || winner.id} and sent ${label}!`);
+      } catch (err) {
+        toast('Raffle error: ' + err.message);
+      }
     };
   </script>
 </body>

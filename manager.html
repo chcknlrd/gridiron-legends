@@ -41,6 +41,7 @@
       <input id="passcodeInput" type="password" placeholder="Enter passcode" onkeydown="if(event.key==='Enter') unlockManager()" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3.5 py-2.5 text-sm text-white text-center focus:outline-none focus:border-amber-400" />
       <button type="button" onclick="unlockManager()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 font-extrabold text-sm shadow-lg">Unlock Console</button>
       <div id="lockError" class="hidden text-xs text-rose-400 font-bold">Incorrect passcode.</div>
+      <a href="index.html" class="inline-block w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-xs transition">← Back to Game</a>
     </div>
   </div>
 
@@ -59,6 +60,7 @@
         </div>
       </div>
       <div class="flex flex-wrap items-center gap-2">
+        <a href="index.html" class="px-3.5 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/35 border border-emerald-400/55 text-emerald-200 text-xs font-bold transition">← Back to Game</a>
         <button type="button" onclick="refreshAllData()" class="px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/55 text-sky-200 text-xs font-bold">↻ Sync Data</button>
         <button type="button" onclick="lockManager()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-xs font-bold">🔒 Lock</button>
       </div>

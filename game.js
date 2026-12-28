@@ -10172,16 +10172,18 @@
       const now = Date.now();
       list.innerHTML = inboxItems.map(it => {
         if (it.type === 'admin_message') {
-          const giftNote = it.giftLabel ? `<div class="mt-1.5 px-2.5 py-1 rounded-lg bg-amber-400/15 border border-amber-300/50 text-amber-200 text-[11px] font-bold">🎁 Includes Bonus: ${it.giftLabel}</div>` : '';
+          const giftSection = it.giftLabel
+            ? `<div class="mt-1.5 px-2.5 py-1 rounded-lg bg-amber-400/15 border border-amber-300/50 text-amber-200 text-[11px] font-bold">🎁 Gift: ${it.giftLabel}</div>
+               <button type="button" onclick="respondInboxItem('${it.id}', 'accept')" class="w-full py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-[11px]">🎁 Claim ${it.giftLabel}</button>`
+            : '';
           return `
             <div class="rounded-2xl bg-amber-950/35 border-2 border-amber-400/65 p-3 space-y-2 shadow-[0_0_18px_rgba(251,191,36,0.15)]">
-              <div class="flex items-center justify-between">
+              <div class="flex items-center justify-between gap-2">
                 <span class="font-extrabold text-amber-200 flex items-center gap-1.5">★ ${it.fromName || 'Chcknlrd'} <span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 font-black">CREATOR</span></span>
                 <span class="text-[10px] text-amber-300/80 font-bold">${it.title || 'Message'}</span>
               </div>
               <div class="text-xs text-slate-100 leading-relaxed">${it.text || ''}</div>
-              ${giftNote}
-              <button type="button" onclick="respondInboxItem('${it.id}', 'accept')" class="w-full py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-[11px]">${it.giftLabel ? 'Claim & Dismiss' : 'Got It'}</button>
+              ${giftSection}
             </div>
           `;
         }
@@ -10230,6 +10232,19 @@
         return;
       }
       await __origRespondInbox322(itemId, action);
+    };
+
+
+    // Keep Chcknlrd admin messages cleanly in Inbox without Accept/Decline popups
+    const __origShowPopup322 = showBottomRightPopup;
+    showBottomRightPopup = function(item) {
+      if (item && item.type === 'admin_message') {
+        if (typeof showToast === 'function') {
+          showToast(item.giftLabel ? '📬 New message + gift from Chcknlrd in your Inbox!' : '📬 New message from Chcknlrd in your Inbox!');
+        }
+        return;
+      }
+      __origShowPopup322(item);
     };
 
     const __origFbReady322 = window.onFirebaseReady;

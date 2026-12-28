@@ -1,5 +1,5 @@
 
-    /* v3.1.0: Safe roundRect polyfill for iPhone / older iOS Safari */
+    /* v3.1.1: Safe roundRect polyfill for iPhone / older iOS Safari */
     if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
       CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
         const rad = Math.min(Array.isArray(r) ? r[0] : (r || 0), w / 2, h / 2);
@@ -1260,7 +1260,7 @@
             </div>
             <div class="cb-bio">${p.bio}</div>
             <div class="cb-footer">
-              <span>GRIDIRON LEGENDS • v3.1.0</span>
+              <span>GRIDIRON LEGENDS • v3.1.1</span>
               <span>${state.wins}W–${state.losses}L</span>
             </div>
           </div>`;
@@ -5491,7 +5491,7 @@
     applyBackgroundTheme();
 
     /* =========================================================================
-       31. v3.1.0: START-TO-COUNT GEM QUESTS & DAILY ROTATING REPLACEMENT
+       31. v3.1.1: START-TO-COUNT GEM QUESTS & DAILY ROTATING REPLACEMENT
        ========================================================================= */
     const GEM_QUEST_POOL = [
       { id: 'gq_wins_5',    title: 'Hot Streak Wins',    desc: 'Win 5 Showdown games',         reward: 4,  stat: 'wins',        goal: 5 },
@@ -5644,7 +5644,7 @@
     };
 
     /* =========================================================================
-       32. v3.1.0: PRO RETRO BOWL-STYLE LIVE FOOTBALL ENGINE (2-MIN QUARTERS)
+       32. v3.1.1: PRO RETRO BOWL-STYLE LIVE FOOTBALL ENGINE (2-MIN QUARTERS)
            - Animated stadium stands & cheering crowd
            - Detailed 3D-feel players, turf particles, pass trails & screen shake
            - 5-play rotating playbook, target-lock slingshot + 1/2/3 quick-pass
@@ -6186,7 +6186,7 @@
     }
 
     function rbUpdate(dt) {
-      if (!rb || rb.phase === 'gameover') return;
+      if (!rb || rb.phase === 'gameover' || rb.phase === 'pat' || rb.phase === 'def_call') return;
       rb.time = (rb.time || 0) + dt;
       if (rb.flashTimer > 0) rb.flashTimer = Math.max(0, rb.flashTimer - dt);
       if (rb.shake > 0) rb.shake = Math.max(0, rb.shake - dt * 3.5);
@@ -6947,7 +6947,7 @@
 
 
     /* =========================================================================
-       33. v3.1.0: SOCIAL SYSTEM (FOLLOW / MUTUAL FRIENDS / PRIVATE DM / GIFTS),
+       33. v3.1.1: SOCIAL SYSTEM (FOLLOW / MUTUAL FRIENDS / PRIVATE DM / GIFTS),
            PLAYER LOOKUP (NO JOIN CODES), 150-MSG CHAT, CHAT GAME INVITE
            & LIVE 1v1 RETRO BOWL SYNC
        ========================================================================= */
@@ -7660,7 +7660,7 @@
 
 
     /* =========================================================================
-       34. v3.1.0: MASSIVE UPDATE ENGINE
+       34. v3.1.1: MASSIVE UPDATE ENGINE
            - Customizable Stadiums + Gameplay Boosts + Weather + TD Celebrations
            - 12-Game Season Mode & MVP Rewards
            - Gridiron Pass (XP & Tier Rewards)
@@ -8100,7 +8100,7 @@
 
 
     /* =========================================================================
-       35. v3.1.0: AUCTION DUPE PICKER MODAL + REAL TURN-BASED LIVE 1v1
+       35. v3.1.1: AUCTION DUPE PICKER MODAL + REAL TURN-BASED LIVE 1v1
            - Watch your opponent's live drive while on defense!
            - 30-second quarters & harder AI defense
            - Safe iPhone canvas sizing & touch handling
@@ -8469,7 +8469,7 @@
 
 
     /* =========================================================================
-       36. v3.1.0: "Chcknlrd presents" -> "Gridiron Legends" INTRO SPLASH
+       36. v3.1.1: "Chcknlrd presents" -> "Gridiron Legends" INTRO SPLASH
            WITH ANIMATED PIXELATED STADIUM BACKGROUND (EVERY RELOAD)
        ========================================================================= */
     let introAnimId = null;
@@ -8648,7 +8648,7 @@
 
 
     /* =========================================================================
-       36. v3.1.0: WEATHER FX/PHYSICS, VARIANT AURAS, HOT STREAK, DEFENSE CALLS,
+       36. v3.1.1: WEATHER FX/PHYSICS, VARIANT AURAS, HOT STREAK, DEFENSE CALLS,
            PAT/2PT, PACK TEASERS, SPIN WHEEL, DRAFT ARENA, TEAM SETS,
            PROMO CODES, EXTRA SFX & REPLAY CHAT CARD
        ========================================================================= */
@@ -8999,8 +8999,10 @@
         `<button type="button" onclick="window.__defChoiceCb(${idx})" class="py-2.5 px-2 rounded-xl ${b.cls} font-extrabold text-xs">${b.label}</button>`
       ).join('');
       window.__defChoiceCb = (i) => {
-        document.getElementById('defCallModal').classList.add('hidden');
-        buttons[i].onClick();
+        const modal = document.getElementById('defCallModal');
+        if (modal) modal.classList.add('hidden');
+        const btn = buttons[i];
+        if (btn && typeof btn.onClick === 'function') btn.onClick();
       };
       document.getElementById('defCallModal').classList.remove('hidden');
     }
@@ -9008,13 +9010,16 @@
     const __origRbStartOpp310 = rbStartOpponentDrive;
     rbStartOpponentDrive = function() {
       if (!rb) return;
+      if (rb.phase === 'def_call') return;
+      rb.phase = 'def_call';
+      rbUpdateHUD();
       openDefCallModal(
         'CALL YOUR DEFENSE',
         `${rb.opp.name} is lining up. Pick your defensive call:`,
         [
-          { label: '⚡ Blitz', cls: 'bg-rose-500 text-white', onClick: () => { rb.lastDefCall = 'blitz'; __origRbStartOpp310(); } },
-          { label: '🔒 Man Cover', cls: 'bg-sky-500 text-slate-950', onClick: () => { rb.lastDefCall = 'man'; __origRbStartOpp310(); } },
-          { label: '🛡️ Zone', cls: 'bg-emerald-400 text-slate-950', onClick: () => { rb.lastDefCall = 'zone'; __origRbStartOpp310(); } }
+          { label: '⚡ Blitz', cls: 'bg-rose-500 hover:bg-rose-400 text-white', onClick: () => { rb.lastDefCall = 'blitz'; __origRbStartOpp310(); } },
+          { label: '🔒 Man Cover', cls: 'bg-sky-500 hover:bg-sky-400 text-slate-950', onClick: () => { rb.lastDefCall = 'man'; __origRbStartOpp310(); } },
+          { label: '🛡️ Zone', cls: 'bg-emerald-400 hover:bg-emerald-300 text-slate-950', onClick: () => { rb.lastDefCall = 'zone'; __origRbStartOpp310(); } }
         ]
       );
     };
@@ -9028,8 +9033,16 @@
         if (catchStreak === 2) rbShowCallout('ON FIRE! 🔥', '#fb923c', 1.1);
       }
       if (scored && rb) {
+        if (rb.phase === 'pat' || rb.phase === 'def_call' || rb.phase === 'sim_opp' || rb.phase === 'gameover') return;
+        rb.phase = 'pat';
+        if (rb.carrier) {
+          rb.carrier.diving = false;
+          rb.carrier.diveTimer = 0;
+        }
+        rbUpdateHUD();
         sfxTouchdownHorn();
         rb.uScore += 6;
+        rbUpdateHUD();
         rbLogPlay(`Q${rb.qtr} • TOUCHDOWN! ${reason} (+6)`, true);
         rbShake(1.1);
         rbSpawnBurst(0.75, 0.5, ['#34d399', '#fde047', '#38bdf8', '#ffffff'], 78);
@@ -9037,16 +9050,20 @@
           'TOUCHDOWN! +6',
           'Go for the safe Extra Point (+1) or try a 2-Point Conversion (+2)?',
           [
-            { label: '🥅 Kick XP (+1)', cls: 'bg-amber-400 text-slate-950', onClick: () => {
+            { label: '🥅 Kick XP (+1)', cls: 'bg-amber-400 hover:bg-amber-300 text-slate-950', onClick: () => {
+              if (!rb) return;
               const good = Math.random() < 0.94;
               if (good) { rb.uScore += 1; rbLogPlay('Extra Point is GOOD (+1)!', true); }
               else rbLogPlay('Extra Point missed!', false);
+              rbUpdateHUD();
               rbStartOpponentDrive();
             }},
-            { label: '🔥 Go for 2 (+2)', cls: 'bg-emerald-400 text-slate-950', onClick: () => {
+            { label: '🔥 Go for 2 (+2)', cls: 'bg-emerald-400 hover:bg-emerald-300 text-slate-950', onClick: () => {
+              if (!rb) return;
               const good = Math.random() < 0.58;
               if (good) { rb.uScore += 2; rbLogPlay('2-Point Conversion GOOD (+2)!', true); }
               else rbLogPlay('2-Point Conversion stopped.', false);
+              rbUpdateHUD();
               rbStartOpponentDrive();
             }}
           ]
@@ -9073,4 +9090,184 @@
         switchTab('chat');
       };
       banner.appendChild(btn);
+    };
+
+
+    /* =========================================================================
+       37. v3.1.1: CLEAN ODDS & PITY, CARD LOCK, FLEX SHARE, PROMO DROPS,
+           LOW-COIN SAFETY NET & BEAT-THE-DEV RIVAL
+       ========================================================================= */
+
+    // Extra promo codes
+    if (typeof PROMO_CODES === 'object') {
+      PROMO_CODES.FROST26 = {
+        label: '+350 Coins & +2 Gems (Frost Drop)',
+        grant: () => { state.coins += 350; state.gems = (state.gems || 0) + 2; }
+      };
+      PROMO_CODES.TURFBOOST = {
+        label: '+400 Coins & 1 Free Pack (Turf Drop)',
+        grant: () => { state.coins += 400; state.freePacks = (state.freePacks || 0) + 1; }
+      };
+    }
+
+    // Clean Pack Odds & Dry-Streak Pity Modal (no clutter on pack cards!)
+    function openPackOddsModal() {
+      const dry = state.dryStreak || 0;
+      const body = document.getElementById('packOddsBody');
+      if (!body) return;
+      const rows = PACKS.map(pk => `
+        <div class="rounded-xl bg-slate-900/90 border border-slate-700/80 p-3 space-y-1">
+          <div class="flex items-center justify-between font-bold text-white">
+            <span>${pk.name}</span>
+            <span class="text-amber-300">🪙 ${pk.price.toLocaleString()}</span>
+          </div>
+          <div class="text-[11px] text-slate-300">
+            G.O.A.T. <strong>${((pk.odds.goat || 0) * 100).toFixed(1)}%</strong> •
+            Legend <strong>${((pk.odds.legend || 0) * 100).toFixed(1)}%</strong> •
+            Epic <strong>${((pk.odds.epic || 0) * 100).toFixed(1)}%</strong> •
+            Rare <strong>${((pk.odds.rare || 0) * 100).toFixed(1)}%</strong>
+          </div>
+          <div class="text-[10px] text-emerald-300">Guaranteed final card: ${(pk.guaranteedMin || 'rare').toUpperCase()}+</div>
+        </div>
+      `).join('');
+      body.innerHTML = `
+        <div class="rounded-xl bg-fuchsia-950/45 border border-fuchsia-400/50 p-3">
+          <div class="flex items-center justify-between font-bold text-fuchsia-200">
+            <span>Dry-Streak Pity Counter</span>
+            <span class="font-mono">${dry} / 8</span>
+          </div>
+          <div class="w-full h-2 rounded-full bg-slate-900 mt-1.5 overflow-hidden">
+            <div class="h-full bg-gradient-to-r from-fuchsia-400 to-amber-300" style="width:${Math.min(100, Math.round((dry / 8) * 100))}%"></div>
+          </div>
+          <div class="text-[11px] text-slate-300 mt-1">At 8 packs without a Legend or G.O.A.T., you earn a guaranteed bonus Legend!</div>
+        </div>
+        ${rows}
+      `;
+      document.getElementById('packOddsModal').classList.remove('hidden');
+    }
+
+    // Track dry-streak pity on every pack rip
+    const __origRipDone311 = ripOpenPack;
+    ripOpenPack = function() {
+      __origRipDone311();
+      setTimeout(() => {
+        if (!Array.isArray(currentPulledCards) || !currentPulledCards.length) return;
+        const hitBig = currentPulledCards.some(c => c.rarity === 'goat' || c.rarity === 'legend');
+        if (hitBig) {
+          state.dryStreak = 0;
+        } else {
+          state.dryStreak = (state.dryStreak || 0) + 1;
+          if (state.dryStreak >= 8) {
+            const pool = PLAYERS.filter(p => p.rarity === 'legend');
+            const bonusP = pool[Math.floor(Math.random() * pool.length)];
+            if (bonusP) {
+              const bKey = getCardKey(bonusP.id, 'normal');
+              state.collection[bKey] = (state.collection[bKey] || 0) + 1;
+              state.dryStreak = 0;
+              showToast(`🍀 Pity triggered! Bonus Legend ${bonusP.name} added to your Binder!`);
+            }
+          }
+        }
+        saveState();
+      }, 1300);
+    };
+
+    // Card Lock protection (prevents Quick-Sell Dupes from selling locked cards)
+    function toggleLockInspectedCard() {
+      if (!inspectedPlayerId) return;
+      if (!Array.isArray(state.lockedCards)) state.lockedCards = [];
+      const key = getCardKey(inspectedPlayerId, inspectedVariant);
+      const idx = state.lockedCards.indexOf(key);
+      if (idx !== -1) {
+        state.lockedCards.splice(idx, 1);
+        showToast('Card unlocked.');
+      } else {
+        state.lockedCards.push(key);
+        showToast('🔒 Card locked — protected from Quick-Sell!');
+      }
+      saveState();
+      refreshLockBtnUI();
+    }
+
+    function refreshLockBtnUI() {
+      const btn = document.getElementById('inspectLockBtn');
+      if (!btn || !inspectedPlayerId) return;
+      const key = getCardKey(inspectedPlayerId, inspectedVariant);
+      const locked = Array.isArray(state.lockedCards) && state.lockedCards.includes(key);
+      btn.textContent = locked ? '🔒 Locked' : '🔓 Lock Card';
+      btn.className = locked
+        ? 'py-2 px-3 rounded-xl bg-amber-400/20 border border-amber-300/70 text-amber-200 font-extrabold text-xs transition'
+        : 'py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/70 text-slate-200 font-bold text-xs transition';
+    }
+
+    const __origOpenInspect311 = openInspectModal;
+    openInspectModal = function(id, variant = 'normal') {
+      __origOpenInspect311(id, variant);
+      refreshLockBtnUI();
+    };
+
+    quickSellAllDuplicates = function() {
+      const lockedSet = new Set(Array.isArray(state.lockedCards) ? state.lockedCards : []);
+      let earned = 0, sold = 0;
+      for (const [k, c] of Object.entries(state.collection)) {
+        if (lockedSet.has(k)) continue;
+        if (c > 1) {
+          const { playerId, variant } = parseCardKey(k);
+          const p = PLAYERS.find(x => x.id === playerId);
+          const val = getSellValue(p ? p.rarity : 'common', variant);
+          earned += (c - 1) * val;
+          sold += (c - 1);
+          state.collection[k] = 1;
+        }
+      }
+      if (!sold) { showToast('No unlocked duplicates to sell right now.'); return; }
+      state.coins += earned;
+      saveState();
+      sfxCoin();
+      renderBinder();
+      showToast(`Sold ${sold} unlocked dupe(s) for +${earned.toLocaleString()} Coins!`);
+    };
+
+    // Flex Card summary share
+    function shareFlexCardSummary() {
+      if (!inspectedPlayerId) return;
+      const rawP = PLAYERS.find(x => x.id === inspectedPlayerId);
+      if (!rawP) return;
+      const p = getDisplayPlayer(rawP, inspectedVariant);
+      const ovr = getEffectiveOvr(rawP, inspectedVariant);
+      const msg = `🏈 FLEX CARD: ${p.name} (${ovr} OVR • ${p.pos} • ${p.rarity.toUpperCase()} • ${VARIANTS[inspectedVariant]?.label || 'Normal'}) in Gridiron Legends! ${window.location.href}`;
+      copyTextToClipboard(msg, 'Flex Card copied! Paste it in chat or Discord.');
+    }
+
+    // One-time Low-Coin Rescue
+    const __origShowToast311 = showToast;
+    showToast = function(msg) {
+      if (typeof msg === 'string' && msg.includes('Not enough Coins') && (state.coins || 0) < 100 && !state.usedCoinRelief) {
+        state.usedCoinRelief = true;
+        state.coins += 200;
+        saveState();
+        sfxCoin();
+        __origShowToast311('🪙 Low-Coin Rescue! +200 Coins granted so you can keep playing.');
+        return;
+      }
+      __origShowToast311(msg);
+    };
+
+    // Beat the Dev Featured Rival (CHCKNLRD XI)
+    function startBeatTheDevMatch() {
+      beginMatch({ name: 'CHCKNLRD XI', aiOvr: 92, reward: 800, bonusPack: false }, false);
+      if (rb) {
+        rb.isDevRival = true;
+        rbLogPlay('⚡ BEAT THE DEV MATCH — Win for +200 Pass XP & +1 Gem!', true);
+      }
+    }
+
+    const __origRbFinish311 = rbFinishMatch;
+    rbFinishMatch = function() {
+      if (rb && rb.isDevRival && rb.uScore > rb.aScore) {
+        state.gems = (state.gems || 0) + 1;
+        addPassXp(200);
+        showToast('⚡ You beat Chcknlrd XI! +200 Pass XP & +1 Gem!');
+      }
+      __origRbFinish311();
     };

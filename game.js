@@ -1,5 +1,5 @@
 
-    /* v3.2.3: Safe roundRect polyfill for iPhone / older iOS Safari */
+    /* v3.3.0: Safe roundRect polyfill for iPhone / older iOS Safari */
     if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
       CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
         const rad = Math.min(Array.isArray(r) ? r[0] : (r || 0), w / 2, h / 2);
@@ -1260,7 +1260,7 @@
             </div>
             <div class="cb-bio">${p.bio}</div>
             <div class="cb-footer">
-              <span>GRIDIRON LEGENDS • v3.2.3</span>
+              <span>GRIDIRON LEGENDS • v3.3.0</span>
               <span>${state.wins}W–${state.losses}L</span>
             </div>
           </div>`;
@@ -5491,7 +5491,7 @@
     applyBackgroundTheme();
 
     /* =========================================================================
-       31. v3.2.3: START-TO-COUNT GEM QUESTS & DAILY ROTATING REPLACEMENT
+       31. v3.3.0: START-TO-COUNT GEM QUESTS & DAILY ROTATING REPLACEMENT
        ========================================================================= */
     const GEM_QUEST_POOL = [
       { id: 'gq_wins_5',    title: 'Hot Streak Wins',    desc: 'Win 5 Showdown games',         reward: 4,  stat: 'wins',        goal: 5 },
@@ -5644,7 +5644,7 @@
     };
 
     /* =========================================================================
-       32. v3.2.3: PRO RETRO BOWL-STYLE LIVE FOOTBALL ENGINE (2-MIN QUARTERS)
+       32. v3.3.0: PRO RETRO BOWL-STYLE LIVE FOOTBALL ENGINE (2-MIN QUARTERS)
            - Animated stadium stands & cheering crowd
            - Detailed 3D-feel players, turf particles, pass trails & screen shake
            - 5-play rotating playbook, target-lock slingshot + 1/2/3 quick-pass
@@ -6947,7 +6947,7 @@
 
 
     /* =========================================================================
-       33. v3.2.3: SOCIAL SYSTEM (FOLLOW / MUTUAL FRIENDS / PRIVATE DM / GIFTS),
+       33. v3.3.0: SOCIAL SYSTEM (FOLLOW / MUTUAL FRIENDS / PRIVATE DM / GIFTS),
            PLAYER LOOKUP (NO JOIN CODES), 150-MSG CHAT, CHAT GAME INVITE
            & LIVE 1v1 RETRO BOWL SYNC
        ========================================================================= */
@@ -7660,7 +7660,7 @@
 
 
     /* =========================================================================
-       34. v3.2.3: MASSIVE UPDATE ENGINE
+       34. v3.3.0: MASSIVE UPDATE ENGINE
            - Customizable Stadiums + Gameplay Boosts + Weather + TD Celebrations
            - 12-Game Season Mode & MVP Rewards
            - Gridiron Pass (XP & Tier Rewards)
@@ -8100,7 +8100,7 @@
 
 
     /* =========================================================================
-       35. v3.2.3: AUCTION DUPE PICKER MODAL + REAL TURN-BASED LIVE 1v1
+       35. v3.3.0: AUCTION DUPE PICKER MODAL + REAL TURN-BASED LIVE 1v1
            - Watch your opponent's live drive while on defense!
            - 30-second quarters & harder AI defense
            - Safe iPhone canvas sizing & touch handling
@@ -8469,7 +8469,7 @@
 
 
     /* =========================================================================
-       36. v3.2.3: "Chcknlrd presents" -> "Gridiron Legends" INTRO SPLASH
+       36. v3.3.0: "Chcknlrd presents" -> "Gridiron Legends" INTRO SPLASH
            WITH ANIMATED PIXELATED STADIUM BACKGROUND (EVERY RELOAD)
        ========================================================================= */
     let introAnimId = null;
@@ -8648,7 +8648,7 @@
 
 
     /* =========================================================================
-       36. v3.2.3: WEATHER FX/PHYSICS, VARIANT AURAS, HOT STREAK, DEFENSE CALLS,
+       36. v3.3.0: WEATHER FX/PHYSICS, VARIANT AURAS, HOT STREAK, DEFENSE CALLS,
            PAT/2PT, PACK TEASERS, SPIN WHEEL, DRAFT ARENA, TEAM SETS,
            PROMO CODES, EXTRA SFX & REPLAY CHAT CARD
        ========================================================================= */
@@ -9094,7 +9094,7 @@
 
 
     /* =========================================================================
-       37. v3.2.3: CLEAN ODDS & PITY, CARD LOCK, FLEX SHARE, PROMO DROPS,
+       37. v3.3.0: CLEAN ODDS & PITY, CARD LOCK, FLEX SHARE, PROMO DROPS,
            LOW-COIN SAFETY NET & BEAT-THE-DEV RIVAL
        ========================================================================= */
 
@@ -9274,7 +9274,7 @@
 
 
     /* =========================================================================
-       38. v3.2.3:
+       38. v3.3.0:
            - RANDOM FIRST TEAM NAME (City + Animal or Color)
            - LIVE NAME SYNC IN CHAT & LEAGUES
            - LEAGUE OWNER EDIT & KICK MEMBER CONTROLS
@@ -9729,7 +9729,7 @@
       return __origPostMsg320(text, extra);
     };
 
-    // --- 6. One-Time Chest-Up Pixelated Drake Maye Spotlight Tutorial (v3.2.3) ---
+    // --- 6. One-Time Chest-Up Pixelated Drake Maye Spotlight Tutorial (v3.3.0) ---
     function drawPixelDrakeMaye() {
       const cv = document.getElementById('drakeMayePixelCanvas');
       if (!cv) return;
@@ -9967,7 +9967,7 @@
 
 
     /* =========================================================================
-       39. v3.2.3: MANAGER DASHBOARD INTEGRATION
+       39. v3.3.0: MANAGER DASHBOARD INTEGRATION
            - Live Firestore Limited-Time Event Override (`config/active_event`)
            - Temporary Block / Ban Enforcement (`bans/{deviceId}`)
            - Chcknlrd Official Creator Messages in Inbox & Chat
@@ -10287,7 +10287,7 @@
 
 
     /* =========================================================================
-       41. v3.2.3:
+       41. v3.3.0:
            - Creator Feedback / Bug Report Submission (`feedback` collection)
            - Auction House Anti-Duplicate Listing & Remove Own Listing
            - Fixed Turn-Based Live 1v1 Retro Bowl (Random Coin Flip, Spectator Mode,
@@ -10708,5 +10708,385 @@
         return;
       }
       __origRbStartOpp323();
+    };
+
+
+    /* =========================================================================
+       42. v3.3.0: FULL FEATURE UPDATE
+           - Auto-Skip Intro Setting
+           - 1v1 Live Defensive Play Call (Blitz / Zone / Man)
+           - Custom Playbook Builder + Hail Mary & QB Sneak
+           - Post-Game Box Score & MVP + Top 3 Highlights Feed
+           - Completion Badges (Team Sets / Rarity / Variant)
+           - Auction House 24-Hr Timer, Highest Bid & Filters
+           - Live Firestore Promo Codes (`promo_codes`)
+           - Team Motto / Bio & Showcase Cards on Other Profiles
+           - League Weekly Standings & Unread DM Indicators
+       ========================================================================= */
+
+    // --- 42A. Auto-Skip Intro ---
+    function syncAutoSkipIntroUI() {
+      const lbl = document.getElementById('autoSkipIntroLabel');
+      if (lbl) {
+        lbl.textContent = state.autoSkipIntro ? 'ON' : 'OFF';
+        lbl.className = state.autoSkipIntro ? 'text-emerald-300 font-extrabold' : 'text-slate-400';
+      }
+    }
+    function toggleAutoSkipIntro() {
+      state.autoSkipIntro = !state.autoSkipIntro;
+      saveState();
+      syncAutoSkipIntroUI();
+      showToast(state.autoSkipIntro ? 'Auto-Skip Intro ON' : 'Auto-Skip Intro OFF');
+    }
+    syncAutoSkipIntroUI();
+    if (state.autoSkipIntro && typeof dismissIntroOverlay === 'function') {
+      setTimeout(() => { try { dismissIntroOverlay(); } catch (_) {} }, 50);
+    }
+
+    // --- 42B. Add Hail Mary & QB Sneak to Playbook + Custom Playbook Builder ---
+    if (!RB_PLAYBOOK.some(p => p.name === 'HAIL MARY')) {
+      RB_PLAYBOOK.push(
+        { name: 'HAIL MARY', wr: [[18, 0], [36, 2], [58, 0]], te: [[16, -2], [32, -4], [52, -2]], rb: [[10, 0], [22, 4], [40, 2]] },
+        { name: 'QB SNEAK',  wr: [[4, 0], [8, 0], [12, 0]],   te: [[4, 0], [8, 0], [12, 0]],    rb: [[3, 0], [6, 0], [9, 0]] }
+      );
+    }
+
+    function openPlaybookModal() {
+      const list = document.getElementById('playbookChecksList');
+      if (!list) return;
+      const favs = new Set(Array.isArray(state.moneyPlays) ? state.moneyPlays : [0, 1, 2]);
+      list.innerHTML = RB_PLAYBOOK.map((p, i) => `
+        <label class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-900/90 border border-slate-700 cursor-pointer">
+          <span class="font-bold text-white">${p.name}</span>
+          <input type="checkbox" class="pb-chk accent-sky-400" value="${i}" ${favs.has(i) ? 'checked' : ''} />
+        </label>
+      `).join('');
+      document.getElementById('playbookModal').classList.remove('hidden');
+    }
+
+    function saveCustomPlaybook() {
+      const picked = Array.from(document.querySelectorAll('.pb-chk:checked')).map(el => parseInt(el.value, 10)).slice(0, 4);
+      state.moneyPlays = picked.length ? picked : [0, 1, 2];
+      saveState();
+      document.getElementById('playbookModal').classList.add('hidden');
+      showToast(`Saved ${state.moneyPlays.length} Money Plays to your Playbook!`);
+    }
+
+    // --- 42C. 1v1 Live Defensive Play Call (Blitz / Zone / Man) ---
+    async function sendMpDefenseCall(call) {
+      const fb = window.glFirebase;
+      if (!fb || !activeMpRoom || !activeMpRoom.code) return;
+      const labels = { blitz: '🔥 BLITZ (Fast Rush)', zone: '🛡️ ZONE (Stop Deep Pass)', man: '🔒 MAN (Tight Coverage)' };
+      const tag = document.getElementById('mpSpecDefTag');
+      if (tag) tag.textContent = `Defense Call: ${labels[call] || 'Balanced'}`;
+      try {
+        await fb.updateDoc(fb.doc(fb.collection(fb.db, 'rooms'), activeMpRoom.code), {
+          defCall: call,
+          defCallAt: Date.now()
+        });
+        playTone(460, 0.08, 'triangle', 0.1);
+        showToast(`Called ${call.toUpperCase()} defense!`);
+      } catch (_) {}
+    }
+
+    // --- 42D. Post-Game Box Score, MVP & Top 3 Highlights ---
+    function recordHighlight(label, yds) {
+      if (!Array.isArray(state.highlights)) state.highlights = [];
+      state.highlights.push({ label, yds: Math.round(yds || 0), date: new Date().toLocaleDateString() });
+      state.highlights.sort((a, b) => b.yds - a.yds);
+      state.highlights = state.highlights.slice(0, 3);
+      saveState();
+    }
+
+    function renderProfileHighlightsAndBadges() {
+      // Highlights
+      const hlBox = document.getElementById('profileHighlightsList');
+      if (hlBox) {
+        const hs = Array.isArray(state.highlights) ? state.highlights : [];
+        hlBox.innerHTML = hs.length
+          ? hs.map((h, i) => `<div class="flex items-center justify-between px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800"><span><strong class="text-amber-300">#${i+1}</strong> ${h.label}</span><span class="font-mono text-emerald-300">${h.yds} YDS</span></div>`).join('')
+          : '<div class="text-slate-400">Play Showdown or 1v1 games to record your top 3 biggest plays!</div>';
+      }
+
+      // Completion Badges
+      const badges = computePlayerBadges();
+      const bBox = document.getElementById('profileBadgesGrid');
+      if (bBox) {
+        bBox.innerHTML = badges.length
+          ? badges.map(b => `<span class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/50 text-emerald-200 font-bold text-[11px]">${b}</span>`).join('')
+          : '<span class="text-slate-400 text-xs">Complete rarity tiers, teams, or win rings to earn badges!</span>';
+      }
+    }
+
+    function computePlayerBadges() {
+      const b = [];
+      if ((state.rings || 0) >= 1) b.push(`💍 ${state.rings}x Champ`);
+      if (getUniqueOwnedCount() >= 50) b.push('🗂️ 50+ Cards');
+      if (getUniqueOwnedCount() >= 150) b.push('👑 Vault Master');
+      if ((state.bestStreak || 0) >= 5) b.push('🔥 5+ Streak');
+      ['common', 'rare', 'epic', 'legend', 'goat'].forEach(r => {
+        const allR = PLAYERS.filter(p => p.rarity === r);
+        if (allR.length && allR.every(p => getPlayerTotalOwned(p.id) > 0)) {
+          b.push(`🏅 All ${r.toUpperCase()}`);
+        }
+      });
+      return b;
+    }
+
+    function bragHighlightToChat() {
+      const hs = Array.isArray(state.highlights) ? state.highlights : [];
+      if (!hs.length) { showToast('Play a game first to earn a highlight!'); return; }
+      const top = hs[0];
+      postMessageToChat(`🎬 HIGHLIGHT: ${top.label} (${top.yds} YDS)!`);
+      switchTab('chat');
+    }
+
+    const __origRbEndPlay330 = rbEndPlay;
+    rbEndPlay = function(reason, gainedYds, turnover = false, scored = false) {
+      if (rb) {
+        if (!rb.stats) rb.stats = { passYds: 0, rushYds: 0, tds: 0, brokenTackles: 0 };
+        if (gainedYds > 0) {
+          if (rb.carrier && rb.carrier.id === 'rb') rb.stats.rushYds += Math.round(gainedYds);
+          else rb.stats.passYds += Math.round(gainedYds);
+        }
+        if (scored) rb.stats.tds++;
+        if (rb.carrier && rb.carrier.brokenTackles) rb.stats.brokenTackles = Math.max(rb.stats.brokenTackles, rb.carrier.brokenTackles);
+        if (scored || gainedYds >= 30) {
+          recordHighlight(scored ? `TD: ${reason}` : reason, Math.max(1, gainedYds));
+        }
+      }
+      __origRbEndPlay330(reason, gainedYds, turnover, scored);
+    };
+
+    const __origRbFinish330 = rbFinishMatch;
+    rbFinishMatch = function() {
+      const stats = (rb && rb.stats) || { passYds: 0, rushYds: 0, tds: 0, brokenTackles: 0 };
+      __origRbFinish330();
+      const panel = document.getElementById('matchBoxScorePanel');
+      const grid = document.getElementById('boxScoreStatsGrid');
+      const mvpEl = document.getElementById('boxScoreMvpTag');
+      if (panel && grid) {
+        panel.classList.remove('hidden');
+        const mvpPos = stats.rushYds >= stats.passYds ? 'RB' : 'QB/WR';
+        const mvpBonus = 50;
+        state.coins += mvpBonus;
+        saveState();
+        if (mvpEl) mvpEl.textContent = `MVP: ${mvpPos} (+${mvpBonus} 🪙)`;
+        grid.innerHTML = `
+          <div class="rounded-xl bg-slate-900 border border-slate-800 p-2"><div class="text-[9px] text-slate-400">PASS YDS</div><div class="font-display text-2xl text-sky-300">${stats.passYds}</div></div>
+          <div class="rounded-xl bg-slate-900 border border-slate-800 p-2"><div class="text-[9px] text-slate-400">RUSH YDS</div><div class="font-display text-2xl text-emerald-300">${stats.rushYds}</div></div>
+          <div class="rounded-xl bg-slate-900 border border-slate-800 p-2"><div class="text-[9px] text-slate-400">TDS</div><div class="font-display text-2xl text-amber-300">${stats.tds}</div></div>
+          <div class="rounded-xl bg-slate-900 border border-slate-800 p-2"><div class="text-[9px] text-slate-400">BROKEN TKL</div><div class="font-display text-2xl text-fuchsia-300">${stats.brokenTackles}</div></div>
+        `;
+      }
+    };
+
+    // --- 42E. Auction House: 24-Hr Timer, Highest Bid & Filters ---
+    refreshAuctionHouseUI = async function() {
+      const grid = document.getElementById('auctionListingsGrid');
+      const fb = window.glFirebase;
+      if (!grid || !fb) return;
+      const myId = getPlayerDeviceId();
+      const qSearch = (document.getElementById('auctionSearchInput')?.value || '').trim().toLowerCase();
+      const qRar = document.getElementById('auctionRarityFilter')?.value || 'all';
+      const qVar = document.getElementById('auctionVariantFilter')?.value || 'all';
+      try {
+        const snap = await fb.getDocs(fb.query(fb.collection(fb.db, 'auctions'), fb.orderBy('createdAt', 'desc'), fb.limit(50)));
+        const now = Date.now();
+        const items = [];
+        const myKeys = new Set();
+        snap.forEach(d => {
+          const x = d.data();
+          const exp = x.expiresAt || (Number(x.createdAt || now) + 86400000);
+          if (!x.sold && !x.removed && exp > now) {
+            if (x.sellerId === myId && x.cardKey) myKeys.add(x.cardKey);
+            const { playerId, variant } = parseCardKey(x.cardKey || '');
+            const pObj = PLAYERS.find(p => p.id === playerId);
+            if (qSearch && !(x.cardName || '').toLowerCase().includes(qSearch)) return;
+            if (qRar !== 'all' && (!pObj || pObj.rarity !== qRar)) return;
+            if (qVar !== 'all' && variant !== qVar) return;
+            items.push({ id: d.id, expiresAt: exp, ...x });
+          }
+        });
+        window.__myActiveAuctionKeys = myKeys;
+        if (!items.length) {
+          grid.innerHTML = '<div class="col-span-full text-slate-400 text-center py-4">No active auction listings match your filter.</div>';
+          return;
+        }
+        grid.innerHTML = items.map(it => {
+          const isMine = it.sellerId === myId;
+          const hrsLeft = Math.max(1, Math.round((it.expiresAt - now) / 3600000));
+          const curBid = Number(it.highestBid || 0);
+          const buyBtn = isMine
+            ? `<button type="button" onclick="removeAuctionListing('${it.id}')" class="w-full py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/60 text-rose-200 font-extrabold text-[11px]">🗑️ Remove</button>`
+            : `<div class="flex gap-1.5">
+                <button type="button" onclick="buyAuctionListing('${it.id}')" class="flex-1 py-1.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-[10px]">Buy ${Number(it.price || 500).toLocaleString()}</button>
+                <button type="button" onclick="placeAuctionBid('${it.id}', ${Math.max(curBid + 50, Math.round((it.price || 500) * 0.7))})" class="px-2.5 py-1.5 rounded-lg bg-amber-400/20 hover:bg-amber-400/35 border border-amber-300/60 text-amber-200 font-extrabold text-[10px]">Bid</button>
+              </div>`;
+          return `
+            <div class="rounded-2xl bg-slate-900/90 border ${isMine ? 'border-amber-400/55' : 'border-slate-700/80'} p-3 flex flex-col justify-between gap-2">
+              <div>
+                <div class="flex items-center justify-between gap-1">
+                  <div class="font-bold text-white truncate">${it.cardName || 'Card'}</div>
+                  <span class="text-[9px] font-mono text-sky-300 shrink-0">${hrsLeft}h left</span>
+                </div>
+                <div class="text-[10px] text-slate-300">${it.ovr || 80} OVR • ${it.variantLabel || 'Normal'} • ${it.sellerName || 'Player'}</div>
+                ${curBid > 0 ? `<div class="text-[10px] text-amber-300 font-bold mt-0.5">Highest Bid: ${curBid.toLocaleString()} 🪙 (${it.bidderName || 'Player'})</div>` : ''}
+              </div>
+              ${buyBtn}
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        grid.innerHTML = `<div class="col-span-full text-slate-400 text-center py-3">Auction House syncing...</div>`;
+      }
+    };
+
+    async function placeAuctionBid(listingId, suggestedBid) {
+      const fb = window.glFirebase;
+      if (!fb) return;
+      const amt = Math.max(suggestedBid, parseInt(prompt(`Enter your bid in Coins (min ${suggestedBid}):`, String(suggestedBid)), 10) || 0);
+      if (!amt || amt < suggestedBid) return;
+      if (state.coins < amt) { showToast(`Need ${amt.toLocaleString()} Coins to bid!`); return; }
+      const myName = `${state.squadCity ? state.squadCity + ' ' : ''}${state.squadName || 'GRIDIRON XI'}`;
+      try {
+        await fb.updateDoc(fb.doc(fb.collection(fb.db, 'auctions'), listingId), {
+          highestBid: amt,
+          bidderId: getPlayerDeviceId(),
+          bidderName: myName
+        });
+        showToast(`Placed bid of ${amt.toLocaleString()} Coins!`);
+        refreshAuctionHouseUI();
+      } catch (err) {
+        showToast(`Bid failed: ${err.message}`);
+      }
+    }
+
+    // --- 42F. Live Firestore Promo Codes (`promo_codes` collection) ---
+    redeemPromoCode = async function() {
+      const inp = document.getElementById('promoCodeInput');
+      const code = (inp?.value || '').trim().toUpperCase();
+      if (!code) { showToast('Enter a promo code first.'); return; }
+      if (!Array.isArray(state.redeemedCodes)) state.redeemedCodes = [];
+      if (state.redeemedCodes.includes(code)) { showToast('You already redeemed that code!'); return; }
+      const fb = window.glFirebase;
+      if (fb) {
+        try {
+          const snap = await fb.getDoc(fb.doc(fb.collection(fb.db, 'promo_codes'), code));
+          if (snap.exists()) {
+            const d = snap.data();
+            if (d.active === false || (d.expiresAt && Number(d.expiresAt) < Date.now())) {
+              showToast('That promo code has expired.');
+              return;
+            }
+            const coins = Number(d.coins || 0);
+            const gems = Number(d.gems || 0);
+            const packs = Number(d.packs || 0);
+            state.coins += coins;
+            state.gems = (state.gems || 0) + gems;
+            state.freePacks = (state.freePacks || 0) + packs;
+            state.redeemedCodes.push(code);
+            saveState();
+            if (inp) inp.value = '';
+            sfxStadiumHype();
+            showToast(`🎉 Redeemed ${code}! +${coins} 🪙 +${gems} 💎 +${packs} Pack(s)!`);
+            return;
+          }
+        } catch (_) {}
+      }
+      showToast('Invalid or expired promo code.');
+    };
+
+    // --- 42G. Motto, Badges & Pinned Showcase Cards on Profile + Other Profiles ---
+    const __origRenderProf330 = renderProfilePage;
+    renderProfilePage = function() {
+      __origRenderProf330();
+      const mInp = document.getElementById('profileMottoInput');
+      if (mInp) mInp.value = state.squadMotto || '';
+      renderProfileHighlightsAndBadges();
+    };
+
+    const __origSaveProf330 = saveProfileCustomization;
+    saveProfileCustomization = function() {
+      const mInp = document.getElementById('profileMottoInput');
+      if (mInp) state.squadMotto = mInp.value.trim().slice(0, 80);
+      __origSaveProf330();
+    };
+
+    const __origSubmitScore330 = submitGlobalScore;
+    submitGlobalScore = async function() {
+      const res = await __origSubmitScore330();
+      const fb = window.glFirebase;
+      if (fb) {
+        try {
+          await fb.setDoc(fb.doc(fb.collection(fb.db, 'leaderboard'), getPlayerDeviceId()), {
+            motto: state.squadMotto || '',
+            badges: computePlayerBadges(),
+            showcase: (state.favorites || []).slice(0, 5),
+            updatedAt: Date.now()
+          }, { merge: true });
+        } catch (_) {}
+      }
+      return res;
+    };
+
+    const __origOpenOther330 = openOtherPlayerProfile;
+    openOtherPlayerProfile = async function(playerId, fallbackName = 'Player', fallbackLogo = '🏈', fallbackOvr = 80) {
+      await __origOpenOther330(playerId, fallbackName, fallbackLogo, fallbackOvr);
+      const mottoEl = document.getElementById('otherProfileMotto');
+      const badgesEl = document.getElementById('otherProfileBadges');
+      const scGrid = document.getElementById('otherProfileShowcaseGrid');
+      const fb = window.glFirebase;
+      if (!fb || !playerId) return;
+      try {
+        const snap = await fb.getDoc(fb.doc(fb.collection(fb.db, 'leaderboard'), playerId));
+        const d = snap.exists() ? snap.data() : {};
+        if (mottoEl) mottoEl.textContent = d.motto ? `"${d.motto}"` : 'No team motto set yet.';
+        if (badgesEl) {
+          const bs = Array.isArray(d.badges) ? d.badges : [];
+          badgesEl.innerHTML = bs.map(b => `<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-400/50 text-emerald-200 font-bold text-[10px]">${b}</span>`).join('');
+        }
+        if (scGrid) {
+          const keys = Array.isArray(d.showcase) ? d.showcase.slice(0, 5) : [];
+          scGrid.innerHTML = keys.length
+            ? keys.map(k => {
+                const { playerId: pid, variant } = parseCardKey(k);
+                const p = PLAYERS.find(x => x.id === pid);
+                return p ? createCardHTML(p, { variant }) : '';
+              }).join('')
+            : '<div class="col-span-full text-slate-400 text-xs">No showcase cards pinned yet.</div>';
+        }
+      } catch (_) {}
+    };
+
+    // --- 42H. League Weekly Standings ---
+    const __origSubLeague330 = subscribeCurrentLeague;
+    subscribeCurrentLeague = function(code) {
+      __origSubLeague330(code);
+      const fb = window.glFirebase;
+      if (!fb || !code) return;
+      fb.getDoc(fb.doc(fb.collection(fb.db, 'leagues'), code)).then(snap => {
+        if (!snap.exists()) return;
+        const bar = document.getElementById('leagueWeeklyStandingsBar');
+        if (!bar) return;
+        const members = Array.isArray(snap.data().members) ? [...snap.data().members] : [];
+        members.sort((a, b) => Number(b.score || (b.ovr || 80) * 15) - Number(a.score || (a.ovr || 80) * 15));
+        const top = members[0];
+        if (top) {
+          bar.textContent = `🏆 Weekly League Leader: ${top.name} (${Number(top.score || (top.ovr || 80) * 15).toLocaleString()} PTS) • ${members.length} team(s) competing`;
+        }
+      }).catch(() => {});
+    };
+
+    // --- 42I. Unread DM Dot Clearing ---
+    const __origSetChatCh330 = setChatChannel;
+    setChatChannel = function(ch) {
+      if (ch === 'dm') {
+        const d1 = document.getElementById('navChatUnreadDot');
+        const d2 = document.getElementById('dmUnreadDot');
+        if (d1) d1.classList.add('hidden');
+        if (d2) d2.classList.add('hidden');
+      }
+      __origSetChatCh330(ch);
     };
 

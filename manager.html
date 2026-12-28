@@ -77,8 +77,8 @@
         <div id="kpiLeagues" class="font-display text-4xl text-amber-300 leading-tight">0</div>
       </div>
       <div class="panel p-4">
-        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Active Blocks</div>
-        <div id="kpiBans" class="font-display text-4xl text-rose-400 leading-tight">0</div>
+        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Active Now (15m)</div>
+        <div id="kpiActiveNow" class="font-display text-4xl text-rose-400 leading-tight">0</div>
       </div>
       <div class="panel p-4">
         <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Live Event</div>
@@ -93,6 +93,7 @@
       <button type="button" data-mtab="chat" onclick="switchManagerTab('chat')" class="tab-btn px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-300">💬 Chat as Chcknlrd</button>
       <button type="button" data-mtab="bans" onclick="switchManagerTab('bans')" class="tab-btn px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-300">⛔ Temp Blocks</button>
       <button type="button" data-mtab="feedback" onclick="switchManagerTab('feedback')" class="tab-btn px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-300">🐞 Feedback / Ideas</button>
+      <button type="button" data-mtab="promos" onclick="switchManagerTab('promos')" class="tab-btn px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-300">🎟️ Promo Codes</button>
       <button type="button" data-mtab="events" onclick="switchManagerTab('events')" class="tab-btn px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-300">🔥 Limited-Time Events</button>
     </div>
 
@@ -266,6 +267,24 @@
       </div>
       <div id="mgrFeedbackList" class="space-y-2 max-h-[60vh] overflow-y-auto pr-1 text-xs"></div>
     </section>
+
+    <!-- TAB: LIVE PROMO CODES -->
+    <section id="mtab-promos" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="panel p-5 space-y-3 text-xs">
+        <h2 class="font-display text-3xl text-white leading-none">CREATE PROMO CODE</h2>
+        <input id="promoNewCode" type="text" maxlength="20" placeholder="CODE (e.g. HOLIDAY2026)" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white uppercase" />
+        <div class="grid grid-cols-3 gap-2">
+          <div><label class="text-slate-400 font-bold">Coins</label><input id="promoCoins" type="number" min="0" value="500" class="w-full mt-1 rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-2 text-sm text-white" /></div>
+          <div><label class="text-slate-400 font-bold">Gems</label><input id="promoGems" type="number" min="0" value="5" class="w-full mt-1 rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-2 text-sm text-white" /></div>
+          <div><label class="text-slate-400 font-bold">Packs</label><input id="promoPacks" type="number" min="0" value="1" class="w-full mt-1 rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-2 text-sm text-white" /></div>
+        </div>
+        <button type="button" onclick="createMgrPromoCode()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-emerald-400 text-slate-950 font-extrabold text-sm">🎟️ Publish Promo Code</button>
+      </div>
+      <div class="panel p-5 space-y-3 text-xs">
+        <h2 class="font-display text-3xl text-white leading-none">ACTIVE PROMO CODES</h2>
+        <div id="mgrPromosList" class="space-y-2 max-h-[50vh] overflow-y-auto pr-1"></div>
+      </div>
+    </section>
   </div>
 
   <!-- Player Profile Quick-View Modal -->
@@ -341,12 +360,13 @@
     };
 
     window.switchManagerTab = function(tab) {
-      ['players', 'inbox', 'chat', 'bans', 'events', 'feedback'].forEach(t => {
+      ['players', 'inbox', 'chat', 'bans', 'events', 'feedback', 'promos'].forEach(t => {
         document.getElementById(`mtab-${t}`).classList.toggle('hidden', t !== tab);
       });
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.mtab === tab));
       if (tab === 'chat') subscribeManagerChat();
       if (tab === 'feedback') loadFeedbackList();
+      if (tab === 'promos') loadMgrPromos();
     };
 
     async function initLiveListeners() {
@@ -366,7 +386,7 @@
           if (x.active !== false && Number(x.expiresAt || 0) > now) map[d.id] = x;
         });
         window.bansCache = map;
-        document.getElementById('kpiBans').textContent = Object.keys(map).length;
+        /* active blocks count */
         renderBansList();
         renderPlayersTable();
       }, () => {});
@@ -398,6 +418,8 @@
         pSnap.forEach(d => ps.push({ id: d.id, ...d.data() }));
         window.playersCache = ps;
         document.getElementById('kpiPlayers').textContent = ps.length;
+        const activeNow = ps.filter(x => Number(x.updatedAt || 0) > Date.now() - 15 * 60000).length;
+        const anEl = document.getElementById('kpiActiveNow'); if (anEl) anEl.textContent = activeNow;
 
         const lSnap = await getDocs(query(collection(db, 'leagues'), limit(100)));
         const ls = [];
@@ -686,6 +708,7 @@
                 <div class="flex items-center gap-2">${badge} <strong class="text-white">${it.senderName || 'Player'}</strong></div>
                 <div class="flex items-center gap-2">
                   <span class="text-[10px] text-slate-400">${new Date(Number(it.createdAt || Date.now())).toLocaleString()}</span>
+                  <button type="button" onclick="replyToFeedback('${it.senderId || ''}', '${String(it.senderName || 'Player').replace(/'/g, '')}')" class="px-2 py-0.5 rounded bg-amber-400/20 border border-amber-300/60 text-amber-200 text-[10px] font-bold">Reply</button>
                   <button type="button" onclick="deleteFeedbackItem('${it.id}')" class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[10px] font-bold">Dismiss</button>
                 </div>
               </div>
@@ -705,6 +728,65 @@
       } catch (err) {
         toast('Error: ' + err.message);
       }
+    };
+
+    window.replyToFeedback = function(senderId, senderName) {
+      if (!senderId) { toast('No sender ID on that report.'); return; }
+      switchManagerTab('inbox');
+      const sel = document.getElementById('inboxRecipientSelect');
+      if (sel) sel.value = senderId;
+      const tInp = document.getElementById('inboxTitleInput');
+      if (tInp) tInp.value = 'Re: Your Feedback';
+      toast(`Replying to ${senderName} as ★ Chcknlrd!`);
+    };
+
+    window.createMgrPromoCode = async function() {
+      const code = (document.getElementById('promoNewCode')?.value || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+      const coins = Math.max(0, parseInt(document.getElementById('promoCoins')?.value, 10) || 0);
+      const gems = Math.max(0, parseInt(document.getElementById('promoGems')?.value, 10) || 0);
+      const packs = Math.max(0, parseInt(document.getElementById('promoPacks')?.value, 10) || 0);
+      if (!code) { toast('Enter a promo code.'); return; }
+      try {
+        await setDoc(doc(collection(db, 'promo_codes'), code), {
+          code, coins, gems, packs, active: true,
+          createdAt: Date.now(), expiresAt: Date.now() + 30 * 86400000
+        });
+        document.getElementById('promoNewCode').value = '';
+        toast(`Published promo code ${code}!`);
+      } catch (err) {
+        toast('Promo error: ' + err.message);
+      }
+    };
+
+    window.deleteMgrPromoCode = async function(code) {
+      try {
+        await deleteDoc(doc(collection(db, 'promo_codes'), code));
+        toast(`Deleted ${code}.`);
+      } catch (err) {
+        toast('Error: ' + err.message);
+      }
+    };
+
+    window.loadMgrPromos = function() {
+      const box = document.getElementById('mgrPromosList');
+      if (!box) return;
+      onSnapshot(collection(db, 'promo_codes'), (snap) => {
+        const items = [];
+        snap.forEach(d => items.push({ id: d.id, ...d.data() }));
+        if (!items.length) {
+          box.innerHTML = '<div class="text-slate-400 py-4 text-center">No active promo codes yet.</div>';
+          return;
+        }
+        box.innerHTML = items.map(p => `
+          <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-900/90 border border-slate-800">
+            <div>
+              <div class="font-mono font-bold text-amber-300">${p.code || p.id}</div>
+              <div class="text-[10px] text-slate-300">+${p.coins || 0} 🪙 • +${p.gems || 0} 💎 • +${p.packs || 0} Pack(s)</div>
+            </div>
+            <button type="button" onclick="deleteMgrPromoCode('${p.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 font-bold text-[10px]">Delete</button>
+          </div>
+        `).join('');
+      });
     };
   </script>
 </body>

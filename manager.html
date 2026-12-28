@@ -589,16 +589,19 @@
       const colRef = ch.startsWith('LEAGUE:')
         ? collection(db, 'leagues', ch.slice(7), 'chat')
         : collection(db, 'global_chat');
-      chatUnsub = onSnapshot(query(colRef, orderBy('createdAt', 'desc'), limit(60)), (snap) => {
+      chatUnsub = onSnapshot(query(colRef, orderBy('createdAt', 'desc'), limit(80)), (snap) => {
         const msgs = [];
-        snap.forEach(d => msgs.push(d.data()));
+        snap.forEach(d => msgs.push({ id: d.id, ...d.data() }));
         msgs.reverse();
         const feed = document.getElementById('managerChatFeed');
         feed.innerHTML = msgs.length
           ? msgs.map(m => `
-            <div class="px-3 py-1.5 rounded-lg ${m.isCreator || m.sender === 'Chcknlrd' ? 'bg-amber-950/40 border border-amber-400/60' : 'bg-slate-900 border border-slate-800'}">
-              <strong class="${m.isCreator || m.sender === 'Chcknlrd' ? 'text-amber-300' : 'text-sky-300'}">${m.isCreator || m.sender === 'Chcknlrd' ? '★ Chcknlrd' : (m.sender || 'Player')}:</strong>
-              <span class="text-slate-200">${m.text || ''}</span>
+            <div class="px-3 py-1.5 rounded-lg flex items-start justify-between gap-2 ${m.isCreator || m.sender === 'Chcknlrd' ? 'bg-amber-950/40 border border-amber-400/60' : 'bg-slate-900 border border-slate-800'}">
+              <div class="min-w-0">
+                <strong class="${m.isCreator || m.sender === 'Chcknlrd' ? 'text-amber-300' : 'text-sky-300'}">${m.isCreator || m.sender === 'Chcknlrd' ? '★ Chcknlrd' : (m.sender || 'Player')}:</strong>
+                <span class="text-slate-200 break-words">${m.text || ''}</span>
+              </div>
+              <button type="button" onclick="deleteManagerChatMsg('${m.id}')" title="Delete message" class="px-2 py-0.5 rounded bg-rose-500/20 hover:bg-rose-500/40 border border-rose-400/50 text-rose-200 text-[10px] font-bold shrink-0">Delete</button>
             </div>`).join('')
           : '<div class="text-slate-500 text-center py-4">No messages yet.</div>';
         feed.scrollTop = feed.scrollHeight;
@@ -879,6 +882,20 @@
         toast(`🎉 Picked ${winner.displayName || winner.id} and sent ${label}!`);
       } catch (err) {
         toast('Raffle error: ' + err.message);
+      }
+    };
+
+    window.deleteManagerChatMsg = async function(msgId) {
+      if (!msgId) return;
+      const ch = document.getElementById('chatChannelSelect')?.value || 'GLOBAL';
+      const docRef = ch.startsWith('LEAGUE:')
+        ? doc(db, 'leagues', ch.slice(7), 'chat', msgId)
+        : doc(db, 'global_chat', msgId);
+      try {
+        await deleteDoc(docRef);
+        toast('Deleted chat message.');
+      } catch (err) {
+        toast('Delete error: ' + err.message);
       }
     };
   </script>

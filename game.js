@@ -1,5 +1,5 @@
 
-    /* v3.4.0: Safe roundRect polyfill for iPhone / older iOS Safari */
+    /* v3.4.1: Safe roundRect polyfill for iPhone / older iOS Safari */
     if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
       CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
         const rad = Math.min(Array.isArray(r) ? r[0] : (r || 0), w / 2, h / 2);
@@ -1260,7 +1260,7 @@
             </div>
             <div class="cb-bio">${p.bio}</div>
             <div class="cb-footer">
-              <span>GRIDIRON LEGENDS • v3.4.0</span>
+              <span>GRIDIRON LEGENDS • v3.4.1</span>
               <span>${state.wins}W–${state.losses}L</span>
             </div>
           </div>`;
@@ -5491,7 +5491,7 @@
     applyBackgroundTheme();
 
     /* =========================================================================
-       31. v3.4.0: START-TO-COUNT GEM QUESTS & DAILY ROTATING REPLACEMENT
+       31. v3.4.1: START-TO-COUNT GEM QUESTS & DAILY ROTATING REPLACEMENT
        ========================================================================= */
     const GEM_QUEST_POOL = [
       { id: 'gq_wins_5',    title: 'Hot Streak Wins',    desc: 'Win 5 Showdown games',         reward: 4,  stat: 'wins',        goal: 5 },
@@ -5644,7 +5644,7 @@
     };
 
     /* =========================================================================
-       32. v3.4.0: PRO RETRO BOWL-STYLE LIVE FOOTBALL ENGINE (2-MIN QUARTERS)
+       32. v3.4.1: PRO RETRO BOWL-STYLE LIVE FOOTBALL ENGINE (2-MIN QUARTERS)
            - Animated stadium stands & cheering crowd
            - Detailed 3D-feel players, turf particles, pass trails & screen shake
            - 5-play rotating playbook, target-lock slingshot + 1/2/3 quick-pass
@@ -6947,7 +6947,7 @@
 
 
     /* =========================================================================
-       33. v3.4.0: SOCIAL SYSTEM (FOLLOW / MUTUAL FRIENDS / PRIVATE DM / GIFTS),
+       33. v3.4.1: SOCIAL SYSTEM (FOLLOW / MUTUAL FRIENDS / PRIVATE DM / GIFTS),
            PLAYER LOOKUP (NO JOIN CODES), 150-MSG CHAT, CHAT GAME INVITE
            & LIVE 1v1 RETRO BOWL SYNC
        ========================================================================= */
@@ -7660,7 +7660,7 @@
 
 
     /* =========================================================================
-       34. v3.4.0: MASSIVE UPDATE ENGINE
+       34. v3.4.1: MASSIVE UPDATE ENGINE
            - Customizable Stadiums + Gameplay Boosts + Weather + TD Celebrations
            - 12-Game Season Mode & MVP Rewards
            - Gridiron Pass (XP & Tier Rewards)
@@ -8100,7 +8100,7 @@
 
 
     /* =========================================================================
-       35. v3.4.0: AUCTION DUPE PICKER MODAL + REAL TURN-BASED LIVE 1v1
+       35. v3.4.1: AUCTION DUPE PICKER MODAL + REAL TURN-BASED LIVE 1v1
            - Watch your opponent's live drive while on defense!
            - 30-second quarters & harder AI defense
            - Safe iPhone canvas sizing & touch handling
@@ -8469,7 +8469,7 @@
 
 
     /* =========================================================================
-       36. v3.4.0: "Chcknlrd presents" -> "Gridiron Legends" INTRO SPLASH
+       36. v3.4.1: "Chcknlrd presents" -> "Gridiron Legends" INTRO SPLASH
            WITH ANIMATED PIXELATED STADIUM BACKGROUND (EVERY RELOAD)
        ========================================================================= */
     let introAnimId = null;
@@ -8648,7 +8648,7 @@
 
 
     /* =========================================================================
-       36. v3.4.0: WEATHER FX/PHYSICS, VARIANT AURAS, HOT STREAK, DEFENSE CALLS,
+       36. v3.4.1: WEATHER FX/PHYSICS, VARIANT AURAS, HOT STREAK, DEFENSE CALLS,
            PAT/2PT, PACK TEASERS, SPIN WHEEL, DRAFT ARENA, TEAM SETS,
            PROMO CODES, EXTRA SFX & REPLAY CHAT CARD
        ========================================================================= */
@@ -9094,7 +9094,7 @@
 
 
     /* =========================================================================
-       37. v3.4.0: CLEAN ODDS & PITY, CARD LOCK, FLEX SHARE, PROMO DROPS,
+       37. v3.4.1: CLEAN ODDS & PITY, CARD LOCK, FLEX SHARE, PROMO DROPS,
            LOW-COIN SAFETY NET & BEAT-THE-DEV RIVAL
        ========================================================================= */
 
@@ -9274,7 +9274,7 @@
 
 
     /* =========================================================================
-       38. v3.4.0:
+       38. v3.4.1:
            - RANDOM FIRST TEAM NAME (City + Animal or Color)
            - LIVE NAME SYNC IN CHAT & LEAGUES
            - LEAGUE OWNER EDIT & KICK MEMBER CONTROLS
@@ -9729,7 +9729,7 @@
       return __origPostMsg320(text, extra);
     };
 
-    // --- 6. One-Time Chest-Up Pixelated Drake Maye Spotlight Tutorial (v3.4.0) ---
+    // --- 6. One-Time Chest-Up Pixelated Drake Maye Spotlight Tutorial (v3.4.1) ---
     function drawPixelDrakeMaye() {
       const cv = document.getElementById('drakeMayePixelCanvas');
       if (!cv) return;
@@ -9967,7 +9967,7 @@
 
 
     /* =========================================================================
-       39. v3.4.0: MANAGER DASHBOARD INTEGRATION
+       39. v3.4.1: MANAGER DASHBOARD INTEGRATION
            - Live Firestore Limited-Time Event Override (`config/active_event`)
            - Temporary Block / Ban Enforcement (`bans/{deviceId}`)
            - Chcknlrd Official Creator Messages in Inbox & Chat
@@ -10287,7 +10287,7 @@
 
 
     /* =========================================================================
-       41. v3.4.0:
+       41. v3.4.1:
            - Creator Feedback / Bug Report Submission (`feedback` collection)
            - Auction House Anti-Duplicate Listing & Remove Own Listing
            - Fixed Turn-Based Live 1v1 Retro Bowl (Random Coin Flip, Spectator Mode,
@@ -10712,7 +10712,7 @@
 
 
     /* =========================================================================
-       42. v3.4.0: FULL FEATURE UPDATE
+       42. v3.4.1: FULL FEATURE UPDATE
            - Auto-Skip Intro Setting
            - 1v1 Live Defensive Play Call (Blitz / Zone / Man)
            - Custom Playbook Builder + Hail Mary & QB Sneak
@@ -11092,7 +11092,7 @@
 
 
     /* =========================================================================
-       43. v3.4.0:
+       43. v3.4.1:
            - X-Factor / Signature Abilities
            - Two-Point Conversions & Onside Kicks
            - True Weather Gameplay Effects
@@ -11612,5 +11612,559 @@
       if (typeof __origFbReady340 === 'function') __origFbReady340();
       subscribeCommunityAndPolls();
       renderHourlyFlashDeal();
+    };
+
+
+    /* =========================================================================
+       44. v3.4.1:
+           - Remove / Delete Inbox Messages (permanently from Firestore)
+           - Full-Width Searchable Trade Hub (no dropdown menus!) + Counter-Offers
+           - Pinned Status / Trash Talk Line
+           - Mutual Friend Online Indicator (green dot)
+           - Card Wishlist (up to 3 cards on profile & other profiles)
+           - League-Only 4-Player Mini Tournament
+           - Head-to-Head Rivalry Tracker
+           - Global Pull Ticker (`config/pull_ticker`)
+           - Post-Game GG & Rematch Buttons
+           - Invite-a-Friend Referral Code (+250 Coins & 1 Free Pack)
+           - Copy My Profile Card Brag Summary
+       ========================================================================= */
+
+    // --- 44A. Remove / Delete Inbox Messages ---
+    async function deleteInboxMessage(itemId) {
+      const fb = window.glFirebase;
+      inboxItems = inboxItems.filter(x => x.id !== itemId);
+      updateInboxBadge();
+      renderInboxList();
+      if (fb) {
+        try {
+          await fb.deleteDoc(fb.doc(fb.collection(fb.db, 'inbox'), itemId));
+          showToast('Message removed from inbox.');
+        } catch (err) {
+          try {
+            await fb.updateDoc(fb.doc(fb.collection(fb.db, 'inbox'), itemId), { status: 'deleted' });
+            showToast('Message removed from inbox.');
+          } catch (_) {
+            showToast('Could not remove message.');
+          }
+        }
+      }
+    }
+
+    function openTradeCounter(fromId, fromName) {
+      closeInboxModal();
+      tradeSelectedTarget = { id: fromId, name: fromName };
+      switchTab('trade');
+      updateTradeSelectionLabels();
+      showToast(`Counter-offer pre-filled for ${fromName}!`);
+    }
+
+    const __origRenderInbox341 = renderInboxList;
+    renderInboxList = function() {
+      const list = document.getElementById('inboxList');
+      if (!list) return;
+      if (!inboxItems.length) {
+        list.innerHTML = '<div class="text-center py-8 text-slate-400">Your inbox is empty.</div>';
+        return;
+      }
+      const now = Date.now();
+      list.innerHTML = inboxItems.map(it => {
+        const secsLeft = Math.max(0, Math.round(((it.expiresAt || (it.createdAt + 180000)) - now) / 1000));
+        let icon = '⚔️', desc = `1v1 Retro Bowl Challenge`;
+        if (it.type === 'trade') {
+          icon = '🤝';
+          desc = `Offers <strong>${it.offerLabel || 'a card'}</strong>${it.wantLabel ? ` for <strong>${it.wantLabel}</strong>` : ''}`;
+        } else if (it.type === 'league_invite') {
+          icon = '🏆';
+          desc = `Invited you to join their Franchise League`;
+        } else if (it.type === 'gift') {
+          icon = '🎁';
+          desc = `Sent you a gift: <strong class="text-amber-300">${it.giftLabel || 'Gift'}</strong>`;
+        } else if (it.type === 'admin_message') {
+          icon = '★';
+          desc = `<div class="text-amber-200 font-bold mb-0.5">${it.title || 'Announcement'}</div><div>${it.text || ''}</div>${it.giftLabel ? `<div class="mt-1 text-emerald-300 font-bold">🎁 Bonus: ${it.giftLabel}</div>` : ''}`;
+        }
+        const safeFrom = String(it.fromName || 'Player').replace(/'/g, '');
+        return `
+          <div class="rounded-2xl bg-slate-900/90 border ${it.isCreator ? 'border-amber-400/65 bg-amber-950/25' : 'border-slate-700/80'} p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold ${it.isCreator ? 'text-amber-300' : 'text-white'} truncate">${icon} ${it.fromName || 'Player'}</span>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-[10px] font-mono text-rose-300">${secsLeft > 300 ? Math.round(secsLeft/60)+'m' : secsLeft+'s'}</span>
+                <button type="button" onclick="deleteInboxMessage('${it.id}')" title="Remove message" class="w-6 h-6 rounded-lg bg-slate-800 hover:bg-rose-600 text-slate-300 hover:text-white font-bold text-xs flex items-center justify-center transition">✕</button>
+              </div>
+            </div>
+            <div class="text-[11px] text-slate-300">${desc}</div>
+            <div class="flex flex-wrap gap-1.5">
+              ${it.type === 'admin_message'
+                ? (it.giftKind ? `<button type="button" onclick="respondInboxItem('${it.id}', 'accept')" class="flex-1 py-1.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-[11px]">Claim Bonus</button>` : '')
+                : `<button type="button" onclick="respondInboxItem('${it.id}', 'accept')" class="flex-1 py-1.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-[11px]">${it.type === 'gift' ? 'Claim Gift' : 'Accept'}</button>`
+              }
+              ${it.type === 'trade' && it.fromId ? `<button type="button" onclick="openTradeCounter('${it.fromId}', '${safeFrom}')" class="px-3 py-1.5 rounded-lg bg-amber-400/20 hover:bg-amber-400/35 border border-amber-300/60 text-amber-200 font-bold text-[11px]">Counter</button>` : ''}
+              <button type="button" onclick="deleteInboxMessage('${it.id}')" class="px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/50 text-rose-200 font-bold text-[11px]">Remove</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    };
+
+    // --- 44B. Full-Width Searchable Trade Hub (Replaces dropdowns!) ---
+    let tradeSelectedTarget = null;
+    let tradeSelectedOffer = null;
+    let tradeSelectedWant = null;
+    let tradePlayersCache = [];
+
+    function updateTradeSelectionLabels() {
+      const pEl = document.getElementById('tradeSelPlayerLabel');
+      const oEl = document.getElementById('tradeSelOfferLabel');
+      const wEl = document.getElementById('tradeSelWantLabel');
+      if (pEl) pEl.textContent = tradeSelectedTarget ? tradeSelectedTarget.name : 'Select a player below';
+      if (oEl) oEl.textContent = tradeSelectedOffer ? tradeSelectedOffer.label : 'Pick your card below';
+      if (wEl) wEl.textContent = tradeSelectedWant ? tradeSelectedWant.label : 'Any fair offer';
+    }
+
+    function clearTradeWant() {
+      tradeSelectedWant = null;
+      updateTradeSelectionLabels();
+      renderTradeHubWants();
+    }
+
+    function selectTradePlayer(id, name) {
+      tradeSelectedTarget = { id, name };
+      updateTradeSelectionLabels();
+      renderTradeHubPlayers();
+    }
+
+    function selectTradeOffer(key, label) {
+      tradeSelectedOffer = { key, label };
+      updateTradeSelectionLabels();
+      renderTradeHubOffers();
+    }
+
+    function selectTradeWant(key, label) {
+      tradeSelectedWant = { key, label };
+      updateTradeSelectionLabels();
+      renderTradeHubWants();
+    }
+
+    function renderTradeHubPlayers() {
+      const box = document.getElementById('tradePlayersList');
+      const cnt = document.getElementById('tradePlayersCount');
+      if (!box) return;
+      const q = (document.getElementById('tradePlayerSearchInput')?.value || '').trim().toLowerCase();
+      const filtered = tradePlayersCache.filter(p => !q || p.name.toLowerCase().includes(q) || (p.status || '').toLowerCase().includes(q));
+      if (cnt) cnt.textContent = `${filtered.length} player${filtered.length === 1 ? '' : 's'}`;
+      if (!filtered.length) {
+        box.innerHTML = '<div class="text-center py-6 text-slate-400">No players match your search.</div>';
+        return;
+      }
+      box.innerHTML = filtered.slice(0, 60).map(p => {
+        const sel = tradeSelectedTarget && tradeSelectedTarget.id === p.id;
+        const safeName = String(p.name || 'Player').replace(/'/g, '');
+        const online = Number(p.updatedAt || 0) > Date.now() - 15 * 60000;
+        return `<button type="button" onclick="selectTradePlayer('${p.id}', '${safeName}')" class="trade-pick-item w-full text-left px-3 py-2.5 rounded-xl bg-slate-900/90 hover:border-sky-400/70 border border-slate-800 transition flex items-center justify-between gap-2 ${sel ? 'is-selected' : ''}">
+          <div class="min-w-0">
+            <div class="font-bold text-white truncate flex items-center">${online ? '<span class="online-dot" title="Active recently"></span>' : ''}${p.name}</div>
+            <div class="text-[10px] text-slate-400 truncate">${p.status || p.tier || 'Player'}</div>
+          </div>
+          <span class="text-[10px] font-mono text-amber-300 shrink-0">${Number(p.score || 0).toLocaleString()}</span>
+        </button>`;
+      }).join('');
+    }
+
+    function renderTradeHubOffers() {
+      const box = document.getElementById('tradeOfferList');
+      const cnt = document.getElementById('tradeOfferCount');
+      if (!box) return;
+      const q = (document.getElementById('tradeOfferSearchInput')?.value || '').trim().toLowerCase();
+      const owned = [];
+      Object.entries(state.collection || {}).forEach(([k, c]) => {
+        if (c <= 0) return;
+        const { playerId, variant } = parseCardKey(k);
+        const p = PLAYERS.find(x => x.id === playerId);
+        if (!p) return;
+        const vLabel = VARIANTS[variant]?.label || variant;
+        const ovr = getEffectiveOvr(p, variant);
+        const hay = `${p.name} ${p.pos} ${p.team} ${p.rarity} ${vLabel}`.toLowerCase();
+        if (q && !hay.includes(q)) return;
+        owned.push({ key: k, name: p.name, pos: p.pos, rarity: p.rarity, vLabel, ovr, count: c, label: `${p.name} (${ovr} • ${vLabel})` });
+      });
+      owned.sort((a, b) => b.ovr - a.ovr);
+      if (cnt) cnt.textContent = `${owned.length} card${owned.length === 1 ? '' : 's'}`;
+      if (!owned.length) {
+        box.innerHTML = '<div class="text-center py-6 text-slate-400">No owned cards match your search.</div>';
+        return;
+      }
+      box.innerHTML = owned.slice(0, 60).map(o => {
+        const sel = tradeSelectedOffer && tradeSelectedOffer.key === o.key;
+        const safeLbl = o.label.replace(/'/g, '');
+        return `<button type="button" onclick="selectTradeOffer('${o.key}', '${safeLbl}')" class="trade-pick-item w-full text-left px-3 py-2 rounded-xl bg-slate-900/90 hover:border-emerald-400/70 border border-slate-800 transition flex items-center justify-between gap-2 ${sel ? 'is-selected' : ''}">
+          <div class="min-w-0">
+            <div class="font-bold text-white truncate">${o.name} <span class="text-[10px] text-amber-300 font-mono">x${o.count}</span></div>
+            <div class="text-[10px] text-slate-400 uppercase">${o.pos} • ${o.rarity} • ${o.vLabel}</div>
+          </div>
+          <span class="font-display text-2xl text-emerald-300 leading-none shrink-0">${o.ovr}</span>
+        </button>`;
+      }).join('');
+    }
+
+    function renderTradeHubWants() {
+      const box = document.getElementById('tradeWantList');
+      if (!box) return;
+      const q = (document.getElementById('tradeWantSearchInput')?.value || '').trim().toLowerCase();
+      const pool = PLAYERS.filter(p => !q || `${p.name} ${p.pos} ${p.team} ${p.rarity}`.toLowerCase().includes(q));
+      pool.sort((a, b) => b.ovr - a.ovr);
+      box.innerHTML = pool.slice(0, 60).map(p => {
+        const key = getCardKey(p.id, 'normal');
+        const label = `${p.name} (${p.ovr} • ${p.pos})`;
+        const sel = tradeSelectedWant && tradeSelectedWant.key === key;
+        const safeLbl = label.replace(/'/g, '');
+        return `<button type="button" onclick="selectTradeWant('${key}', '${safeLbl}')" class="trade-pick-item w-full text-left px-3 py-2 rounded-xl bg-slate-900/90 hover:border-amber-400/70 border border-slate-800 transition flex items-center justify-between gap-2 ${sel ? 'is-selected' : ''}">
+          <div class="min-w-0">
+            <div class="font-bold text-white truncate">${p.name}</div>
+            <div class="text-[10px] text-slate-400 uppercase">${p.pos} • ${p.team} • ${p.rarity}</div>
+          </div>
+          <span class="font-display text-2xl text-amber-300 leading-none shrink-0">${p.ovr}</span>
+        </button>`;
+      }).join('') || '<div class="text-center py-6 text-slate-400">No cards match your search.</div>';
+    }
+
+    loadFullTradePage = async function() {
+      updateTradeSelectionLabels();
+      renderTradeHubOffers();
+      renderTradeHubWants();
+      const fb = window.glFirebase;
+      const myId = getPlayerDeviceId();
+      if (fb) {
+        try {
+          const snap = await fb.getDocs(fb.query(fb.collection(fb.db, 'leaderboard'), fb.limit(100)));
+          const players = [];
+          snap.forEach(d => {
+            if (d.id === myId) return;
+            const data = d.data();
+            players.push({
+              id: d.id,
+              name: data.displayName || data.squadName || 'Player',
+              score: Number(data.score || 0),
+              tier: data.tier || getRankTier(Number(data.score || 0)),
+              status: data.statusLine || '',
+              updatedAt: Number(data.updatedAt || 0)
+            });
+          });
+          players.sort((a, b) => b.score - a.score);
+          tradePlayersCache = players;
+        } catch (_) {}
+      }
+      renderTradeHubPlayers();
+    };
+
+    submitTradeOffer = async function() {
+      const fb = window.glFirebase;
+      if (!fb) { showToast('Firebase is connecting...'); return; }
+      if (!tradeSelectedTarget || !tradeSelectedOffer) {
+        showToast('Pick a player and one of your cards to offer!');
+        return;
+      }
+      const myName = `${state.squadCity ? state.squadCity + ' ' : ''}${state.squadName || 'GRIDIRON XI'}`;
+      const id = `tr_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      try {
+        await fb.setDoc(fb.doc(fb.collection(fb.db, 'inbox'), id), {
+          type: 'trade',
+          toId: tradeSelectedTarget.id,
+          fromId: getPlayerDeviceId(),
+          fromName: myName,
+          offerKey: tradeSelectedOffer.key,
+          offerLabel: tradeSelectedOffer.label,
+          wantKey: tradeSelectedWant ? tradeSelectedWant.key : '',
+          wantLabel: tradeSelectedWant ? tradeSelectedWant.label : '',
+          status: 'pending',
+          createdAt: Date.now(),
+          expiresAt: Date.now() + 180000
+        });
+        showToast(`Trade offer sent to ${tradeSelectedTarget.name}!`);
+      } catch (err) {
+        showToast(`Trade failed: ${err.message}`);
+      }
+    };
+
+    // --- 44C. Pinned Status / Trash Talk Line & Card Wishlist ---
+    function refreshWishlistBtnUI() {
+      const btn = document.getElementById('inspectWishlistBtn');
+      if (!btn || !inspectedPlayerId) return;
+      if (!Array.isArray(state.wishlist)) state.wishlist = [];
+      const key = getCardKey(inspectedPlayerId, inspectedVariant);
+      const onList = state.wishlist.includes(key);
+      btn.textContent = onList ? '✅ On Wishlist (Remove)' : '🎯 Add to Card Wishlist';
+    }
+
+    function toggleWishlistCard() {
+      if (!inspectedPlayerId) return;
+      if (!Array.isArray(state.wishlist)) state.wishlist = [];
+      const key = getCardKey(inspectedPlayerId, inspectedVariant);
+      const idx = state.wishlist.indexOf(key);
+      if (idx !== -1) {
+        state.wishlist.splice(idx, 1);
+        showToast('Removed from your Wishlist.');
+      } else {
+        if (state.wishlist.length >= 3) { showToast('Wishlist holds up to 3 cards!'); return; }
+        state.wishlist.push(key);
+        showToast('Added to your Card Wishlist!');
+      }
+      saveState();
+      refreshWishlistBtnUI();
+      renderProfileWishlist();
+      if (typeof submitGlobalScore === 'function') submitGlobalScore();
+    }
+
+    function renderProfileWishlist() {
+      const grid = document.getElementById('profileWishlistGrid');
+      const cnt = document.getElementById('profileWishlistCount');
+      const keys = Array.isArray(state.wishlist) ? state.wishlist : [];
+      if (cnt) cnt.textContent = keys.length;
+      if (!grid) return;
+      grid.innerHTML = keys.length
+        ? keys.map(k => {
+            const { playerId, variant } = parseCardKey(k);
+            const p = PLAYERS.find(x => x.id === playerId);
+            return p ? `<span class="px-2.5 py-1 rounded-full bg-sky-500/20 border border-sky-400/55 text-sky-100 font-bold text-[11px]">🎯 ${p.name} (${VARIANTS[variant]?.label || variant})</span>` : '';
+          }).join('')
+        : '<span class="text-slate-400 text-xs">No cards on your wishlist yet — open any card in the Binder to pin up to 3!</span>';
+    }
+
+    const __origOpenInsp341 = openInspectModal;
+    openInspectModal = function(id, variant = 'normal') {
+      __origOpenInsp341(id, variant);
+      refreshWishlistBtnUI();
+    };
+
+    const __origRenderProf341 = renderProfilePage;
+    renderProfilePage = function() {
+      __origRenderProf341();
+      const sInp = document.getElementById('profileStatusInput');
+      if (sInp) sInp.value = state.statusLine || '';
+      const rTxt = document.getElementById('myReferralCodeText');
+      if (rTxt) rTxt.textContent = getMyReferralCode();
+      renderProfileWishlist();
+    };
+
+    const __origSaveProf341 = saveProfileCustomization;
+    saveProfileCustomization = function() {
+      const sInp = document.getElementById('profileStatusInput');
+      if (sInp) state.statusLine = sInp.value.trim().slice(0, 48);
+      __origSaveProf341();
+    };
+
+    const __origSubmit341 = submitGlobalScore;
+    submitGlobalScore = async function() {
+      const res = await __origSubmit341();
+      const fb = window.glFirebase;
+      if (fb) {
+        try {
+          await fb.setDoc(fb.doc(fb.collection(fb.db, 'leaderboard'), getPlayerDeviceId()), {
+            statusLine: state.statusLine || '',
+            wishlist: (state.wishlist || []).slice(0, 3)
+          }, { merge: true });
+        } catch (_) {}
+      }
+      return res;
+    };
+
+    const __origOpenOther341 = openOtherPlayerProfile;
+    openOtherPlayerProfile = async function(playerId, fallbackName = 'Player', fallbackLogo = '🏈', fallbackOvr = 80) {
+      await __origOpenOther341(playerId, fallbackName, fallbackLogo, fallbackOvr);
+      const wlGrid = document.getElementById('otherProfileWishlistGrid');
+      const fb = window.glFirebase;
+      if (!wlGrid || !fb || !playerId) return;
+      try {
+        const snap = await fb.getDoc(fb.doc(fb.collection(fb.db, 'leaderboard'), playerId));
+        const keys = (snap.exists() && Array.isArray(snap.data().wishlist)) ? snap.data().wishlist : [];
+        wlGrid.innerHTML = keys.length
+          ? keys.map(k => {
+              const { playerId: pid, variant } = parseCardKey(k);
+              const p = PLAYERS.find(x => x.id === pid);
+              return p ? `<span class="px-2.5 py-1 rounded-full bg-sky-500/20 border border-sky-400/55 text-sky-100 font-bold text-[11px]">🎯 ${p.name} (${VARIANTS[variant]?.label || variant})</span>` : '';
+            }).join('')
+          : '<span class="text-slate-400 text-xs">No wishlist cards set.</span>';
+      } catch (_) {}
+    };
+
+    // --- 44D. Mutual Friend Online Dot & H2H Rivalry Tracker ---
+    function getH2HRecord(opponentId) {
+      if (!state.h2h || typeof state.h2h !== 'object') state.h2h = {};
+      return state.h2h[opponentId] || { w: 0, l: 0 };
+    }
+
+    function recordH2HResult(opponentId, won) {
+      if (!opponentId) return;
+      if (!state.h2h || typeof state.h2h !== 'object') state.h2h = {};
+      if (!state.h2h[opponentId]) state.h2h[opponentId] = { w: 0, l: 0 };
+      if (won) state.h2h[opponentId].w++;
+      else state.h2h[opponentId].l++;
+      saveState();
+    }
+
+    const __origRenderFriends341 = renderFriendsChips;
+    renderFriendsChips = function() {
+      const chips = document.getElementById('friendsListChips');
+      const cnt = document.getElementById('friendsCountLabel');
+      if (!chips) return;
+      const fIds = getMutualFriends();
+      if (cnt) cnt.textContent = fIds.length;
+      if (!fIds.length) {
+        chips.innerHTML = '<span class="text-slate-400">No mutual friends yet — tap Find Players to follow someone!</span>';
+        return;
+      }
+      chips.innerHTML = fIds.map(id => {
+        const p = lastRankRowsCache[id] || socialDirectory.find(x => x.id === id) || { id, name: 'Friend' };
+        const active = activeDmFriend && activeDmFriend.id === id;
+        const safeName = (p.name || 'Friend').replace(/'/g, '');
+        const online = Number(p.updatedAt || 0) > Date.now() - 15 * 60000;
+        return `<button type="button" onclick="openPrivateChatWithFriend('${id}', '${safeName}')" class="px-3 py-1.5 rounded-full border font-bold transition flex items-center ${active ? 'bg-emerald-500/30 border-emerald-300 text-white' : 'bg-slate-900 border-slate-700 text-slate-300 hover:border-emerald-400/60'}">${online ? '<span class="online-dot" title="Online"></span>' : '👥 '}${p.name}</button>`;
+      }).join('');
+
+      const riv = document.getElementById('dmRivalryBadge');
+      if (riv) {
+        if (window.__chatChannel === 'dm' && activeDmFriend) {
+          const rec = getH2HRecord(activeDmFriend.id);
+          riv.textContent = `H2H: ${rec.w}W – ${rec.l}L`;
+          riv.classList.remove('hidden');
+        } else {
+          riv.classList.add('hidden');
+        }
+      }
+    };
+
+    // --- 44E. Global Pull Ticker (`config/pull_ticker`) ---
+    async function broadcastBigPullToTicker(card) {
+      const fb = window.glFirebase;
+      if (!fb || !card) return;
+      if (card.rarity !== 'goat' && card.rarity !== 'legend' && !EVENT_ONLY_VARIANTS.has(card.variant)) return;
+      const myName = `${state.squadCity ? state.squadCity + ' ' : ''}${state.squadName || 'GRIDIRON XI'}`;
+      try {
+        await fb.setDoc(fb.doc(fb.collection(fb.db, 'config'), 'pull_ticker'), {
+          text: `★ ${myName} just pulled ${VARIANTS[card.variant]?.label || ''} ${card.name} (${card.rarity.toUpperCase()} • ${getEffectiveOvr(card, card.variant)} OVR)!`,
+          updatedAt: Date.now()
+        });
+      } catch (_) {}
+    }
+
+    function subscribeGlobalPullTicker() {
+      const fb = window.glFirebase;
+      if (!fb) return;
+      try {
+        fb.onSnapshot(fb.doc(fb.collection(fb.db, 'config'), 'pull_ticker'), (snap) => {
+          const el = document.getElementById('pullTickerText');
+          if (!el || !snap.exists()) return;
+          if (snap.data().text) el.textContent = snap.data().text;
+        }, () => {});
+      } catch (_) {}
+    }
+
+    const __origRip341 = ripOpenPack;
+    ripOpenPack = function() {
+      __origRip341();
+      setTimeout(() => {
+        if (currentPulledCards && currentPulledCards.length) {
+          const best = [...currentPulledCards].sort((a, b) => RARITY_ORDER[b.rarity] - RARITY_ORDER[a.rarity])[0];
+          broadcastBigPullToTicker(best);
+        }
+      }, 1500);
+    };
+
+    // --- 44F. League-Only 4-Player Mini Tournament ---
+    async function startLeagueMiniTournament() {
+      const fb = window.glFirebase;
+      if (!fb || !currentLeagueId) return;
+      try {
+        const ref = fb.doc(fb.collection(fb.db, 'leagues'), currentLeagueId);
+        const snap = await fb.getDoc(ref);
+        if (!snap.exists()) return;
+        const d = snap.data();
+        const mems = Array.isArray(d.members) ? d.members.slice(0, 4) : [];
+        if (mems.length < 2) { showToast('Need at least 2 members in the league to start a bracket!'); return; }
+        while (mems.length < 4) mems.push({ id: 'bye_' + mems.length, name: 'BYE' });
+        const semi1 = `${mems[0].name} vs ${mems[1].name}`;
+        const semi2 = `${mems[2].name} vs ${mems[3].name}`;
+        await fb.updateDoc(ref, { tournament: { semi1, semi2, createdAt: Date.now() } });
+        showToast('🏆 Started 4-Player Mini Tournament!');
+      } catch (err) {
+        showToast('Tournament error: ' + err.message);
+      }
+    }
+
+    // --- 44G. Post-Game GG & Rematch Buttons ---
+    const __origRbFinish341 = rbFinishMatch;
+    rbFinishMatch = function() {
+      if (rb && rb.isLive1v1 && rb.oppId) {
+        recordH2HResult(rb.oppId, rb.uScore > rb.aScore);
+      }
+      __origRbFinish341();
+      const bar = document.getElementById('postGameSocialBar');
+      if (bar) bar.classList.remove('hidden');
+    };
+
+    async function sendPostGameGG() {
+      if (typeof postMessageToChat === 'function') {
+        const prev = window.__chatChannel;
+        window.__chatChannel = 'global';
+        await postMessageToChat(`👏 GG to ${rb?.opp?.name || 'my opponent'}!`);
+        window.__chatChannel = prev;
+      }
+      showToast('Sent GG! 👏');
+    }
+
+    function requestPostGameRematch() {
+      const bar = document.getElementById('postGameSocialBar');
+      if (bar) bar.classList.add('hidden');
+      if (rb && rb.isLive1v1) {
+        launchLive1v1RetroBowl();
+      } else if (rb && rb.isPractice) {
+        startPracticeMatch();
+      } else {
+        startShowdown('pro');
+      }
+    }
+
+    // --- 44H. Invite-a-Friend Referral Code & Profile Brag Card ---
+    function getMyReferralCode() {
+      const id = getPlayerDeviceId();
+      return 'GL-' + id.slice(-5).toUpperCase();
+    }
+
+    function copyReferralInvite() {
+      const code = getMyReferralCode();
+      const msg = `🏈 Join me on Gridiron Legends! Open your first pack and enter referral code ${code} in Profile for +250 Coins & 1 Free Pack! ${window.location.href}`;
+      copyTextToClipboard(msg, `Referral invite copied (${code})!`);
+    }
+
+    function redeemFriendReferral() {
+      if (localStorage.getItem('gl_referral_redeemed')) {
+        showToast('You already redeemed a friend referral code!');
+        return;
+      }
+      const code = (document.getElementById('redeemReferralInput')?.value || '').trim().toUpperCase();
+      if (!code.startsWith('GL-') || code === getMyReferralCode()) {
+        showToast('Enter a valid friend referral code (starts with GL-).');
+        return;
+      }
+      localStorage.setItem('gl_referral_redeemed', code);
+      state.coins += 250;
+      state.freePacks = (state.freePacks || 0) + 1;
+      saveState();
+      sfxStadiumHype();
+      showToast(`🎁 Redeemed ${code}! +250 Coins & 1 Free Pack!`);
+    }
+
+    function copyProfileBragCard() {
+      const myName = `${state.squadCity ? state.squadCity + ' ' : ''}${state.squadName || 'GRIDIRON XI'}`;
+      const status = state.statusLine ? ` — "${state.statusLine}"` : '';
+      const msg = `🏈 ${myName}${status}\nOVR: ${getSquadOvr()} • Rings: ${state.rings || 0} • Record: ${state.wins}W–${state.losses}L • Rank Score: ${computeRankScore().toLocaleString()} PTS\nPlay Gridiron Legends: ${window.location.href}`;
+      copyTextToClipboard(msg, 'Profile Brag Card copied!');
+    }
+
+    const __origFbReady341 = window.onFirebaseReady;
+    window.onFirebaseReady = function() {
+      if (typeof __origFbReady341 === 'function') __origFbReady341();
+      subscribeGlobalPullTicker();
     };
 

@@ -1,5 +1,5 @@
 
-    /* v3.1.1: Safe roundRect polyfill for iPhone / older iOS Safari */
+    /* v3.2.0: Safe roundRect polyfill for iPhone / older iOS Safari */
     if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
       CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
         const rad = Math.min(Array.isArray(r) ? r[0] : (r || 0), w / 2, h / 2);
@@ -1260,7 +1260,7 @@
             </div>
             <div class="cb-bio">${p.bio}</div>
             <div class="cb-footer">
-              <span>GRIDIRON LEGENDS • v3.1.1</span>
+              <span>GRIDIRON LEGENDS • v3.2.0</span>
               <span>${state.wins}W–${state.losses}L</span>
             </div>
           </div>`;
@@ -5491,7 +5491,7 @@
     applyBackgroundTheme();
 
     /* =========================================================================
-       31. v3.1.1: START-TO-COUNT GEM QUESTS & DAILY ROTATING REPLACEMENT
+       31. v3.2.0: START-TO-COUNT GEM QUESTS & DAILY ROTATING REPLACEMENT
        ========================================================================= */
     const GEM_QUEST_POOL = [
       { id: 'gq_wins_5',    title: 'Hot Streak Wins',    desc: 'Win 5 Showdown games',         reward: 4,  stat: 'wins',        goal: 5 },
@@ -5644,7 +5644,7 @@
     };
 
     /* =========================================================================
-       32. v3.1.1: PRO RETRO BOWL-STYLE LIVE FOOTBALL ENGINE (2-MIN QUARTERS)
+       32. v3.2.0: PRO RETRO BOWL-STYLE LIVE FOOTBALL ENGINE (2-MIN QUARTERS)
            - Animated stadium stands & cheering crowd
            - Detailed 3D-feel players, turf particles, pass trails & screen shake
            - 5-play rotating playbook, target-lock slingshot + 1/2/3 quick-pass
@@ -6947,7 +6947,7 @@
 
 
     /* =========================================================================
-       33. v3.1.1: SOCIAL SYSTEM (FOLLOW / MUTUAL FRIENDS / PRIVATE DM / GIFTS),
+       33. v3.2.0: SOCIAL SYSTEM (FOLLOW / MUTUAL FRIENDS / PRIVATE DM / GIFTS),
            PLAYER LOOKUP (NO JOIN CODES), 150-MSG CHAT, CHAT GAME INVITE
            & LIVE 1v1 RETRO BOWL SYNC
        ========================================================================= */
@@ -7660,7 +7660,7 @@
 
 
     /* =========================================================================
-       34. v3.1.1: MASSIVE UPDATE ENGINE
+       34. v3.2.0: MASSIVE UPDATE ENGINE
            - Customizable Stadiums + Gameplay Boosts + Weather + TD Celebrations
            - 12-Game Season Mode & MVP Rewards
            - Gridiron Pass (XP & Tier Rewards)
@@ -8100,7 +8100,7 @@
 
 
     /* =========================================================================
-       35. v3.1.1: AUCTION DUPE PICKER MODAL + REAL TURN-BASED LIVE 1v1
+       35. v3.2.0: AUCTION DUPE PICKER MODAL + REAL TURN-BASED LIVE 1v1
            - Watch your opponent's live drive while on defense!
            - 30-second quarters & harder AI defense
            - Safe iPhone canvas sizing & touch handling
@@ -8469,7 +8469,7 @@
 
 
     /* =========================================================================
-       36. v3.1.1: "Chcknlrd presents" -> "Gridiron Legends" INTRO SPLASH
+       36. v3.2.0: "Chcknlrd presents" -> "Gridiron Legends" INTRO SPLASH
            WITH ANIMATED PIXELATED STADIUM BACKGROUND (EVERY RELOAD)
        ========================================================================= */
     let introAnimId = null;
@@ -8648,7 +8648,7 @@
 
 
     /* =========================================================================
-       36. v3.1.1: WEATHER FX/PHYSICS, VARIANT AURAS, HOT STREAK, DEFENSE CALLS,
+       36. v3.2.0: WEATHER FX/PHYSICS, VARIANT AURAS, HOT STREAK, DEFENSE CALLS,
            PAT/2PT, PACK TEASERS, SPIN WHEEL, DRAFT ARENA, TEAM SETS,
            PROMO CODES, EXTRA SFX & REPLAY CHAT CARD
        ========================================================================= */
@@ -9094,7 +9094,7 @@
 
 
     /* =========================================================================
-       37. v3.1.1: CLEAN ODDS & PITY, CARD LOCK, FLEX SHARE, PROMO DROPS,
+       37. v3.2.0: CLEAN ODDS & PITY, CARD LOCK, FLEX SHARE, PROMO DROPS,
            LOW-COIN SAFETY NET & BEAT-THE-DEV RIVAL
        ========================================================================= */
 
@@ -9271,3 +9271,641 @@
       }
       __origRbFinish311();
     };
+
+
+    /* =========================================================================
+       38. v3.2.0:
+           - RANDOM FIRST TEAM NAME (City + Animal or Color)
+           - LIVE NAME SYNC IN CHAT & LEAGUES
+           - LEAGUE OWNER EDIT & KICK MEMBER CONTROLS
+           - UPGRADED SVG DAILY SPIN WHEEL
+           - ONE-TIME PIXELATED DRAKE MAYE TUTORIAL
+           - HIDDEN INAPPROPRIATE LANGUAGE DETECTOR IN CHAT
+       ========================================================================= */
+
+    // --- 1. Random First Team Name Generator (City + Animal or Color) ---
+    const RAND_CITIES = [
+      'Boston', 'Seattle', 'Denver', 'Miami', 'Austin', 'Chicago', 'Dallas', 'Atlanta',
+      'Phoenix', 'Portland', 'Detroit', 'Nashville', 'Charlotte', 'Tampa', 'Brooklyn',
+      'Vegas', 'San Diego', 'Orlando', 'Pittsburgh', 'Baltimore', 'Cleveland', 'Houston',
+      'Memphis', 'Oakland', 'Raleigh', 'Omaha', 'Boise', 'Tacoma', 'Fresno', 'St. Louis'
+    ];
+    const RAND_ANIMALS_COLORS = [
+      // Animals
+      'Wolves', 'Falcons', 'Hawks', 'Vipers', 'Tigers', 'Panthers', 'Eagles', 'Bears',
+      'Ravens', 'Sharks', 'Cobras', 'Bison', 'Stallions', 'Jaguars', 'Lions', 'Foxes',
+      'Owls', 'Badgers', 'Grizzlies', 'Scorpions', 'Coyotes', 'Rams', 'Bulls', 'Mustangs',
+      // Colors
+      'Crimson', 'Cobalt', 'Onyx', 'Emerald', 'Gold', 'Silver', 'Scarlet', 'Amber',
+      'Indigo', 'Teal', 'Obsidian', 'Platinum', 'Azure', 'Copper', 'Sapphire', 'Jade'
+    ];
+
+    function generateRandomTeamIdentity() {
+      const city = RAND_CITIES[Math.floor(Math.random() * RAND_CITIES.length)];
+      const name = RAND_ANIMALS_COLORS[Math.floor(Math.random() * RAND_ANIMALS_COLORS.length)].toUpperCase();
+      return { city, name };
+    }
+
+    // Apply random starter team name if this is a brand-new player (no prior saved team name)
+    (function ensureInitialRandomTeamName() {
+      const hasSave = !!localStorage.getItem(SAVE_KEY);
+      if (!hasSave || state.squadName === 'GRIDIRON XI' && !state.squadCity && !localStorage.getItem('gl_name_assigned_v1')) {
+        const rnd = generateRandomTeamIdentity();
+        state.squadCity = rnd.city;
+        state.squadName = rnd.name;
+        localStorage.setItem('gl_name_assigned_v1', '1');
+        saveState();
+      }
+    })();
+
+    const __origConfirmReset320 = confirmResetSaveData;
+    confirmResetSaveData = function() {
+      __origConfirmReset320();
+      const rnd = generateRandomTeamIdentity();
+      state.squadCity = rnd.city;
+      state.squadName = rnd.name;
+      localStorage.setItem('gl_name_assigned_v1', '1');
+      saveState();
+      renderLineup();
+      showToast(`Progress reset! New team: ${state.squadCity} ${state.squadName}`);
+    };
+
+    // --- 2. Sync Player Name in League & Chat when they change their name ---
+    async function syncMyNameEverywhere() {
+      const fb = window.glFirebase;
+      const myId = getPlayerDeviceId();
+      const fullName = `${state.squadCity ? state.squadCity + ' ' : ''}${state.squadName || 'GRIDIRON XI'}`;
+      const cOpts = typeof getMyCrestOpts === 'function' ? getMyCrestOpts() : { shape: 'classic', texture: 'matte', particle: 'none' };
+
+      // Update local cache immediately so chat reflects the new name right away
+      if (lastRankRowsCache[myId]) {
+        lastRankRowsCache[myId].name = fullName;
+        lastRankRowsCache[myId].logo = state.squadLogo || '🏈';
+        lastRankRowsCache[myId].color = state.squadColor || '#f5b942';
+      } else {
+        lastRankRowsCache[myId] = {
+          id: myId, name: fullName, logo: state.squadLogo || '🏈', color: state.squadColor || '#f5b942',
+          shieldShape: cOpts.shape, shieldTexture: cOpts.texture, shieldParticle: cOpts.particle,
+          score: computeRankScore(), cards: getUniqueOwnedCount(), wins: state.wins || 0, rings: state.rings || 0,
+          tier: getRankTier(computeRankScore()), logoTier: state.logoTier || 1, isMe: true
+        };
+      }
+
+      if (!fb) return;
+      try { await submitGlobalScore(); } catch (_) {}
+
+      // Update my entry inside my current league document
+      if (currentLeagueId) {
+        try {
+          const ref = fb.doc(fb.collection(fb.db, 'leagues'), currentLeagueId);
+          const snap = await fb.getDoc(ref);
+          if (snap.exists()) {
+            const data = snap.data();
+            const members = Array.isArray(data.members) ? data.members : [];
+            let changed = false;
+            const updated = members.map(m => {
+              if (m.id === myId) {
+                changed = true;
+                return { ...m, name: fullName, logo: state.squadLogo || '🏈', ovr: getSquadOvr() || m.ovr || 80 };
+              }
+              return m;
+            });
+            if (changed) {
+              await fb.updateDoc(ref, { members: updated });
+            }
+          }
+        } catch (err) {
+          console.warn('League member name sync failed:', err);
+        }
+      }
+    }
+
+    const __origSaveProfile320 = saveProfileCustomization;
+    saveProfileCustomization = function() {
+      __origSaveProfile320();
+      syncMyNameEverywhere();
+    };
+
+    const __origSaveSquad320 = saveSquadCustomization;
+    saveSquadCustomization = function() {
+      __origSaveSquad320();
+      syncMyNameEverywhere();
+    };
+
+    // Update chat feed renderer so every message resolves the sender's CURRENT name from cache
+    const __origSubscribeChat320 = subscribeChatFeed;
+    subscribeChatFeed = function() {
+      syncChatUI();
+      if (!window.__chatEnabled) return;
+      const fb = window.glFirebase;
+      const feedEl = document.getElementById('glChatFeed');
+      const hintEl = document.getElementById('chatStatusHint');
+      if (!fb || !feedEl) return;
+      if (chatUnsub) { chatUnsub(); chatUnsub = null; }
+
+      if (window.__chatChannel === 'league' && !currentLeagueId) {
+        if (hintEl) hintEl.textContent = 'Join a league to use League Chat';
+        feedEl.innerHTML = '<div class="text-slate-400 text-xs py-6 text-center">Join or create a league in Showdown to chat with league members.</div>';
+        return;
+      }
+      if (window.__chatChannel === 'dm' && !activeDmFriend) {
+        if (hintEl) hintEl.textContent = 'Select a Mutual Friend';
+        feedEl.innerHTML = '<div class="text-slate-400 text-xs py-6 text-center">Select a mutual friend above to open your private chat!</div>';
+        return;
+      }
+
+      if (hintEl) {
+        hintEl.textContent = window.__chatChannel === 'league'
+          ? `League Chat (${currentLeagueId}) • Last 150`
+          : window.__chatChannel === 'dm'
+            ? `Private Chat: ${activeDmFriend.name} • Last 150`
+            : 'Global Chat • Last 150';
+      }
+
+      const path = getChatCollectionPath();
+      const colRef = path.length === 3
+        ? fb.collection(fb.db, path[0], path[1], path[2])
+        : fb.collection(fb.db, path[0]);
+      const q = fb.query(colRef, fb.orderBy('createdAt', 'desc'), fb.limit(150));
+      chatUnsub = fb.onSnapshot(q, (snap) => {
+        const msgs = [];
+        snap.forEach(d => msgs.push(d.data()));
+        msgs.reverse();
+        if (!msgs.length) {
+          feedEl.innerHTML = '<div class="text-slate-500 text-xs py-6 text-center">No messages yet. Say hi or invite the chat to play!</div>';
+          return;
+        }
+        const myId = getPlayerDeviceId();
+        const myCurrentName = `${state.squadCity ? state.squadCity + ' ' : ''}${state.squadName || 'GRIDIRON XI'}`;
+        feedEl.innerHTML = msgs.map(m => {
+          let displayName = m.sender || 'Player';
+          if (m.senderId === myId) {
+            displayName = myCurrentName;
+          } else if (m.senderId && lastRankRowsCache[m.senderId] && lastRankRowsCache[m.senderId].name) {
+            displayName = lastRankRowsCache[m.senderId].name;
+          }
+          const safeName = String(displayName).replace(/'/g, '');
+          const inviteBtn = m.inviteRoomCode
+            ? `<button type="button" onclick="acceptAndJoin1v1Room('${m.inviteRoomCode}')" class="mt-1.5 px-3 py-1 rounded-lg bg-gradient-to-r from-emerald-400 to-sky-400 text-slate-950 font-extrabold text-[11px] shadow hover:brightness-110 transition">🏈 JOIN 1v1 GAME</button>`
+            : '';
+          const senderTag = m.senderId
+            ? `<button type="button" onclick="openOtherPlayerProfile('${m.senderId}', '${safeName}')" class="text-amber-300 font-bold hover:underline">${displayName}</button>`
+            : `<strong class="text-amber-300">${displayName}</strong>`;
+          return `
+            <div class="px-3 py-2 rounded-xl bg-slate-900/90 border ${m.inviteRoomCode ? 'border-fuchsia-400/55 bg-fuchsia-950/25' : 'border-slate-800/90'}">
+              <div class="text-xs text-slate-200 leading-snug">${senderTag}: ${m.text}</div>
+              ${inviteBtn}
+            </div>
+          `;
+        }).join('');
+        feedEl.scrollTop = feedEl.scrollHeight;
+      });
+    };
+
+    // --- 3. League Owner Controls (Edit League & Kick Members) ---
+    let activeLeagueDataCache = null;
+    let editLeagueLogoDraft = '🏈';
+    let editLeagueColorDraft = '#f5b942';
+
+    subscribeCurrentLeague = function(code) {
+      const fb = window.glFirebase;
+      if (!fb || !code) return;
+      if (leagueUnsub) { leagueUnsub(); leagueUnsub = null; }
+      leagueUnsub = fb.onSnapshot(fb.doc(fb.collection(fb.db, 'leagues'), code), (snap) => {
+        if (!snap.exists()) {
+          leaveCurrentLeague();
+          return;
+        }
+        const d = snap.data();
+        activeLeagueDataCache = d;
+        const myId = getPlayerDeviceId();
+        const isOwner = d.ownerId === myId;
+        const members = Array.isArray(d.members) ? d.members : [];
+
+        // If owner removed me, leave gracefully
+        if (members.length && !members.some(m => m.id === myId) && !isOwner) {
+          showToast(`You were removed from "${d.name || 'League'}".`);
+          leaveCurrentLeague();
+          return;
+        }
+
+        const logoBox = document.getElementById('activeLeagueLogoBox');
+        const tag = document.getElementById('activeLeaguePrivacyTag');
+        const title = document.getElementById('activeLeagueTitle');
+        const sub = document.getElementById('activeLeagueSub');
+        const panel = document.getElementById('activeLeagueRosterPanel');
+        const leaveBtn = document.getElementById('leaveLeagueBtn');
+        const editBtn = document.getElementById('editLeagueOwnerBtn');
+        const codeBadge = document.getElementById('leagueCodeBadge');
+        const cntTxt = document.getElementById('leagueMemberCountText');
+        const listEl = document.getElementById('leagueMembersList');
+
+        const lIdx = Math.max(0, TEAM_LOGOS.indexOf(d.logo || '🏈'));
+        if (logoBox) logoBox.innerHTML = buildTeamLogoSVG(d.logo || '🏈', lIdx, d.color || '#f5b942');
+        if (tag) tag.textContent = d.privacy === 'invite' ? '🔒 INVITE-ONLY' : '🌐 PUBLIC LEAGUE';
+        if (title) title.textContent = d.name || 'FRANCHISE LEAGUE';
+        if (sub) sub.textContent = `Invite Code: ${d.inviteCode} • Tap any member to view profile or challenge.`;
+        if (panel) panel.classList.remove('hidden');
+        if (leaveBtn) leaveBtn.classList.remove('hidden');
+        if (editBtn) editBtn.classList.toggle('hidden', !isOwner);
+        if (codeBadge) codeBadge.textContent = d.inviteCode;
+        if (cntTxt) cntTxt.textContent = `${members.length} Member${members.length === 1 ? '' : 's'}`;
+
+        if (listEl) {
+          listEl.innerHTML = members.map(m => {
+            const liveName = (m.id === myId)
+              ? `${state.squadCity ? state.squadCity + ' ' : ''}${state.squadName || 'GRIDIRON XI'}`
+              : (lastRankRowsCache[m.id]?.name || m.name || 'Player');
+            const safeName = String(liveName).replace(/'/g, '');
+            const isMemberOwner = m.id === d.ownerId;
+            return `
+              <div onclick="openOtherPlayerProfile('${m.id}', '${safeName}', '${m.logo || '🏈'}', ${m.ovr || 80})" role="button" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-900/90 hover:border-sky-400/60 border border-slate-800 cursor-pointer transition">
+                <div class="flex items-center gap-2 truncate min-w-0">
+                  <span class="font-bold text-white truncate">${liveName}</span>
+                  ${isMemberOwner ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-400/20 border border-amber-300/50 text-amber-200 font-extrabold shrink-0">OWNER</span>' : ''}
+                  <span class="text-[10px] text-amber-300 font-mono shrink-0">${m.ovr || 80} OVR</span>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  ${m.id !== myId
+                    ? `<button type="button" onclick="event.stopPropagation(); inviteLeagueMemberToGame('${safeName}', '${m.id}')" class="px-2 py-1 rounded-lg bg-fuchsia-500/20 hover:bg-fuchsia-500/35 border border-fuchsia-400/50 text-fuchsia-200 text-[10px] font-extrabold">⚔️ Play</button>`
+                    : `<span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-400/20 text-emerald-200 font-bold">YOU</span>`
+                  }
+                  ${isOwner && m.id !== myId
+                    ? `<button type="button" onclick="event.stopPropagation(); removeLeagueMember('${m.id}', '${safeName}')" title="Remove from league" class="px-2 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/40 border border-rose-400/55 text-rose-200 text-[10px] font-extrabold">Remove</button>`
+                    : ''
+                  }
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      });
+    };
+
+    function openEditLeagueModal() {
+      if (!activeLeagueDataCache || activeLeagueDataCache.ownerId !== getPlayerDeviceId()) {
+        showToast('Only the league owner can edit this league.');
+        return;
+      }
+      editLeagueLogoDraft = activeLeagueDataCache.logo || '🏈';
+      editLeagueColorDraft = activeLeagueDataCache.color || '#f5b942';
+      const nInp = document.getElementById('editLeagueNameInput');
+      const pSel = document.getElementById('editLeaguePrivacySelect');
+      if (nInp) nInp.value = activeLeagueDataCache.name || '';
+      if (pSel) pSel.value = activeLeagueDataCache.privacy || 'public';
+      renderEditLeaguePickers();
+      document.getElementById('editLeagueModal').classList.remove('hidden');
+    }
+
+    function closeEditLeagueModal() {
+      document.getElementById('editLeagueModal').classList.add('hidden');
+    }
+
+    function renderEditLeaguePickers() {
+      const sw = document.getElementById('editLeagueColorSwatches');
+      if (sw) {
+        sw.innerHTML = SQUAD_COLORS.map(c =>
+          `<button type="button" onclick="editLeagueColorDraft='${c}'; renderEditLeaguePickers();" class="w-7 h-7 rounded-full border-2 ${editLeagueColorDraft === c ? 'border-white scale-110' : 'border-transparent'}" style="background:${c};"></button>`
+        ).join('');
+      }
+      const lg = document.getElementById('editLeagueLogoGrid');
+      if (lg) {
+        lg.innerHTML = TEAM_LOGOS.map((e, i) =>
+          `<button type="button" onclick="editLeagueLogoDraft='${e}'; renderEditLeaguePickers();" class="logo-svg-btn ${editLeagueLogoDraft === e ? 'is-selected' : ''}" title="Crest #${i+1}">${buildTeamLogoSVG(e, i, editLeagueColorDraft)}</button>`
+        ).join('');
+      }
+    }
+
+    async function saveEditedLeague() {
+      const fb = window.glFirebase;
+      if (!fb || !currentLeagueId || !activeLeagueDataCache) return;
+      if (activeLeagueDataCache.ownerId !== getPlayerDeviceId()) return;
+      const name = (document.getElementById('editLeagueNameInput')?.value || '').trim().slice(0, 24) || activeLeagueDataCache.name;
+      const privacy = document.getElementById('editLeaguePrivacySelect')?.value || 'public';
+      try {
+        await fb.updateDoc(fb.doc(fb.collection(fb.db, 'leagues'), currentLeagueId), {
+          name,
+          privacy,
+          logo: editLeagueLogoDraft || '🏈',
+          color: editLeagueColorDraft || '#f5b942'
+        });
+        closeEditLeagueModal();
+        showToast(`Updated league "${name}"!`);
+      } catch (err) {
+        showToast(`Could not update league: ${err.message}`);
+      }
+    }
+
+    async function removeLeagueMember(memberId, memberName) {
+      const fb = window.glFirebase;
+      if (!fb || !currentLeagueId || !activeLeagueDataCache) return;
+      if (activeLeagueDataCache.ownerId !== getPlayerDeviceId()) return;
+      const members = Array.isArray(activeLeagueDataCache.members) ? activeLeagueDataCache.members : [];
+      const filtered = members.filter(m => m.id !== memberId);
+      try {
+        await fb.updateDoc(fb.doc(fb.collection(fb.db, 'leagues'), currentLeagueId), { members: filtered });
+        showToast(`Removed ${memberName} from the league.`);
+      } catch (err) {
+        showToast(`Could not remove member: ${err.message}`);
+      }
+    }
+
+    // --- 4. Upgraded SVG Daily Spin Wheel Renderer & Physics ---
+    function renderSpinWheelSVG() {
+      const g = document.getElementById('spinWheelSlices');
+      if (!g) return;
+      const labels = ['+250 🪙', '+500 🪙', '1 PACK', '+3 💎', 'CHARM', 'EVENT'];
+      const subLabels = ['COINS', 'COINS', 'FREE', 'GEMS', 'LUCKY', 'PACK'];
+      const fills = ['url(#wS0)', 'url(#wS1)', 'url(#wS2)', 'url(#wS3)', 'url(#wS4)', 'url(#wS5)'];
+      const cx = 150, cy = 150, r = 148;
+      let html = '';
+      for (let i = 0; i < 6; i++) {
+        const a0 = ((i * 60) - 90) * Math.PI / 180;
+        const a1 = (((i + 1) * 60) - 90) * Math.PI / 180;
+        const x1 = cx + r * Math.cos(a0), y1 = cy + r * Math.sin(a0);
+        const x2 = cx + r * Math.cos(a1), y2 = cy + r * Math.sin(a1);
+        const d = `M ${cx} ${cy} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 0 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z`;
+        const midDeg = i * 60 + 30;
+        const rad = (midDeg - 90) * Math.PI / 180;
+        const tx = cx + 92 * Math.cos(rad);
+        const ty = cy + 92 * Math.sin(rad);
+        html += `<path d="${d}" fill="${fills[i]}" stroke="rgba(255,255,255,0.45)" stroke-width="2"/>`;
+        html += `<g transform="translate(${tx.toFixed(1)}, ${ty.toFixed(1)}) rotate(${midDeg})">
+          <text x="0" y="-3" text-anchor="middle" fill="#0f172a" font-family="'Teko','Oswald',sans-serif" font-size="22" font-weight="700" stroke="rgba(255,255,255,0.65)" stroke-width="0.6">${labels[i]}</text>
+          <text x="0" y="13" text-anchor="middle" fill="#ffffff" font-family="'Inter',sans-serif" font-size="9" font-weight="900" letter-spacing="1.2">${subLabels[i]}</text>
+        </g>`;
+      }
+      g.innerHTML = html;
+    }
+
+    let spinWheelDeg = 0;
+    openSpinWheelModal = function() {
+      renderSpinWheelSVG();
+      const today = getTodayISO();
+      const ready = state.lastSpinDate !== today;
+      const btn = document.getElementById('spinGoBtn');
+      const txt = document.getElementById('spinResultText');
+      if (btn) btn.disabled = !ready;
+      if (txt) txt.textContent = ready ? 'Tap Spin to test your luck!' : 'Already spun today — come back tomorrow!';
+      document.getElementById('spinModal').classList.remove('hidden');
+    };
+
+    runDailySpin = function() {
+      const today = getTodayISO();
+      if (state.lastSpinDate === today) { showToast('Come back tomorrow for your next free spin!'); return; }
+      const idx = Math.floor(Math.random() * SPIN_PRIZES.length);
+      const wheel = document.getElementById('spinWheelVisual');
+      const btn = document.getElementById('spinGoBtn');
+      if (btn) btn.disabled = true;
+
+      // Align chosen slice center cleanly under the 12 o'clock pointer
+      const targetSliceOffset = (360 - (idx * 60 + 30)) % 360;
+      spinWheelDeg = spinWheelDeg + 1800 + targetSliceOffset - (spinWheelDeg % 360);
+      if (wheel) wheel.style.transform = `rotate(${spinWheelDeg}deg)`;
+      state.lastSpinDate = today;
+      saveState();
+      playTone(420, 0.12, 'triangle', 0.1);
+      setTimeout(() => {
+        const prize = SPIN_PRIZES[idx];
+        document.getElementById('spinResultText').textContent = `🎉 You won ${prize.label}!`;
+        if (prize.label.includes('Event Pack')) document.getElementById('spinModal').classList.add('hidden');
+        prize.grant();
+        saveState();
+        sfxStadiumHype();
+        spawnBurst(window.innerWidth / 2, window.innerHeight / 2, ['#fde047', '#38bdf8', '#34d399', '#e879f9'], 56);
+        const sTxt = document.getElementById('spinStatusText');
+        if (sTxt) sTxt.textContent = 'Used today • resets tomorrow!';
+      }, 3650);
+    };
+
+    // --- 5. Hidden Chat Inappropriate Language Detector (Client-side, invisible until triggered) ---
+    function containsFlaggedLanguage(raw) {
+      if (!raw || typeof raw !== 'string') return false;
+      const lowered = raw.toLowerCase();
+      // Normalize common substitutions and strip separators
+      const normalized = lowered
+        .replace(/[@4]/g, 'a')
+        .replace(/[3]/g, 'e')
+        .replace(/[1!|]/g, 'i')
+        .replace(/[0]/g, 'o')
+        .replace(/[5$]/g, 's')
+        .replace(/[7]/g, 't')
+        .replace(/[^a-z\s]/g, '');
+      const squished = normalized.replace(/\s+/g, '');
+
+      const wordPatterns = [
+        /\bf+u+c+k+\w*\b/,
+        /\bs+h+i+t+\w*\b/,
+        /\bb+i+t+c+h+\w*\b/,
+        /\ba+s+s+h+o+l+e+\w*\b/,
+        /\bb+a+s+t+a+r+d+\w*\b/,
+        /\bd+a+m+n+\b/,
+        /\bc+u+n+t+\w*\b/,
+        /\bd+i+c+k+\w*\b/,
+        /\bp+u+s+s+y+\w*\b/,
+        /\bc+o+c+k+\w*\b/,
+        /\bw+h+o+r+e+\w*\b/,
+        /\bs+l+u+t+\w*\b/,
+        /\bn+i+g+g+\w*\b/,
+        /\bf+a+g+\w*\b/,
+        /\br+e+t+a+r+d+\w*\b/,
+        /\bkill\s*your\s*self\b/,
+        /\bkys\b/
+      ];
+      const squishedTerms = ['fuck', 'shit', 'bitch', 'asshole', 'bastard', 'cunt', 'nigger', 'nigga', 'faggot', 'retard', 'killyourself'];
+      if (wordPatterns.some(rx => rx.test(normalized))) return true;
+      if (squishedTerms.some(t => squished.includes(t))) return true;
+      return false;
+    }
+
+    const __origPostMsg320 = postMessageToChat;
+    postMessageToChat = async function(text, extra = {}) {
+      if (containsFlaggedLanguage(text)) {
+        const modal = document.getElementById('chatReprimandModal');
+        if (modal) modal.classList.remove('hidden');
+        try { playTone(160, 0.28, 'sawtooth', 0.14); } catch (_) {}
+        return;
+      }
+      return __origPostMsg320(text, extra);
+    };
+
+    // --- 6. One-Time Pixelated Drake Maye Tutorial ---
+    function drawPixelDrakeMaye() {
+      const cv = document.getElementById('drakeMayePixelCanvas');
+      if (!cv) return;
+      const ctx = cv.getContext('2d');
+      const W = 24, H = 28;
+      const P = 6; // 24*6=144, 28*6=168
+      ctx.clearRect(0, 0, cv.width, cv.height);
+
+      // Clean retro stadium night gradient backdrop
+      const bg = ctx.createLinearGradient(0, 0, 0, cv.height);
+      bg.addColorStop(0, '#001733');
+      bg.addColorStop(0.55, '#002244');
+      bg.addColorStop(1, '#081224');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, cv.width, cv.height);
+
+      // Subtle stadium light dots
+      ctx.fillStyle = 'rgba(255,255,255,0.22)';
+      [[2,2],[3,2],[20,2],[21,2],[1,4],[22,4]].forEach(([x,y]) => ctx.fillRect(x*P, y*P, P, P));
+      // Subtle red rim stripe at bottom
+      ctx.fillStyle = '#C60C30';
+      ctx.fillRect(0, 26*P, cv.width, 2*P);
+
+      const pal = {
+        '.': null,
+        'H': '#5a3a22', // dark brown hair shadow
+        'h': '#8a5d3b', // warm brown hair mid
+        'l': '#b08256', // light brown hair highlight
+        'S': '#f1c2a5', // skin base
+        's': '#dc9f7d', // skin shadow
+        'k': '#fbe0ce', // skin highlight
+        'e': '#1e293b', // eyes / brows
+        'w': '#ffffff', // white (jersey numbers, eyes, teeth)
+        'r': '#C60C30', // Patriots red
+        'n': '#002244', // Patriots navy
+        'N': '#00152c', // Navy shadow
+        'g': '#B0B7BC', // Patriots silver
+        'f': '#8B4513', // football leather
+        'F': '#5c2c0c', // football dark
+        'm': '#c97a7a'  // subtle smile lip
+      };
+
+      // 24x28 crisp handcrafted pixel portrait of Patriots #10 Drake Maye
+      const grid = [
+        '........hlllhhH.........',
+        '.......hllhllhhH........',
+        '......hhlhllhhhHH.......',
+        '......hhHkkkkHhhH.......',
+        '......HSkkkkkkkSH.......',
+        '......HSkeSSekSSH.......',
+        '......SSeeSSeeSSS.......',
+        '......SSSwSSwSSSS.......',
+        '......sSSSSSSsSSs.......',
+        '......sSSSsSSSSs........',
+        '.......sSwwwwSs.........',
+        '.......sSsmmsSs.........',
+        '........sSSSSs..........',
+        '.........ssss...........',
+        '......rrwwwwwwrr........',
+        '....nnnnNrrrrNnnnn......',
+        '...nnnnnNnnnnNnnnnn.....',
+        '..wwnnNNnwwwwnNNnnww....',
+        '..rrnnNNnwNNwnNNnnrr....',
+        '..wwnnNNnwwwwnNNnnww....',
+        '..nnnnNNnnwwnnNNnnnn....',
+        '..nnnnNNnwwwwnNNnnnn..ff',
+        '..SSnnNNnnNNnnNNnnSS.fFf',
+        '..SSnnNNnwwwwnNNnnSS.fFf',
+        '..SSnnNNnnnnnnNNnnSS.ff.',
+        '...ggNNNNggggNNNNgg.....',
+        '...ggNNNNggggNNNNgg.....',
+        '...ggNNNNggggNNNNgg.....'
+      ];
+
+      // Override chest area cleanly for crisp Patriots #10 jersey detail
+      for (let y = 0; y < grid.length; y++) {
+        const row = grid[y];
+        for (let x = 0; x < row.length; x++) {
+          const ch = row[x];
+          const col = pal[ch];
+          if (!col) continue;
+          ctx.fillStyle = col;
+          ctx.fillRect(x * P, y * P, P, P);
+        }
+      }
+
+      // Stamp crisp pixel "#10" onto the navy chest so it reads unmistakably as Drake Maye
+      ctx.fillStyle = '#002244';
+      ctx.fillRect(7 * P, 18 * P, 10 * P, 6 * P);
+      ctx.fillStyle = '#C60C30';
+      // Thin red outline on shoulder seams
+      ctx.fillRect(6 * P, 15 * P, 12 * P, 1 * P);
+      // Pixel "1"
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(9 * P, 18 * P, 1 * P, 5 * P);
+      ctx.fillRect(8 * P, 19 * P, 1 * P, 1 * P);
+      ctx.fillRect(8 * P, 23 * P, 3 * P, 1 * P);
+      // Pixel "0"
+      ctx.fillRect(12 * P, 18 * P, 3 * P, 1 * P);
+      ctx.fillRect(12 * P, 23 * P, 3 * P, 1 * P);
+      ctx.fillRect(12 * P, 19 * P, 1 * P, 4 * P);
+      ctx.fillRect(14 * P, 19 * P, 1 * P, 4 * P);
+      // Football white laces
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(22 * P, 22 * P, 1 * P, 2 * P);
+    }
+
+    const DRAKE_TUTORIAL_STEPS = [
+      {
+        title: "HEY, I'M DRAKE MAYE!",
+        text: "Welcome to Gridiron Legends! I'm #10, and I'll get your franchise rolling fast. Your first team name has been picked for you — and you can customize it anytime by tapping your team crest in the top-left corner."
+      },
+      {
+        title: "1. RIP YOUR FREE PACKS",
+        text: "Start on the Home tab and open your Free Starter Packs. Pull Commons, Legends, G.O.A.T.s, and rare Event cards to build your collection. Tap 'Odds & Pity' anytime to check drop rates and your 8-pack Legend pity counter!"
+      },
+      {
+        title: "2. BUILD YOUR LINEUP",
+        text: "Head over to the Showdown tab and hit 'Auto-Fill Best' to put your highest OVR quarterback, running back, receivers, tight end, and defense right onto the field."
+      },
+      {
+        title: "3. PLAY LIVE FOOTBALL",
+        text: "In Showdown, tap SNAP to hike, drag back to pass (or press 1 / 2 / 3), and steer with WASD or drag. Score touchdowns, choose your XP or 2-point conversion, and chase Super Bowl Rings!"
+      },
+      {
+        title: "4. SPIN, TRADE & COMPETE",
+        text: "Grab your Daily Free Spin every day, climb the Global Rankings, join a Franchise League, and keep an eye out for live 15-minute Event Packs. Good luck out there — let's get to work!"
+      }
+    ];
+
+    let drakeStepIdx = 0;
+
+    function maybeLaunchDrakeTutorial() {
+      if (localStorage.getItem('gl_tutorial_done_v1') === '1' || state.tutorialDone) return;
+      drakeStepIdx = 0;
+      renderDrakeTutorialStep();
+      drawPixelDrakeMaye();
+      document.getElementById('drakeTutorialOverlay').classList.remove('hidden');
+    }
+
+    function renderDrakeTutorialStep() {
+      const s = DRAKE_TUTORIAL_STEPS[drakeStepIdx];
+      document.getElementById('drakeStepBadge').textContent = `STEP ${drakeStepIdx + 1} OF ${DRAKE_TUTORIAL_STEPS.length}`;
+      document.getElementById('drakeStepTitle').textContent = s.title;
+      document.getElementById('drakeStepText').textContent = s.text;
+      const prev = document.getElementById('drakePrevBtn');
+      const next = document.getElementById('drakeNextBtn');
+      if (prev) prev.classList.toggle('hidden', drakeStepIdx === 0);
+      if (next) next.textContent = drakeStepIdx === DRAKE_TUTORIAL_STEPS.length - 1 ? "Let's Play! 🏈" : 'Next ›';
+    }
+
+    function drakeTutorialStep(delta) {
+      drakeStepIdx += delta;
+      if (drakeStepIdx < 0) drakeStepIdx = 0;
+      if (drakeStepIdx >= DRAKE_TUTORIAL_STEPS.length) {
+        finishDrakeTutorial();
+        return;
+      }
+      renderDrakeTutorialStep();
+    }
+
+    function finishDrakeTutorial() {
+      localStorage.setItem('gl_tutorial_done_v1', '1');
+      state.tutorialDone = true;
+      saveState();
+      const ov = document.getElementById('drakeTutorialOverlay');
+      if (ov) ov.classList.add('hidden');
+      try { sfxCoin(); } catch (_) {}
+    }
+
+    // Trigger one-time Drake Maye tutorial right after the intro overlay is dismissed
+    const __origDismissIntro320 = dismissIntroOverlay;
+    dismissIntroOverlay = function() {
+      __origDismissIntro320();
+      setTimeout(() => {
+        maybeLaunchDrakeTutorial();
+      }, 520);
+    };
+

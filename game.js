@@ -1,5 +1,5 @@
 
-    /* v3.2.1: Safe roundRect polyfill for iPhone / older iOS Safari */
+    /* v3.2.2: Safe roundRect polyfill for iPhone / older iOS Safari */
     if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
       CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
         const rad = Math.min(Array.isArray(r) ? r[0] : (r || 0), w / 2, h / 2);
@@ -1260,7 +1260,7 @@
             </div>
             <div class="cb-bio">${p.bio}</div>
             <div class="cb-footer">
-              <span>GRIDIRON LEGENDS • v3.2.1</span>
+              <span>GRIDIRON LEGENDS • v3.2.2</span>
               <span>${state.wins}W–${state.losses}L</span>
             </div>
           </div>`;
@@ -5491,7 +5491,7 @@
     applyBackgroundTheme();
 
     /* =========================================================================
-       31. v3.2.1: START-TO-COUNT GEM QUESTS & DAILY ROTATING REPLACEMENT
+       31. v3.2.2: START-TO-COUNT GEM QUESTS & DAILY ROTATING REPLACEMENT
        ========================================================================= */
     const GEM_QUEST_POOL = [
       { id: 'gq_wins_5',    title: 'Hot Streak Wins',    desc: 'Win 5 Showdown games',         reward: 4,  stat: 'wins',        goal: 5 },
@@ -5644,7 +5644,7 @@
     };
 
     /* =========================================================================
-       32. v3.2.1: PRO RETRO BOWL-STYLE LIVE FOOTBALL ENGINE (2-MIN QUARTERS)
+       32. v3.2.2: PRO RETRO BOWL-STYLE LIVE FOOTBALL ENGINE (2-MIN QUARTERS)
            - Animated stadium stands & cheering crowd
            - Detailed 3D-feel players, turf particles, pass trails & screen shake
            - 5-play rotating playbook, target-lock slingshot + 1/2/3 quick-pass
@@ -6947,7 +6947,7 @@
 
 
     /* =========================================================================
-       33. v3.2.1: SOCIAL SYSTEM (FOLLOW / MUTUAL FRIENDS / PRIVATE DM / GIFTS),
+       33. v3.2.2: SOCIAL SYSTEM (FOLLOW / MUTUAL FRIENDS / PRIVATE DM / GIFTS),
            PLAYER LOOKUP (NO JOIN CODES), 150-MSG CHAT, CHAT GAME INVITE
            & LIVE 1v1 RETRO BOWL SYNC
        ========================================================================= */
@@ -7660,7 +7660,7 @@
 
 
     /* =========================================================================
-       34. v3.2.1: MASSIVE UPDATE ENGINE
+       34. v3.2.2: MASSIVE UPDATE ENGINE
            - Customizable Stadiums + Gameplay Boosts + Weather + TD Celebrations
            - 12-Game Season Mode & MVP Rewards
            - Gridiron Pass (XP & Tier Rewards)
@@ -8100,7 +8100,7 @@
 
 
     /* =========================================================================
-       35. v3.2.1: AUCTION DUPE PICKER MODAL + REAL TURN-BASED LIVE 1v1
+       35. v3.2.2: AUCTION DUPE PICKER MODAL + REAL TURN-BASED LIVE 1v1
            - Watch your opponent's live drive while on defense!
            - 30-second quarters & harder AI defense
            - Safe iPhone canvas sizing & touch handling
@@ -8469,7 +8469,7 @@
 
 
     /* =========================================================================
-       36. v3.2.1: "Chcknlrd presents" -> "Gridiron Legends" INTRO SPLASH
+       36. v3.2.2: "Chcknlrd presents" -> "Gridiron Legends" INTRO SPLASH
            WITH ANIMATED PIXELATED STADIUM BACKGROUND (EVERY RELOAD)
        ========================================================================= */
     let introAnimId = null;
@@ -8648,7 +8648,7 @@
 
 
     /* =========================================================================
-       36. v3.2.1: WEATHER FX/PHYSICS, VARIANT AURAS, HOT STREAK, DEFENSE CALLS,
+       36. v3.2.2: WEATHER FX/PHYSICS, VARIANT AURAS, HOT STREAK, DEFENSE CALLS,
            PAT/2PT, PACK TEASERS, SPIN WHEEL, DRAFT ARENA, TEAM SETS,
            PROMO CODES, EXTRA SFX & REPLAY CHAT CARD
        ========================================================================= */
@@ -9094,7 +9094,7 @@
 
 
     /* =========================================================================
-       37. v3.2.1: CLEAN ODDS & PITY, CARD LOCK, FLEX SHARE, PROMO DROPS,
+       37. v3.2.2: CLEAN ODDS & PITY, CARD LOCK, FLEX SHARE, PROMO DROPS,
            LOW-COIN SAFETY NET & BEAT-THE-DEV RIVAL
        ========================================================================= */
 
@@ -9274,7 +9274,7 @@
 
 
     /* =========================================================================
-       38. v3.2.1:
+       38. v3.2.2:
            - RANDOM FIRST TEAM NAME (City + Animal or Color)
            - LIVE NAME SYNC IN CHAT & LEAGUES
            - LEAGUE OWNER EDIT & KICK MEMBER CONTROLS
@@ -9729,7 +9729,7 @@
       return __origPostMsg320(text, extra);
     };
 
-    // --- 6. One-Time Chest-Up Pixelated Drake Maye Spotlight Tutorial (v3.2.1) ---
+    // --- 6. One-Time Chest-Up Pixelated Drake Maye Spotlight Tutorial (v3.2.2) ---
     function drawPixelDrakeMaye() {
       const cv = document.getElementById('drakeMayePixelCanvas');
       if (!cv) return;
@@ -9964,4 +9964,309 @@
         maybeLaunchDrakeTutorial();
       }, 520);
     };
+
+
+    /* =========================================================================
+       39. v3.2.2: MANAGER DASHBOARD INTEGRATION
+           - Live Firestore Limited-Time Event Override (`config/active_event`)
+           - Temporary Block / Ban Enforcement (`bans/{deviceId}`)
+           - Chcknlrd Official Creator Messages in Inbox & Chat
+       ========================================================================= */
+    let activeBanInfo = null;
+    let adminEventOverride = null;
+
+    // Override refreshSpecialEvent so an active Manager event takes priority
+    const __origRefreshEvent322 = refreshSpecialEvent;
+    refreshSpecialEvent = function() {
+      if (adminEventOverride && adminEventOverride.endsAt > Date.now()) {
+        currentEvent = adminEventOverride;
+        eventEndsAt = adminEventOverride.endsAt;
+        const iconEl = document.getElementById('eventIcon');
+        if (!iconEl) return;
+        iconEl.textContent = currentEvent.icon || '⚡';
+        document.getElementById('eventTitle').textContent = currentEvent.name || 'LIMITED EVENT';
+        document.getElementById('eventDesc').innerHTML = currentEvent.desc || 'Special limited-time event active now!';
+        return;
+      }
+      adminEventOverride = null;
+      __origRefreshEvent322();
+    };
+
+    // Allow custom pack price for Manager-released Limited-Time Events
+    const __origBuildEventPack322 = buildEventPackObj;
+    buildEventPackObj = function(ev = currentEvent) {
+      const obj = __origBuildEventPack322(ev);
+      if (ev && typeof ev.price === 'number' && ev.price >= 0) {
+        obj.price = ev.price;
+      }
+      return obj;
+    };
+
+    buyEventPack = function() {
+      const price = (currentEvent && typeof currentEvent.price === 'number') ? currentEvent.price : 450;
+      if (state.coins < price) { showToast(`Not enough Coins! Need ${price} Coins.`); return; }
+      state.coins -= price;
+      saveState();
+      launchPackModal(buildEventPackObj(currentEvent));
+    };
+
+    function subscribeAdminEventConfig() {
+      const fb = window.glFirebase;
+      if (!fb) return;
+      try {
+        fb.onSnapshot(fb.doc(fb.collection(fb.db, 'config'), 'active_event'), (snap) => {
+          if (!snap.exists()) {
+            adminEventOverride = null;
+            refreshSpecialEvent();
+            return;
+          }
+          const d = snap.data();
+          if (d && d.active && Number(d.endsAt || 0) > Date.now()) {
+            adminEventOverride = {
+              id: d.id || 'limited_custom',
+              variant: d.variant || 'galaxy',
+              icon: d.icon || '🔥',
+              name: d.name || 'LIMITED-TIME EVENT',
+              desc: d.desc || 'Released by Chcknlrd!',
+              gradient: d.gradient || 'linear-gradient(145deg, #1e1b4b 0%, #581c87 50%, #09090b 100%)',
+              border: d.border || '#fde047',
+              accent: d.accent || '#fef08a',
+              price: typeof d.price === 'number' ? d.price : 450,
+              endsAt: Number(d.endsAt)
+            };
+            refreshSpecialEvent();
+            updateEventTimer();
+            const buyBtn = document.querySelector('#specialEventBanner button[onclick="buyEventPack()"]');
+            if (buyBtn) buyBtn.textContent = `OPEN EVENT PACK (🪙 ${adminEventOverride.price})`;
+          } else {
+            adminEventOverride = null;
+            refreshSpecialEvent();
+            const buyBtn = document.querySelector('#specialEventBanner button[onclick="buyEventPack()"]');
+            if (buyBtn) buyBtn.textContent = 'OPEN EVENT PACK (🪙 450)';
+          }
+        }, () => {});
+      } catch (_) {}
+    }
+
+    function updateAdminBanOverlay() {
+      const modal = document.getElementById('adminBanModal');
+      if (!modal) return;
+      if (!activeBanInfo || Number(activeBanInfo.expiresAt || 0) <= Date.now()) {
+        activeBanInfo = null;
+        modal.classList.add('hidden');
+        return;
+      }
+      const remMs = Math.max(0, Number(activeBanInfo.expiresAt) - Date.now());
+      const hrs = Math.floor(remMs / 3600000);
+      const mins = Math.floor((remMs % 3600000) / 60000);
+      const secs = Math.floor((remMs % 60000) / 1000);
+      document.getElementById('adminBanReason').textContent = activeBanInfo.reason || 'Temporary suspension by Chcknlrd.';
+      document.getElementById('adminBanRemaining').textContent = hrs > 0 ? `${hrs}h ${mins}m ${secs}s` : `${mins}m ${secs}s`;
+      modal.classList.remove('hidden');
+    }
+    setInterval(updateAdminBanOverlay, 1000);
+
+    function subscribeMyBanStatus() {
+      const fb = window.glFirebase;
+      if (!fb) return;
+      const myId = getPlayerDeviceId();
+      try {
+        fb.onSnapshot(fb.doc(fb.collection(fb.db, 'bans'), myId), (snap) => {
+          if (!snap.exists()) {
+            activeBanInfo = null;
+            updateAdminBanOverlay();
+            return;
+          }
+          const d = snap.data();
+          if (d && d.active !== false && Number(d.expiresAt || 0) > Date.now()) {
+            activeBanInfo = d;
+          } else {
+            activeBanInfo = null;
+          }
+          updateAdminBanOverlay();
+        }, () => {});
+      } catch (_) {}
+    }
+
+    // Highlight official Chcknlrd messages in Chat
+    const __origSubChat322 = subscribeChatFeed;
+    subscribeChatFeed = function() {
+      syncChatUI();
+      if (!window.__chatEnabled) return;
+      const fb = window.glFirebase;
+      const feedEl = document.getElementById('glChatFeed');
+      const hintEl = document.getElementById('chatStatusHint');
+      if (!fb || !feedEl) return;
+      if (chatUnsub) { chatUnsub(); chatUnsub = null; }
+
+      if (window.__chatChannel === 'league' && !currentLeagueId) {
+        if (hintEl) hintEl.textContent = 'Join a league to use League Chat';
+        feedEl.innerHTML = '<div class="text-slate-400 text-xs py-6 text-center">Join or create a league in Showdown to chat with league members.</div>';
+        return;
+      }
+      if (window.__chatChannel === 'dm' && !activeDmFriend) {
+        if (hintEl) hintEl.textContent = 'Select a Mutual Friend';
+        feedEl.innerHTML = '<div class="text-slate-400 text-xs py-6 text-center">Select a mutual friend above to open your private chat!</div>';
+        return;
+      }
+
+      if (hintEl) {
+        hintEl.textContent = window.__chatChannel === 'league'
+          ? `League Chat (${currentLeagueId}) • Last 150`
+          : window.__chatChannel === 'dm'
+            ? `Private Chat: ${activeDmFriend.name} • Last 150`
+            : 'Global Chat • Last 150';
+      }
+
+      const path = getChatCollectionPath();
+      const colRef = path.length === 3
+        ? fb.collection(fb.db, path[0], path[1], path[2])
+        : fb.collection(fb.db, path[0]);
+      const q = fb.query(colRef, fb.orderBy('createdAt', 'desc'), fb.limit(150));
+      chatUnsub = fb.onSnapshot(q, (snap) => {
+        const msgs = [];
+        snap.forEach(d => msgs.push(d.data()));
+        msgs.reverse();
+        if (!msgs.length) {
+          feedEl.innerHTML = '<div class="text-slate-500 text-xs py-6 text-center">No messages yet. Say hi or invite the chat to play!</div>';
+          return;
+        }
+        const myId = getPlayerDeviceId();
+        const myCurrentName = `${state.squadCity ? state.squadCity + ' ' : ''}${state.squadName || 'GRIDIRON XI'}`;
+        feedEl.innerHTML = msgs.map(m => {
+          const isCreator = !!(m.isCreator || m.sender === 'Chcknlrd');
+          let displayName = m.sender || 'Player';
+          if (!isCreator) {
+            if (m.senderId === myId) displayName = myCurrentName;
+            else if (m.senderId && lastRankRowsCache[m.senderId]?.name) displayName = lastRankRowsCache[m.senderId].name;
+          }
+          const safeName = String(displayName).replace(/'/g, '');
+          const inviteBtn = m.inviteRoomCode
+            ? `<button type="button" onclick="acceptAndJoin1v1Room('${m.inviteRoomCode}')" class="mt-1.5 px-3 py-1 rounded-lg bg-gradient-to-r from-emerald-400 to-sky-400 text-slate-950 font-extrabold text-[11px] shadow hover:brightness-110 transition">🏈 JOIN 1v1 GAME</button>`
+            : '';
+          const senderTag = isCreator
+            ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-400/20 border border-amber-300/70 text-amber-200 font-extrabold text-[10px] mr-1">★ Chcknlrd</span>`
+            : (m.senderId
+              ? `<button type="button" onclick="openOtherPlayerProfile('${m.senderId}', '${safeName}')" class="text-amber-300 font-bold hover:underline">${displayName}</button>`
+              : `<strong class="text-amber-300">${displayName}</strong>`);
+          return `
+            <div class="px-3 py-2 rounded-xl border ${isCreator ? 'bg-amber-950/35 border-amber-400/65 shadow-[0_0_16px_rgba(251,191,36,0.12)]' : m.inviteRoomCode ? 'bg-fuchsia-950/25 border-fuchsia-400/55' : 'bg-slate-900/90 border-slate-800/90'}">
+              <div class="text-xs ${isCreator ? 'text-amber-50 font-semibold' : 'text-slate-200'} leading-snug">${senderTag}${isCreator ? '' : ':'} ${m.text}</div>
+              ${inviteBtn}
+            </div>
+          `;
+        }).join('');
+        feedEl.scrollTop = feedEl.scrollHeight;
+      });
+    };
+
+    // Display official Chcknlrd admin messages in Inbox with optional bonus reward claim
+    const __origRenderInbox322 = renderInboxList;
+    renderInboxList = function() {
+      const list = document.getElementById('inboxList');
+      if (!list) return;
+      if (!inboxItems.length) {
+        list.innerHTML = '<div class="text-center py-8 text-slate-400">Your inbox is empty.</div>';
+        return;
+      }
+      const now = Date.now();
+      list.innerHTML = inboxItems.map(it => {
+        if (it.type === 'admin_message') {
+          const giftNote = it.giftLabel ? `<div class="mt-1.5 px-2.5 py-1 rounded-lg bg-amber-400/15 border border-amber-300/50 text-amber-200 text-[11px] font-bold">🎁 Includes Bonus: ${it.giftLabel}</div>` : '';
+          return `
+            <div class="rounded-2xl bg-amber-950/35 border-2 border-amber-400/65 p-3 space-y-2 shadow-[0_0_18px_rgba(251,191,36,0.15)]">
+              <div class="flex items-center justify-between">
+                <span class="font-extrabold text-amber-200 flex items-center gap-1.5">★ ${it.fromName || 'Chcknlrd'} <span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 font-black">CREATOR</span></span>
+                <span class="text-[10px] text-amber-300/80 font-bold">${it.title || 'Message'}</span>
+              </div>
+              <div class="text-xs text-slate-100 leading-relaxed">${it.text || ''}</div>
+              ${giftNote}
+              <button type="button" onclick="respondInboxItem('${it.id}', 'accept')" class="w-full py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-[11px]">${it.giftLabel ? 'Claim & Dismiss' : 'Got It'}</button>
+            </div>
+          `;
+        }
+        const secsLeft = Math.max(0, Math.round(((it.expiresAt || (it.createdAt + 180000)) - now) / 1000));
+        let icon = '⚔️', desc = `1v1 Retro Bowl Challenge`;
+        if (it.type === 'trade') {
+          icon = '🤝';
+          desc = `Offers <strong>${it.offerLabel || 'a card'}</strong>${it.wantLabel ? ` for <strong>${it.wantLabel}</strong>` : ''}`;
+        } else if (it.type === 'league_invite') {
+          icon = '🏆';
+          desc = `Invited you to join their Franchise League`;
+        } else if (it.type === 'gift') {
+          icon = '🎁';
+          desc = `Sent you a gift: <strong class="text-amber-300">${it.giftLabel || 'Gift'}</strong>`;
+        }
+        return `
+          <div class="rounded-2xl bg-slate-900/90 border border-slate-700/80 p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-white">${icon} ${it.fromName || 'Player'}</span>
+              <span class="text-[10px] font-mono text-rose-300">${secsLeft > 300 ? Math.round(secsLeft/60)+'m' : secsLeft+'s'} left</span>
+            </div>
+            <div class="text-[11px] text-slate-300">${desc}</div>
+            <div class="flex gap-2">
+              <button type="button" onclick="respondInboxItem('${it.id}', 'accept')" class="flex-1 py-1.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-[11px]">${it.type === 'gift' ? 'Claim Gift' : 'Accept'}</button>
+              <button type="button" onclick="respondInboxItem('${it.id}', 'decline')" class="flex-1 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/50 text-rose-200 font-bold text-[11px]">Decline</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    };
+
+    const __origRespondInbox322 = respondInboxItem;
+    respondInboxItem = async function(itemId, action) {
+      const item = inboxItems.find(x => x.id === itemId);
+      if (item && item.type === 'admin_message') {
+        if (action === 'accept' && item.giftKind && Number(item.giftAmount || 0) > 0) {
+          const amt = Number(item.giftAmount);
+          if (item.giftKind === 'coins') state.coins += amt;
+          else if (item.giftKind === 'gems') state.gems = (state.gems || 0) + amt;
+          else if (item.giftKind === 'pack') state.freePacks = (state.freePacks || 0) + amt;
+          saveState();
+          sfxStadiumHype();
+          showToast(`🎁 Claimed ${item.giftLabel} from Chcknlrd!`);
+        }
+        await __origRespondInbox322(itemId, 'decline');
+        return;
+      }
+      await __origRespondInbox322(itemId, action);
+    };
+
+    const __origFbReady322 = window.onFirebaseReady;
+    window.onFirebaseReady = function() {
+      if (typeof __origFbReady322 === 'function') __origFbReady322();
+      subscribeAdminEventConfig();
+      subscribeMyBanStatus();
+    };
+
+    /* =========================================================================
+       40. KONAMI CODE LISTENER -> REVEALS HIDDEN MANAGER ACCESS BUTTON
+           Sequence: Up, Up, Down, Down, Left, Right, Left, Right, B, A
+       ========================================================================= */
+    (function initKonamiManagerUnlock() {
+      const KONAMI_SEQ = [
+        'ArrowUp', 'ArrowUp',
+        'ArrowDown', 'ArrowDown',
+        'ArrowLeft', 'ArrowRight',
+        'ArrowLeft', 'ArrowRight',
+        'KeyB', 'KeyA'
+      ];
+      let konamiIdx = 0;
+      window.addEventListener('keydown', (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+        if (e.code === KONAMI_SEQ[konamiIdx]) {
+          konamiIdx++;
+          if (konamiIdx === KONAMI_SEQ.length) {
+            konamiIdx = 0;
+            const btn = document.getElementById('konamiMgrBtn');
+            if (btn) btn.classList.remove('hidden');
+            try { sfxCoin(); } catch (_) {}
+            if (typeof showToast === 'function') showToast('Manager access unlocked.');
+          }
+        } else {
+          konamiIdx = (e.code === KONAMI_SEQ[0]) ? 1 : 0;
+        }
+      });
+    })();
 

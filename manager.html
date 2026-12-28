@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chcknlrd Manager — Gridiron Legends Admin Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Teko:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      background: radial-gradient(ellipse 85% 50% at 50% 0%, rgba(30, 58, 138, 0.35), transparent 65%), #040710;
+      color: #f8fafc;
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+    }
+    .font-display { font-family: 'Teko', sans-serif; letter-spacing: 0.04em; }
+    .panel {
+      background: rgba(11, 18, 36, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-bottom: 3px solid rgba(2, 6, 23, 0.78);
+      border-radius: 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, rgba(250, 204, 21, 0.22), rgba(56, 189, 248, 0.18));
+      border-color: #fde047;
+      color: #fef08a;
+    }
+  </style>
+</head>
+<body class="pb-16">
+  <!-- Optional Quick Passcode Lock -->
+  <div id="lockScreen" class="fixed inset-0 z-50 bg-slate-950/98 flex items-center justify-center p-4">
+    <div class="panel p-6 sm:p-8 max-w-sm w-full text-center space-y-4 border-amber-400/50">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-400/15 border border-amber-300/60 flex items-center justify-center text-3xl">🛡️</div>
+      <div>
+        <div class="text-[10px] font-extrabold uppercase tracking-[0.22em] text-amber-300">GRIDIRON LEGENDS</div>
+        <h1 class="font-display text-4xl text-white leading-none mt-1">CHCKNLRD MANAGER</h1>
+        <p class="text-xs text-slate-400 mt-1">Enter your manager passcode to unlock the dashboard.</p>
+      </div>
+      <input id="passcodeInput" type="password" placeholder="Enter passcode" onkeydown="if(event.key==='Enter') unlockManager()" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3.5 py-2.5 text-sm text-white text-center focus:outline-none focus:border-amber-400" />
+      <button type="button" onclick="unlockManager()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 font-extrabold text-sm shadow-lg">Unlock Console</button>
+      <div id="lockError" class="hidden text-xs text-rose-400 font-bold">Incorrect passcode.</div>
+    </div>
+  </div>
+
+  <!-- Main Manager App -->
+  <div id="managerApp" class="hidden max-w-7xl mx-auto px-3 sm:px-6 pt-5 space-y-5">
+    <!-- Top Header -->
+    <header class="panel p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-amber-400/20 border border-amber-300/70 flex items-center justify-center text-2xl">★</div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[9px] font-black uppercase tracking-wider">CREATOR</span>
+            <span id="connStatus" class="text-[11px] font-mono text-amber-300">Connecting to Firebase...</span>
+          </div>
+          <h1 class="font-display text-3xl sm:text-4xl text-white leading-none mt-0.5">CHCKNLRD GAME MANAGER</h1>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="refreshAllData()" class="px-3.5 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/55 text-sky-200 text-xs font-bold">↻ Sync Data</button>
+        <button type="button" onclick="lockManager()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-xs font-bold">🔒 Lock</button>
+      </div>
+    </header>
+
+    <!-- Live KPI Cards -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="panel p-4">
+        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Players</div>
+        <div id="kpiPlayers" class="font-display text-4xl text-sky-300 leading-tight">0</div>
+      </div>
+      <div class="panel p-4">
+        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Leagues</div>
+        <div id="kpiLeagues" class="font-display text-4xl text-amber-300 leading-tight">0</div>
+      </div>
+      <div class="panel p-4">
+        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Active Blocks</div>
+        <div id="kpiBans" class="font-display text-4xl text-rose-400 leading-tight">0</div>
+      </div>
+      <div class="panel p-4">
+        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Live Event</div>
+        <div id="kpiEvent" class="font-display text-2xl sm:text-3xl text-emerald-300 leading-tight truncate">Auto-Rotate</div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="flex flex-wrap gap-2">
+      <button type="button" data-mtab="players" onclick="switchManagerTab('players')" class="tab-btn active px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-300">👥 Players</button>
+      <button type="button" data-mtab="inbox" onclick="switchManagerTab('inbox')" class="tab-btn px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-300">📬 Send Inbox Message</button>
+      <button type="button" data-mtab="chat" onclick="switchManagerTab('chat')" class="tab-btn px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-300">💬 Chat as Chcknlrd</button>
+      <button type="button" data-mtab="bans" onclick="switchManagerTab('bans')" class="tab-btn px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-300">⛔ Temp Blocks</button>
+      <button type="button" data-mtab="events" onclick="switchManagerTab('events')" class="tab-btn px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-300">🔥 Limited-Time Events</button>
+    </div>
+
+    <!-- TAB: PLAYERS -->
+    <section id="mtab-players" class="panel p-4 sm:p-5 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <h2 class="font-display text-3xl text-white leading-none">PLAYER PROFILES</h2>
+        <input id="playerSearchInput" oninput="renderPlayersTable()" type="text" placeholder="Search player name or device ID..." class="rounded-xl bg-slate-900 border border-slate-700 px-3.5 py-2 text-xs text-white w-full sm:w-64 focus:outline-none focus:border-sky-400" />
+      </div>
+      <div id="playersListBox" class="space-y-2 max-h-[60vh] overflow-y-auto pr-1 text-xs"></div>
+    </section>
+
+    <!-- TAB: SEND INBOX MESSAGE -->
+    <section id="mtab-inbox" class="hidden panel p-4 sm:p-6 space-y-4 max-w-2xl">
+      <div>
+        <span class="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/60 text-amber-200 text-[10px] font-extrabold uppercase">SENDS AS ★ Chcknlrd</span>
+        <h2 class="font-display text-3xl text-white leading-none mt-1">SEND INBOX MESSAGE</h2>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="font-bold uppercase tracking-wider text-slate-400">Recipient</label>
+          <select id="inboxRecipientSelect" class="w-full mt-1 rounded-xl bg-slate-900 border border-slate-700 px-3 py-2.5 text-sm text-white"></select>
+        </div>
+        <div>
+          <label class="font-bold uppercase tracking-wider text-slate-400">Message Title</label>
+          <input id="inboxTitleInput" type="text" maxlength="40" value="Announcement" class="w-full mt-1 rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white" />
+        </div>
+        <div>
+          <label class="font-bold uppercase tracking-wider text-slate-400">Message Body</label>
+          <textarea id="inboxBodyInput" rows="3" maxlength="260" placeholder="Write your message to this player (or everyone)..." class="w-full mt-1 rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white"></textarea>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="font-bold uppercase tracking-wider text-slate-400">Optional Bonus Gift</label>
+            <select id="inboxGiftKind" class="w-full mt-1 rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white">
+              <option value="">None (Message only)</option>
+              <option value="coins">Coins 🪙</option>
+              <option value="gems">Gems 💎</option>
+              <option value="pack">Free Starter Pack 🎁</option>
+            </select>
+          </div>
+          <div>
+            <label class="font-bold uppercase tracking-wider text-slate-400">Gift Amount</label>
+            <input id="inboxGiftAmt" type="number" min="1" value="250" class="w-full mt-1 rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white" />
+          </div>
+        </div>
+        <button type="button" onclick="sendChcknlrdInbox()" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-400 to-orange-400 text-slate-950 font-extrabold text-sm shadow-lg">Send Inbox Message as Chcknlrd</button>
+      </div>
+    </section>
+
+    <!-- TAB: CHAT BROADCASTER -->
+    <section id="mtab-chat" class="hidden panel p-4 sm:p-6 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div>
+          <span class="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/60 text-amber-200 text-[10px] font-extrabold uppercase">POSTS AS ★ Chcknlrd</span>
+          <h2 class="font-display text-3xl text-white leading-none mt-1">LIVE CHAT MANAGER</h2>
+        </div>
+        <select id="chatChannelSelect" onchange="subscribeManagerChat()" class="rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white"></select>
+      </div>
+      <div id="managerChatFeed" class="space-y-2 max-h-[45vh] overflow-y-auto pr-1 text-xs bg-slate-950/70 rounded-2xl p-3 border border-slate-800"></div>
+      <div class="flex gap-2">
+        <input id="managerChatInput" type="text" maxlength="160" placeholder="Send an official message as Chcknlrd..." onkeydown="if(event.key==='Enter') sendChcknlrdChat()" class="flex-1 rounded-xl bg-slate-900 border border-slate-700 px-3.5 py-2.5 text-sm text-white" />
+        <button type="button" onclick="sendChcknlrdChat()" class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm">Send as Chcknlrd</button>
+      </div>
+    </section>
+
+    <!-- TAB: TEMP BLOCKS -->
+    <section id="mtab-bans" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="panel p-5 space-y-3 text-xs">
+        <h2 class="font-display text-3xl text-white leading-none">TEMPORARILY BLOCK PLAYER</h2>
+        <div>
+          <label class="font-bold uppercase tracking-wider text-slate-400">Select Player</label>
+          <select id="banPlayerSelect" class="w-full mt-1 rounded-xl bg-slate-900 border border-slate-700 px-3 py-2.5 text-sm text-white"></select>
+        </div>
+        <div>
+          <label class="font-bold uppercase tracking-wider text-slate-400">Block Duration</label>
+          <select id="banDurationSelect" class="w-full mt-1 rounded-xl bg-slate-900 border border-slate-700 px-3 py-2.5 text-sm text-white">
+            <option value="15">15 Minutes</option>
+            <option value="60">1 Hour</option>
+            <option value="360">6 Hours</option>
+            <option value="1440" selected>24 Hours</option>
+            <option value="10080">7 Days</option>
+          </select>
+        </div>
+        <div>
+          <label class="font-bold uppercase tracking-wider text-slate-400">Reason Shown to Player</label>
+          <input id="banReasonInput" type="text" maxlength="100" value="Inappropriate behavior in chat." class="w-full mt-1 rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white" />
+        </div>
+        <button type="button" onclick="applyTempBlock()" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-sm">⛔ Apply Temporary Block</button>
+      </div>
+
+      <div class="panel p-5 space-y-3 text-xs">
+        <h2 class="font-display text-3xl text-white leading-none">ACTIVE BLOCKS</h2>
+        <div id="activeBansList" class="space-y-2 max-h-[50vh] overflow-y-auto pr-1"></div>
+      </div>
+    </section>
+
+    <!-- TAB: LIMITED-TIME EVENTS -->
+    <section id="mtab-events" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="panel p-5 space-y-3 text-xs">
+        <h2 class="font-display text-3xl text-white leading-none">RELEASE LIMITED-TIME EVENT</h2>
+        <p class="text-slate-400">Pushes live to EVERY player's Home screen immediately via Firestore.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="font-bold uppercase tracking-wider text-slate-400">Event Name</label>
+            <input id="evNameInput" type="text" maxlength="28" value="CHCKNLRD DROP" class="w-full mt-1 rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="font-bold uppercase tracking-wider text-slate-400">Icon (Emoji)</label>
+            <input id="evIconInput" type="text" maxlength="4" value="🔥" class="w-full mt-1 rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="font-bold uppercase tracking-wider text-slate-400">Card Variant</label>
+            <select id="evVariantSelect" class="w-full mt-1 rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white">
+              <option value="galaxy">Galaxy</option>
+              <option value="flames" selected>Flames</option>
+              <option value="iron">Iron</option>
+              <option value="neon">Neon</option>
+              <option value="ice">Ice</option>
+              <option value="toxic">Toxic</option>
+              <option value="pixel">Pixel</option>
+              <option value="rainbow">Rainbow</option>
+              <option value="forest">Forest</option>
+              <option value="underwater">Underwater</option>
+              <option value="candy">Candy</option>
+              <option value="bluegold">Blue &amp; Gold</option>
+            </select>
+          </div>
+          <div>
+            <label class="font-bold uppercase tracking-wider text-slate-400">Pack Price (Coins)</label>
+            <input id="evPriceInput" type="number" min="0" max="5000" value="350" class="w-full mt-1 rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white" />
+          </div>
+        </div>
+        <div>
+          <label class="font-bold uppercase tracking-wider text-slate-400">Duration</label>
+          <select id="evDurationSelect" class="w-full mt-1 rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white">
+            <option value="15">15 Minutes</option>
+            <option value="30">30 Minutes</option>
+            <option value="60" selected>1 Hour</option>
+            <option value="180">3 Hours</option>
+            <option value="360">6 Hours</option>
+            <option value="1440">24 Hours</option>
+            <option value="2880">48 Hours</option>
+          </select>
+        </div>
+        <div>
+          <label class="font-bold uppercase tracking-wider text-slate-400">Banner Description</label>
+          <input id="evDescInput" type="text" maxlength="100" value="Limited-time Chcknlrd release! Boosted exclusive pulls." class="w-full mt-1 rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white" />
+        </div>
+        <div class="flex gap-2">
+          <button type="button" onclick="launchLimitedEvent()" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-rose-500 text-slate-950 font-extrabold text-sm">🚀 Launch Live Event</button>
+          <button type="button" onclick="clearLimitedEvent()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs">End Early</button>
+        </div>
+      </div>
+
+      <div class="panel p-5 space-y-3 text-xs">
+        <h2 class="font-display text-3xl text-white leading-none">CURRENT EVENT STATUS</h2>
+        <div id="currentEventCard" class="rounded-2xl bg-slate-950/80 border border-slate-800 p-4 text-slate-300 space-y-1">
+          No manual event active. Game is running the default 15-minute auto-rotation.
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Player Profile Quick-View Modal -->
+  <div id="profileViewModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 flex items-center justify-center p-4">
+    <div class="panel p-6 max-w-md w-full space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="pvName" class="font-display text-3xl text-white leading-none">PLAYER</h3>
+        <button type="button" onclick="document.getElementById('profileViewModal').classList.add('hidden')" class="w-8 h-8 rounded-full bg-slate-800 text-white font-bold">✕</button>
+      </div>
+      <div id="pvDetails" class="space-y-2 text-xs text-slate-300 bg-slate-950/75 rounded-2xl p-4 border border-slate-800"></div>
+      <div class="flex gap-2">
+        <button type="button" id="pvMsgBtn" class="flex-1 py-2 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-xs">📬 Message as Chcknlrd</button>
+        <button type="button" id="pvBanBtn" class="flex-1 py-2 rounded-xl bg-rose-600 text-white font-extrabold text-xs">⛔ Temp Block</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="mgrToast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-2xl bg-slate-900 border border-amber-400/70 text-white text-xs font-bold shadow-2xl"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+    import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+    import {
+      getFirestore, collection, doc, setDoc, getDocs, deleteDoc,
+      onSnapshot, query, orderBy, limit
+    } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCxTq9RLsXAH7p6b0ypUiJguIH4uDd4WhM",
+      authDomain: "gridiron-legends-db227.firebaseapp.com",
+      projectId: "gridiron-legends-db227",
+      storageBucket: "gridiron-legends-db227.firebasestorage.app",
+      messagingSenderId: "790103335418",
+      appId: "1:790103335418:web:e9347d3f26874310850443"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    window.__mgr = { db, collection, doc, setDoc, getDocs, deleteDoc, onSnapshot, query, orderBy, limit };
+
+    window.playersCache = [];
+    window.leaguesCache = [];
+    window.bansCache = {};
+    let chatUnsub = null;
+
+    const PASS_KEY = 'gl_mgr_passcode_v2';
+    localStorage.setItem(PASS_KEY, 'o088');
+
+    window.toast = function(msg) {
+      const el = document.getElementById('mgrToast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__t);
+      window.__t = setTimeout(() => el.classList.add('hidden'), 2800);
+    };
+
+    window.unlockManager = function() {
+      const val = document.getElementById('passcodeInput').value;
+      if (val === (localStorage.getItem(PASS_KEY) || 'o088')) {
+        document.getElementById('lockScreen').classList.add('hidden');
+        document.getElementById('managerApp').classList.remove('hidden');
+        initLiveListeners();
+      } else {
+        document.getElementById('lockError').classList.remove('hidden');
+      }
+    };
+
+    window.lockManager = function() {
+      document.getElementById('managerApp').classList.add('hidden');
+      document.getElementById('lockScreen').classList.remove('hidden');
+      document.getElementById('passcodeInput').value = '';
+    };
+
+    window.switchManagerTab = function(tab) {
+      ['players', 'inbox', 'chat', 'bans', 'events'].forEach(t => {
+        document.getElementById(`mtab-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.mtab === tab));
+      if (tab === 'chat') subscribeManagerChat();
+    };
+
+    async function initLiveListeners() {
+      try {
+        await signInAnonymously(auth);
+        document.getElementById('connStatus').textContent = '● Connected (gridiron-legends-db227)';
+        document.getElementById('connStatus').className = 'text-[11px] font-mono text-emerald-300';
+      } catch (e) {
+        document.getElementById('connStatus').textContent = '● Auth warning: ' + e.message;
+      }
+      refreshAllData();
+      onSnapshot(collection(db, 'bans'), (snap) => {
+        const now = Date.now();
+        const map = {};
+        snap.forEach(d => {
+          const x = d.data();
+          if (x.active !== false && Number(x.expiresAt || 0) > now) map[d.id] = x;
+        });
+        window.bansCache = map;
+        document.getElementById('kpiBans').textContent = Object.keys(map).length;
+        renderBansList();
+        renderPlayersTable();
+      }, () => {});
+
+      onSnapshot(doc(collection(db, 'config'), 'active_event'), (snap) => {
+        const card = document.getElementById('currentEventCard');
+        const kpi = document.getElementById('kpiEvent');
+        if (!snap.exists() || !snap.data().active || Number(snap.data().endsAt || 0) <= Date.now()) {
+          kpi.textContent = 'Auto-Rotate';
+          card.innerHTML = 'No manual event active. Game is running the default 15-minute auto-rotation.';
+          return;
+        }
+        const d = snap.data();
+        kpi.textContent = d.name || 'LIVE';
+        const ends = new Date(Number(d.endsAt)).toLocaleString();
+        card.innerHTML = `
+          <div class="text-lg font-extrabold text-amber-300">${d.icon || '🔥'} ${d.name}</div>
+          <div>Variant: <strong class="text-sky-300 uppercase">${d.variant}</strong> • Pack Price: <strong class="text-amber-200">${d.price} Coins</strong></div>
+          <div>Description: ${d.desc}</div>
+          <div class="text-[11px] text-emerald-300 pt-1">Ends at: ${ends}</div>
+        `;
+      }, () => {});
+    }
+
+    window.refreshAllData = async function() {
+      try {
+        const pSnap = await getDocs(query(collection(db, 'leaderboard'), orderBy('score', 'desc'), limit(200)));
+        const ps = [];
+        pSnap.forEach(d => ps.push({ id: d.id, ...d.data() }));
+        window.playersCache = ps;
+        document.getElementById('kpiPlayers').textContent = ps.length;
+
+        const lSnap = await getDocs(query(collection(db, 'leagues'), limit(100)));
+        const ls = [];
+        lSnap.forEach(d => ls.push({ id: d.id, ...d.data() }));
+        window.leaguesCache = ls;
+        document.getElementById('kpiLeagues').textContent = ls.length;
+
+        populateDropdowns();
+        renderPlayersTable();
+      } catch (err) {
+        toast('Sync error: ' + err.message);
+      }
+    };
+
+    function populateDropdowns() {
+      const pOpts = window.playersCache.map(p => `<option value="${p.id}">${p.displayName || p.squadName || 'Player'} (${p.id})</option>`).join('');
+      const inboxSel = document.getElementById('inboxRecipientSelect');
+      if (inboxSel) inboxSel.innerHTML = `<option value="ALL">📢 ALL PLAYERS (${window.playersCache.length})</option>` + pOpts;
+      const banSel = document.getElementById('banPlayerSelect');
+      if (banSel) banSel.innerHTML = pOpts || '<option value="">No players found</option>';
+      const chSel = document.getElementById('chatChannelSelect');
+      if (chSel) {
+        chSel.innerHTML = `<option value="GLOBAL">🌐 Global Chat</option>` +
+          window.leaguesCache.map(l => `<option value="LEAGUE:${l.id}">🏆 League: ${l.name || l.id}</option>`).join('');
+      }
+    }
+
+    window.renderPlayersTable = function() {
+      const box = document.getElementById('playersListBox');
+      if (!box) return;
+      const q = (document.getElementById('playerSearchInput')?.value || '').trim().toLowerCase();
+      const filtered = window.playersCache.filter(p =>
+        !q || (p.displayName || '').toLowerCase().includes(q) || (p.squadName || '').toLowerCase().includes(q) || p.id.toLowerCase().includes(q)
+      );
+      if (!filtered.length) {
+        box.innerHTML = '<div class="text-center py-6 text-slate-400">No players match your search.</div>';
+        return;
+      }
+      box.innerHTML = filtered.map(p => {
+        const banned = !!window.bansCache[p.id];
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-slate-900/90 border ${banned ? 'border-rose-500/70' : 'border-slate-800'}">
+            <div class="min-w-0">
+              <div class="font-bold text-white flex items-center gap-1.5">
+                <span class="truncate">${p.displayName || p.squadName || 'Player'}</span>
+                ${banned ? '<span class="px-1.5 py-0.5 rounded bg-rose-500/25 border border-rose-400 text-rose-200 text-[9px] font-black">BLOCKED</span>' : ''}
+              </div>
+              <div class="text-[10px] text-slate-400 font-mono">ID: ${p.id} • ${p.tier || 'Rookie'} • Score: ${Number(p.score || 0).toLocaleString()} • W:${p.wins || 0} • Rings:${p.rings || 0}</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="openProfileView('${p.id}')" class="px-2.5 py-1 rounded-lg bg-sky-500/20 border border-sky-400/50 text-sky-200 font-bold">View</button>
+              <button type="button" onclick="quickMsgPlayer('${p.id}')" class="px-2.5 py-1 rounded-lg bg-amber-400/20 border border-amber-300/60 text-amber-200 font-bold">Msg</button>
+              <button type="button" onclick="quickBanPlayer('${p.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/20 border border-rose-400/60 text-rose-200 font-bold">Block</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    };
+
+    window.openProfileView = function(id) {
+      const p = window.playersCache.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('pvName').textContent = p.displayName || p.squadName || 'Player';
+      document.getElementById('pvDetails').innerHTML = `
+        <div><strong>Device ID:</strong> <span class="font-mono text-sky-300">${p.id}</span></div>
+        <div><strong>Tier:</strong> ${p.tier || 'Rookie Collector'}</div>
+        <div><strong>Rank Score:</strong> ${Number(p.score || 0).toLocaleString()} PTS</div>
+        <div><strong>Unique Cards:</strong> ${p.cards || 0}</div>
+        <div><strong>Wins:</strong> ${p.wins || 0} • <strong>Rings:</strong> ${p.rings || 0}</div>
+        <div><strong>Status:</strong> ${window.bansCache[p.id] ? '<span class="text-rose-400 font-bold">Temporarily Blocked</span>' : '<span class="text-emerald-400 font-bold">Active</span>'}</div>
+      `;
+      document.getElementById('pvMsgBtn').onclick = () => {
+        document.getElementById('profileViewModal').classList.add('hidden');
+        quickMsgPlayer(id);
+      };
+      document.getElementById('pvBanBtn').onclick = () => {
+        document.getElementById('profileViewModal').classList.add('hidden');
+        quickBanPlayer(id);
+      };
+      document.getElementById('profileViewModal').classList.remove('hidden');
+    };
+
+    window.quickMsgPlayer = function(id) {
+      switchManagerTab('inbox');
+      document.getElementById('inboxRecipientSelect').value = id;
+    };
+
+    window.quickBanPlayer = function(id) {
+      switchManagerTab('bans');
+      document.getElementById('banPlayerSelect').value = id;
+    };
+
+    window.sendChcknlrdInbox = async function() {
+      const to = document.getElementById('inboxRecipientSelect').value;
+      const title = (document.getElementById('inboxTitleInput').value || 'Announcement').trim();
+      const text = (document.getElementById('inboxBodyInput').value || '').trim();
+      const giftKind = document.getElementById('inboxGiftKind').value;
+      const giftAmount = Math.max(1, parseInt(document.getElementById('inboxGiftAmt').value, 10) || 1);
+      if (!text) { toast('Write a message first.'); return; }
+      const giftLabel = giftKind === 'coins' ? `${giftAmount} Coins` : giftKind === 'gems' ? `${giftAmount} Gems` : giftKind === 'pack' ? `${giftAmount} Free Pack(s)` : '';
+      const targets = to === 'ALL' ? window.playersCache.map(p => p.id) : [to];
+      if (!targets.length) { toast('No recipients found.'); return; }
+      try {
+        for (const tid of targets) {
+          const id = `adm_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+          await setDoc(doc(collection(db, 'inbox'), id), {
+            type: 'admin_message',
+            toId: tid,
+            fromId: 'chcknlrd_creator',
+            fromName: 'Chcknlrd',
+            isCreator: true,
+            title,
+            text,
+            giftKind: giftKind || '',
+            giftAmount: giftKind ? giftAmount : 0,
+            giftLabel,
+            status: 'pending',
+            createdAt: Date.now(),
+            expiresAt: Date.now() + 7 * 86400000
+          });
+        }
+        document.getElementById('inboxBodyInput').value = '';
+        toast(`Sent to ${targets.length} inbox(es) as ★ Chcknlrd!`);
+      } catch (err) {
+        toast('Send error: ' + err.message);
+      }
+    };
+
+    window.subscribeManagerChat = function() {
+      if (chatUnsub) { chatUnsub(); chatUnsub = null; }
+      const ch = document.getElementById('chatChannelSelect')?.value || 'GLOBAL';
+      const colRef = ch.startsWith('LEAGUE:')
+        ? collection(db, 'leagues', ch.slice(7), 'chat')
+        : collection(db, 'global_chat');
+      chatUnsub = onSnapshot(query(colRef, orderBy('createdAt', 'desc'), limit(60)), (snap) => {
+        const msgs = [];
+        snap.forEach(d => msgs.push(d.data()));
+        msgs.reverse();
+        const feed = document.getElementById('managerChatFeed');
+        feed.innerHTML = msgs.length
+          ? msgs.map(m => `
+            <div class="px-3 py-1.5 rounded-lg ${m.isCreator || m.sender === 'Chcknlrd' ? 'bg-amber-950/40 border border-amber-400/60' : 'bg-slate-900 border border-slate-800'}">
+              <strong class="${m.isCreator || m.sender === 'Chcknlrd' ? 'text-amber-300' : 'text-sky-300'}">${m.isCreator || m.sender === 'Chcknlrd' ? '★ Chcknlrd' : (m.sender || 'Player')}:</strong>
+              <span class="text-slate-200">${m.text || ''}</span>
+            </div>`).join('')
+          : '<div class="text-slate-500 text-center py-4">No messages yet.</div>';
+        feed.scrollTop = feed.scrollHeight;
+      });
+    };
+
+    window.sendChcknlrdChat = async function() {
+      const inp = document.getElementById('managerChatInput');
+      const text = (inp.value || '').trim();
+      if (!text) return;
+      const ch = document.getElementById('chatChannelSelect')?.value || 'GLOBAL';
+      const colRef = ch.startsWith('LEAGUE:')
+        ? collection(db, 'leagues', ch.slice(7), 'chat')
+        : collection(db, 'global_chat');
+      try {
+        const id = `msg_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        await setDoc(doc(colRef, id), {
+          sender: 'Chcknlrd',
+          senderId: 'chcknlrd_creator',
+          isCreator: true,
+          text,
+          createdAt: Date.now()
+        });
+        inp.value = '';
+        toast('Posted to chat as ★ Chcknlrd!');
+      } catch (err) {
+        toast('Chat error: ' + err.message);
+      }
+    };
+
+    window.applyTempBlock = async function() {
+      const pid = document.getElementById('banPlayerSelect').value;
+      const mins = parseInt(document.getElementById('banDurationSelect').value, 10) || 60;
+      const reason = (document.getElementById('banReasonInput').value || 'Temporary suspension by Chcknlrd.').trim();
+      if (!pid) { toast('Select a player.'); return; }
+      const p = window.playersCache.find(x => x.id === pid);
+      try {
+        await setDoc(doc(collection(db, 'bans'), pid), {
+          playerId: pid,
+          playerName: (p && (p.displayName || p.squadName)) || pid,
+          reason,
+          active: true,
+          blockedBy: 'Chcknlrd',
+          createdAt: Date.now(),
+          expiresAt: Date.now() + mins * 60000
+        });
+        toast(`Blocked ${(p && p.displayName) || pid} for ${mins} min.`);
+      } catch (err) {
+        toast('Block error: ' + err.message);
+      }
+    };
+
+    window.unbanPlayer = async function(pid) {
+      try {
+        await deleteDoc(doc(collection(db, 'bans'), pid));
+        toast('Player unblocked!');
+      } catch (err) {
+        toast('Unblock error: ' + err.message);
+      }
+    };
+
+    window.renderBansList = function() {
+      const box = document.getElementById('activeBansList');
+      if (!box) return;
+      const entries = Object.entries(window.bansCache);
+      if (!entries.length) {
+        box.innerHTML = '<div class="text-slate-400 py-4 text-center">No players are currently blocked.</div>';
+        return;
+      }
+      box.innerHTML = entries.map(([id, b]) => `
+        <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-rose-950/35 border border-rose-500/50">
+          <div>
+            <div class="font-bold text-white">${b.playerName || id}</div>
+            <div class="text-[10px] text-rose-200">${b.reason || 'Suspended'}</div>
+            <div class="text-[10px] text-slate-400">Ends: ${new Date(Number(b.expiresAt)).toLocaleString()}</div>
+          </div>
+          <button type="button" onclick="unbanPlayer('${id}')" class="px-3 py-1.5 rounded-lg bg-emerald-400 text-slate-950 font-extrabold text-[11px]">Unban</button>
+        </div>
+      `).join('');
+    };
+
+    window.launchLimitedEvent = async function() {
+      const name = (document.getElementById('evNameInput').value || 'LIMITED EVENT').trim().toUpperCase();
+      const icon = (document.getElementById('evIconInput').value || '🔥').trim();
+      const variant = document.getElementById('evVariantSelect').value;
+      const price = Math.max(0, parseInt(document.getElementById('evPriceInput').value, 10) || 450);
+      const mins = Math.max(1, parseInt(document.getElementById('evDurationSelect').value, 10) || 60);
+      const desc = (document.getElementById('evDescInput').value || 'Limited-time event active now!').trim();
+      const palettes = {
+        galaxy: ['linear-gradient(145deg,#1e1b4b,#581c87,#09090b)', '#c084fc', '#e9d5ff'],
+        flames: ['linear-gradient(145deg,#450a0a,#c2410c,#1c1917)', '#fb923c', '#fef08a'],
+        iron:   ['linear-gradient(145deg,#0f172a,#475569,#020617)', '#cbd5e1', '#f1f5f9'],
+        neon:   ['linear-gradient(145deg,#083344,#be185d,#09090b)', '#22d3ee', '#cffafe'],
+        ice:    ['linear-gradient(145deg,#082f49,#0284c7,#0f172a)', '#7dd3fc', '#e0f2fe']
+      };
+      const pal = palettes[variant] || palettes.flames;
+      try {
+        await setDoc(doc(collection(db, 'config'), 'active_event'), {
+          active: true,
+          id: `mgr_${variant}_${Date.now()}`,
+          name, icon, variant, price, desc,
+          gradient: pal[0], border: pal[1], accent: pal[2],
+          releasedBy: 'Chcknlrd',
+          createdAt: Date.now(),
+          endsAt: Date.now() + mins * 60000
+        });
+        toast(`🚀 Released "${name}" for ${mins} min!`);
+      } catch (err) {
+        toast('Event launch error: ' + err.message);
+      }
+    };
+
+    window.clearLimitedEvent = async function() {
+      try {
+        await setDoc(doc(collection(db, 'config'), 'active_event'), { active: false, endsAt: 0 });
+        toast('Ended limited-time event — back to auto-rotation.');
+      } catch (err) {
+        toast('Error: ' + err.message);
+      }
+    };
+  </script>
+</body>
+</html>

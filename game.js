@@ -1,5 +1,5 @@
 
-    /* v3.2.0: Safe roundRect polyfill for iPhone / older iOS Safari */
+    /* v3.2.1: Safe roundRect polyfill for iPhone / older iOS Safari */
     if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
       CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
         const rad = Math.min(Array.isArray(r) ? r[0] : (r || 0), w / 2, h / 2);
@@ -1260,7 +1260,7 @@
             </div>
             <div class="cb-bio">${p.bio}</div>
             <div class="cb-footer">
-              <span>GRIDIRON LEGENDS • v3.2.0</span>
+              <span>GRIDIRON LEGENDS • v3.2.1</span>
               <span>${state.wins}W–${state.losses}L</span>
             </div>
           </div>`;
@@ -5491,7 +5491,7 @@
     applyBackgroundTheme();
 
     /* =========================================================================
-       31. v3.2.0: START-TO-COUNT GEM QUESTS & DAILY ROTATING REPLACEMENT
+       31. v3.2.1: START-TO-COUNT GEM QUESTS & DAILY ROTATING REPLACEMENT
        ========================================================================= */
     const GEM_QUEST_POOL = [
       { id: 'gq_wins_5',    title: 'Hot Streak Wins',    desc: 'Win 5 Showdown games',         reward: 4,  stat: 'wins',        goal: 5 },
@@ -5644,7 +5644,7 @@
     };
 
     /* =========================================================================
-       32. v3.2.0: PRO RETRO BOWL-STYLE LIVE FOOTBALL ENGINE (2-MIN QUARTERS)
+       32. v3.2.1: PRO RETRO BOWL-STYLE LIVE FOOTBALL ENGINE (2-MIN QUARTERS)
            - Animated stadium stands & cheering crowd
            - Detailed 3D-feel players, turf particles, pass trails & screen shake
            - 5-play rotating playbook, target-lock slingshot + 1/2/3 quick-pass
@@ -6947,7 +6947,7 @@
 
 
     /* =========================================================================
-       33. v3.2.0: SOCIAL SYSTEM (FOLLOW / MUTUAL FRIENDS / PRIVATE DM / GIFTS),
+       33. v3.2.1: SOCIAL SYSTEM (FOLLOW / MUTUAL FRIENDS / PRIVATE DM / GIFTS),
            PLAYER LOOKUP (NO JOIN CODES), 150-MSG CHAT, CHAT GAME INVITE
            & LIVE 1v1 RETRO BOWL SYNC
        ========================================================================= */
@@ -7660,7 +7660,7 @@
 
 
     /* =========================================================================
-       34. v3.2.0: MASSIVE UPDATE ENGINE
+       34. v3.2.1: MASSIVE UPDATE ENGINE
            - Customizable Stadiums + Gameplay Boosts + Weather + TD Celebrations
            - 12-Game Season Mode & MVP Rewards
            - Gridiron Pass (XP & Tier Rewards)
@@ -8100,7 +8100,7 @@
 
 
     /* =========================================================================
-       35. v3.2.0: AUCTION DUPE PICKER MODAL + REAL TURN-BASED LIVE 1v1
+       35. v3.2.1: AUCTION DUPE PICKER MODAL + REAL TURN-BASED LIVE 1v1
            - Watch your opponent's live drive while on defense!
            - 30-second quarters & harder AI defense
            - Safe iPhone canvas sizing & touch handling
@@ -8469,7 +8469,7 @@
 
 
     /* =========================================================================
-       36. v3.2.0: "Chcknlrd presents" -> "Gridiron Legends" INTRO SPLASH
+       36. v3.2.1: "Chcknlrd presents" -> "Gridiron Legends" INTRO SPLASH
            WITH ANIMATED PIXELATED STADIUM BACKGROUND (EVERY RELOAD)
        ========================================================================= */
     let introAnimId = null;
@@ -8648,7 +8648,7 @@
 
 
     /* =========================================================================
-       36. v3.2.0: WEATHER FX/PHYSICS, VARIANT AURAS, HOT STREAK, DEFENSE CALLS,
+       36. v3.2.1: WEATHER FX/PHYSICS, VARIANT AURAS, HOT STREAK, DEFENSE CALLS,
            PAT/2PT, PACK TEASERS, SPIN WHEEL, DRAFT ARENA, TEAM SETS,
            PROMO CODES, EXTRA SFX & REPLAY CHAT CARD
        ========================================================================= */
@@ -9094,7 +9094,7 @@
 
 
     /* =========================================================================
-       37. v3.2.0: CLEAN ODDS & PITY, CARD LOCK, FLEX SHARE, PROMO DROPS,
+       37. v3.2.1: CLEAN ODDS & PITY, CARD LOCK, FLEX SHARE, PROMO DROPS,
            LOW-COIN SAFETY NET & BEAT-THE-DEV RIVAL
        ========================================================================= */
 
@@ -9274,7 +9274,7 @@
 
 
     /* =========================================================================
-       38. v3.2.0:
+       38. v3.2.1:
            - RANDOM FIRST TEAM NAME (City + Animal or Color)
            - LIVE NAME SYNC IN CHAT & LEAGUES
            - LEAGUE OWNER EDIT & KICK MEMBER CONTROLS
@@ -9729,50 +9729,44 @@
       return __origPostMsg320(text, extra);
     };
 
-    // --- 6. One-Time Pixelated Drake Maye Tutorial ---
+    // --- 6. One-Time Chest-Up Pixelated Drake Maye Spotlight Tutorial (v3.2.1) ---
     function drawPixelDrakeMaye() {
       const cv = document.getElementById('drakeMayePixelCanvas');
       if (!cv) return;
       const ctx = cv.getContext('2d');
-      const W = 24, H = 28;
-      const P = 6; // 24*6=144, 28*6=168
+      const P = 6; // 24x24 grid * 6 = 144x144 (tight crisp chest-up crop)
       ctx.clearRect(0, 0, cv.width, cv.height);
 
-      // Clean retro stadium night gradient backdrop
+      // Clean stadium night backdrop
       const bg = ctx.createLinearGradient(0, 0, 0, cv.height);
-      bg.addColorStop(0, '#001733');
-      bg.addColorStop(0.55, '#002244');
-      bg.addColorStop(1, '#081224');
+      bg.addColorStop(0, '#00152e');
+      bg.addColorStop(0.65, '#002244');
+      bg.addColorStop(1, '#061022');
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, cv.width, cv.height);
 
-      // Subtle stadium light dots
+      // Stadium light bokeh pixels
       ctx.fillStyle = 'rgba(255,255,255,0.22)';
       [[2,2],[3,2],[20,2],[21,2],[1,4],[22,4]].forEach(([x,y]) => ctx.fillRect(x*P, y*P, P, P));
-      // Subtle red rim stripe at bottom
-      ctx.fillStyle = '#C60C30';
-      ctx.fillRect(0, 26*P, cv.width, 2*P);
 
       const pal = {
         '.': null,
-        'H': '#5a3a22', // dark brown hair shadow
-        'h': '#8a5d3b', // warm brown hair mid
-        'l': '#b08256', // light brown hair highlight
-        'S': '#f1c2a5', // skin base
-        's': '#dc9f7d', // skin shadow
-        'k': '#fbe0ce', // skin highlight
-        'e': '#1e293b', // eyes / brows
-        'w': '#ffffff', // white (jersey numbers, eyes, teeth)
-        'r': '#C60C30', // Patriots red
-        'n': '#002244', // Patriots navy
-        'N': '#00152c', // Navy shadow
-        'g': '#B0B7BC', // Patriots silver
-        'f': '#8B4513', // football leather
-        'F': '#5c2c0c', // football dark
-        'm': '#c97a7a'  // subtle smile lip
+        'H': '#5a3a22',
+        'h': '#8a5d3b',
+        'l': '#b08256',
+        'S': '#f1c2a5',
+        's': '#dc9f7d',
+        'k': '#fbe0ce',
+        'e': '#1e293b',
+        'w': '#ffffff',
+        'r': '#C60C30',
+        'n': '#002244',
+        'N': '#00152c',
+        'g': '#B0B7BC',
+        'm': '#c97a7a'
       };
 
-      // 24x28 crisp handcrafted pixel portrait of Patriots #10 Drake Maye
+      // 24x24 tight chest-up pixel portrait of #10 Drake Maye (Patriots navy & red)
       const grid = [
         '........hlllhhH.........',
         '.......hllhllhhH........',
@@ -9795,83 +9789,120 @@
         '..rrnnNNnwNNwnNNnnrr....',
         '..wwnnNNnwwwwnNNnnww....',
         '..nnnnNNnnwwnnNNnnnn....',
-        '..nnnnNNnwwwwnNNnnnn..ff',
-        '..SSnnNNnnNNnnNNnnSS.fFf',
-        '..SSnnNNnwwwwnNNnnSS.fFf',
-        '..SSnnNNnnnnnnNNnnSS.ff.',
-        '...ggNNNNggggNNNNgg.....',
-        '...ggNNNNggggNNNNgg.....',
-        '...ggNNNNggggNNNNgg.....'
+        '..nnnnNNnwwwwnNNnnnn....',
+        '..nnnnNNnnNNnnNNnnnn....',
+        '.nnnnnNNnwwwwnNNnnnnn...'
       ];
 
-      // Override chest area cleanly for crisp Patriots #10 jersey detail
       for (let y = 0; y < grid.length; y++) {
         const row = grid[y];
         for (let x = 0; x < row.length; x++) {
-          const ch = row[x];
-          const col = pal[ch];
+          const col = pal[row[x]];
           if (!col) continue;
           ctx.fillStyle = col;
           ctx.fillRect(x * P, y * P, P, P);
         }
       }
 
-      // Stamp crisp pixel "#10" onto the navy chest so it reads unmistakably as Drake Maye
+      // Stamp crisp pixel "#10" on the chest
       ctx.fillStyle = '#002244';
-      ctx.fillRect(7 * P, 18 * P, 10 * P, 6 * P);
+      ctx.fillRect(7 * P, 17 * P, 10 * P, 6 * P);
       ctx.fillStyle = '#C60C30';
-      // Thin red outline on shoulder seams
       ctx.fillRect(6 * P, 15 * P, 12 * P, 1 * P);
       // Pixel "1"
       ctx.fillStyle = '#ffffff';
-      ctx.fillRect(9 * P, 18 * P, 1 * P, 5 * P);
-      ctx.fillRect(8 * P, 19 * P, 1 * P, 1 * P);
-      ctx.fillRect(8 * P, 23 * P, 3 * P, 1 * P);
+      ctx.fillRect(9 * P, 17 * P, 1 * P, 5 * P);
+      ctx.fillRect(8 * P, 18 * P, 1 * P, 1 * P);
+      ctx.fillRect(8 * P, 22 * P, 3 * P, 1 * P);
       // Pixel "0"
-      ctx.fillRect(12 * P, 18 * P, 3 * P, 1 * P);
-      ctx.fillRect(12 * P, 23 * P, 3 * P, 1 * P);
-      ctx.fillRect(12 * P, 19 * P, 1 * P, 4 * P);
-      ctx.fillRect(14 * P, 19 * P, 1 * P, 4 * P);
-      // Football white laces
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(22 * P, 22 * P, 1 * P, 2 * P);
+      ctx.fillRect(12 * P, 17 * P, 3 * P, 1 * P);
+      ctx.fillRect(12 * P, 22 * P, 3 * P, 1 * P);
+      ctx.fillRect(12 * P, 18 * P, 1 * P, 4 * P);
+      ctx.fillRect(14 * P, 18 * P, 1 * P, 4 * P);
     }
 
     const DRAKE_TUTORIAL_STEPS = [
       {
+        tab: 'store',
+        selector: 'header button[data-tab="profile"]',
         title: "HEY, I'M DRAKE MAYE!",
-        text: "Welcome to Gridiron Legends! I'm #10, and I'll get your franchise rolling fast. Your first team name has been picked for you — and you can customize it anytime by tapping your team crest in the top-left corner."
+        text: "Welcome to Gridiron Legends! You already got a random starter team name. Tap your team crest up here anytime to customize your city, name, colors, and logo!"
       },
       {
-        title: "1. RIP YOUR FREE PACKS",
-        text: "Start on the Home tab and open your Free Starter Packs. Pull Commons, Legends, G.O.A.T.s, and rare Event cards to build your collection. Tap 'Odds & Pity' anytime to check drop rates and your 8-pack Legend pity counter!"
+        tab: 'store',
+        selector: '#freePacksBanner, #packsGrid',
+        title: "RIP YOUR FREE PACKS",
+        text: "Right here is where you open your Free Starter Packs and buy new ones. Rip them to pull Legends, G.O.A.T.s, and Event cards!"
       },
       {
-        title: "2. BUILD YOUR LINEUP",
-        text: "Head over to the Showdown tab and hit 'Auto-Fill Best' to put your highest OVR quarterback, running back, receivers, tight end, and defense right onto the field."
+        tab: 'store',
+        selector: '#storeOddsPityBtn',
+        title: "CHECK ODDS & PITY",
+        text: "Tap 'Odds & Pity' right here to view exact drop rates and track your 8-pack Legend pity counter."
       },
       {
-        title: "3. PLAY LIVE FOOTBALL",
-        text: "In Showdown, tap SNAP to hike, drag back to pass (or press 1 / 2 / 3), and steer with WASD or drag. Score touchdowns, choose your XP or 2-point conversion, and chase Super Bowl Rings!"
+        tab: 'store',
+        selector: '#dailySpinBtn',
+        title: "DAILY FREE SPIN",
+        text: "Come back every day for a free spin on the wheel to grab bonus Coins, Gems, Lucky Charms, or a free pack!"
       },
       {
-        title: "4. SPIN, TRADE & COMPETE",
-        text: "Grab your Daily Free Spin every day, climb the Global Rankings, join a Franchise League, and keep an eye out for live 15-minute Event Packs. Good luck out there — let's get to work!"
+        tab: 'play',
+        selector: 'button[onclick="autoFillLineup()"]',
+        title: "BUILD YOUR LINEUP",
+        text: "Inside Showdown, tap 'Auto-Fill Best' to instantly put your highest OVR stars on the field, then play live football to win Coins and Rings!"
+      },
+      {
+        tab: 'store',
+        selector: 'header button[data-tab="rankings"]',
+        title: "GO WIN IT ALL!",
+        text: "Climb the Global Rankings, join Franchise Leagues, and trade with friends. You're all set — let's get to work!"
       }
     ];
 
     let drakeStepIdx = 0;
+    let drakeTourActive = false;
+
+    function positionDrakeSpotlight(selector) {
+      const ring = document.getElementById('drakeSpotlightRing');
+      if (!ring) return;
+      const sels = (selector || '').split(',').map(s => s.trim()).filter(Boolean);
+      let target = null;
+      for (const s of sels) {
+        const el = document.querySelector(s);
+        if (el && !el.classList.contains('hidden')) {
+          const r = el.getBoundingClientRect();
+          if (r.width > 0 && r.height > 0) { target = el; break; }
+        }
+      }
+      if (!target) {
+        ring.classList.add('hidden');
+        return;
+      }
+      const rect = target.getBoundingClientRect();
+      const pad = 6;
+      ring.style.top = `${Math.max(4, rect.top - pad)}px`;
+      ring.style.left = `${Math.max(4, rect.left - pad)}px`;
+      ring.style.width = `${Math.min(window.innerWidth - 8, rect.width + pad * 2)}px`;
+      ring.style.height = `${Math.min(window.innerHeight - 8, rect.height + pad * 2)}px`;
+      ring.classList.remove('hidden');
+    }
 
     function maybeLaunchDrakeTutorial() {
       if (localStorage.getItem('gl_tutorial_done_v1') === '1' || state.tutorialDone) return;
       drakeStepIdx = 0;
-      renderDrakeTutorialStep();
+      drakeTourActive = true;
       drawPixelDrakeMaye();
       document.getElementById('drakeTutorialOverlay').classList.remove('hidden');
+      renderDrakeTutorialStep();
     }
 
     function renderDrakeTutorialStep() {
       const s = DRAKE_TUTORIAL_STEPS[drakeStepIdx];
+      if (!s) return;
+      if (s.tab && typeof switchTab === 'function') {
+        switchTab(s.tab);
+      }
       document.getElementById('drakeStepBadge').textContent = `STEP ${drakeStepIdx + 1} OF ${DRAKE_TUTORIAL_STEPS.length}`;
       document.getElementById('drakeStepTitle').textContent = s.title;
       document.getElementById('drakeStepText').textContent = s.text;
@@ -9879,6 +9910,20 @@
       const next = document.getElementById('drakeNextBtn');
       if (prev) prev.classList.toggle('hidden', drakeStepIdx === 0);
       if (next) next.textContent = drakeStepIdx === DRAKE_TUTORIAL_STEPS.length - 1 ? "Let's Play! 🏈" : 'Next ›';
+
+      // Scroll highlighted target into view cleanly, then lock the spotlight ring on it
+      setTimeout(() => {
+        const sels = (s.selector || '').split(',').map(x => x.trim()).filter(Boolean);
+        let el = null;
+        for (const q of sels) {
+          const cand = document.querySelector(q);
+          if (cand && !cand.classList.contains('hidden')) { el = cand; break; }
+        }
+        if (el && el.scrollIntoView) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+        }
+        setTimeout(() => positionDrakeSpotlight(s.selector), 260);
+      }, 90);
     }
 
     function drakeTutorialStep(delta) {
@@ -9892,18 +9937,29 @@
     }
 
     function finishDrakeTutorial() {
+      drakeTourActive = false;
       localStorage.setItem('gl_tutorial_done_v1', '1');
       state.tutorialDone = true;
       saveState();
       const ov = document.getElementById('drakeTutorialOverlay');
+      const ring = document.getElementById('drakeSpotlightRing');
       if (ov) ov.classList.add('hidden');
+      if (ring) ring.classList.add('hidden');
+      if (typeof switchTab === 'function') switchTab('store');
       try { sfxCoin(); } catch (_) {}
     }
 
+    window.addEventListener('resize', () => {
+      if (drakeTourActive) positionDrakeSpotlight(DRAKE_TUTORIAL_STEPS[drakeStepIdx]?.selector);
+    });
+    window.addEventListener('scroll', () => {
+      if (drakeTourActive) positionDrakeSpotlight(DRAKE_TUTORIAL_STEPS[drakeStepIdx]?.selector);
+    }, { passive: true });
+
     // Trigger one-time Drake Maye tutorial right after the intro overlay is dismissed
-    const __origDismissIntro320 = dismissIntroOverlay;
+    const __origDismissIntro321 = dismissIntroOverlay;
     dismissIntroOverlay = function() {
-      __origDismissIntro320();
+      __origDismissIntro321();
       setTimeout(() => {
         maybeLaunchDrakeTutorial();
       }, 520);

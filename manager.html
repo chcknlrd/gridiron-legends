@@ -92,6 +92,7 @@
       <button type="button" data-mtab="inbox" onclick="switchManagerTab('inbox')" class="tab-btn px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-300">📬 Send Inbox Message</button>
       <button type="button" data-mtab="chat" onclick="switchManagerTab('chat')" class="tab-btn px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-300">💬 Chat as Chcknlrd</button>
       <button type="button" data-mtab="bans" onclick="switchManagerTab('bans')" class="tab-btn px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-300">⛔ Temp Blocks</button>
+      <button type="button" data-mtab="feedback" onclick="switchManagerTab('feedback')" class="tab-btn px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-300">🐞 Feedback / Ideas</button>
       <button type="button" data-mtab="events" onclick="switchManagerTab('events')" class="tab-btn px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-slate-300">🔥 Limited-Time Events</button>
     </div>
 
@@ -256,6 +257,15 @@
         </div>
       </div>
     </section>
+
+    <!-- TAB: FEEDBACK / BUGS / IDEAS -->
+    <section id="mtab-feedback" class="hidden panel p-4 sm:p-5 space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <h2 class="font-display text-3xl text-white leading-none">🐞 BUGS, GLITCHES &amp; IDEAS</h2>
+        <button type="button" onclick="loadFeedbackList()" class="px-3 py-1.5 rounded-xl bg-sky-500/20 border border-sky-400/50 text-sky-200 text-xs font-bold">↻ Refresh</button>
+      </div>
+      <div id="mgrFeedbackList" class="space-y-2 max-h-[60vh] overflow-y-auto pr-1 text-xs"></div>
+    </section>
   </div>
 
   <!-- Player Profile Quick-View Modal -->
@@ -331,11 +341,12 @@
     };
 
     window.switchManagerTab = function(tab) {
-      ['players', 'inbox', 'chat', 'bans', 'events'].forEach(t => {
+      ['players', 'inbox', 'chat', 'bans', 'events', 'feedback'].forEach(t => {
         document.getElementById(`mtab-${t}`).classList.toggle('hidden', t !== tab);
       });
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.mtab === tab));
       if (tab === 'chat') subscribeManagerChat();
+      if (tab === 'feedback') loadFeedbackList();
     };
 
     async function initLiveListeners() {
@@ -647,6 +658,50 @@
       try {
         await setDoc(doc(collection(db, 'config'), 'active_event'), { active: false, endsAt: 0 });
         toast('Ended limited-time event — back to auto-rotation.');
+      } catch (err) {
+        toast('Error: ' + err.message);
+      }
+    };
+
+    window.loadFeedbackList = function() {
+      const box = document.getElementById('mgrFeedbackList');
+      if (!box) return;
+      box.innerHTML = '<div class="text-slate-400 py-4 text-center">Loading feedback...</div>';
+      onSnapshot(query(collection(db, 'feedback'), orderBy('createdAt', 'desc'), limit(100)), (snap) => {
+        const items = [];
+        snap.forEach(d => items.push({ id: d.id, ...d.data() }));
+        if (!items.length) {
+          box.innerHTML = '<div class="text-slate-400 py-6 text-center">No bugs, glitches, or ideas submitted yet.</div>';
+          return;
+        }
+        box.innerHTML = items.map(it => {
+          const badge = it.category === 'bug'
+            ? '<span class="px-1.5 py-0.5 rounded bg-rose-500/25 border border-rose-400 text-rose-200 text-[9px] font-black uppercase">BUG</span>'
+            : it.category === 'glitch'
+              ? '<span class="px-1.5 py-0.5 rounded bg-amber-400/25 border border-amber-300 text-amber-200 text-[9px] font-black uppercase">GLITCH</span>'
+              : '<span class="px-1.5 py-0.5 rounded bg-sky-500/25 border border-sky-400 text-sky-200 text-[9px] font-black uppercase">IDEA</span>';
+          return `
+            <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">${badge} <strong class="text-white">${it.senderName || 'Player'}</strong></div>
+                <div class="flex items-center gap-2">
+                  <span class="text-[10px] text-slate-400">${new Date(Number(it.createdAt || Date.now())).toLocaleString()}</span>
+                  <button type="button" onclick="deleteFeedbackItem('${it.id}')" class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[10px] font-bold">Dismiss</button>
+                </div>
+              </div>
+              <div class="text-slate-200 leading-relaxed">${it.text || ''}</div>
+            </div>
+          `;
+        }).join('');
+      }, (err) => {
+        box.innerHTML = `<div class="text-rose-300 py-4 text-center">Publish Firestore rule for /feedback (${err.message}).</div>`;
+      });
+    };
+
+    window.deleteFeedbackItem = async function(id) {
+      try {
+        await deleteDoc(doc(collection(db, 'feedback'), id));
+        toast('Dismissed feedback item.');
       } catch (err) {
         toast('Error: ' + err.message);
       }

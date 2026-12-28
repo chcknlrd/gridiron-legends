@@ -1,5 +1,5 @@
 
-    /* v3.2.2: Safe roundRect polyfill for iPhone / older iOS Safari */
+    /* v3.2.3: Safe roundRect polyfill for iPhone / older iOS Safari */
     if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
       CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
         const rad = Math.min(Array.isArray(r) ? r[0] : (r || 0), w / 2, h / 2);
@@ -792,7 +792,7 @@
        6. NAVIGATION & HUD
        ========================================================================= */
     function switchTab(tab) {
-      ['store', 'binder', 'play', 'lab', 'trophies', 'profile', 'rankings', 'trade', 'chat', 'player-profile', 'shop'].forEach(t => {
+      ['store', 'binder', 'play', 'lab', 'trophies', 'profile', 'rankings', 'trade', 'chat', 'player-profile', 'shop', 'feedback'].forEach(t => {
         const el = document.getElementById(`tab-${t}`);
         if (el) el.classList.toggle('hidden', t !== tab);
       });
@@ -1260,7 +1260,7 @@
             </div>
             <div class="cb-bio">${p.bio}</div>
             <div class="cb-footer">
-              <span>GRIDIRON LEGENDS • v3.2.2</span>
+              <span>GRIDIRON LEGENDS • v3.2.3</span>
               <span>${state.wins}W–${state.losses}L</span>
             </div>
           </div>`;
@@ -5491,7 +5491,7 @@
     applyBackgroundTheme();
 
     /* =========================================================================
-       31. v3.2.2: START-TO-COUNT GEM QUESTS & DAILY ROTATING REPLACEMENT
+       31. v3.2.3: START-TO-COUNT GEM QUESTS & DAILY ROTATING REPLACEMENT
        ========================================================================= */
     const GEM_QUEST_POOL = [
       { id: 'gq_wins_5',    title: 'Hot Streak Wins',    desc: 'Win 5 Showdown games',         reward: 4,  stat: 'wins',        goal: 5 },
@@ -5644,7 +5644,7 @@
     };
 
     /* =========================================================================
-       32. v3.2.2: PRO RETRO BOWL-STYLE LIVE FOOTBALL ENGINE (2-MIN QUARTERS)
+       32. v3.2.3: PRO RETRO BOWL-STYLE LIVE FOOTBALL ENGINE (2-MIN QUARTERS)
            - Animated stadium stands & cheering crowd
            - Detailed 3D-feel players, turf particles, pass trails & screen shake
            - 5-play rotating playbook, target-lock slingshot + 1/2/3 quick-pass
@@ -6947,7 +6947,7 @@
 
 
     /* =========================================================================
-       33. v3.2.2: SOCIAL SYSTEM (FOLLOW / MUTUAL FRIENDS / PRIVATE DM / GIFTS),
+       33. v3.2.3: SOCIAL SYSTEM (FOLLOW / MUTUAL FRIENDS / PRIVATE DM / GIFTS),
            PLAYER LOOKUP (NO JOIN CODES), 150-MSG CHAT, CHAT GAME INVITE
            & LIVE 1v1 RETRO BOWL SYNC
        ========================================================================= */
@@ -7660,7 +7660,7 @@
 
 
     /* =========================================================================
-       34. v3.2.2: MASSIVE UPDATE ENGINE
+       34. v3.2.3: MASSIVE UPDATE ENGINE
            - Customizable Stadiums + Gameplay Boosts + Weather + TD Celebrations
            - 12-Game Season Mode & MVP Rewards
            - Gridiron Pass (XP & Tier Rewards)
@@ -8100,7 +8100,7 @@
 
 
     /* =========================================================================
-       35. v3.2.2: AUCTION DUPE PICKER MODAL + REAL TURN-BASED LIVE 1v1
+       35. v3.2.3: AUCTION DUPE PICKER MODAL + REAL TURN-BASED LIVE 1v1
            - Watch your opponent's live drive while on defense!
            - 30-second quarters & harder AI defense
            - Safe iPhone canvas sizing & touch handling
@@ -8469,7 +8469,7 @@
 
 
     /* =========================================================================
-       36. v3.2.2: "Chcknlrd presents" -> "Gridiron Legends" INTRO SPLASH
+       36. v3.2.3: "Chcknlrd presents" -> "Gridiron Legends" INTRO SPLASH
            WITH ANIMATED PIXELATED STADIUM BACKGROUND (EVERY RELOAD)
        ========================================================================= */
     let introAnimId = null;
@@ -8648,7 +8648,7 @@
 
 
     /* =========================================================================
-       36. v3.2.2: WEATHER FX/PHYSICS, VARIANT AURAS, HOT STREAK, DEFENSE CALLS,
+       36. v3.2.3: WEATHER FX/PHYSICS, VARIANT AURAS, HOT STREAK, DEFENSE CALLS,
            PAT/2PT, PACK TEASERS, SPIN WHEEL, DRAFT ARENA, TEAM SETS,
            PROMO CODES, EXTRA SFX & REPLAY CHAT CARD
        ========================================================================= */
@@ -9094,7 +9094,7 @@
 
 
     /* =========================================================================
-       37. v3.2.2: CLEAN ODDS & PITY, CARD LOCK, FLEX SHARE, PROMO DROPS,
+       37. v3.2.3: CLEAN ODDS & PITY, CARD LOCK, FLEX SHARE, PROMO DROPS,
            LOW-COIN SAFETY NET & BEAT-THE-DEV RIVAL
        ========================================================================= */
 
@@ -9274,7 +9274,7 @@
 
 
     /* =========================================================================
-       38. v3.2.2:
+       38. v3.2.3:
            - RANDOM FIRST TEAM NAME (City + Animal or Color)
            - LIVE NAME SYNC IN CHAT & LEAGUES
            - LEAGUE OWNER EDIT & KICK MEMBER CONTROLS
@@ -9729,7 +9729,7 @@
       return __origPostMsg320(text, extra);
     };
 
-    // --- 6. One-Time Chest-Up Pixelated Drake Maye Spotlight Tutorial (v3.2.2) ---
+    // --- 6. One-Time Chest-Up Pixelated Drake Maye Spotlight Tutorial (v3.2.3) ---
     function drawPixelDrakeMaye() {
       const cv = document.getElementById('drakeMayePixelCanvas');
       if (!cv) return;
@@ -9967,7 +9967,7 @@
 
 
     /* =========================================================================
-       39. v3.2.2: MANAGER DASHBOARD INTEGRATION
+       39. v3.2.3: MANAGER DASHBOARD INTEGRATION
            - Live Firestore Limited-Time Event Override (`config/active_event`)
            - Temporary Block / Ban Enforcement (`bans/{deviceId}`)
            - Chcknlrd Official Creator Messages in Inbox & Chat
@@ -10284,4 +10284,429 @@
         }
       });
     })();
+
+
+    /* =========================================================================
+       41. v3.2.3:
+           - Creator Feedback / Bug Report Submission (`feedback` collection)
+           - Auction House Anti-Duplicate Listing & Remove Own Listing
+           - Fixed Turn-Based Live 1v1 Retro Bowl (Random Coin Flip, Spectator Mode,
+             Real-Time Possession Swap on TD / FG / Punt / Turnover)
+       ========================================================================= */
+
+    // --- 41A. Creator Feedback Page ---
+    async function submitCreatorFeedback() {
+      const fb = window.glFirebase;
+      if (!fb) { showToast('Firebase is still connecting...'); return; }
+      const category = document.getElementById('fbCategorySelect')?.value || 'idea';
+      const inp = document.getElementById('fbMessageInput');
+      const statusEl = document.getElementById('fbStatusMsg');
+      const text = (inp?.value || '').trim().slice(0, 500);
+      if (!text) { showToast('Write a quick message first!'); return; }
+      const myName = `${state.squadCity ? state.squadCity + ' ' : ''}${state.squadName || 'GRIDIRON XI'}`;
+      const id = `fb_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      try {
+        await fb.setDoc(fb.doc(fb.collection(fb.db, 'feedback'), id), {
+          category,
+          text,
+          senderId: getPlayerDeviceId(),
+          senderName: myName,
+          status: 'open',
+          createdAt: Date.now()
+        });
+        if (inp) inp.value = '';
+        if (statusEl) {
+          statusEl.textContent = '✅ Sent directly to Chcknlrd! Thanks for helping improve Gridiron Legends.';
+          statusEl.classList.remove('hidden');
+        }
+        try { sfxCoin(); } catch (_) {}
+        showToast('Sent to Chcknlrd!');
+      } catch (err) {
+        showToast(`Could not send (${err.message}). Publish /feedback Firestore rule.`);
+      }
+    }
+
+    // --- 41B. Auction House: Prevent Duplicate Listing & Allow Removing Own Listings ---
+    window.__myActiveAuctionKeys = new Set();
+
+    refreshAuctionHouseUI = async function() {
+      const grid = document.getElementById('auctionListingsGrid');
+      const fb = window.glFirebase;
+      if (!grid || !fb) return;
+      const myId = getPlayerDeviceId();
+      try {
+        const snap = await fb.getDocs(fb.query(fb.collection(fb.db, 'auctions'), fb.orderBy('createdAt', 'desc'), fb.limit(30)));
+        const items = [];
+        const myKeys = new Set();
+        snap.forEach(d => {
+          const x = d.data();
+          if (!x.sold && !x.removed) {
+            items.push({ id: d.id, ...x });
+            if (x.sellerId === myId && x.cardKey) myKeys.add(x.cardKey);
+          }
+        });
+        window.__myActiveAuctionKeys = myKeys;
+
+        if (!items.length) {
+          grid.innerHTML = '<div class="col-span-full text-slate-400 text-center py-4">No active auction listings yet — list a duplicate above!</div>';
+          return;
+        }
+        grid.innerHTML = items.map(it => {
+          const isMine = it.sellerId === myId;
+          const actionBtn = isMine
+            ? `<button type="button" onclick="removeAuctionListing('${it.id}')" class="w-full py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/60 text-rose-200 font-extrabold text-[11px] transition">🗑️ Remove Listing</button>`
+            : `<button type="button" onclick="buyAuctionListing('${it.id}')" class="w-full py-1.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-[11px] transition">Buy (${Number(it.price || 500).toLocaleString()} 🪙)</button>`;
+          return `
+            <div class="rounded-2xl bg-slate-900/90 border ${isMine ? 'border-amber-400/55' : 'border-slate-700/80'} p-3 flex flex-col justify-between gap-2">
+              <div>
+                <div class="flex items-center justify-between gap-1">
+                  <div class="font-bold text-white truncate">${it.cardName || 'Card'}</div>
+                  ${isMine ? '<span class="px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-200 text-[9px] font-black shrink-0">YOURS</span>' : ''}
+                </div>
+                <div class="text-[10px] text-sky-300">${it.ovr || 80} OVR • ${it.variantLabel || 'Normal'} • Seller: ${it.sellerName || 'Player'}</div>
+              </div>
+              ${actionBtn}
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        grid.innerHTML = `<div class="col-span-full text-slate-400 text-center py-3">Auction House syncing...</div>`;
+      }
+    };
+
+    openAuctionDupesModal = async function() {
+      const modal = document.getElementById('auctionDupesModal');
+      const listEl = document.getElementById('auctionDupesList');
+      if (!modal || !listEl) return;
+      modal.classList.remove('hidden');
+      listEl.innerHTML = '<div class="text-center py-6 text-slate-400">Checking your active listings...</div>';
+      await refreshAuctionHouseUI();
+
+      const dupes = [];
+      Object.entries(state.collection || {}).forEach(([k, c]) => {
+        if (c > 1) {
+          const { playerId, variant } = parseCardKey(k);
+          const p = PLAYERS.find(x => x.id === playerId);
+          if (p) {
+            dupes.push({
+              key: k,
+              name: p.name,
+              pos: p.pos,
+              team: p.team,
+              rarity: p.rarity,
+              ovr: getEffectiveOvr(p, variant),
+              variantLabel: VARIANTS[variant]?.label || 'Normal',
+              dupeCount: c - 1,
+              alreadyListed: window.__myActiveAuctionKeys && window.__myActiveAuctionKeys.has(k)
+            });
+          }
+        }
+      });
+      dupes.sort((a, b) => b.ovr - a.ovr);
+
+      if (!dupes.length) {
+        listEl.innerHTML = '<div class="text-center py-8 text-slate-400">No duplicate cards to list yet! Open packs to pull duplicates.</div>';
+        return;
+      }
+      listEl.innerHTML = dupes.map(d => {
+        const safeKey = d.key.replace(/'/g, "\\'");
+        return `
+          <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-slate-900/90 border ${d.alreadyListed ? 'border-amber-400/50 opacity-75' : 'border-slate-700/80'}">
+            <div class="min-w-0">
+              <div class="font-bold text-white truncate">${d.name} <span class="text-emerald-300 text-[11px]">(x${d.dupeCount} dupe)</span></div>
+              <div class="text-[10px] text-slate-400 uppercase">${d.pos} • ${d.team} • ${d.ovr} OVR • ${d.variantLabel} • ${d.rarity}</div>
+            </div>
+            ${d.alreadyListed
+              ? `<span class="px-2.5 py-1.5 rounded-lg bg-amber-400/20 border border-amber-300/60 text-amber-200 font-extrabold text-[10px] shrink-0">Already Listed</span>`
+              : `<button type="button" onclick="confirmListAuctionDupe('${safeKey}')" class="px-3.5 py-1.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-[11px] shrink-0 transition active:scale-95">List Dupe</button>`
+            }
+          </div>
+        `;
+      }).join('');
+    };
+
+    const __origConfirmList323 = confirmListAuctionDupe;
+    confirmListAuctionDupe = async function(key) {
+      if (window.__myActiveAuctionKeys && window.__myActiveAuctionKeys.has(key)) {
+        showToast('You already have this card up for auction! Remove it first to relist.');
+        return;
+      }
+      window.__myActiveAuctionKeys.add(key);
+      await __origConfirmList323(key);
+      setTimeout(refreshAuctionHouseUI, 350);
+    };
+
+    async function removeAuctionListing(listingId) {
+      const fb = window.glFirebase;
+      if (!fb) return;
+      try {
+        const ref = fb.doc(fb.collection(fb.db, 'auctions'), listingId);
+        const snap = await fb.getDoc(ref);
+        if (!snap.exists()) { refreshAuctionHouseUI(); return; }
+        const data = snap.data();
+        if (data.sellerId !== getPlayerDeviceId()) { showToast('You can only remove your own listings.'); return; }
+        if (data.sold) { showToast('That card was already bought!'); refreshAuctionHouseUI(); return; }
+        await fb.updateDoc(ref, { removed: true });
+        if (data.cardKey) {
+          state.collection[data.cardKey] = (state.collection[data.cardKey] || 0) + 1;
+          window.__myActiveAuctionKeys.delete(data.cardKey);
+          saveState();
+          renderBinder();
+        }
+        try { sfxCoin(); } catch (_) {}
+        showToast(`Removed ${data.cardName || 'card'} from auction — returned to your Binder!`);
+        refreshAuctionHouseUI();
+      } catch (err) {
+        showToast(`Remove failed: ${err.message}`);
+      }
+    }
+
+    // --- 41C. Fixed Turn-Based Live 1v1 Retro Bowl ---
+    // Random coin flip chooses offense first; defense watches live and swaps on TD/FG/Turnover/Punt.
+    let mpLiveMatchUnsub = null;
+    let mpLastSeenOffense = null;
+
+    createFirebaseRoom = async function() {
+      const fb = window.glFirebase;
+      if (!fb) { showToast('Firebase is still connecting...'); return; }
+      const code = genRoomCode();
+      const myName = `${state.squadCity ? state.squadCity + ' ' : ''}${state.squadName || 'GRIDIRON XI'}`;
+      const firstOffense = Math.random() < 0.5 ? 'host' : 'guest';
+      activeMpRoom = { code, role: 'host' };
+      try {
+        await fb.setDoc(fb.doc(fb.collection(fb.db, 'rooms'), code), {
+          hostName: myName,
+          guestName: '',
+          quarter: 1,
+          clock: 30,
+          status: 'waiting',
+          offense: firstOffense,
+          hostScore: 0,
+          guestScore: 0,
+          los: RB_FIELD.ezLeft + 25,
+          down: 1,
+          firstDown: RB_FIELD.ezLeft + 35,
+          lastPlay: `Coin flip: ${firstOffense === 'host' ? myName : 'Opponent'} receives first!`,
+          driveSeq: 1,
+          createdAt: Date.now()
+        });
+        subscribeMpRoom(code, 'host');
+        showToast(`Match created! Coin flip complete.`);
+      } catch (err) {
+        showToast(`Room error: ${err.message}`);
+      }
+    };
+
+    function syncSpectatorOverlay(d, role) {
+      const ov = document.getElementById('mpSpectatorOverlay');
+      if (!ov) return;
+      if (!rb || !rb.isLive1v1 || d.status === 'finished') {
+        ov.classList.add('hidden');
+        return;
+      }
+      const isMyOffense = (d.offense === role);
+      if (isMyOffense) {
+        ov.classList.add('hidden');
+        return;
+      }
+      ov.classList.remove('hidden');
+      const offName = d.offense === 'host' ? (d.hostName || 'HOST') : (d.guestName || 'OPPONENT');
+      const losVal = Number(d.los || (RB_FIELD.ezLeft + 25));
+      const fdVal = Number(d.firstDown || (losVal + 10));
+      const toGo = Math.max(1, Math.round(fdVal - losVal));
+      const pct = Math.max(5, Math.min(95, ((losVal - RB_FIELD.ezLeft) / 100) * 100));
+      document.getElementById('mpSpecOffenseName').textContent = `${offName} ON OFFENSE`;
+      document.getElementById('mpSpecLiveStatus').textContent = `${rbOrdinal(d.down || 1)} & ${toGo} • ${rbFormatSpot(losVal)}`;
+      document.getElementById('mpSpecYardBar').style.width = `${pct}%`;
+      document.getElementById('mpSpecLastPlay').textContent = d.lastPlay || 'Live drive in progress...';
+    }
+
+    function pushLive1v1State(extra = {}) {
+      const fb = window.glFirebase;
+      if (!fb || !rb || !rb.isLive1v1 || !rb.roomCode) return;
+      const myRole = rb.mpRole;
+      const payload = {
+        [myRole === 'host' ? 'hostScore' : 'guestScore']: rb.uScore,
+        quarter: rb.qtr,
+        clock: Math.round(rb.clock),
+        los: rb.los,
+        down: rb.down,
+        firstDown: rb.firstDown,
+        ...extra
+      };
+      fb.updateDoc(fb.doc(fb.collection(fb.db, 'rooms'), rb.roomCode), payload).catch(() => {});
+    }
+
+    subscribeMpRoom = function(code, role) {
+      const fb = window.glFirebase;
+      if (mpUnsub) { mpUnsub(); mpUnsub = null; }
+      mpLastSeenOffense = null;
+      document.getElementById('live1v1RoomPanel').classList.remove('hidden');
+      document.getElementById('mpActiveCode').textContent = 'LIVE';
+      document.getElementById('mpRoleTag').textContent = role.toUpperCase();
+      document.getElementById('mpStatusBadge').textContent = 'Match Live';
+
+      mpUnsub = fb.onSnapshot(fb.doc(fb.collection(fb.db, 'rooms'), code), (snap) => {
+        if (!snap.exists()) return;
+        const d = snap.data();
+        const myOffense = d.offense === role;
+        const offLabel = myOffense ? 'YOUR OFFENSE' : `${d.offense === 'host' ? (d.hostName || 'Host') : (d.guestName || 'Guest')} ON OFFENSE`;
+
+        document.getElementById('mpHostName').textContent = d.hostName || 'Host';
+        document.getElementById('mpGuestName').textContent = d.guestName || 'Waiting...';
+        document.getElementById('mpHostPts').textContent = d.hostScore || 0;
+        document.getElementById('mpGuestPts').textContent = d.guestScore || 0;
+        document.getElementById('mpQuarterLabel').textContent = d.status === 'finished' ? 'FINAL' : `Q${d.quarter || 1} • ${offLabel}`;
+
+        const promptEl = document.getElementById('mpTurnPrompt');
+        const btn = document.getElementById('mpLaunchLiveBtn');
+        if (d.status === 'waiting') {
+          if (promptEl) promptEl.textContent = 'Waiting for your opponent to accept your invite...';
+          if (btn) btn.classList.add('hidden');
+        } else if (d.status === 'active') {
+          if (promptEl) promptEl.textContent = myOffense
+            ? '🎲 Coin flip / Possession: YOU are on OFFENSE!'
+            : '👀 Opponent is on OFFENSE — watch live until they score or turn it over!';
+          if (btn) btn.classList.remove('hidden');
+
+          if (rb && rb.isLive1v1 && rb.roomCode === code) {
+            rb.aScore = role === 'host' ? (d.guestScore || 0) : (d.hostScore || 0);
+            rb.qtr = Number(d.quarter || rb.qtr);
+            rb.clock = Number(d.clock !== undefined ? d.clock : rb.clock);
+            rb.isMyOffense = myOffense;
+
+            if (mpLastSeenOffense !== d.offense) {
+              mpLastSeenOffense = d.offense;
+              if (myOffense) {
+                rb.los = RB_FIELD.ezLeft + 25;
+                rb.down = 1;
+                rb.firstDown = rb.los + 10;
+                rbSetupPlay(true);
+                rbShowCallout('YOUR BALL!', '#34d399', 1.4);
+                rbLogPlay('🔄 Possession swapped! YOU are now on OFFENSE.', true);
+              } else {
+                rb.phase = 'watching';
+              }
+            }
+            syncSpectatorOverlay(d, role);
+          }
+        } else if (d.status === 'finished') {
+          if (promptEl) promptEl.textContent = `FINAL SCORE: ${d.hostName} ${d.hostScore} – ${d.guestScore} ${d.guestName}`;
+          if (btn) btn.classList.add('hidden');
+          const ov = document.getElementById('mpSpectatorOverlay');
+          if (ov) ov.classList.add('hidden');
+          if (rb && rb.isLive1v1 && rb.phase !== 'gameover') {
+            rb.aScore = role === 'host' ? (d.guestScore || 0) : (d.hostScore || 0);
+            rbFinishMatch();
+          }
+        }
+      });
+    };
+
+    launchLive1v1RetroBowl = function() {
+      if (!activeMpRoom || !activeMpRoom.code) return;
+      const ovr = getSquadOvr();
+      if (!ovr) { showToast('Auto-fill your lineup first!'); return; }
+      const oppName = activeMpRoom.role === 'host'
+        ? (document.getElementById('mpGuestName')?.textContent || 'OPPONENT')
+        : (document.getElementById('mpHostName')?.textContent || 'OPPONENT');
+
+      const opp = { name: oppName, aiOvr: Math.max(78, ovr), reward: 500, bonusPack: false };
+      if (rbRafId) { cancelAnimationFrame(rbRafId); rbRafId = null; }
+      rbLastTime = 0;
+      mpLastSeenOffense = null;
+
+      rb = {
+        opp,
+        ovr,
+        isPlayoff: false,
+        isLive1v1: true,
+        roomCode: activeMpRoom.code,
+        mpRole: activeMpRoom.role,
+        isMyOffense: false,
+        qtr: 1,
+        isOT: false,
+        clock: 30,
+        uScore: 0,
+        aScore: 0,
+        los: RB_FIELD.ezLeft + 25,
+        down: 1,
+        firstDown: RB_FIELD.ezLeft + 35,
+        phase: 'watching',
+        cameraX: 8,
+        flashText: '',
+        flashTimer: 0,
+        playName: 'DEEP POST',
+        particles: [],
+        shake: 0,
+        time: 0
+      };
+
+      const arena = document.getElementById('matchArena');
+      arena.classList.remove('hidden');
+      document.getElementById('matchSquadName').textContent = state.squadName || 'GRIDIRON XI';
+      document.getElementById('matchUserOvr').textContent = `(${ovr})`;
+      document.getElementById('matchAiName').textContent = oppName;
+      document.getElementById('playByPlay').innerHTML = '';
+      document.getElementById('matchResultBanner').classList.add('hidden');
+
+      rbBindInputs();
+      rbSetupPlay(true);
+      rb.phase = 'watching';
+      rbLogPlay(`LIVE 1v1 RETRO BOWL vs ${oppName} — Coin flip decides first offense!`, true);
+      rbRafId = requestAnimationFrame(rbLoop);
+
+      // Sync current offense room doc immediately so coin flip applies right away
+      const fb = window.glFirebase;
+      if (fb) {
+        fb.getDoc(fb.doc(fb.collection(fb.db, 'rooms'), activeMpRoom.code)).then(snap => {
+          if (!snap.exists()) return;
+          const d = snap.data();
+          mpLastSeenOffense = d.offense;
+          rb.isMyOffense = (d.offense === activeMpRoom.role);
+          rb.aScore = activeMpRoom.role === 'host' ? (d.guestScore || 0) : (d.hostScore || 0);
+          if (rb.isMyOffense) {
+            rbSetupPlay(true);
+            rbShowCallout('YOU START ON OFFENSE!', '#34d399', 1.5);
+          } else {
+            rb.phase = 'watching';
+          }
+          syncSpectatorOverlay(d, activeMpRoom.role);
+        }).catch(() => {});
+      }
+
+      if (live1v1SyncTimer) clearInterval(live1v1SyncTimer);
+      live1v1SyncTimer = setInterval(() => {
+        if (!rb || !rb.isLive1v1) { clearInterval(live1v1SyncTimer); live1v1SyncTimer = null; return; }
+        if (rb.isMyOffense && rb.phase !== 'gameover') {
+          pushLive1v1State();
+        }
+      }, 900);
+
+      setTimeout(() => {
+        const y = arena.getBoundingClientRect().top + window.pageYOffset - 80;
+        window.scrollTo({ top: Math.max(0, y), behavior: IS_TOUCH_DEVICE ? 'auto' : 'smooth' });
+      }, 40);
+    };
+
+    // Intercept possession swap in Live 1v1 instead of simulating an AI opponent drive!
+    const __origRbStartOpp323 = rbStartOpponentDrive;
+    rbStartOpponentDrive = function() {
+      if (rb && rb.isLive1v1 && rb.roomCode) {
+        const nextOffense = rb.mpRole === 'host' ? 'guest' : 'host';
+        rb.isMyOffense = false;
+        rb.phase = 'watching';
+        const lastTxt = document.querySelector('#playByPlay > div')?.textContent || 'Possession swapped!';
+        pushLive1v1State({
+          offense: nextOffense,
+          los: RB_FIELD.ezLeft + 25,
+          down: 1,
+          firstDown: RB_FIELD.ezLeft + 35,
+          lastPlay: lastTxt
+        });
+        rbUpdateHUD();
+        return;
+      }
+      __origRbStartOpp323();
+    };
 

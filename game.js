@@ -1,5 +1,5 @@
 
-    /* v3.7.0: Safe roundRect polyfill for iPhone / older iOS Safari */
+    /* v3.7.1: Safe roundRect polyfill for iPhone / older iOS Safari */
     if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
       CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
         const rad = Math.min(Array.isArray(r) ? r[0] : (r || 0), w / 2, h / 2);
@@ -1173,7 +1173,7 @@
             </div>
             <div class="cb-bio">${p.bio}</div>
             <div class="cb-footer">
-              <span>GRIDIRON LEGENDS • v3.7.0</span>
+              <span>GRIDIRON LEGENDS • v3.7.1</span>
               <span>${state.wins}W–${state.losses}L</span>
             </div>
           </div>`;
@@ -5404,7 +5404,7 @@
     applyBackgroundTheme();
 
     /* =========================================================================
-       31. v3.7.0: START-TO-COUNT GEM QUESTS & DAILY ROTATING REPLACEMENT
+       31. v3.7.1: START-TO-COUNT GEM QUESTS & DAILY ROTATING REPLACEMENT
        ========================================================================= */
     const GEM_QUEST_POOL = [
       { id: 'gq_wins_5',    title: 'Hot Streak Wins',    desc: 'Win 5 Showdown games',         reward: 4,  stat: 'wins',        goal: 5 },
@@ -5557,7 +5557,7 @@
     };
 
     /* =========================================================================
-       32. v3.7.0: PRO RETRO BOWL-STYLE LIVE FOOTBALL ENGINE (2-MIN QUARTERS)
+       32. v3.7.1: PRO RETRO BOWL-STYLE LIVE FOOTBALL ENGINE (2-MIN QUARTERS)
            - Animated stadium stands & cheering crowd
            - Detailed 3D-feel players, turf particles, pass trails & screen shake
            - 5-play rotating playbook, target-lock slingshot + 1/2/3 quick-pass
@@ -6860,7 +6860,7 @@
 
 
     /* =========================================================================
-       33. v3.7.0: SOCIAL SYSTEM (FOLLOW / MUTUAL FRIENDS / PRIVATE DM / GIFTS),
+       33. v3.7.1: SOCIAL SYSTEM (FOLLOW / MUTUAL FRIENDS / PRIVATE DM / GIFTS),
            PLAYER LOOKUP (NO JOIN CODES), 150-MSG CHAT, CHAT GAME INVITE
            & LIVE 1v1 RETRO BOWL SYNC
        ========================================================================= */
@@ -7573,7 +7573,7 @@
 
 
     /* =========================================================================
-       34. v3.7.0: MASSIVE UPDATE ENGINE
+       34. v3.7.1: MASSIVE UPDATE ENGINE
            - Customizable Stadiums + Gameplay Boosts + Weather + TD Celebrations
            - 12-Game Season Mode & MVP Rewards
            - Gridiron Pass (XP & Tier Rewards)
@@ -8013,7 +8013,7 @@
 
 
     /* =========================================================================
-       35. v3.7.0: AUCTION DUPE PICKER MODAL + REAL TURN-BASED LIVE 1v1
+       35. v3.7.1: AUCTION DUPE PICKER MODAL + REAL TURN-BASED LIVE 1v1
            - Watch your opponent's live drive while on defense!
            - 30-second quarters & harder AI defense
            - Safe iPhone canvas sizing & touch handling
@@ -8382,7 +8382,7 @@
 
 
     /* =========================================================================
-       36. v3.7.0: "Chcknlrd presents" -> "Gridiron Legends" INTRO SPLASH
+       36. v3.7.1: "Chcknlrd presents" -> "Gridiron Legends" INTRO SPLASH
            WITH ANIMATED PIXELATED STADIUM BACKGROUND (EVERY RELOAD)
        ========================================================================= */
     let introAnimId = null;
@@ -8561,7 +8561,7 @@
 
 
     /* =========================================================================
-       36. v3.7.0: WEATHER FX/PHYSICS, VARIANT AURAS, HOT STREAK, DEFENSE CALLS,
+       36. v3.7.1: WEATHER FX/PHYSICS, VARIANT AURAS, HOT STREAK, DEFENSE CALLS,
            PAT/2PT, PACK TEASERS, SPIN WHEEL, DRAFT ARENA, TEAM SETS,
            PROMO CODES, EXTRA SFX & REPLAY CHAT CARD
        ========================================================================= */
@@ -9009,7 +9009,7 @@
 
 
     /* =========================================================================
-       37. v3.7.0: CLEAN ODDS & PITY, CARD LOCK, FLEX SHARE, PROMO DROPS,
+       37. v3.7.1: CLEAN ODDS & PITY, CARD LOCK, FLEX SHARE, PROMO DROPS,
            LOW-COIN SAFETY NET & BEAT-THE-DEV RIVAL
        ========================================================================= */
 
@@ -9189,7 +9189,7 @@
 
 
     /* =========================================================================
-       38. v3.7.0:
+       38. v3.7.1:
            - RANDOM FIRST TEAM NAME (City + Animal or Color)
            - LIVE NAME SYNC IN CHAT & LEAGUES
            - LEAGUE OWNER EDIT & KICK MEMBER CONTROLS
@@ -9644,7 +9644,7 @@
       return __origPostMsg320(text, extra);
     };
 
-    // --- 6. One-Time Chest-Up Pixelated Drake Maye Spotlight Tutorial (v3.7.0) ---
+    // --- 6. One-Time Chest-Up Pixelated Drake Maye Spotlight Tutorial (v3.7.1) ---
     function drawPixelDrakeMaye() {
       const cv = document.getElementById('drakeMayePixelCanvas');
       if (!cv) return;
@@ -9882,7 +9882,7 @@
 
 
     /* =========================================================================
-       39. v3.7.0: MANAGER DASHBOARD INTEGRATION
+       39. v3.7.1: MANAGER DASHBOARD INTEGRATION
            - Live Firestore Limited-Time Event Override (`config/active_event`)
            - Temporary Block / Ban Enforcement (`bans/{deviceId}`)
            - Chcknlrd Official Creator Messages in Inbox & Chat
@@ -10202,7 +10202,7 @@
 
 
     /* =========================================================================
-       41. v3.7.0:
+       41. v3.7.1:
            - Creator Feedback / Bug Report Submission (`feedback` collection)
            - Auction House Anti-Duplicate Listing & Remove Own Listing
            - Fixed Turn-Based Live 1v1 Retro Bowl (Random Coin Flip, Spectator Mode,
@@ -10627,7 +10627,7 @@
 
 
     /* =========================================================================
-       42. v3.7.0: FULL FEATURE UPDATE
+       42. v3.7.1: FULL FEATURE UPDATE
            - Auto-Skip Intro Setting
            - 1v1 Live Defensive Play Call (Blitz / Zone / Man)
            - Custom Playbook Builder + Hail Mary & QB Sneak
@@ -11007,7 +11007,7 @@
 
 
     /* =========================================================================
-       43. v3.7.0:
+       43. v3.7.1:
            - X-Factor / Signature Abilities
            - Two-Point Conversions & Onside Kicks
            - True Weather Gameplay Effects
@@ -11184,7 +11184,7 @@
     }
 
     // --- 43E. Post-TD Conversion (XP vs 2-PT) & Onside Kick ---
-    // v3.7.0 FIX: Removed duplicate rbEndPlay wrapper that fell through to the v3.1.0
+    // v3.7.1 FIX: Removed duplicate rbEndPlay wrapper that fell through to the v3.1.0
     // handler on the next animation frame and double-counted touchdowns (+12 instead of +6).
     let pendingTdConversion = false;
 
@@ -11517,7 +11517,7 @@
 
 
     /* =========================================================================
-       44. v3.7.0:
+       44. v3.7.1:
            - Remove / Delete Inbox Messages (permanently from Firestore)
            - Full-Width Searchable Trade Hub (no dropdown menus!) + Counter-Offers
            - Pinned Status / Trash Talk Line
@@ -12071,7 +12071,7 @@
 
 
     /* =========================================================================
-       45. v3.7.0: HYPE & RIVALS UPDATE
+       45. v3.7.1: HYPE & RIVALS UPDATE
            - Pack Wars (1v1 Live Pack Opening Battles)
            - League vs. League (LvL) Turf Wars
            - Shareable Squad Poster (PNG Download) & Direct Challenge Links
@@ -12506,7 +12506,7 @@
       });
     }
 
-    // Boot v3.7.0 live listeners
+    // Boot v3.7.1 live listeners
     const __origFbReady350 = window.onFirebaseReady;
     window.onFirebaseReady = function() {
       if (typeof __origFbReady350 === 'function') __origFbReady350();
@@ -12518,7 +12518,7 @@
 
 
     /* =========================================================================
-       46. v3.7.0: CRITICAL 1v1 MULTIPLAYER FIXES
+       46. v3.7.1: CRITICAL 1v1 MULTIPLAYER FIXES
            - Fixes infinite 1v1 games (pushes status: 'finished' at end of Q4/OT)
            - Fixes opponent leaving not ending the game (forfeit + disconnect)
            - Fixes stale "opponent on offense" overlay leaking into future games
@@ -12723,7 +12723,7 @@
 
 
     /* =========================================================================
-       47. v3.7.0: WEEKLY CYCLING RAID BOSS + LIVE DAMAGE FIX
+       47. v3.7.1: WEEKLY CYCLING RAID BOSS + LIVE DAMAGE FIX
            - Rotates automatically every week (Monday UTC) across 8 named bosses
            - Auto-creates `config/raid_boss` in Firestore if missing (fixes 0 DMG)
            - Deals live damage on every TD, FG, 1st down, and Showdown finish
@@ -12889,7 +12889,7 @@
 
 
     /* =========================================================================
-       48. v3.7.0: BESPOKE SVG OVERLAYS FOR ALL 18 EVENT CARD VARIANTS
+       48. v3.7.1: BESPOKE SVG OVERLAYS FOR ALL 18 EVENT CARD VARIANTS
        ========================================================================= */
     function buildEventOverlayHTML(variant, uid) {
       if (!variant || variant === 'normal' || variant === 'holo' || variant === 'jersey' || variant === 'auto' || variant === 'custom') {
@@ -13333,7 +13333,7 @@
 
 
     /* =========================================================================
-       49. v3.7.0: MEGA UPDATE — ALL 12 COMMUNITY FEATURES
+       49. v3.7.1: MEGA UPDATE — ALL 12 COMMUNITY FEATURES
            1. Chemistry & Famous Duo Boosts
            2. Card Evolution / Prestige Challenges
            3. Themed Era & Position Pack Drops
@@ -13957,4 +13957,247 @@
     renderEventSets();
     renderDuoChemistryBar();
     renderLeaguePlayoffsBracket();
+
+
+    /* =========================================================================
+       50. v3.7.1: LEAGUE PERSISTENCE & AUTO-DISCOVERY FIX
+           - Syncs currentLeagueId into save state (state.leagueId) as backup
+           - Never silently wipes gl_league_id on transient/offline snapshots
+           - Auto-discovers owned/joined leagues from Firestore on startup
+           - Shows your own (including Invite-Only) leagues inside Browse/My Leagues
+       ========================================================================= */
+    function persistLeagueId(code) {
+      currentLeagueId = code || '';
+      if (currentLeagueId) {
+        try { localStorage.setItem('gl_league_id', currentLeagueId); } catch (_) {}
+        if (state && typeof state === 'object') {
+          state.leagueId = currentLeagueId;
+          try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (_) {}
+        }
+      } else {
+        try { localStorage.removeItem('gl_league_id'); } catch (_) {}
+        if (state && typeof state === 'object') {
+          state.leagueId = '';
+          try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (_) {}
+        }
+      }
+    }
+
+    // Restore from save backup immediately if gl_league_id is missing
+    if (!currentLeagueId && state && state.leagueId) {
+      currentLeagueId = state.leagueId;
+      try { localStorage.setItem('gl_league_id', currentLeagueId); } catch (_) {}
+    }
+
+    function renderLeagueDocUI(d, code) {
+      if (!d) return;
+      activeLeagueDataCache = d;
+      const myId = getPlayerDeviceId();
+      const isOwner = d.ownerId === myId;
+      const members = Array.isArray(d.members) ? d.members : [];
+
+      const logoBox = document.getElementById('activeLeagueLogoBox');
+      const tag = document.getElementById('activeLeaguePrivacyTag');
+      const title = document.getElementById('activeLeagueTitle');
+      const sub = document.getElementById('activeLeagueSub');
+      const panel = document.getElementById('activeLeagueRosterPanel');
+      const leaveBtn = document.getElementById('leaveLeagueBtn');
+      const editBtn = document.getElementById('editLeagueOwnerBtn');
+      const codeBadge = document.getElementById('leagueCodeBadge');
+      const cntTxt = document.getElementById('leagueMemberCountText');
+      const listEl = document.getElementById('leagueMembersList');
+      const commTxt = document.getElementById('leagueCommAnnouncementText');
+      const commBtn = document.getElementById('editLeagueCommBtn');
+
+      const lIdx = Math.max(0, TEAM_LOGOS.indexOf(d.logo || '🏈'));
+      if (logoBox) logoBox.innerHTML = buildTeamLogoSVG(d.logo || '🏈', lIdx, d.color || '#f5b942');
+      if (tag) tag.textContent = d.privacy === 'invite' ? '🔒 INVITE-ONLY' : '🌐 PUBLIC LEAGUE';
+      if (title) title.textContent = d.name || 'FRANCHISE LEAGUE';
+      if (sub) sub.textContent = `Invite Code: ${d.inviteCode || code} • Tap any member to view profile or challenge.`;
+      if (panel) panel.classList.remove('hidden');
+      if (leaveBtn) leaveBtn.classList.remove('hidden');
+      if (editBtn) editBtn.classList.toggle('hidden', !isOwner);
+      if (codeBadge) codeBadge.textContent = d.inviteCode || code;
+      if (cntTxt) cntTxt.textContent = `${members.length} Member${members.length === 1 ? '' : 's'}`;
+      if (commTxt) commTxt.textContent = d.announcement ? `📢 Commissioner: ${d.announcement}` : '📢 Commissioner Note: Welcome to the league!';
+      if (commBtn) commBtn.classList.toggle('hidden', !isOwner);
+
+      if (listEl) {
+        listEl.innerHTML = members.map(m => {
+          const liveName = (m.id === myId)
+            ? `${state.squadCity ? state.squadCity + ' ' : ''}${state.squadName || 'GRIDIRON XI'}`
+            : (lastRankRowsCache[m.id]?.name || m.name || 'Player');
+          const safeName = String(liveName).replace(/'/g, '');
+          return `
+            <div onclick="openOtherPlayerProfile('${m.id}', '${safeName}', '${m.logo || '🏈'}', ${m.ovr || 80})" role="button" class="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-900/90 hover:border-sky-400/60 border border-slate-800 cursor-pointer transition">
+              <div class="flex items-center gap-2 truncate">
+                <span class="font-bold text-white truncate">${liveName}</span>
+                <span class="text-[10px] text-amber-300 font-mono">${m.ovr || 80} OVR</span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${m.id !== myId
+                  ? `<button type="button" onclick="event.stopPropagation(); inviteLeagueMemberToGame('${safeName}', '${m.id}')" class="px-2 py-1 rounded-lg bg-fuchsia-500/20 hover:bg-fuchsia-500/35 border border-fuchsia-400/50 text-fuchsia-200 text-[10px] font-extrabold">⚔️ Play</button>`
+                  : `<span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-200 font-bold">YOU</span>`
+                }
+                ${(isOwner && m.id !== myId)
+                  ? `<button type="button" onclick="event.stopPropagation(); kickLeagueMember('${m.id}', '${safeName}')" class="px-2 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/50 text-rose-200 text-[10px] font-bold">Kick</button>`
+                  : ''
+                }
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    // Hardened subscribeCurrentLeague: never silently wipes league on transient errors
+    subscribeCurrentLeague = function(code) {
+      const fb = window.glFirebase;
+      if (!code) return;
+      persistLeagueId(code);
+      if (!fb) return;
+      if (leagueUnsub) { leagueUnsub(); leagueUnsub = null; }
+
+      const ref = fb.doc(fb.collection(fb.db, 'leagues'), code);
+      leagueUnsub = fb.onSnapshot(ref, (snap) => {
+        if (!snap.exists()) {
+          // Don't auto-delete on empty cached snapshot; try discovering other leagues first
+          discoverMyLeagues(true);
+          return;
+        }
+        const d = snap.data();
+        const myId = getPlayerDeviceId();
+        const isOwner = d.ownerId === myId;
+        const members = Array.isArray(d.members) ? d.members : [];
+        if (members.length && !members.some(m => m.id === myId) && !isOwner) {
+          showToast(`You were removed from "${d.name || 'League'}".`);
+          leaveCurrentLeague();
+          return;
+        }
+        renderLeagueDocUI(d, code);
+
+        // Update Weekly Standings bar
+        const bar = document.getElementById('leagueWeeklyStandingsBar');
+        if (bar) {
+          const sorted = [...members].sort((a, b) => Number(b.score || (b.ovr || 80) * 15) - Number(a.score || (a.ovr || 80) * 15));
+          const top = sorted[0];
+          if (top) {
+            bar.textContent = `🏆 Weekly League Leader: ${top.name} (${Number(top.score || (top.ovr || 80) * 15).toLocaleString()} PTS) • ${members.length} team(s) competing`;
+          }
+        }
+      }, (err) => {
+        console.warn('League snapshot warning:', err);
+      });
+    };
+
+    // Auto-discover any leagues this player owns or belongs to from Firestore
+    async function discoverMyLeagues(fallbackOnly = false) {
+      const fb = window.glFirebase;
+      if (!fb) return [];
+      const myId = getPlayerDeviceId();
+      try {
+        const snap = await fb.getDocs(fb.query(fb.collection(fb.db, 'leagues'), fb.limit(60)));
+        const mine = [];
+        snap.forEach(d => {
+          const x = d.data();
+          const mems = Array.isArray(x.members) ? x.members : [];
+          if (x.ownerId === myId || mems.some(m => m.id === myId)) {
+            mine.push({ id: d.id, ...x });
+          }
+        });
+        if (mine.length && (!currentLeagueId || fallbackOnly)) {
+          const pick = mine[0];
+          persistLeagueId(pick.inviteCode || pick.id);
+          renderLeagueDocUI(pick, pick.inviteCode || pick.id);
+          subscribeCurrentLeague(pick.inviteCode || pick.id);
+        }
+        return mine;
+      } catch (err) {
+        console.warn('League auto-discovery warning:', err);
+        return [];
+      }
+    }
+
+    // Upgrade loadPublicLeaguesList to show YOUR leagues (even Invite-Only!) + Public Leagues
+    loadPublicLeaguesList = async function() {
+      const fb = window.glFirebase;
+      const box = document.getElementById('publicLeaguesList');
+      if (!fb || !box) return;
+      box.innerHTML = '<div class="text-slate-400 py-2">Loading your leagues &amp; public leagues...</div>';
+      const myId = getPlayerDeviceId();
+      try {
+        const snap = await fb.getDocs(fb.query(fb.collection(fb.db, 'leagues'), fb.limit(60)));
+        const mine = [];
+        const pub = [];
+        snap.forEach(d => {
+          const x = { id: d.id, ...d.data() };
+          const mems = Array.isArray(x.members) ? x.members : [];
+          const isMine = (x.ownerId === myId) || mems.some(m => m.id === myId) || (x.inviteCode === currentLeagueId || x.id === currentLeagueId);
+          if (isMine) mine.push(x);
+          else if (x.privacy === 'public') pub.push(x);
+        });
+
+        const renderRow = (lg, isMine) => {
+          const code = lg.inviteCode || lg.id;
+          const idx = Math.max(0, TEAM_LOGOS.indexOf(lg.logo || '🏈'));
+          const active = code === currentLeagueId;
+          return `
+            <div class="flex items-center justify-between p-3 rounded-xl bg-slate-900/90 border ${active ? 'border-amber-400/80' : isMine ? 'border-indigo-400/55' : 'border-slate-700/80'}">
+              <div class="flex items-center gap-2.5 min-w-0">
+                ${buildTeamLogoSVG(lg.logo || '🏈', idx, lg.color || '#f5b942').replace('w-9 h-9', 'w-8 h-8')}
+                <div class="min-w-0">
+                  <div class="font-bold text-white truncate">${lg.name || 'League'} ${isMine ? '<span class="ml-1 px-1.5 py-0.5 rounded bg-indigo-500/30 text-indigo-200 text-[9px] font-black uppercase">YOURS</span>' : ''} ${lg.privacy === 'invite' ? '<span class="ml-1 text-[9px] text-amber-300">🔒</span>' : ''}</div>
+                  <div class="text-[10px] text-slate-400">Code: <span class="font-mono text-amber-300">${code}</span> • ${(lg.members || []).length} member(s)</div>
+                </div>
+              </div>
+              <button type="button" onclick="joinLeagueByCode('${code}')" class="px-3 py-1.5 rounded-lg ${active ? 'bg-amber-400' : 'bg-emerald-400'} text-slate-950 font-extrabold text-xs shrink-0">${active ? 'Active' : isMine ? 'Open' : 'Join'}</button>
+            </div>
+          `;
+        };
+
+        let html = '';
+        if (mine.length) {
+          html += `<div class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-300 pt-1">Your Leagues (${mine.length})</div>`;
+          html += mine.map(lg => renderRow(lg, true)).join('');
+        }
+        if (pub.length) {
+          html += `<div class="text-[10px] font-extrabold uppercase tracking-wider text-sky-300 pt-2">Open Public Leagues (${pub.length})</div>`;
+          html += pub.map(lg => renderRow(lg, false)).join('');
+        }
+        if (!html) {
+          html = '<div class="text-slate-400 py-2">No leagues found yet — create the first one!</div>';
+        }
+        box.innerHTML = html;
+      } catch (err) {
+        box.innerHTML = `<div class="text-rose-300">Could not load leagues: ${err.message}</div>`;
+      }
+    };
+
+    // Ensure leaveCurrentLeague clears state.leagueId too
+    const __origLeave371 = leaveCurrentLeague;
+    leaveCurrentLeague = function() {
+      persistLeagueId('');
+      __origLeave371();
+    };
+
+    // Hook Firebase ready to restore or auto-discover leagues immediately
+    const __origFbReady371 = window.onFirebaseReady;
+    window.onFirebaseReady = function() {
+      if (typeof __origFbReady371 === 'function') __origFbReady371();
+      if (currentLeagueId) {
+        subscribeCurrentLeague(currentLeagueId);
+      } else {
+        discoverMyLeagues(false);
+      }
+    };
+
+    // Also auto-check when opening the Showdown tab
+    const __origRenderLineup371 = renderLineup;
+    renderLineup = function() {
+      __origRenderLineup371();
+      if (window.glFirebase) {
+        if (currentLeagueId && !leagueUnsub) subscribeCurrentLeague(currentLeagueId);
+        else if (!currentLeagueId) discoverMyLeagues(false);
+      }
+    };
 

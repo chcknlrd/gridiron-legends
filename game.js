@@ -1,5 +1,5 @@
 
-    /* v3.5.2: Safe roundRect polyfill for iPhone / older iOS Safari */
+    /* v3.6.0: Safe roundRect polyfill for iPhone / older iOS Safari */
     if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
       CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
         const rad = Math.min(Array.isArray(r) ? r[0] : (r || 0), w / 2, h / 2);
@@ -596,94 +596,7 @@
       const shortSig = p.name.split(' ').slice(-1)[0];
       const uid = `${p.id}_${Math.random().toString(36).slice(2, 6)}`;
 
-      let eventOverlayHTML = '';
-      if (variant === 'toxic') {
-        eventOverlayHTML = `
-          <div class="toxic-sludge-overlay">
-            <svg viewBox="0 0 200 56" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <linearGradient id="sludgeGrad_${uid}" x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stop-color="#bef264" />
-                  <stop offset="55%" stop-color="#84cc16" />
-                  <stop offset="100%" stop-color="#15803d" />
-                </linearGradient>
-              </defs>
-              <path d="M0,0 L200,0 L200,14 C190,14 188,36 182,36 C176,36 174,16 164,16 C152,16 150,24 140,24 C132,24 128,44 121,44 C114,44 112,18 100,18 C88,18 86,32 78,32 C70,32 68,14 56,14 C46,14 44,48 36,48 C28,48 26,18 16,18 C8,18 6,28 0,28 Z" fill="url(#sludgeGrad_${uid})" opacity="0.92" />
-              <circle class="sludge-drip" cx="36" cy="49" r="3.5" fill="#bef264" />
-              <circle class="sludge-drip sludge-drip-2" cx="121" cy="45" r="3" fill="#a3e635" />
-              <circle class="sludge-drip" cx="182" cy="38" r="2.6" fill="#bef264" />
-            </svg>
-          </div>`;
-      } else if (variant === 'ice') {
-        eventOverlayHTML = buildFrostbiteOverlaySVG(uid);
-      } else if (variant === 'pixel') {
-        eventOverlayHTML = buildPixelArcadeOverlaySVG();
-      } else if (variant === 'flames') {
-        eventOverlayHTML = `<div class="flames-edge-overlay"></div>`;
-      } else if (variant === 'galaxy') {
-        eventOverlayHTML = `
-          <div class="galaxy-orbit-overlay">
-            <svg viewBox="0 0 200 288" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <linearGradient id="neb_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.85" />
-                  <stop offset="50%" stop-color="#e879f9" stop-opacity="0.7" />
-                  <stop offset="100%" stop-color="#f472b6" stop-opacity="0.85" />
-                </linearGradient>
-              </defs>
-              <ellipse cx="100" cy="130" rx="86" ry="30" transform="rotate(-18 100 130)" fill="none" stroke="url(#neb_${uid})" stroke-width="1.4" stroke-dasharray="6 4" opacity="0.65" />
-              <ellipse cx="100" cy="130" rx="96" ry="38" transform="rotate(14 100 130)" fill="none" stroke="#c084fc" stroke-width="0.9" opacity="0.45" />
-              <g fill="#ffffff">
-                <circle cx="22" cy="48" r="1.8" /><circle cx="176" cy="52" r="1.5" />
-                <circle cx="16" cy="196" r="1.6" /><circle cx="184" cy="212" r="2" />
-                <circle cx="148" cy="28" r="1.3" /><circle cx="48" cy="242" r="1.4" />
-              </g>
-            </svg>
-          </div>
-          <div class="galaxy-stars-overlay">
-            <span class="galaxy-star" style="top:16%; left:8px;">✦</span>
-            <span class="galaxy-star" style="top:32%; right:10px; animation-delay:-1s;">✧</span>
-            <span class="galaxy-star" style="bottom:30%; left:10px; animation-delay:-2s;">✦</span>
-            <span class="galaxy-star" style="bottom:18%; right:12px; animation-delay:-0.5s;">✦</span>
-          </div>`;
-      } else if (variant === 'iron') {
-        eventOverlayHTML = `
-          <div class="iron-armor-overlay">
-            <svg viewBox="0 0 200 288" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <linearGradient id="steel_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#f8fafc" stop-opacity="0.9" />
-                  <stop offset="50%" stop-color="#94a3b8" stop-opacity="0.7" />
-                  <stop offset="100%" stop-color="#334155" stop-opacity="0.9" />
-                </linearGradient>
-              </defs>
-              <!-- Corner armor plates -->
-              <polygon points="0,0 32,0 0,32" fill="url(#steel_${uid})" opacity="0.82" />
-              <polygon points="200,0 168,0 200,32" fill="url(#steel_${uid})" opacity="0.82" />
-              <polygon points="0,288 32,288 0,256" fill="url(#steel_${uid})" opacity="0.82" />
-              <polygon points="200,288 168,288 200,256" fill="url(#steel_${uid})" opacity="0.82" />
-              <!-- Rivets -->
-              <g fill="#e2e8f0" stroke="#0f172a" stroke-width="0.9">
-                <circle cx="9" cy="9" r="2.6" /><circle cx="191" cy="9" r="2.6" />
-                <circle cx="9" cy="279" r="2.6" /><circle cx="191" cy="279" r="2.6" />
-                <circle cx="9" cy="144" r="2.2" /><circle cx="191" cy="144" r="2.2" />
-              </g>
-              <rect x="3" y="3" width="194" height="282" rx="11" fill="none" stroke="#e2e8f0" stroke-opacity="0.4" stroke-width="1.2" />
-            </svg>
-          </div>`;
-      } else if (variant === 'rainbow') {
-        eventOverlayHTML = `<div class="pointer-events-none absolute inset-0 z-10 rounded-[14px]" style="box-shadow: inset 0 0 22px rgba(0,0,0,0.38);"></div>`;
-      } else if (variant === 'neon') {
-        eventOverlayHTML = `
-          <div class="neon-lightning-overlay">
-            <svg viewBox="0 0 200 280" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-              <polyline class="lightning-bolt" points="6,14 28,22 18,46 42,64 12,110 26,158 8,210 22,262" stroke="#22d3ee" stroke-width="2.6" />
-              <polyline class="lightning-bolt lightning-bolt-alt" points="194,18 170,38 184,72 162,118 190,162 174,218 192,266" stroke="#f472b6" stroke-width="2.6" />
-              <polyline class="lightning-bolt lightning-bolt-alt" points="28,6 76,14 98,4 138,16 172,6" stroke="#cffafe" stroke-width="2.2" />
-              <polyline class="lightning-bolt" points="18,274 68,262 108,275 148,260 184,274" stroke="#67e8f9" stroke-width="2.2" />
-            </svg>
-          </div>`;
-      }
+      const eventOverlayHTML = (typeof buildEventOverlayHTML === 'function') ? buildEventOverlayHTML(variant, uid) : '';
 
       const chemMatch = (!missing && typeof hasSquadChemMatch === 'function') ? hasSquadChemMatch(p, variant) : false;
       const chemBadgeHTML = chemMatch ? '<div class="chem-link-badge">🔗 CHEM</div>' : '';
@@ -1260,7 +1173,7 @@
             </div>
             <div class="cb-bio">${p.bio}</div>
             <div class="cb-footer">
-              <span>GRIDIRON LEGENDS • v3.5.2</span>
+              <span>GRIDIRON LEGENDS • v3.6.0</span>
               <span>${state.wins}W–${state.losses}L</span>
             </div>
           </div>`;
@@ -5491,7 +5404,7 @@
     applyBackgroundTheme();
 
     /* =========================================================================
-       31. v3.5.2: START-TO-COUNT GEM QUESTS & DAILY ROTATING REPLACEMENT
+       31. v3.6.0: START-TO-COUNT GEM QUESTS & DAILY ROTATING REPLACEMENT
        ========================================================================= */
     const GEM_QUEST_POOL = [
       { id: 'gq_wins_5',    title: 'Hot Streak Wins',    desc: 'Win 5 Showdown games',         reward: 4,  stat: 'wins',        goal: 5 },
@@ -5644,7 +5557,7 @@
     };
 
     /* =========================================================================
-       32. v3.5.2: PRO RETRO BOWL-STYLE LIVE FOOTBALL ENGINE (2-MIN QUARTERS)
+       32. v3.6.0: PRO RETRO BOWL-STYLE LIVE FOOTBALL ENGINE (2-MIN QUARTERS)
            - Animated stadium stands & cheering crowd
            - Detailed 3D-feel players, turf particles, pass trails & screen shake
            - 5-play rotating playbook, target-lock slingshot + 1/2/3 quick-pass
@@ -6947,7 +6860,7 @@
 
 
     /* =========================================================================
-       33. v3.5.2: SOCIAL SYSTEM (FOLLOW / MUTUAL FRIENDS / PRIVATE DM / GIFTS),
+       33. v3.6.0: SOCIAL SYSTEM (FOLLOW / MUTUAL FRIENDS / PRIVATE DM / GIFTS),
            PLAYER LOOKUP (NO JOIN CODES), 150-MSG CHAT, CHAT GAME INVITE
            & LIVE 1v1 RETRO BOWL SYNC
        ========================================================================= */
@@ -7660,7 +7573,7 @@
 
 
     /* =========================================================================
-       34. v3.5.2: MASSIVE UPDATE ENGINE
+       34. v3.6.0: MASSIVE UPDATE ENGINE
            - Customizable Stadiums + Gameplay Boosts + Weather + TD Celebrations
            - 12-Game Season Mode & MVP Rewards
            - Gridiron Pass (XP & Tier Rewards)
@@ -8100,7 +8013,7 @@
 
 
     /* =========================================================================
-       35. v3.5.2: AUCTION DUPE PICKER MODAL + REAL TURN-BASED LIVE 1v1
+       35. v3.6.0: AUCTION DUPE PICKER MODAL + REAL TURN-BASED LIVE 1v1
            - Watch your opponent's live drive while on defense!
            - 30-second quarters & harder AI defense
            - Safe iPhone canvas sizing & touch handling
@@ -8469,7 +8382,7 @@
 
 
     /* =========================================================================
-       36. v3.5.2: "Chcknlrd presents" -> "Gridiron Legends" INTRO SPLASH
+       36. v3.6.0: "Chcknlrd presents" -> "Gridiron Legends" INTRO SPLASH
            WITH ANIMATED PIXELATED STADIUM BACKGROUND (EVERY RELOAD)
        ========================================================================= */
     let introAnimId = null;
@@ -8648,7 +8561,7 @@
 
 
     /* =========================================================================
-       36. v3.5.2: WEATHER FX/PHYSICS, VARIANT AURAS, HOT STREAK, DEFENSE CALLS,
+       36. v3.6.0: WEATHER FX/PHYSICS, VARIANT AURAS, HOT STREAK, DEFENSE CALLS,
            PAT/2PT, PACK TEASERS, SPIN WHEEL, DRAFT ARENA, TEAM SETS,
            PROMO CODES, EXTRA SFX & REPLAY CHAT CARD
        ========================================================================= */
@@ -9096,7 +9009,7 @@
 
 
     /* =========================================================================
-       37. v3.5.2: CLEAN ODDS & PITY, CARD LOCK, FLEX SHARE, PROMO DROPS,
+       37. v3.6.0: CLEAN ODDS & PITY, CARD LOCK, FLEX SHARE, PROMO DROPS,
            LOW-COIN SAFETY NET & BEAT-THE-DEV RIVAL
        ========================================================================= */
 
@@ -9276,7 +9189,7 @@
 
 
     /* =========================================================================
-       38. v3.5.2:
+       38. v3.6.0:
            - RANDOM FIRST TEAM NAME (City + Animal or Color)
            - LIVE NAME SYNC IN CHAT & LEAGUES
            - LEAGUE OWNER EDIT & KICK MEMBER CONTROLS
@@ -9731,7 +9644,7 @@
       return __origPostMsg320(text, extra);
     };
 
-    // --- 6. One-Time Chest-Up Pixelated Drake Maye Spotlight Tutorial (v3.5.2) ---
+    // --- 6. One-Time Chest-Up Pixelated Drake Maye Spotlight Tutorial (v3.6.0) ---
     function drawPixelDrakeMaye() {
       const cv = document.getElementById('drakeMayePixelCanvas');
       if (!cv) return;
@@ -9969,7 +9882,7 @@
 
 
     /* =========================================================================
-       39. v3.5.2: MANAGER DASHBOARD INTEGRATION
+       39. v3.6.0: MANAGER DASHBOARD INTEGRATION
            - Live Firestore Limited-Time Event Override (`config/active_event`)
            - Temporary Block / Ban Enforcement (`bans/{deviceId}`)
            - Chcknlrd Official Creator Messages in Inbox & Chat
@@ -10289,7 +10202,7 @@
 
 
     /* =========================================================================
-       41. v3.5.2:
+       41. v3.6.0:
            - Creator Feedback / Bug Report Submission (`feedback` collection)
            - Auction House Anti-Duplicate Listing & Remove Own Listing
            - Fixed Turn-Based Live 1v1 Retro Bowl (Random Coin Flip, Spectator Mode,
@@ -10714,7 +10627,7 @@
 
 
     /* =========================================================================
-       42. v3.5.2: FULL FEATURE UPDATE
+       42. v3.6.0: FULL FEATURE UPDATE
            - Auto-Skip Intro Setting
            - 1v1 Live Defensive Play Call (Blitz / Zone / Man)
            - Custom Playbook Builder + Hail Mary & QB Sneak
@@ -11094,7 +11007,7 @@
 
 
     /* =========================================================================
-       43. v3.5.2:
+       43. v3.6.0:
            - X-Factor / Signature Abilities
            - Two-Point Conversions & Onside Kicks
            - True Weather Gameplay Effects
@@ -11271,7 +11184,7 @@
     }
 
     // --- 43E. Post-TD Conversion (XP vs 2-PT) & Onside Kick ---
-    // v3.5.2 FIX: Removed duplicate rbEndPlay wrapper that fell through to the v3.1.0
+    // v3.6.0 FIX: Removed duplicate rbEndPlay wrapper that fell through to the v3.1.0
     // handler on the next animation frame and double-counted touchdowns (+12 instead of +6).
     let pendingTdConversion = false;
 
@@ -11604,7 +11517,7 @@
 
 
     /* =========================================================================
-       44. v3.5.2:
+       44. v3.6.0:
            - Remove / Delete Inbox Messages (permanently from Firestore)
            - Full-Width Searchable Trade Hub (no dropdown menus!) + Counter-Offers
            - Pinned Status / Trash Talk Line
@@ -12158,7 +12071,7 @@
 
 
     /* =========================================================================
-       45. v3.5.2: HYPE & RIVALS UPDATE
+       45. v3.6.0: HYPE & RIVALS UPDATE
            - Pack Wars (1v1 Live Pack Opening Battles)
            - League vs. League (LvL) Turf Wars
            - Shareable Squad Poster (PNG Download) & Direct Challenge Links
@@ -12593,7 +12506,7 @@
       });
     }
 
-    // Boot v3.5.2 live listeners
+    // Boot v3.6.0 live listeners
     const __origFbReady350 = window.onFirebaseReady;
     window.onFirebaseReady = function() {
       if (typeof __origFbReady350 === 'function') __origFbReady350();
@@ -12605,7 +12518,7 @@
 
 
     /* =========================================================================
-       46. v3.5.2: CRITICAL 1v1 MULTIPLAYER FIXES
+       46. v3.6.0: CRITICAL 1v1 MULTIPLAYER FIXES
            - Fixes infinite 1v1 games (pushes status: 'finished' at end of Q4/OT)
            - Fixes opponent leaving not ending the game (forfeit + disconnect)
            - Fixes stale "opponent on offense" overlay leaking into future games
@@ -12810,7 +12723,7 @@
 
 
     /* =========================================================================
-       47. v3.5.2: WEEKLY CYCLING RAID BOSS + LIVE DAMAGE FIX
+       47. v3.6.0: WEEKLY CYCLING RAID BOSS + LIVE DAMAGE FIX
            - Rotates automatically every week (Monday UTC) across 8 named bosses
            - Auto-creates `config/raid_boss` in Firestore if missing (fixes 0 DMG)
            - Deals live damage on every TD, FG, 1st down, and Showdown finish
@@ -12973,4 +12886,448 @@
     updateRaidBossUI(null);
     updateRaidBossCountdown();
     setInterval(updateRaidBossCountdown, 60000);
+
+
+    /* =========================================================================
+       48. v3.6.0: BESPOKE SVG OVERLAYS FOR ALL 18 EVENT CARD VARIANTS
+       ========================================================================= */
+    function buildEventOverlayHTML(variant, uid) {
+      if (!variant || variant === 'normal' || variant === 'holo' || variant === 'jersey' || variant === 'auto' || variant === 'custom') {
+        return '';
+      }
+
+      if (variant === 'music') {
+        return `
+          <div class="ev-card-overlay ev-music-overlay">
+            <svg viewBox="0 0 200 288" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="musEq_${uid}" x1="0%" y1="100%" x2="0%" y2="0%">
+                  <stop offset="0%" stop-color="#7c3aed" stop-opacity="0.85"/>
+                  <stop offset="55%" stop-color="#ec4899" stop-opacity="0.85"/>
+                  <stop offset="100%" stop-color="#fde047" stop-opacity="0.95"/>
+                </linearGradient>
+              </defs>
+              <!-- Flowing 5-line musical staff -->
+              <g fill="none" stroke="rgba(253,224,71,0.38)" stroke-width="1">
+                <path d="M-4 66 Q50 48 100 66 T204 62"/>
+                <path d="M-4 72 Q50 54 100 72 T204 68"/>
+                <path d="M-4 78 Q50 60 100 78 T204 74"/>
+                <path d="M-4 84 Q50 66 100 84 T204 80"/>
+                <path d="M-4 90 Q50 72 100 90 T204 86"/>
+              </g>
+              <g fill="none" stroke="rgba(244,114,182,0.32)" stroke-width="0.9">
+                <path d="M-4 222 Q55 204 105 224 T204 216"/>
+                <path d="M-4 228 Q55 210 105 230 T204 222"/>
+                <path d="M-4 234 Q55 216 105 236 T204 228"/>
+              </g>
+              <!-- Bottom soundwave equalizer bars -->
+              <g fill="url(#musEq_${uid})" opacity="0.55">
+                <rect class="ev-eq" x="6"   y="264" width="6" height="24" rx="2"/>
+                <rect class="ev-eq" x="18"  y="254" width="6" height="34" rx="2" style="animation-delay:-0.4s"/>
+                <rect class="ev-eq" x="30"  y="268" width="6" height="20" rx="2" style="animation-delay:-0.8s"/>
+                <rect class="ev-eq" x="42"  y="258" width="6" height="30" rx="2" style="animation-delay:-0.2s"/>
+                <rect class="ev-eq" x="152" y="256" width="6" height="32" rx="2" style="animation-delay:-0.6s"/>
+                <rect class="ev-eq" x="164" y="266" width="6" height="22" rx="2" style="animation-delay:-1.0s"/>
+                <rect class="ev-eq" x="176" y="252" width="6" height="36" rx="2" style="animation-delay:-0.3s"/>
+                <rect class="ev-eq" x="188" y="262" width="6" height="26" rx="2" style="animation-delay:-0.7s"/>
+              </g>
+              <!-- Subtle corner treble accents -->
+              <text x="8" y="96" fill="#fde047" font-size="40" font-family="serif" opacity="0.88" style="filter:drop-shadow(0 0 6px rgba(236,72,153,0.9));">𝄞</text>
+              <text x="168" y="72" fill="#f9a8d4" font-size="22" font-family="serif" opacity="0.9">♫</text>
+              <text x="16" y="206" fill="#c4b5fd" font-size="24" font-family="serif" opacity="0.85">♪</text>
+              <text x="166" y="220" fill="#fde047" font-size="26" font-family="serif" opacity="0.85">𝄞</text>
+              <text x="154" y="136" fill="#a78bfa" font-size="18" font-family="serif" opacity="0.8">♪</text>
+              <text x="10" y="148" fill="#f472b6" font-size="17" font-family="serif" opacity="0.82">♫</text>
+            </svg>
+          </div>`;
+      }
+
+      if (variant === 'forest') {
+        return `
+          <div class="ev-card-overlay">
+            <svg viewBox="0 0 200 288" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Pine tree silhouettes along bottom edge -->
+              <g fill="#052e16" opacity="0.78">
+                <polygon points="10,288 22,232 34,288"/>
+                <polygon points="2,288 12,248 22,288"/>
+                <polygon points="164,288 178,228 192,288"/>
+                <polygon points="180,288 192,244 204,288"/>
+              </g>
+              <g fill="#10b981" opacity="0.28">
+                <polygon points="18,288 26,246 34,288"/>
+                <polygon points="170,288 180,242 190,288"/>
+              </g>
+              <!-- Corner leafy branches -->
+              <path d="M0,48 Q22,24 54,6" fill="none" stroke="#34d399" stroke-width="2" opacity="0.7"/>
+              <path d="M200,48 Q178,24 146,6" fill="none" stroke="#34d399" stroke-width="2" opacity="0.7"/>
+              <g fill="#4ade80" opacity="0.78">
+                <ellipse cx="14" cy="34" rx="7" ry="3.5" transform="rotate(-38 14 34)"/>
+                <ellipse cx="32" cy="18" rx="6" ry="3" transform="rotate(-22 32 18)"/>
+                <ellipse cx="186" cy="34" rx="7" ry="3.5" transform="rotate(38 186 34)"/>
+                <ellipse cx="168" cy="18" rx="6" ry="3" transform="rotate(22 168 18)"/>
+                <!-- Drifting leaves -->
+                <ellipse class="ev-float" cx="16" cy="134" rx="5.5" ry="2.6" transform="rotate(28 16 134)"/>
+                <ellipse class="ev-float" cx="184" cy="168" rx="6" ry="2.8" transform="rotate(-32 184 168)" style="animation-delay:-1.2s"/>
+              </g>
+              <!-- Soft firefly dots -->
+              <g fill="#bef264" opacity="0.85">
+                <circle class="ev-twinkle" cx="24" cy="96" r="1.8"/>
+                <circle class="ev-twinkle" cx="176" cy="112" r="2.1" style="animation-delay:-0.9s"/>
+                <circle class="ev-twinkle" cx="162" cy="212" r="1.7" style="animation-delay:-1.7s"/>
+              </g>
+            </svg>
+          </div>`;
+      }
+
+      if (variant === 'underwater') {
+        return `
+          <div class="ev-card-overlay">
+            <svg viewBox="0 0 200 288" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Caustic water surface waves at top -->
+              <path d="M0,18 Q25,6 50,18 T100,18 T150,18 T200,18 L200,0 L0,0 Z" fill="rgba(186,230,253,0.38)"/>
+              <path d="M0,26 Q35,14 70,26 T140,26 T200,24" fill="none" stroke="rgba(125,211,252,0.55)" stroke-width="1.5"/>
+              <!-- Swaying kelp stalks along bottom corners -->
+              <path d="M12,288 Q4,252 14,224 Q20,200 10,178" fill="none" stroke="#2dd4bf" stroke-width="4" stroke-linecap="round" opacity="0.62"/>
+              <path d="M24,288 Q32,260 22,238" fill="none" stroke="#0d9488" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+              <path d="M188,288 Q196,250 184,220 Q178,196 190,174" fill="none" stroke="#2dd4bf" stroke-width="4" stroke-linecap="round" opacity="0.62"/>
+              <path d="M176,288 Q168,262 178,240" fill="none" stroke="#0d9488" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+              <!-- Translucent rising bubbles -->
+              <g fill="rgba(224,242,254,0.22)" stroke="rgba(224,242,254,0.85)" stroke-width="1.1">
+                <circle class="ev-bubble" cx="14" cy="146" r="5"/>
+                <circle class="ev-bubble" cx="24" cy="118" r="3" style="animation-delay:-1s"/>
+                <circle class="ev-bubble" cx="182" cy="140" r="6" style="animation-delay:-0.5s"/>
+                <circle class="ev-bubble" cx="174" cy="96" r="3.5" style="animation-delay:-1.6s"/>
+                <circle class="ev-bubble" cx="16" cy="74" r="3.5" style="animation-delay:-2.1s"/>
+                <circle class="ev-bubble" cx="186" cy="204" r="4" style="animation-delay:-0.8s"/>
+              </g>
+            </svg>
+          </div>`;
+      }
+
+      if (variant === 'rainforest') {
+        return `
+          <div class="ev-card-overlay">
+            <svg viewBox="0 0 200 288" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Hanging jungle vines -->
+              <g fill="none" stroke="#22c55e" stroke-width="2" opacity="0.7">
+                <path d="M18,0 Q26,38 14,76 Q8,98 18,120"/>
+                <path d="M182,0 Q174,42 186,82 Q192,102 182,126"/>
+              </g>
+              <!-- Lush tropical leaf fans in corners -->
+              <g fill="#16a34a" opacity="0.78">
+                <path d="M0,0 Q34,8 46,38 Q18,38 0,0 Z"/>
+                <path d="M200,0 Q166,8 154,38 Q182,38 200,0 Z"/>
+                <path d="M0,288 Q36,274 52,240 Q18,242 0,288 Z"/>
+                <path d="M200,288 Q164,274 148,240 Q182,242 200,288 Z"/>
+              </g>
+              <g fill="#84cc16" opacity="0.55">
+                <ellipse cx="14" cy="64" rx="8" ry="3.5" transform="rotate(24 14 64)"/>
+                <ellipse cx="186" cy="70" rx="8" ry="3.5" transform="rotate(-24 186 70)"/>
+              </g>
+              <!-- Subtle diagonal tropical rain streaks -->
+              <g stroke="rgba(186,230,253,0.42)" stroke-width="1.2" stroke-linecap="round">
+                <line x1="28" y1="54" x2="22" y2="70"/>
+                <line x1="168" y1="90" x2="162" y2="106"/>
+                <line x1="18" y1="158" x2="12" y2="174"/>
+                <line x1="182" y1="176" x2="176" y2="192"/>
+                <line x1="60" y1="22" x2="54" y2="38"/>
+                <line x1="140" y1="30" x2="134" y2="46"/>
+              </g>
+            </svg>
+          </div>`;
+      }
+
+      if (variant === 'desert') {
+        return `
+          <div class="ev-card-overlay">
+            <svg viewBox="0 0 200 288" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Blazing sun & rays in top-right -->
+              <circle cx="172" cy="36" r="18" fill="rgba(254,243,199,0.28)"/>
+              <circle cx="172" cy="36" r="11" fill="rgba(251,191,36,0.55)"/>
+              <g stroke="rgba(254,243,199,0.4)" stroke-width="1.5" stroke-linecap="round">
+                <line x1="172" y1="10" x2="172" y2="18"/>
+                <line x1="146" y1="36" x2="154" y2="36"/>
+                <line x1="154" y1="18" x2="160" y2="24"/>
+                <line x1="190" y1="18" x2="184" y2="24"/>
+              </g>
+              <!-- Layered sand dunes along bottom -->
+              <path d="M0,260 Q48,236 106,258 T200,250 L200,288 L0,288 Z" fill="rgba(180,83,9,0.52)"/>
+              <path d="M0,272 Q65,254 128,274 T200,264 L200,288 L0,288 Z" fill="rgba(245,158,11,0.42)"/>
+              <!-- Cactus silhouettes -->
+              <g fill="#451a03" opacity="0.7">
+                <rect x="12" y="236" width="6" height="44" rx="3"/>
+                <path d="M12,256 Q5,256 5,248 L5,242" fill="none" stroke="#451a03" stroke-width="4" stroke-linecap="round"/>
+                <path d="M18,250 Q25,250 25,242 L25,237" fill="none" stroke="#451a03" stroke-width="3.5" stroke-linecap="round"/>
+              </g>
+              <!-- Drifting heat dust -->
+              <g fill="#fef3c7" opacity="0.65">
+                <circle cx="28" cy="140" r="1.4"/><circle cx="176" cy="154" r="1.6"/>
+                <circle cx="164" cy="196" r="1.3"/><circle cx="20" cy="186" r="1.5"/>
+              </g>
+            </svg>
+          </div>`;
+      }
+
+      if (variant === 'candy') {
+        return `
+          <div class="ev-card-overlay">
+            <svg viewBox="0 0 200 288" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Glossy pink frosting drips across the top -->
+              <path d="M0,0 L200,0 L200,14 C190,14 188,28 180,28 C172,28 170,12 158,12 C146,12 142,22 134,22 C126,22 122,10 108,10 C94,10 88,24 80,24 C72,24 68,12 54,12 C40,12 36,26 26,26 C18,26 14,14 0,18 Z" fill="rgba(249,168,212,0.72)"/>
+              <!-- Lollipop swirl accents in corners -->
+              <g transform="translate(18,268)">
+                <circle r="13" fill="#f472b6" stroke="#ffffff" stroke-width="1.5"/>
+                <path d="M0,0 m-9,0 a9,9 0 1,1 18,0 a6,6 0 1,1 -12,0 a3,3 0 1,1 6,0" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+              </g>
+              <g transform="translate(182,268)">
+                <circle r="13" fill="#22d3ee" stroke="#ffffff" stroke-width="1.5"/>
+                <path d="M0,0 m-9,0 a9,9 0 1,1 18,0 a6,6 0 1,1 -12,0 a3,3 0 1,1 6,0" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+              </g>
+              <!-- Colorful candy sprinkles -->
+              <g stroke-linecap="round" stroke-width="3">
+                <line x1="16" y1="88" x2="22" y2="94" stroke="#fde047"/>
+                <line x1="180" y1="96" x2="186" y2="90" stroke="#f472b6"/>
+                <line x1="14" y1="166" x2="22" y2="164" stroke="#22d3ee"/>
+                <line x1="184" y1="172" x2="178" y2="180" stroke="#a78bfa"/>
+                <line x1="12" y1="216" x2="18" y2="210" stroke="#34d399"/>
+                <line x1="186" y1="136" x2="180" y2="142" stroke="#fde047"/>
+                <line x1="88" y1="6" x2="94" y2="10" stroke="#22d3ee"/>
+                <line x1="128" y1="6" x2="134" y2="9" stroke="#fde047"/>
+              </g>
+            </svg>
+          </div>`;
+      }
+
+      if (variant === 'pink') {
+        return `
+          <div class="ev-card-overlay">
+            <svg viewBox="0 0 200 288" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Soft floating hearts -->
+              <g fill="#f9a8d4" opacity="0.82">
+                <path class="ev-float" transform="translate(10,82) scale(0.7)" d="M12 21s-8-5.3-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.7-8 11-8 11z"/>
+                <path class="ev-float" transform="translate(174,104) scale(0.65)" style="animation-delay:-1s" d="M12 21s-8-5.3-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.7-8 11-8 11z"/>
+                <path class="ev-float" transform="translate(12,194) scale(0.6)" style="animation-delay:-1.7s" d="M12 21s-8-5.3-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.7-8 11-8 11z"/>
+                <path class="ev-float" transform="translate(170,214) scale(0.75)" style="animation-delay:-0.4s" d="M12 21s-8-5.3-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.7-8 11-8 11z"/>
+              </g>
+              <!-- Blossom petals & sparkle stars -->
+              <g fill="#ffffff" opacity="0.9">
+                <path class="ev-twinkle" d="M18,48 L20,54 L26,56 L20,58 L18,64 L16,58 L10,56 L16,54 Z"/>
+                <path class="ev-twinkle" style="animation-delay:-1.1s" d="M182,62 L183.5,67 L188.5,68.5 L183.5,70 L182,75 L180.5,70 L175.5,68.5 L180.5,67 Z"/>
+                <circle cx="172" cy="156" r="1.8"/><circle cx="24" cy="146" r="1.6"/>
+              </g>
+            </svg>
+          </div>`;
+      }
+
+      if (variant === 'dark') {
+        return `
+          <div class="ev-card-overlay">
+            <svg viewBox="0 0 200 288" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Obsidian shadow vignette & crescent eclipse -->
+              <circle cx="182" cy="24" r="14" fill="rgba(226,232,240,0.22)"/>
+              <circle cx="177" cy="20" r="12" fill="#020617"/>
+              <!-- Crisp shattered obsidian cracks -->
+              <g fill="none" stroke="rgba(203,213,225,0.48)" stroke-width="1.2" stroke-linejoin="round">
+                <polyline points="0,34 18,46 14,68 32,82"/>
+                <polyline points="200,248 178,236 184,214 166,200"/>
+                <polyline points="0,236 22,226 16,204"/>
+              </g>
+              <g fill="#94a3b8" opacity="0.4">
+                <polygon points="0,0 26,0 0,28"/>
+                <polygon points="200,0 174,0 200,28"/>
+                <polygon points="0,288 26,288 0,260"/>
+                <polygon points="200,288 174,288 200,260"/>
+              </g>
+            </svg>
+          </div>`;
+      }
+
+      if (variant === 'blackgreen') {
+        return `
+          <div class="ev-card-overlay">
+            <svg viewBox="0 0 200 288" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Glowing cyber circuit board traces -->
+              <g fill="none" stroke="#22c55e" stroke-width="1.6" stroke-linecap="round" opacity="0.72">
+                <polyline points="0,56 18,56 26,64 26,96"/>
+                <polyline points="0,72 14,72 14,116"/>
+                <polyline points="200,64 182,64 174,72 174,104"/>
+                <polyline points="0,224 20,224 28,216 28,188"/>
+                <polyline points="200,218 180,218 172,210 172,178"/>
+              </g>
+              <!-- Pulsing green power nodes -->
+              <g fill="#4ade80">
+                <circle class="ev-twinkle" cx="26" cy="96" r="3"/>
+                <circle class="ev-twinkle" cx="14" cy="116" r="2.4" style="animation-delay:-0.5s"/>
+                <circle class="ev-twinkle" cx="174" cy="104" r="3" style="animation-delay:-1.0s"/>
+                <circle class="ev-twinkle" cx="28" cy="188" r="2.6" style="animation-delay:-1.5s"/>
+                <circle class="ev-twinkle" cx="172" cy="178" r="2.8" style="animation-delay:-0.3s"/>
+              </g>
+            </svg>
+          </div>`;
+      }
+
+      if (variant === 'bluegold') {
+        return `
+          <div class="ev-card-overlay">
+            <svg viewBox="0 0 200 288" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Regal art-deco gold corner filigree -->
+              <g fill="none" stroke="#fbbf24" stroke-width="2" opacity="0.88">
+                <polyline points="6,36 6,6 36,6"/>
+                <polyline points="164,6 194,6 194,36"/>
+                <polyline points="6,252 6,282 36,282"/>
+                <polyline points="164,282 194,282 194,252"/>
+              </g>
+              <g fill="none" stroke="#fef08a" stroke-width="1" opacity="0.65">
+                <rect x="10" y="10" width="180" height="268" rx="9"/>
+              </g>
+              <!-- Diamond star accents -->
+              <g fill="#fde047">
+                <path class="ev-twinkle" d="M18,54 L20,60 L26,62 L20,64 L18,70 L16,64 L10,62 L16,60 Z"/>
+                <path class="ev-twinkle" style="animation-delay:-0.8s" d="M182,218 L184,224 L190,226 L184,228 L182,234 L180,228 L174,226 L180,224 Z"/>
+                <polygon points="100,2 106,8 100,14 94,8" opacity="0.9"/>
+              </g>
+            </svg>
+          </div>`;
+      }
+
+      if (variant === 'flames') {
+        return `
+          <div class="flames-edge-overlay"></div>
+          <div class="ev-card-overlay">
+            <svg viewBox="0 0 200 288" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="flm_${uid}" x1="0%" y1="100%" x2="0%" y2="0%">
+                  <stop offset="0%" stop-color="#dc2626" stop-opacity="0.88"/>
+                  <stop offset="55%" stop-color="#f97316" stop-opacity="0.72"/>
+                  <stop offset="100%" stop-color="#fde047" stop-opacity="0.2"/>
+                </linearGradient>
+              </defs>
+              <!-- Licking flame tongues along bottom -->
+              <path d="M0,288 L0,256 Q10,238 18,258 Q26,228 38,256 Q48,244 56,264 L56,288 Z" fill="url(#flm_${uid})"/>
+              <path d="M144,288 L144,264 Q154,240 164,260 Q176,226 186,256 Q194,240 200,254 L200,288 Z" fill="url(#flm_${uid})"/>
+              <!-- Rising embers -->
+              <g fill="#fde047">
+                <circle class="ev-bubble" cx="14" cy="212" r="2.2"/>
+                <circle class="ev-bubble" cx="26" cy="184" r="1.6" style="animation-delay:-0.8s"/>
+                <circle class="ev-bubble" cx="184" cy="204" r="2.4" style="animation-delay:-0.4s"/>
+                <circle class="ev-bubble" cx="172" cy="168" r="1.7" style="animation-delay:-1.3s"/>
+              </g>
+            </svg>
+          </div>`;
+      }
+
+      if (variant === 'rainbow') {
+        return `
+          <div class="ev-card-overlay">
+            <svg viewBox="0 0 200 288" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+              <!-- Prismatic rainbow corner arcs -->
+              <g fill="none" stroke-width="2.5" opacity="0.62">
+                <path d="M-4,44 A48,48 0 0,1 44,-4" stroke="#fde047"/>
+                <path d="M-4,52 A56,56 0 0,1 52,-4" stroke="#38bdf8"/>
+                <path d="M204,244 A48,48 0 0,1 156,292" stroke="#f472b6"/>
+                <path d="M204,236 A56,56 0 0,1 148,292" stroke="#34d399"/>
+              </g>
+              <!-- White prism sparkles -->
+              <g fill="#ffffff">
+                <path class="ev-twinkle" d="M22,64 L24,72 L32,74 L24,76 L22,84 L20,76 L12,74 L20,72 Z"/>
+                <path class="ev-twinkle" style="animation-delay:-1.1s" d="M178,208 L180,214 L186,216 L180,218 L178,224 L176,218 L170,216 L176,214 Z"/>
+              </g>
+            </svg>
+          </div>`;
+      }
+
+      if (variant === 'toxic') {
+        return `
+          <div class="toxic-sludge-overlay">
+            <svg viewBox="0 0 200 56" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="sludgeGrad_${uid}" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#bef264" />
+                  <stop offset="55%" stop-color="#84cc16" />
+                  <stop offset="100%" stop-color="#15803d" />
+                </linearGradient>
+              </defs>
+              <path d="M0,0 L200,0 L200,14 C190,14 188,36 182,36 C176,36 174,16 164,16 C152,16 150,24 140,24 C132,24 128,44 121,44 C114,44 112,18 100,18 C88,18 86,32 78,32 C70,32 68,14 56,14 C46,14 44,48 36,48 C28,48 26,18 16,18 C8,18 6,28 0,28 Z" fill="url(#sludgeGrad_${uid})" opacity="0.92" />
+              <circle class="sludge-drip" cx="36" cy="49" r="3.5" fill="#bef264" />
+              <circle class="sludge-drip sludge-drip-2" cx="121" cy="45" r="3" fill="#a3e635" />
+              <circle class="sludge-drip" cx="182" cy="38" r="2.6" fill="#bef264" />
+            </svg>
+          </div>`;
+      }
+
+      if (variant === 'ice') return buildFrostbiteOverlaySVG(uid);
+      if (variant === 'pixel') return buildPixelArcadeOverlaySVG();
+
+      if (variant === 'galaxy') {
+        return `
+          <div class="galaxy-orbit-overlay">
+            <svg viewBox="0 0 200 288" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="neb_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.85" />
+                  <stop offset="50%" stop-color="#e879f9" stop-opacity="0.7" />
+                  <stop offset="100%" stop-color="#f472b6" stop-opacity="0.85" />
+                </linearGradient>
+              </defs>
+              <ellipse cx="100" cy="130" rx="86" ry="30" transform="rotate(-18 100 130)" fill="none" stroke="url(#neb_${uid})" stroke-width="1.4" stroke-dasharray="6 4" opacity="0.65" />
+              <ellipse cx="100" cy="130" rx="96" ry="38" transform="rotate(14 100 130)" fill="none" stroke="#c084fc" stroke-width="0.9" opacity="0.45" />
+              <!-- Mini ringed planet accent -->
+              <g transform="translate(174,58)">
+                <circle r="7.5" fill="url(#neb_${uid})" opacity="0.9"/>
+                <ellipse rx="13" ry="3.2" transform="rotate(-22)" fill="none" stroke="#e9d5ff" stroke-width="1.4"/>
+              </g>
+              <g fill="#ffffff">
+                <circle cx="22" cy="48" r="1.8" /><circle cx="176" cy="52" r="1.5" />
+                <circle cx="16" cy="196" r="1.6" /><circle cx="184" cy="212" r="2" />
+                <circle cx="148" cy="28" r="1.3" /><circle cx="48" cy="242" r="1.4" />
+              </g>
+            </svg>
+          </div>
+          <div class="galaxy-stars-overlay">
+            <span class="galaxy-star" style="top:16%; left:8px;">✦</span>
+            <span class="galaxy-star" style="top:32%; right:10px; animation-delay:-1s;">✧</span>
+            <span class="galaxy-star" style="bottom:30%; left:10px; animation-delay:-2s;">✦</span>
+            <span class="galaxy-star" style="bottom:18%; right:12px; animation-delay:-0.5s;">✦</span>
+          </div>`;
+      }
+
+      if (variant === 'iron') {
+        return `
+          <div class="iron-armor-overlay">
+            <svg viewBox="0 0 200 288" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="steel_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#f8fafc" stop-opacity="0.9" />
+                  <stop offset="50%" stop-color="#94a3b8" stop-opacity="0.7" />
+                  <stop offset="100%" stop-color="#334155" stop-opacity="0.9" />
+                </linearGradient>
+              </defs>
+              <polygon points="0,0 32,0 0,32" fill="url(#steel_${uid})" opacity="0.82" />
+              <polygon points="200,0 168,0 200,32" fill="url(#steel_${uid})" opacity="0.82" />
+              <polygon points="0,288 32,288 0,256" fill="url(#steel_${uid})" opacity="0.82" />
+              <polygon points="200,288 168,288 200,256" fill="url(#steel_${uid})" opacity="0.82" />
+              <g fill="#e2e8f0" stroke="#0f172a" stroke-width="0.9">
+                <circle cx="9" cy="9" r="2.6" /><circle cx="191" cy="9" r="2.6" />
+                <circle cx="9" cy="279" r="2.6" /><circle cx="191" cy="279" r="2.6" />
+                <circle cx="9" cy="144" r="2.2" /><circle cx="191" cy="144" r="2.2" />
+              </g>
+              <rect x="3" y="3" width="194" height="282" rx="11" fill="none" stroke="#e2e8f0" stroke-opacity="0.4" stroke-width="1.2" />
+            </svg>
+          </div>`;
+      }
+
+      if (variant === 'neon') {
+        return `
+          <div class="neon-lightning-overlay">
+            <svg viewBox="0 0 200 280" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+              <polyline class="lightning-bolt" points="6,14 28,22 18,46 42,64 12,110 26,158 8,210 22,262" stroke="#22d3ee" stroke-width="2.6" />
+              <polyline class="lightning-bolt lightning-bolt-alt" points="194,18 170,38 184,72 162,118 190,162 174,218 192,266" stroke="#f472b6" stroke-width="2.6" />
+              <polyline class="lightning-bolt lightning-bolt-alt" points="28,6 76,14 98,4 138,16 172,6" stroke="#cffafe" stroke-width="2.2" />
+              <polyline class="lightning-bolt" points="18,274 68,262 108,275 148,260 184,274" stroke="#67e8f9" stroke-width="2.2" />
+            </svg>
+          </div>`;
+      }
+
+      return '';
+    }
 

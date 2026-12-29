@@ -1,5 +1,5 @@
 
-    /* v3.5.0: Safe roundRect polyfill for iPhone / older iOS Safari */
+    /* v3.5.1: Safe roundRect polyfill for iPhone / older iOS Safari */
     if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
       CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
         const rad = Math.min(Array.isArray(r) ? r[0] : (r || 0), w / 2, h / 2);
@@ -1260,7 +1260,7 @@
             </div>
             <div class="cb-bio">${p.bio}</div>
             <div class="cb-footer">
-              <span>GRIDIRON LEGENDS • v3.5.0</span>
+              <span>GRIDIRON LEGENDS • v3.5.1</span>
               <span>${state.wins}W–${state.losses}L</span>
             </div>
           </div>`;
@@ -5491,7 +5491,7 @@
     applyBackgroundTheme();
 
     /* =========================================================================
-       31. v3.5.0: START-TO-COUNT GEM QUESTS & DAILY ROTATING REPLACEMENT
+       31. v3.5.1: START-TO-COUNT GEM QUESTS & DAILY ROTATING REPLACEMENT
        ========================================================================= */
     const GEM_QUEST_POOL = [
       { id: 'gq_wins_5',    title: 'Hot Streak Wins',    desc: 'Win 5 Showdown games',         reward: 4,  stat: 'wins',        goal: 5 },
@@ -5644,7 +5644,7 @@
     };
 
     /* =========================================================================
-       32. v3.5.0: PRO RETRO BOWL-STYLE LIVE FOOTBALL ENGINE (2-MIN QUARTERS)
+       32. v3.5.1: PRO RETRO BOWL-STYLE LIVE FOOTBALL ENGINE (2-MIN QUARTERS)
            - Animated stadium stands & cheering crowd
            - Detailed 3D-feel players, turf particles, pass trails & screen shake
            - 5-play rotating playbook, target-lock slingshot + 1/2/3 quick-pass
@@ -6947,7 +6947,7 @@
 
 
     /* =========================================================================
-       33. v3.5.0: SOCIAL SYSTEM (FOLLOW / MUTUAL FRIENDS / PRIVATE DM / GIFTS),
+       33. v3.5.1: SOCIAL SYSTEM (FOLLOW / MUTUAL FRIENDS / PRIVATE DM / GIFTS),
            PLAYER LOOKUP (NO JOIN CODES), 150-MSG CHAT, CHAT GAME INVITE
            & LIVE 1v1 RETRO BOWL SYNC
        ========================================================================= */
@@ -7660,7 +7660,7 @@
 
 
     /* =========================================================================
-       34. v3.5.0: MASSIVE UPDATE ENGINE
+       34. v3.5.1: MASSIVE UPDATE ENGINE
            - Customizable Stadiums + Gameplay Boosts + Weather + TD Celebrations
            - 12-Game Season Mode & MVP Rewards
            - Gridiron Pass (XP & Tier Rewards)
@@ -8100,7 +8100,7 @@
 
 
     /* =========================================================================
-       35. v3.5.0: AUCTION DUPE PICKER MODAL + REAL TURN-BASED LIVE 1v1
+       35. v3.5.1: AUCTION DUPE PICKER MODAL + REAL TURN-BASED LIVE 1v1
            - Watch your opponent's live drive while on defense!
            - 30-second quarters & harder AI defense
            - Safe iPhone canvas sizing & touch handling
@@ -8469,7 +8469,7 @@
 
 
     /* =========================================================================
-       36. v3.5.0: "Chcknlrd presents" -> "Gridiron Legends" INTRO SPLASH
+       36. v3.5.1: "Chcknlrd presents" -> "Gridiron Legends" INTRO SPLASH
            WITH ANIMATED PIXELATED STADIUM BACKGROUND (EVERY RELOAD)
        ========================================================================= */
     let introAnimId = null;
@@ -8648,7 +8648,7 @@
 
 
     /* =========================================================================
-       36. v3.5.0: WEATHER FX/PHYSICS, VARIANT AURAS, HOT STREAK, DEFENSE CALLS,
+       36. v3.5.1: WEATHER FX/PHYSICS, VARIANT AURAS, HOT STREAK, DEFENSE CALLS,
            PAT/2PT, PACK TEASERS, SPIN WHEEL, DRAFT ARENA, TEAM SETS,
            PROMO CODES, EXTRA SFX & REPLAY CHAT CARD
        ========================================================================= */
@@ -9096,7 +9096,7 @@
 
 
     /* =========================================================================
-       37. v3.5.0: CLEAN ODDS & PITY, CARD LOCK, FLEX SHARE, PROMO DROPS,
+       37. v3.5.1: CLEAN ODDS & PITY, CARD LOCK, FLEX SHARE, PROMO DROPS,
            LOW-COIN SAFETY NET & BEAT-THE-DEV RIVAL
        ========================================================================= */
 
@@ -9276,7 +9276,7 @@
 
 
     /* =========================================================================
-       38. v3.5.0:
+       38. v3.5.1:
            - RANDOM FIRST TEAM NAME (City + Animal or Color)
            - LIVE NAME SYNC IN CHAT & LEAGUES
            - LEAGUE OWNER EDIT & KICK MEMBER CONTROLS
@@ -9731,7 +9731,7 @@
       return __origPostMsg320(text, extra);
     };
 
-    // --- 6. One-Time Chest-Up Pixelated Drake Maye Spotlight Tutorial (v3.5.0) ---
+    // --- 6. One-Time Chest-Up Pixelated Drake Maye Spotlight Tutorial (v3.5.1) ---
     function drawPixelDrakeMaye() {
       const cv = document.getElementById('drakeMayePixelCanvas');
       if (!cv) return;
@@ -9969,7 +9969,7 @@
 
 
     /* =========================================================================
-       39. v3.5.0: MANAGER DASHBOARD INTEGRATION
+       39. v3.5.1: MANAGER DASHBOARD INTEGRATION
            - Live Firestore Limited-Time Event Override (`config/active_event`)
            - Temporary Block / Ban Enforcement (`bans/{deviceId}`)
            - Chcknlrd Official Creator Messages in Inbox & Chat
@@ -10289,7 +10289,7 @@
 
 
     /* =========================================================================
-       41. v3.5.0:
+       41. v3.5.1:
            - Creator Feedback / Bug Report Submission (`feedback` collection)
            - Auction House Anti-Duplicate Listing & Remove Own Listing
            - Fixed Turn-Based Live 1v1 Retro Bowl (Random Coin Flip, Spectator Mode,
@@ -10714,7 +10714,7 @@
 
 
     /* =========================================================================
-       42. v3.5.0: FULL FEATURE UPDATE
+       42. v3.5.1: FULL FEATURE UPDATE
            - Auto-Skip Intro Setting
            - 1v1 Live Defensive Play Call (Blitz / Zone / Man)
            - Custom Playbook Builder + Hail Mary & QB Sneak
@@ -11094,7 +11094,7 @@
 
 
     /* =========================================================================
-       43. v3.5.0:
+       43. v3.5.1:
            - X-Factor / Signature Abilities
            - Two-Point Conversions & Onside Kicks
            - True Weather Gameplay Effects
@@ -11271,7 +11271,7 @@
     }
 
     // --- 43E. Post-TD Conversion (XP vs 2-PT) & Onside Kick ---
-    // v3.5.0 FIX: Removed duplicate rbEndPlay wrapper that fell through to the v3.1.0
+    // v3.5.1 FIX: Removed duplicate rbEndPlay wrapper that fell through to the v3.1.0
     // handler on the next animation frame and double-counted touchdowns (+12 instead of +6).
     let pendingTdConversion = false;
 
@@ -11604,7 +11604,7 @@
 
 
     /* =========================================================================
-       44. v3.5.0:
+       44. v3.5.1:
            - Remove / Delete Inbox Messages (permanently from Firestore)
            - Full-Width Searchable Trade Hub (no dropdown menus!) + Counter-Offers
            - Pinned Status / Trash Talk Line
@@ -12158,7 +12158,7 @@
 
 
     /* =========================================================================
-       45. v3.5.0: HYPE & RIVALS UPDATE
+       45. v3.5.1: HYPE & RIVALS UPDATE
            - Pack Wars (1v1 Live Pack Opening Battles)
            - League vs. League (LvL) Turf Wars
            - Shareable Squad Poster (PNG Download) & Direct Challenge Links
@@ -12593,7 +12593,7 @@
       });
     }
 
-    // Boot v3.5.0 live listeners
+    // Boot v3.5.1 live listeners
     const __origFbReady350 = window.onFirebaseReady;
     window.onFirebaseReady = function() {
       if (typeof __origFbReady350 === 'function') __origFbReady350();
@@ -12601,5 +12601,210 @@
       subscribeFlashVault();
       startOrRefreshTurfWar();
       checkDirectChallengeQueryParam();
+    };
+
+
+    /* =========================================================================
+       46. v3.5.1: CRITICAL 1v1 MULTIPLAYER FIXES
+           - Fixes infinite 1v1 games (pushes status: 'finished' at end of Q4/OT)
+           - Fixes opponent leaving not ending the game (forfeit + disconnect)
+           - Fixes stale "opponent on offense" overlay leaking into future games
+       ========================================================================= */
+    function hideMpSpectatorOverlayNow() {
+      const ov = document.getElementById('mpSpectatorOverlay');
+      if (ov) ov.classList.add('hidden');
+    }
+
+    function markActive1v1RoomFinished(reasonText = 'Opponent left the game.') {
+      const fb = window.glFirebase;
+      const code = (rb && rb.isLive1v1 && rb.roomCode) || (activeMpRoom && activeMpRoom.code);
+      const role = (rb && rb.mpRole) || (activeMpRoom && activeMpRoom.role) || 'host';
+      if (fb && code) {
+        fb.updateDoc(fb.doc(fb.collection(fb.db, 'rooms'), code), {
+          status: 'finished',
+          forfeitBy: role,
+          lastPlay: reasonText,
+          clock: 0,
+          endedAt: Date.now()
+        }).catch(() => {});
+      }
+    }
+
+    // 1. Clean leaveMpRoom: ends the match for the other player too + hides overlay
+    leaveMpRoom = function() {
+      markActive1v1RoomFinished('Opponent left the match.');
+      if (mpUnsub) { mpUnsub(); mpUnsub = null; }
+      if (live1v1SyncTimer) { clearInterval(live1v1SyncTimer); live1v1SyncTimer = null; }
+      activeMpRoom = null;
+      mpLastSeenOffense = null;
+      hideMpSpectatorOverlayNow();
+      if (rb && rb.isLive1v1) {
+        rb.isLive1v1 = false;
+        rb.roomCode = null;
+        rb.isMyOffense = true;
+      }
+      const p = document.getElementById('live1v1RoomPanel');
+      if (p) p.classList.add('hidden');
+    };
+
+    // 2. Clean rbActionQuitMatch: ends room & stops timers + hides overlay
+    const __origRbActionQuit351 = rbActionQuitMatch;
+    rbActionQuitMatch = function() {
+      if (rb && rb.isLive1v1 && rb.roomCode) {
+        markActive1v1RoomFinished('Opponent quit the game.');
+      }
+      if (mpUnsub) { mpUnsub(); mpUnsub = null; }
+      if (live1v1SyncTimer) { clearInterval(live1v1SyncTimer); live1v1SyncTimer = null; }
+      activeMpRoom = null;
+      mpLastSeenOffense = null;
+      hideMpSpectatorOverlayNow();
+      const p = document.getElementById('live1v1RoomPanel');
+      if (p) p.classList.add('hidden');
+      __origRbActionQuit351();
+    };
+
+    // 3. Clean beginMatch (ALL solo games): force-clear any lingering 1v1 state & overlay!
+    const __origBeginMatch351 = beginMatch;
+    beginMatch = function(opp, isPlayoff = false) {
+      if (live1v1SyncTimer) { clearInterval(live1v1SyncTimer); live1v1SyncTimer = null; }
+      if (mpUnsub) { mpUnsub(); mpUnsub = null; }
+      activeMpRoom = null;
+      mpLastSeenOffense = null;
+      hideMpSpectatorOverlayNow();
+      const p = document.getElementById('live1v1RoomPanel');
+      if (p) p.classList.add('hidden');
+      __origBeginMatch351(opp, isPlayoff);
+      if (rb) {
+        rb.isLive1v1 = false;
+        rb.roomCode = null;
+        rb.isMyOffense = true;
+      }
+      hideMpSpectatorOverlayNow();
+    };
+
+    // 4. Bulletproof syncSpectatorOverlay: never show in solo games or finished games
+    const __origSyncSpec351 = syncSpectatorOverlay;
+    syncSpectatorOverlay = function(d, role) {
+      if (!rb || !rb.isLive1v1 || rb.phase === 'gameover' || !d || d.status === 'finished') {
+        hideMpSpectatorOverlayNow();
+        return;
+      }
+      __origSyncSpec351(d, role);
+    };
+
+    // 5. Fix rbStartOpponentDrive in Live 1v1: advance quarter when clock hits 0, stop infinite loop!
+    const __origRbStartOpp351 = rbStartOpponentDrive;
+    rbStartOpponentDrive = function() {
+      if (rb && rb.isLive1v1 && rb.roomCode) {
+        if (rb.clock <= 0) {
+          rbAdvanceQuarter();
+          if (!rb || rb.phase === 'gameover') return;
+        }
+        const nextOffense = rb.mpRole === 'host' ? 'guest' : 'host';
+        rb.isMyOffense = false;
+        rb.phase = 'watching';
+        const lastTxt = document.querySelector('#playByPlay > div')?.textContent || 'Possession swapped!';
+        pushLive1v1State({
+          offense: nextOffense,
+          los: RB_FIELD.ezLeft + 25,
+          down: 1,
+          firstDown: RB_FIELD.ezLeft + 35,
+          quarter: rb.qtr,
+          clock: Math.max(0, Math.round(rb.clock)),
+          lastPlay: lastTxt
+        });
+        rbUpdateHUD();
+        return;
+      }
+      __origRbStartOpp351();
+    };
+
+    // 6. Fix rbFinishMatch: push status:'finished' to Firestore & stop sync timer
+    const __origRbFinish351 = rbFinishMatch;
+    rbFinishMatch = function() {
+      const was1v1 = !!(rb && rb.isLive1v1 && rb.roomCode);
+      const roomCode = was1v1 ? rb.roomCode : null;
+      const myRole = was1v1 ? rb.mpRole : null;
+      const myScore = rb ? rb.uScore : 0;
+      if (live1v1SyncTimer) { clearInterval(live1v1SyncTimer); live1v1SyncTimer = null; }
+      hideMpSpectatorOverlayNow();
+      __origRbFinish351();
+      if (was1v1 && roomCode) {
+        const fb = window.glFirebase;
+        if (fb) {
+          fb.updateDoc(fb.doc(fb.collection(fb.db, 'rooms'), roomCode), {
+            [myRole === 'host' ? 'hostScore' : 'guestScore']: myScore,
+            quarter: 4,
+            clock: 0,
+            status: 'finished',
+            endedAt: Date.now()
+          }).catch(() => {});
+        }
+      }
+    };
+
+    // 7. Auto-end Live 1v1 if opponent closes the tab/browser
+    window.addEventListener('beforeunload', () => {
+      if ((rb && rb.isLive1v1 && rb.roomCode) || (activeMpRoom && activeMpRoom.code)) {
+        markActive1v1RoomFinished('Opponent disconnected.');
+      }
+    });
+
+    // 8. Show clean forfeit toast when the other player leaves in subscribeMpRoom
+    const __origSubMp351 = subscribeMpRoom;
+    subscribeMpRoom = function(code, role) {
+      __origSubMp351(code, role);
+      const fb = window.glFirebase;
+      if (!fb || !code) return;
+      const prevUnsub = mpUnsub;
+      mpUnsub = fb.onSnapshot(fb.doc(fb.collection(fb.db, 'rooms'), code), (snap) => {
+        if (!snap.exists()) {
+          hideMpSpectatorOverlayNow();
+          if (live1v1SyncTimer) { clearInterval(live1v1SyncTimer); live1v1SyncTimer = null; }
+          if (rb && rb.isLive1v1 && rb.phase !== 'gameover') {
+            rbLogPlay('Opponent left the game — Match ended!', true);
+            showToast('Opponent left the match!');
+            rbFinishMatch();
+          }
+          return;
+        }
+        const d = snap.data();
+        if (d.status === 'finished') {
+          hideMpSpectatorOverlayNow();
+          if (live1v1SyncTimer) { clearInterval(live1v1SyncTimer); live1v1SyncTimer = null; }
+          if (d.forfeitBy && d.forfeitBy !== role && rb && rb.isLive1v1 && rb.phase !== 'gameover') {
+            rbLogPlay('🏆 Opponent left — You win by forfeit!', true);
+            showToast('Opponent left — you win by forfeit!');
+            rb.uScore = Math.max(rb.uScore, (rb.aScore || 0) + 1);
+            rbFinishMatch();
+          } else if (rb && rb.isLive1v1 && rb.phase !== 'gameover') {
+            rb.aScore = role === 'host' ? (d.guestScore || 0) : (d.hostScore || 0);
+            rbFinishMatch();
+          }
+          return;
+        }
+        if (rb && rb.isLive1v1 && rb.roomCode === code) {
+          rb.aScore = role === 'host' ? (d.guestScore || 0) : (d.hostScore || 0);
+          rb.qtr = Number(d.quarter || rb.qtr);
+          if (d.clock !== undefined) rb.clock = Number(d.clock);
+          const myOffense = d.offense === role;
+          rb.isMyOffense = myOffense;
+          if (mpLastSeenOffense !== d.offense) {
+            mpLastSeenOffense = d.offense;
+            if (myOffense) {
+              rb.los = RB_FIELD.ezLeft + 25;
+              rb.down = 1;
+              rb.firstDown = rb.los + 10;
+              rbSetupPlay(true);
+              rbShowCallout('YOUR BALL!', '#34d399', 1.4);
+              rbLogPlay('🔄 Possession swapped! YOU are now on OFFENSE.', true);
+            } else {
+              rb.phase = 'watching';
+            }
+          }
+          syncSpectatorOverlay(d, role);
+        }
+      });
+      if (prevUnsub) { try { prevUnsub(); } catch (_) {} }
     };
 

@@ -1,5 +1,5 @@
 
-    /* v3.4.1: Safe roundRect polyfill for iPhone / older iOS Safari */
+    /* v3.4.2: Safe roundRect polyfill for iPhone / older iOS Safari */
     if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
       CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
         const rad = Math.min(Array.isArray(r) ? r[0] : (r || 0), w / 2, h / 2);
@@ -1260,7 +1260,7 @@
             </div>
             <div class="cb-bio">${p.bio}</div>
             <div class="cb-footer">
-              <span>GRIDIRON LEGENDS • v3.4.1</span>
+              <span>GRIDIRON LEGENDS • v3.4.2</span>
               <span>${state.wins}W–${state.losses}L</span>
             </div>
           </div>`;
@@ -5491,7 +5491,7 @@
     applyBackgroundTheme();
 
     /* =========================================================================
-       31. v3.4.1: START-TO-COUNT GEM QUESTS & DAILY ROTATING REPLACEMENT
+       31. v3.4.2: START-TO-COUNT GEM QUESTS & DAILY ROTATING REPLACEMENT
        ========================================================================= */
     const GEM_QUEST_POOL = [
       { id: 'gq_wins_5',    title: 'Hot Streak Wins',    desc: 'Win 5 Showdown games',         reward: 4,  stat: 'wins',        goal: 5 },
@@ -5644,7 +5644,7 @@
     };
 
     /* =========================================================================
-       32. v3.4.1: PRO RETRO BOWL-STYLE LIVE FOOTBALL ENGINE (2-MIN QUARTERS)
+       32. v3.4.2: PRO RETRO BOWL-STYLE LIVE FOOTBALL ENGINE (2-MIN QUARTERS)
            - Animated stadium stands & cheering crowd
            - Detailed 3D-feel players, turf particles, pass trails & screen shake
            - 5-play rotating playbook, target-lock slingshot + 1/2/3 quick-pass
@@ -6947,7 +6947,7 @@
 
 
     /* =========================================================================
-       33. v3.4.1: SOCIAL SYSTEM (FOLLOW / MUTUAL FRIENDS / PRIVATE DM / GIFTS),
+       33. v3.4.2: SOCIAL SYSTEM (FOLLOW / MUTUAL FRIENDS / PRIVATE DM / GIFTS),
            PLAYER LOOKUP (NO JOIN CODES), 150-MSG CHAT, CHAT GAME INVITE
            & LIVE 1v1 RETRO BOWL SYNC
        ========================================================================= */
@@ -7660,7 +7660,7 @@
 
 
     /* =========================================================================
-       34. v3.4.1: MASSIVE UPDATE ENGINE
+       34. v3.4.2: MASSIVE UPDATE ENGINE
            - Customizable Stadiums + Gameplay Boosts + Weather + TD Celebrations
            - 12-Game Season Mode & MVP Rewards
            - Gridiron Pass (XP & Tier Rewards)
@@ -8100,7 +8100,7 @@
 
 
     /* =========================================================================
-       35. v3.4.1: AUCTION DUPE PICKER MODAL + REAL TURN-BASED LIVE 1v1
+       35. v3.4.2: AUCTION DUPE PICKER MODAL + REAL TURN-BASED LIVE 1v1
            - Watch your opponent's live drive while on defense!
            - 30-second quarters & harder AI defense
            - Safe iPhone canvas sizing & touch handling
@@ -8469,7 +8469,7 @@
 
 
     /* =========================================================================
-       36. v3.4.1: "Chcknlrd presents" -> "Gridiron Legends" INTRO SPLASH
+       36. v3.4.2: "Chcknlrd presents" -> "Gridiron Legends" INTRO SPLASH
            WITH ANIMATED PIXELATED STADIUM BACKGROUND (EVERY RELOAD)
        ========================================================================= */
     let introAnimId = null;
@@ -8648,7 +8648,7 @@
 
 
     /* =========================================================================
-       36. v3.4.1: WEATHER FX/PHYSICS, VARIANT AURAS, HOT STREAK, DEFENSE CALLS,
+       36. v3.4.2: WEATHER FX/PHYSICS, VARIANT AURAS, HOT STREAK, DEFENSE CALLS,
            PAT/2PT, PACK TEASERS, SPIN WHEEL, DRAFT ARENA, TEAM SETS,
            PROMO CODES, EXTRA SFX & REPLAY CHAT CARD
        ========================================================================= */
@@ -9033,7 +9033,9 @@
         if (catchStreak === 2) rbShowCallout('ON FIRE! 🔥', '#fb923c', 1.1);
       }
       if (scored && rb) {
-        if (rb.phase === 'pat' || rb.phase === 'def_call' || rb.phase === 'sim_opp' || rb.phase === 'gameover') return;
+        if (rb.phase === 'pat' || rb.phase === 'def_call' || rb.phase === 'sim_opp' || rb.phase === 'gameover' || rb.phase === 'between') return;
+        rb.phase = 'pat';
+        if (rb.carrier && rb.carrier.x >= RB_FIELD.ezRight) rb.carrier.x = RB_FIELD.ezRight - 0.1;
         rb.phase = 'pat';
         if (rb.carrier) {
           rb.carrier.diving = false;
@@ -9094,7 +9096,7 @@
 
 
     /* =========================================================================
-       37. v3.4.1: CLEAN ODDS & PITY, CARD LOCK, FLEX SHARE, PROMO DROPS,
+       37. v3.4.2: CLEAN ODDS & PITY, CARD LOCK, FLEX SHARE, PROMO DROPS,
            LOW-COIN SAFETY NET & BEAT-THE-DEV RIVAL
        ========================================================================= */
 
@@ -9274,7 +9276,7 @@
 
 
     /* =========================================================================
-       38. v3.4.1:
+       38. v3.4.2:
            - RANDOM FIRST TEAM NAME (City + Animal or Color)
            - LIVE NAME SYNC IN CHAT & LEAGUES
            - LEAGUE OWNER EDIT & KICK MEMBER CONTROLS
@@ -9729,7 +9731,7 @@
       return __origPostMsg320(text, extra);
     };
 
-    // --- 6. One-Time Chest-Up Pixelated Drake Maye Spotlight Tutorial (v3.4.1) ---
+    // --- 6. One-Time Chest-Up Pixelated Drake Maye Spotlight Tutorial (v3.4.2) ---
     function drawPixelDrakeMaye() {
       const cv = document.getElementById('drakeMayePixelCanvas');
       if (!cv) return;
@@ -9967,7 +9969,7 @@
 
 
     /* =========================================================================
-       39. v3.4.1: MANAGER DASHBOARD INTEGRATION
+       39. v3.4.2: MANAGER DASHBOARD INTEGRATION
            - Live Firestore Limited-Time Event Override (`config/active_event`)
            - Temporary Block / Ban Enforcement (`bans/{deviceId}`)
            - Chcknlrd Official Creator Messages in Inbox & Chat
@@ -10287,7 +10289,7 @@
 
 
     /* =========================================================================
-       41. v3.4.1:
+       41. v3.4.2:
            - Creator Feedback / Bug Report Submission (`feedback` collection)
            - Auction House Anti-Duplicate Listing & Remove Own Listing
            - Fixed Turn-Based Live 1v1 Retro Bowl (Random Coin Flip, Spectator Mode,
@@ -10712,7 +10714,7 @@
 
 
     /* =========================================================================
-       42. v3.4.1: FULL FEATURE UPDATE
+       42. v3.4.2: FULL FEATURE UPDATE
            - Auto-Skip Intro Setting
            - 1v1 Live Defensive Play Call (Blitz / Zone / Man)
            - Custom Playbook Builder + Hail Mary & QB Sneak
@@ -11092,7 +11094,7 @@
 
 
     /* =========================================================================
-       43. v3.4.1:
+       43. v3.4.2:
            - X-Factor / Signature Abilities
            - Two-Point Conversions & Onside Kicks
            - True Weather Gameplay Effects
@@ -11269,23 +11271,9 @@
     }
 
     // --- 43E. Post-TD Conversion (XP vs 2-PT) & Onside Kick ---
+    // v3.4.2 FIX: Removed duplicate rbEndPlay wrapper that fell through to the v3.1.0
+    // handler on the next animation frame and double-counted touchdowns (+12 instead of +6).
     let pendingTdConversion = false;
-    const __origRbEndPlay340 = rbEndPlay;
-    rbEndPlay = function(reason, gainedYds, turnover = false, scored = false) {
-      if (scored && rb && !rb.isPractice && !pendingTdConversion) {
-        rb.uScore += 6;
-        rbShake(1.1);
-        sfxStadiumHype();
-        rbShowCallout('TOUCHDOWN! +6', '#fde047', 1.5);
-        rbLogPlay(`Q${rb.qtr} • TOUCHDOWN! ${reason} (+6)`, true);
-        rbSpawnBurst(0.75, 0.5, ['#34d399', '#fde047', '#38bdf8', '#ffffff'], 70);
-        pendingTdConversion = true;
-        document.getElementById('tdConvModal').classList.remove('hidden');
-        rbUpdateHUD();
-        return;
-      }
-      __origRbEndPlay340(reason, gainedYds, turnover, scored);
-    };
 
     function resolveTdConversion(pts) {
       document.getElementById('tdConvModal').classList.add('hidden');
@@ -11616,7 +11604,7 @@
 
 
     /* =========================================================================
-       44. v3.4.1:
+       44. v3.4.2:
            - Remove / Delete Inbox Messages (permanently from Firestore)
            - Full-Width Searchable Trade Hub (no dropdown menus!) + Counter-Offers
            - Pinned Status / Trash Talk Line

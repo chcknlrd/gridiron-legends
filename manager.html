@@ -253,6 +253,51 @@
       </div>
 
       <div class="panel p-5 space-y-3 text-xs">
+        <h2 class="font-display text-3xl text-white leading-none">⚡ FLASH VAULT (LIMITED STOCK)</h2>
+        <p class="text-slate-400">Launch a limited-supply pack drop with a live global counter for every player.</p>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="font-bold uppercase tracking-wider text-slate-400">Vault Title</label>
+            <input id="fvTitleInput" type="text" maxlength="28" value="GALAXY VAULT DROP" class="w-full mt-1 rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="font-bold uppercase tracking-wider text-slate-400">Global Stock</label>
+            <input id="fvStockInput" type="number" min="1" max="500" value="50" class="w-full mt-1 rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="font-bold uppercase tracking-wider text-slate-400">Price (Coins)</label>
+            <input id="fvPriceInput" type="number" min="0" max="5000" value="500" class="w-full mt-1 rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="font-bold uppercase tracking-wider text-slate-400">Variant</label>
+            <select id="fvVariantSelect" class="w-full mt-1 rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white">
+              <option value="galaxy">Galaxy</option>
+              <option value="flames">Flames</option>
+              <option value="rainbow">Rainbow</option>
+              <option value="neon">Neon</option>
+              <option value="ice">Ice</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <button type="button" onclick="launchFlashVault()" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-rose-400 text-slate-950 font-extrabold text-sm">⚡ Launch Flash Vault</button>
+          <button type="button" onclick="endFlashVault()" class="px-4 py-2.5 rounded-xl bg-slate-800 text-slate-200 font-bold text-xs">End</button>
+        </div>
+      </div>
+
+      <div class="panel p-5 space-y-3 text-xs">
+        <h2 class="font-display text-3xl text-white leading-none">👹 GLOBAL RAID BOSS</h2>
+        <p class="text-slate-400">Spawn or reset the shared community boss HP bar.</p>
+        <div class="grid grid-cols-2 gap-2">
+          <input id="rbNameInput" type="text" maxlength="30" value="THE ALL-TIME JUGGERNAUT" class="rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white" />
+          <input id="rbHpInput" type="number" min="1000" max="5000000" value="1000000" class="rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white" />
+        </div>
+        <button type="button" onclick="spawnRaidBoss()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-rose-500 to-orange-500 text-white font-extrabold text-sm">Spawn / Reset Raid Boss</button>
+      </div>
+
+      <div class="panel p-5 space-y-3 text-xs">
         <h2 class="font-display text-3xl text-white leading-none">CURRENT EVENT STATUS</h2>
         <div id="currentEventCard" class="rounded-2xl bg-slate-950/80 border border-slate-800 p-4 text-slate-300 space-y-1">
           No manual event active. Game is running the default 15-minute auto-rotation.
@@ -896,6 +941,43 @@
         toast('Deleted chat message.');
       } catch (err) {
         toast('Delete error: ' + err.message);
+      }
+    };
+
+    window.launchFlashVault = async function() {
+      const title = (document.getElementById('fvTitleInput')?.value || 'FLASH VAULT DROP').trim().toUpperCase();
+      const stock = Math.max(1, parseInt(document.getElementById('fvStockInput')?.value, 10) || 50);
+      const price = Math.max(0, parseInt(document.getElementById('fvPriceInput')?.value, 10) || 500);
+      const variant = document.getElementById('fvVariantSelect')?.value || 'galaxy';
+      try {
+        await setDoc(doc(collection(db, 'config'), 'flash_vault'), {
+          active: true, title, totalStock: stock, remainingStock: stock, price, variant, createdAt: Date.now()
+        });
+        toast(`⚡ Launched "${title}" (${stock} packs)!`);
+      } catch (err) {
+        toast('Vault error: ' + err.message);
+      }
+    };
+
+    window.endFlashVault = async function() {
+      try {
+        await setDoc(doc(collection(db, 'config'), 'flash_vault'), { active: false, remainingStock: 0 }, { merge: true });
+        toast('Ended Flash Vault drop.');
+      } catch (err) {
+        toast('Error: ' + err.message);
+      }
+    };
+
+    window.spawnRaidBoss = async function() {
+      const name = (document.getElementById('rbNameInput')?.value || 'THE ALL-TIME JUGGERNAUT').trim().toUpperCase();
+      const maxHp = Math.max(1000, parseInt(document.getElementById('rbHpInput')?.value, 10) || 1000000);
+      try {
+        await setDoc(doc(collection(db, 'config'), 'raid_boss'), {
+          id: 'raid_' + Date.now(), active: true, name, maxHp, hp: maxHp, createdAt: Date.now()
+        });
+        toast(`👹 Spawned Raid Boss: ${name} (${maxHp.toLocaleString()} HP)!`);
+      } catch (err) {
+        toast('Raid error: ' + err.message);
       }
     };
   </script>

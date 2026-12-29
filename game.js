@@ -1,5 +1,5 @@
 
-    /* v3.5.1: Safe roundRect polyfill for iPhone / older iOS Safari */
+    /* v3.5.2: Safe roundRect polyfill for iPhone / older iOS Safari */
     if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
       CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
         const rad = Math.min(Array.isArray(r) ? r[0] : (r || 0), w / 2, h / 2);
@@ -1260,7 +1260,7 @@
             </div>
             <div class="cb-bio">${p.bio}</div>
             <div class="cb-footer">
-              <span>GRIDIRON LEGENDS • v3.5.1</span>
+              <span>GRIDIRON LEGENDS • v3.5.2</span>
               <span>${state.wins}W–${state.losses}L</span>
             </div>
           </div>`;
@@ -5491,7 +5491,7 @@
     applyBackgroundTheme();
 
     /* =========================================================================
-       31. v3.5.1: START-TO-COUNT GEM QUESTS & DAILY ROTATING REPLACEMENT
+       31. v3.5.2: START-TO-COUNT GEM QUESTS & DAILY ROTATING REPLACEMENT
        ========================================================================= */
     const GEM_QUEST_POOL = [
       { id: 'gq_wins_5',    title: 'Hot Streak Wins',    desc: 'Win 5 Showdown games',         reward: 4,  stat: 'wins',        goal: 5 },
@@ -5644,7 +5644,7 @@
     };
 
     /* =========================================================================
-       32. v3.5.1: PRO RETRO BOWL-STYLE LIVE FOOTBALL ENGINE (2-MIN QUARTERS)
+       32. v3.5.2: PRO RETRO BOWL-STYLE LIVE FOOTBALL ENGINE (2-MIN QUARTERS)
            - Animated stadium stands & cheering crowd
            - Detailed 3D-feel players, turf particles, pass trails & screen shake
            - 5-play rotating playbook, target-lock slingshot + 1/2/3 quick-pass
@@ -6947,7 +6947,7 @@
 
 
     /* =========================================================================
-       33. v3.5.1: SOCIAL SYSTEM (FOLLOW / MUTUAL FRIENDS / PRIVATE DM / GIFTS),
+       33. v3.5.2: SOCIAL SYSTEM (FOLLOW / MUTUAL FRIENDS / PRIVATE DM / GIFTS),
            PLAYER LOOKUP (NO JOIN CODES), 150-MSG CHAT, CHAT GAME INVITE
            & LIVE 1v1 RETRO BOWL SYNC
        ========================================================================= */
@@ -7660,7 +7660,7 @@
 
 
     /* =========================================================================
-       34. v3.5.1: MASSIVE UPDATE ENGINE
+       34. v3.5.2: MASSIVE UPDATE ENGINE
            - Customizable Stadiums + Gameplay Boosts + Weather + TD Celebrations
            - 12-Game Season Mode & MVP Rewards
            - Gridiron Pass (XP & Tier Rewards)
@@ -8100,7 +8100,7 @@
 
 
     /* =========================================================================
-       35. v3.5.1: AUCTION DUPE PICKER MODAL + REAL TURN-BASED LIVE 1v1
+       35. v3.5.2: AUCTION DUPE PICKER MODAL + REAL TURN-BASED LIVE 1v1
            - Watch your opponent's live drive while on defense!
            - 30-second quarters & harder AI defense
            - Safe iPhone canvas sizing & touch handling
@@ -8469,7 +8469,7 @@
 
 
     /* =========================================================================
-       36. v3.5.1: "Chcknlrd presents" -> "Gridiron Legends" INTRO SPLASH
+       36. v3.5.2: "Chcknlrd presents" -> "Gridiron Legends" INTRO SPLASH
            WITH ANIMATED PIXELATED STADIUM BACKGROUND (EVERY RELOAD)
        ========================================================================= */
     let introAnimId = null;
@@ -8648,7 +8648,7 @@
 
 
     /* =========================================================================
-       36. v3.5.1: WEATHER FX/PHYSICS, VARIANT AURAS, HOT STREAK, DEFENSE CALLS,
+       36. v3.5.2: WEATHER FX/PHYSICS, VARIANT AURAS, HOT STREAK, DEFENSE CALLS,
            PAT/2PT, PACK TEASERS, SPIN WHEEL, DRAFT ARENA, TEAM SETS,
            PROMO CODES, EXTRA SFX & REPLAY CHAT CARD
        ========================================================================= */
@@ -9096,7 +9096,7 @@
 
 
     /* =========================================================================
-       37. v3.5.1: CLEAN ODDS & PITY, CARD LOCK, FLEX SHARE, PROMO DROPS,
+       37. v3.5.2: CLEAN ODDS & PITY, CARD LOCK, FLEX SHARE, PROMO DROPS,
            LOW-COIN SAFETY NET & BEAT-THE-DEV RIVAL
        ========================================================================= */
 
@@ -9276,7 +9276,7 @@
 
 
     /* =========================================================================
-       38. v3.5.1:
+       38. v3.5.2:
            - RANDOM FIRST TEAM NAME (City + Animal or Color)
            - LIVE NAME SYNC IN CHAT & LEAGUES
            - LEAGUE OWNER EDIT & KICK MEMBER CONTROLS
@@ -9731,7 +9731,7 @@
       return __origPostMsg320(text, extra);
     };
 
-    // --- 6. One-Time Chest-Up Pixelated Drake Maye Spotlight Tutorial (v3.5.1) ---
+    // --- 6. One-Time Chest-Up Pixelated Drake Maye Spotlight Tutorial (v3.5.2) ---
     function drawPixelDrakeMaye() {
       const cv = document.getElementById('drakeMayePixelCanvas');
       if (!cv) return;
@@ -9969,7 +9969,7 @@
 
 
     /* =========================================================================
-       39. v3.5.1: MANAGER DASHBOARD INTEGRATION
+       39. v3.5.2: MANAGER DASHBOARD INTEGRATION
            - Live Firestore Limited-Time Event Override (`config/active_event`)
            - Temporary Block / Ban Enforcement (`bans/{deviceId}`)
            - Chcknlrd Official Creator Messages in Inbox & Chat
@@ -10289,7 +10289,7 @@
 
 
     /* =========================================================================
-       41. v3.5.1:
+       41. v3.5.2:
            - Creator Feedback / Bug Report Submission (`feedback` collection)
            - Auction House Anti-Duplicate Listing & Remove Own Listing
            - Fixed Turn-Based Live 1v1 Retro Bowl (Random Coin Flip, Spectator Mode,
@@ -10714,7 +10714,7 @@
 
 
     /* =========================================================================
-       42. v3.5.1: FULL FEATURE UPDATE
+       42. v3.5.2: FULL FEATURE UPDATE
            - Auto-Skip Intro Setting
            - 1v1 Live Defensive Play Call (Blitz / Zone / Man)
            - Custom Playbook Builder + Hail Mary & QB Sneak
@@ -11094,7 +11094,7 @@
 
 
     /* =========================================================================
-       43. v3.5.1:
+       43. v3.5.2:
            - X-Factor / Signature Abilities
            - Two-Point Conversions & Onside Kicks
            - True Weather Gameplay Effects
@@ -11271,7 +11271,7 @@
     }
 
     // --- 43E. Post-TD Conversion (XP vs 2-PT) & Onside Kick ---
-    // v3.5.1 FIX: Removed duplicate rbEndPlay wrapper that fell through to the v3.1.0
+    // v3.5.2 FIX: Removed duplicate rbEndPlay wrapper that fell through to the v3.1.0
     // handler on the next animation frame and double-counted touchdowns (+12 instead of +6).
     let pendingTdConversion = false;
 
@@ -11604,7 +11604,7 @@
 
 
     /* =========================================================================
-       44. v3.5.1:
+       44. v3.5.2:
            - Remove / Delete Inbox Messages (permanently from Firestore)
            - Full-Width Searchable Trade Hub (no dropdown menus!) + Counter-Offers
            - Pinned Status / Trash Talk Line
@@ -12158,7 +12158,7 @@
 
 
     /* =========================================================================
-       45. v3.5.1: HYPE & RIVALS UPDATE
+       45. v3.5.2: HYPE & RIVALS UPDATE
            - Pack Wars (1v1 Live Pack Opening Battles)
            - League vs. League (LvL) Turf Wars
            - Shareable Squad Poster (PNG Download) & Direct Challenge Links
@@ -12593,7 +12593,7 @@
       });
     }
 
-    // Boot v3.5.1 live listeners
+    // Boot v3.5.2 live listeners
     const __origFbReady350 = window.onFirebaseReady;
     window.onFirebaseReady = function() {
       if (typeof __origFbReady350 === 'function') __origFbReady350();
@@ -12605,7 +12605,7 @@
 
 
     /* =========================================================================
-       46. v3.5.1: CRITICAL 1v1 MULTIPLAYER FIXES
+       46. v3.5.2: CRITICAL 1v1 MULTIPLAYER FIXES
            - Fixes infinite 1v1 games (pushes status: 'finished' at end of Q4/OT)
            - Fixes opponent leaving not ending the game (forfeit + disconnect)
            - Fixes stale "opponent on offense" overlay leaking into future games
@@ -12807,4 +12807,170 @@
       });
       if (prevUnsub) { try { prevUnsub(); } catch (_) {} }
     };
+
+
+    /* =========================================================================
+       47. v3.5.2: WEEKLY CYCLING RAID BOSS + LIVE DAMAGE FIX
+           - Rotates automatically every week (Monday UTC) across 8 named bosses
+           - Auto-creates `config/raid_boss` in Firestore if missing (fixes 0 DMG)
+           - Deals live damage on every TD, FG, 1st down, and Showdown finish
+       ========================================================================= */
+    const WEEKLY_RAID_BOSSES = [
+      { id: 'ironclad_titan',    name: 'IRONCLAD TITAN',    maxHp: 1000000 },
+      { id: 'blitzbreaker_rex',  name: 'BLITZBREAKER REX',  maxHp: 1000000 },
+      { id: 'zero_hour_colossus',name: 'ZERO-HOUR COLOSSUS',maxHp: 1200000 },
+      { id: 'obsidian_overlord', name: 'OBSIDIAN OVERLORD', maxHp: 1250000 },
+      { id: 'tempest_sovereign', name: 'TEMPEST SOVEREIGN', maxHp: 1100000 },
+      { id: 'voidline_vanguard', name: 'VOIDLINE VANGUARD', maxHp: 1000000 },
+      { id: 'solar_dreadnought', name: 'SOLAR DREADNOUGHT', maxHp: 1300000 },
+      { id: 'frostbite_monarch', name: 'FROSTBITE MONARCH', maxHp: 1150000 }
+    ];
+
+    function getCurrentWeeklyRaidInfo() {
+      const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+      // Align week rollover to Monday 00:00 UTC (epoch 1970-01-01 was Thursday, +3 days = Sunday/Monday offset)
+      const OFFSET_MS = 3 * 24 * 60 * 60 * 1000;
+      const weekIndex = Math.floor((Date.now() + OFFSET_MS) / WEEK_MS);
+      const endsAt = (weekIndex + 1) * WEEK_MS - OFFSET_MS;
+      const boss = WEEKLY_RAID_BOSSES[((weekIndex % WEEKLY_RAID_BOSSES.length) + WEEKLY_RAID_BOSSES.length) % WEEKLY_RAID_BOSSES.length];
+      return {
+        weekId: `week_${weekIndex}_${boss.id}`,
+        weekIndex,
+        endsAt,
+        name: boss.name,
+        maxHp: boss.maxHp
+      };
+    }
+
+    function updateRaidBossUI(bossData = null) {
+      const wk = getCurrentWeeklyRaidInfo();
+      const useDoc = bossData && bossData.id === wk.weekId;
+      const maxHp = Math.max(1, Number((useDoc ? bossData.maxHp : wk.maxHp) || wk.maxHp));
+      const hp = Math.max(0, Number(useDoc && bossData.hp !== undefined ? bossData.hp : maxHp));
+      const name = (useDoc && bossData.name) ? bossData.name : wk.name;
+
+      activeRaidBossId = wk.weekId;
+      // Reset per-week personal damage automatically when a new week starts
+      if (state.raidWeekId !== wk.weekId) {
+        state.raidWeekId = wk.weekId;
+        state.raidDmg = 0;
+        saveState();
+      }
+
+      const nameEl = document.getElementById('raidBossName');
+      const hpTxt = document.getElementById('raidBossHpText');
+      const hpBar = document.getElementById('raidBossHpBar');
+      const myDmgEl = document.getElementById('raidMyDmgText');
+      const claimBtn = document.getElementById('raidClaimBtn');
+
+      if (nameEl) nameEl.textContent = name;
+      if (hpTxt) hpTxt.textContent = hp <= 0 ? 'DEFEATED! 🎉' : `${hp.toLocaleString()} / ${maxHp.toLocaleString()} HP`;
+      if (hpBar) hpBar.style.width = `${Math.max(0, Math.min(100, (hp / maxHp) * 100))}%`;
+      if (myDmgEl) myDmgEl.textContent = (state.raidDmg || 0).toLocaleString();
+      const alreadyClaimed = localStorage.getItem('gl_raid_claimed_' + wk.weekId);
+      if (claimBtn) claimBtn.classList.toggle('hidden', !(hp <= 0 && !alreadyClaimed));
+    }
+
+    function updateRaidBossCountdown() {
+      const el = document.getElementById('raidBossTimer');
+      if (!el) return;
+      const wk = getCurrentWeeklyRaidInfo();
+      const rem = Math.max(0, wk.endsAt - Date.now());
+      const days = Math.floor(rem / 86400000);
+      const hrs = Math.floor((rem % 86400000) / 3600000);
+      const mins = Math.floor((rem % 3600000) / 60000);
+      el.textContent = `RESETS IN ${days}d ${hrs}h ${mins}m`;
+    }
+
+    // Override subscribeRaidBoss so it auto-cycles every week and renders immediately even offline
+    subscribeRaidBoss = function() {
+      updateRaidBossUI(null);
+      updateRaidBossCountdown();
+      const fb = window.glFirebase;
+      if (!fb) return;
+      fb.onSnapshot(fb.doc(fb.collection(fb.db, 'config'), 'raid_boss'), (snap) => {
+        const wk = getCurrentWeeklyRaidInfo();
+        if (!snap.exists() || snap.data().id !== wk.weekId) {
+          // Initialize the new week's boss doc in Firestore
+          fb.setDoc(fb.doc(fb.collection(fb.db, 'config'), 'raid_boss'), {
+            id: wk.weekId,
+            active: true,
+            name: wk.name,
+            maxHp: wk.maxHp,
+            hp: wk.maxHp,
+            createdAt: Date.now()
+          }, { merge: true }).catch(() => {});
+          updateRaidBossUI(null);
+          return;
+        }
+        updateRaidBossUI(snap.data());
+      }, () => {
+        updateRaidBossUI(null);
+      });
+    };
+
+    // Override dealRaidBossDamage so it always counts locally AND upserts Firestore reliably
+    dealRaidBossDamage = async function(dmg) {
+      const amount = Math.round(Number(dmg) || 0);
+      if (amount <= 0) return;
+      const wk = getCurrentWeeklyRaidInfo();
+      if (state.raidWeekId !== wk.weekId) {
+        state.raidWeekId = wk.weekId;
+        state.raidDmg = 0;
+      }
+      state.raidDmg = (state.raidDmg || 0) + amount;
+      saveState();
+
+      const myDmgEl = document.getElementById('raidMyDmgText');
+      if (myDmgEl) myDmgEl.textContent = state.raidDmg.toLocaleString();
+
+      const fb = window.glFirebase;
+      if (!fb) return;
+      try {
+        const ref = fb.doc(fb.collection(fb.db, 'config'), 'raid_boss');
+        const snap = await fb.getDoc(ref);
+        if (!snap.exists() || snap.data().id !== wk.weekId) {
+          const nextHp = Math.max(0, wk.maxHp - amount);
+          await fb.setDoc(ref, {
+            id: wk.weekId,
+            active: true,
+            name: wk.name,
+            maxHp: wk.maxHp,
+            hp: nextHp,
+            createdAt: Date.now()
+          });
+          updateRaidBossUI({ id: wk.weekId, name: wk.name, maxHp: wk.maxHp, hp: nextHp });
+          return;
+        }
+        const curHp = Math.max(0, Number(snap.data().hp ?? wk.maxHp));
+        if (curHp <= 0) return;
+        const nextHp = Math.max(0, curHp - amount);
+        await fb.setDoc(ref, { hp: nextHp, updatedAt: Date.now() }, { merge: true });
+      } catch (err) {
+        console.warn('Raid boss damage sync failed:', err);
+      }
+    };
+
+    // Deal LIVE damage on every TD, FG, and 1st down during Showdown drives!
+    const __origRbEndPlay352 = rbEndPlay;
+    rbEndPlay = function(reason, gainedYds, turnover = false, scored = false) {
+      if (rb) {
+        if (scored) dealRaidBossDamage(350);
+        else if (!turnover && gainedYds > 0 && rb.los + gainedYds >= rb.firstDown) dealRaidBossDamage(120);
+        else if (!turnover && gainedYds >= 5) dealRaidBossDamage(40);
+      }
+      __origRbEndPlay352(reason, gainedYds, turnover, scored);
+    };
+
+    const __origRbKickFG352 = rbActionKickFG;
+    rbActionKickFG = function() {
+      const prevScore = rb ? rb.uScore : 0;
+      __origRbKickFG352();
+      if (rb && rb.uScore > prevScore) dealRaidBossDamage(180);
+    };
+
+    // Render boss & countdown immediately on load (don't wait for Firebase)
+    updateRaidBossUI(null);
+    updateRaidBossCountdown();
+    setInterval(updateRaidBossCountdown, 60000);
 

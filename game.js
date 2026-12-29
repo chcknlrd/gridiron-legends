@@ -1,5 +1,5 @@
 
-    /* v3.6.0: Safe roundRect polyfill for iPhone / older iOS Safari */
+    /* v3.7.0: Safe roundRect polyfill for iPhone / older iOS Safari */
     if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
       CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
         const rad = Math.min(Array.isArray(r) ? r[0] : (r || 0), w / 2, h / 2);
@@ -1173,7 +1173,7 @@
             </div>
             <div class="cb-bio">${p.bio}</div>
             <div class="cb-footer">
-              <span>GRIDIRON LEGENDS • v3.6.0</span>
+              <span>GRIDIRON LEGENDS • v3.7.0</span>
               <span>${state.wins}W–${state.losses}L</span>
             </div>
           </div>`;
@@ -5404,7 +5404,7 @@
     applyBackgroundTheme();
 
     /* =========================================================================
-       31. v3.6.0: START-TO-COUNT GEM QUESTS & DAILY ROTATING REPLACEMENT
+       31. v3.7.0: START-TO-COUNT GEM QUESTS & DAILY ROTATING REPLACEMENT
        ========================================================================= */
     const GEM_QUEST_POOL = [
       { id: 'gq_wins_5',    title: 'Hot Streak Wins',    desc: 'Win 5 Showdown games',         reward: 4,  stat: 'wins',        goal: 5 },
@@ -5557,7 +5557,7 @@
     };
 
     /* =========================================================================
-       32. v3.6.0: PRO RETRO BOWL-STYLE LIVE FOOTBALL ENGINE (2-MIN QUARTERS)
+       32. v3.7.0: PRO RETRO BOWL-STYLE LIVE FOOTBALL ENGINE (2-MIN QUARTERS)
            - Animated stadium stands & cheering crowd
            - Detailed 3D-feel players, turf particles, pass trails & screen shake
            - 5-play rotating playbook, target-lock slingshot + 1/2/3 quick-pass
@@ -6860,7 +6860,7 @@
 
 
     /* =========================================================================
-       33. v3.6.0: SOCIAL SYSTEM (FOLLOW / MUTUAL FRIENDS / PRIVATE DM / GIFTS),
+       33. v3.7.0: SOCIAL SYSTEM (FOLLOW / MUTUAL FRIENDS / PRIVATE DM / GIFTS),
            PLAYER LOOKUP (NO JOIN CODES), 150-MSG CHAT, CHAT GAME INVITE
            & LIVE 1v1 RETRO BOWL SYNC
        ========================================================================= */
@@ -7573,7 +7573,7 @@
 
 
     /* =========================================================================
-       34. v3.6.0: MASSIVE UPDATE ENGINE
+       34. v3.7.0: MASSIVE UPDATE ENGINE
            - Customizable Stadiums + Gameplay Boosts + Weather + TD Celebrations
            - 12-Game Season Mode & MVP Rewards
            - Gridiron Pass (XP & Tier Rewards)
@@ -8013,7 +8013,7 @@
 
 
     /* =========================================================================
-       35. v3.6.0: AUCTION DUPE PICKER MODAL + REAL TURN-BASED LIVE 1v1
+       35. v3.7.0: AUCTION DUPE PICKER MODAL + REAL TURN-BASED LIVE 1v1
            - Watch your opponent's live drive while on defense!
            - 30-second quarters & harder AI defense
            - Safe iPhone canvas sizing & touch handling
@@ -8382,7 +8382,7 @@
 
 
     /* =========================================================================
-       36. v3.6.0: "Chcknlrd presents" -> "Gridiron Legends" INTRO SPLASH
+       36. v3.7.0: "Chcknlrd presents" -> "Gridiron Legends" INTRO SPLASH
            WITH ANIMATED PIXELATED STADIUM BACKGROUND (EVERY RELOAD)
        ========================================================================= */
     let introAnimId = null;
@@ -8561,7 +8561,7 @@
 
 
     /* =========================================================================
-       36. v3.6.0: WEATHER FX/PHYSICS, VARIANT AURAS, HOT STREAK, DEFENSE CALLS,
+       36. v3.7.0: WEATHER FX/PHYSICS, VARIANT AURAS, HOT STREAK, DEFENSE CALLS,
            PAT/2PT, PACK TEASERS, SPIN WHEEL, DRAFT ARENA, TEAM SETS,
            PROMO CODES, EXTRA SFX & REPLAY CHAT CARD
        ========================================================================= */
@@ -9009,7 +9009,7 @@
 
 
     /* =========================================================================
-       37. v3.6.0: CLEAN ODDS & PITY, CARD LOCK, FLEX SHARE, PROMO DROPS,
+       37. v3.7.0: CLEAN ODDS & PITY, CARD LOCK, FLEX SHARE, PROMO DROPS,
            LOW-COIN SAFETY NET & BEAT-THE-DEV RIVAL
        ========================================================================= */
 
@@ -9189,7 +9189,7 @@
 
 
     /* =========================================================================
-       38. v3.6.0:
+       38. v3.7.0:
            - RANDOM FIRST TEAM NAME (City + Animal or Color)
            - LIVE NAME SYNC IN CHAT & LEAGUES
            - LEAGUE OWNER EDIT & KICK MEMBER CONTROLS
@@ -9644,7 +9644,7 @@
       return __origPostMsg320(text, extra);
     };
 
-    // --- 6. One-Time Chest-Up Pixelated Drake Maye Spotlight Tutorial (v3.6.0) ---
+    // --- 6. One-Time Chest-Up Pixelated Drake Maye Spotlight Tutorial (v3.7.0) ---
     function drawPixelDrakeMaye() {
       const cv = document.getElementById('drakeMayePixelCanvas');
       if (!cv) return;
@@ -9882,7 +9882,7 @@
 
 
     /* =========================================================================
-       39. v3.6.0: MANAGER DASHBOARD INTEGRATION
+       39. v3.7.0: MANAGER DASHBOARD INTEGRATION
            - Live Firestore Limited-Time Event Override (`config/active_event`)
            - Temporary Block / Ban Enforcement (`bans/{deviceId}`)
            - Chcknlrd Official Creator Messages in Inbox & Chat
@@ -10202,7 +10202,7 @@
 
 
     /* =========================================================================
-       41. v3.6.0:
+       41. v3.7.0:
            - Creator Feedback / Bug Report Submission (`feedback` collection)
            - Auction House Anti-Duplicate Listing & Remove Own Listing
            - Fixed Turn-Based Live 1v1 Retro Bowl (Random Coin Flip, Spectator Mode,
@@ -10627,7 +10627,7 @@
 
 
     /* =========================================================================
-       42. v3.6.0: FULL FEATURE UPDATE
+       42. v3.7.0: FULL FEATURE UPDATE
            - Auto-Skip Intro Setting
            - 1v1 Live Defensive Play Call (Blitz / Zone / Man)
            - Custom Playbook Builder + Hail Mary & QB Sneak
@@ -11007,7 +11007,7 @@
 
 
     /* =========================================================================
-       43. v3.6.0:
+       43. v3.7.0:
            - X-Factor / Signature Abilities
            - Two-Point Conversions & Onside Kicks
            - True Weather Gameplay Effects
@@ -11184,7 +11184,7 @@
     }
 
     // --- 43E. Post-TD Conversion (XP vs 2-PT) & Onside Kick ---
-    // v3.6.0 FIX: Removed duplicate rbEndPlay wrapper that fell through to the v3.1.0
+    // v3.7.0 FIX: Removed duplicate rbEndPlay wrapper that fell through to the v3.1.0
     // handler on the next animation frame and double-counted touchdowns (+12 instead of +6).
     let pendingTdConversion = false;
 
@@ -11517,7 +11517,7 @@
 
 
     /* =========================================================================
-       44. v3.6.0:
+       44. v3.7.0:
            - Remove / Delete Inbox Messages (permanently from Firestore)
            - Full-Width Searchable Trade Hub (no dropdown menus!) + Counter-Offers
            - Pinned Status / Trash Talk Line
@@ -12071,7 +12071,7 @@
 
 
     /* =========================================================================
-       45. v3.6.0: HYPE & RIVALS UPDATE
+       45. v3.7.0: HYPE & RIVALS UPDATE
            - Pack Wars (1v1 Live Pack Opening Battles)
            - League vs. League (LvL) Turf Wars
            - Shareable Squad Poster (PNG Download) & Direct Challenge Links
@@ -12506,7 +12506,7 @@
       });
     }
 
-    // Boot v3.6.0 live listeners
+    // Boot v3.7.0 live listeners
     const __origFbReady350 = window.onFirebaseReady;
     window.onFirebaseReady = function() {
       if (typeof __origFbReady350 === 'function') __origFbReady350();
@@ -12518,7 +12518,7 @@
 
 
     /* =========================================================================
-       46. v3.6.0: CRITICAL 1v1 MULTIPLAYER FIXES
+       46. v3.7.0: CRITICAL 1v1 MULTIPLAYER FIXES
            - Fixes infinite 1v1 games (pushes status: 'finished' at end of Q4/OT)
            - Fixes opponent leaving not ending the game (forfeit + disconnect)
            - Fixes stale "opponent on offense" overlay leaking into future games
@@ -12723,7 +12723,7 @@
 
 
     /* =========================================================================
-       47. v3.6.0: WEEKLY CYCLING RAID BOSS + LIVE DAMAGE FIX
+       47. v3.7.0: WEEKLY CYCLING RAID BOSS + LIVE DAMAGE FIX
            - Rotates automatically every week (Monday UTC) across 8 named bosses
            - Auto-creates `config/raid_boss` in Firestore if missing (fixes 0 DMG)
            - Deals live damage on every TD, FG, 1st down, and Showdown finish
@@ -12889,7 +12889,7 @@
 
 
     /* =========================================================================
-       48. v3.6.0: BESPOKE SVG OVERLAYS FOR ALL 18 EVENT CARD VARIANTS
+       48. v3.7.0: BESPOKE SVG OVERLAYS FOR ALL 18 EVENT CARD VARIANTS
        ========================================================================= */
     function buildEventOverlayHTML(variant, uid) {
       if (!variant || variant === 'normal' || variant === 'holo' || variant === 'jersey' || variant === 'auto' || variant === 'custom') {
@@ -13330,4 +13330,631 @@
 
       return '';
     }
+
+
+    /* =========================================================================
+       49. v3.7.0: MEGA UPDATE — ALL 12 COMMUNITY FEATURES
+           1. Chemistry & Famous Duo Boosts
+           2. Card Evolution / Prestige Challenges
+           3. Themed Era & Position Pack Drops
+           4. Event Variant Set Completion Rewards
+           5. Free Daily Two-Minute Drill Challenge
+           6. Skill Move Combos (Spin + Stiff-Arm) & Slow-Mo Impact
+           7. Live Replay / Highlight Card Post-Game
+           8. Playable Defense Quick-Time Mini-Game
+           9. Weekly Raid Boss Top 10 Leaderboard
+          10. League Season Top-4 Playoffs Bracket
+          11. 3D Showcase Gallery Room
+          12. Automatic Weekend Double Pull / 2x Hype Modifier
+       ========================================================================= */
+
+    // --- 12. Weekend Double Pull / Happy Hour ---
+    function isWeekendDoubleActive() {
+      const day = new Date().getDay(); // 0 = Sun, 6 = Sat
+      return day === 0 || day === 6;
+    }
+
+    function updateWeekendBanner() {
+      const el = document.getElementById('weekendBonusBanner');
+      if (el) el.classList.toggle('hidden', !isWeekendDoubleActive());
+    }
+
+    const __origAddPassXp370 = addPassXp;
+    addPassXp = function(amount) {
+      const mult = isWeekendDoubleActive() ? 2 : 1;
+      return __origAddPassXp370(amount * mult);
+    };
+
+    const __origDealRaidDmg370 = dealRaidBossDamage;
+    dealRaidBossDamage = function(dmg) {
+      const mult = isWeekendDoubleActive() ? 2 : 1;
+      return __origDealRaidDmg370(Math.round((Number(dmg) || 0) * mult));
+    };
+
+    // --- 1. Chemistry & Famous Duo Boosts ---
+    const FAMOUS_DUOS = [
+      { names: ['Patrick Mahomes', 'Travis Kelce'], label: 'KC DYNASTY DUO', bonus: 2 },
+      { names: ['Tom Brady', 'Randy Moss'],         label: '07 RECORD DUO',  bonus: 2 },
+      { names: ['Tom Brady', 'Rob Gronkowski'],     label: 'PATRIOTS LEGACY',bonus: 2 },
+      { names: ['Joe Montana', 'Jerry Rice'],       label: 'SF GOLDEN DUO',  bonus: 2 },
+      { names: ['Josh Allen', 'Stefon Diggs'],      label: 'BUFFALO AIR',    bonus: 2 },
+      { names: ['Joe Burrow', "Ja'Marr Chase"],     label: 'BAYOU BENGALS',  bonus: 2 },
+      { names: ['Lamar Jackson', 'Mark Andrews'],   label: 'RAVENS LINK',    bonus: 2 },
+      { names: ['Jalen Hurts', 'A.J. Brown'],       label: 'PHILLY CONNECT', bonus: 2 }
+    ];
+
+    function getActiveDuos() {
+      const entries = SLOTS.map(s => getLineupEntry(s)).filter(Boolean);
+      const nameSet = new Set(entries.map(e => e.player.name));
+      const matched = [];
+      FAMOUS_DUOS.forEach(d => {
+        if (d.names.every(n => nameSet.has(n))) matched.push(d);
+      });
+      return matched;
+    }
+
+    const __origGetSquadChem370 = getSquadChemistry;
+    getSquadChemistry = function() {
+      const base = __origGetSquadChem370();
+      const duos = getActiveDuos();
+      const duoBonus = duos.reduce((s, d) => s + d.bonus, 0);
+      if (duoBonus > 0) {
+        return {
+          bonus: base.bonus + duoBonus,
+          label: `${base.label ? base.label + ' • ' : ''}+${duoBonus} DUO`
+        };
+      }
+      return base;
+    };
+
+    function renderDuoChemistryBar() {
+      const bar = document.getElementById('duoChemistryBar');
+      if (!bar) return;
+      const duos = getActiveDuos();
+      if (!duos.length) {
+        bar.classList.add('hidden');
+        return;
+      }
+      bar.classList.remove('hidden');
+      bar.innerHTML = `
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-extrabold uppercase tracking-wider text-emerald-300">🔗 ACTIVE DUO LINKS:</span>
+          ${duos.map(d => `<span class="duo-pill">⚡ ${d.label} (+${d.bonus} OVR)</span>`).join('')}
+        </div>
+        <span class="text-[11px] font-bold text-amber-300">Chemistry Boost Active!</span>
+      `;
+    }
+
+    // --- 2. Card Evolution / Prestige Challenges ---
+    function ensureEvoState() {
+      if (!state.cardEvo || typeof state.cardEvo !== 'object') state.cardEvo = {};
+      if (!state.cardEvoProg || typeof state.cardEvoProg !== 'object') state.cardEvoProg = {};
+      if (!Array.isArray(state.claimedEventSets)) state.claimedEventSets = [];
+    }
+
+    function recordLineupEvoProgress(tds = 0, yds = 0) {
+      ensureEvoState();
+      SLOTS.forEach(slot => {
+        const entry = getLineupEntry(slot);
+        if (!entry) return;
+        const k = entry.key;
+        if (!state.cardEvoProg[k]) state.cardEvoProg[k] = { tds: 0, yds: 0 };
+        state.cardEvoProg[k].tds += tds;
+        state.cardEvoProg[k].yds += yds;
+      });
+      saveState();
+    }
+
+    function getEvoRequirements(curTier) {
+      return {
+        tds: 3 + curTier * 3,
+        yds: 120 + curTier * 150
+      };
+    }
+
+    const __origGetEffOvr370 = getEffectiveOvr;
+    getEffectiveOvr = function(player, variant = 'normal') {
+      const base = __origGetEffOvr370(player, variant);
+      const evoLvl = (state && state.cardEvo && state.cardEvo[getCardKey(player.id, variant)]) || 0;
+      return Math.min(120, base + evoLvl);
+    };
+
+    function refreshInspectEvoUI() {
+      if (!inspectedPlayerId) return;
+      ensureEvoState();
+      const key = getCardKey(inspectedPlayerId, inspectedVariant);
+      const tier = state.cardEvo[key] || 0;
+      const prog = state.cardEvoProg[key] || { tds: 0, yds: 0 };
+      const req = getEvoRequirements(tier);
+      const badge = document.getElementById('inspectEvoTierBadge');
+      const txt = document.getElementById('inspectEvoProgressText');
+      const bar = document.getElementById('inspectEvoBar');
+      const btn = document.getElementById('inspectEvoClaimBtn');
+
+      if (badge) badge.textContent = `EVO ${tier}/3`;
+      const pctTd = Math.min(1, prog.tds / req.tds);
+      const pctYd = Math.min(1, prog.yds / req.yds);
+      const pct = Math.round(((pctTd + pctYd) / 2) * 100);
+      if (bar) bar.style.width = `${tier >= 3 ? 100 : pct}%`;
+
+      if (tier >= 3) {
+        if (txt) txt.textContent = '✨ Max Prestige Evolution reached (+3 OVR)!';
+        if (btn) btn.classList.add('hidden');
+      } else {
+        const ready = prog.tds >= req.tds || prog.yds >= req.yds;
+        if (txt) txt.textContent = `TDs: ${prog.tds}/${req.tds}  •  Yds: ${Math.round(prog.yds)}/${req.yds} (hit either to evolve!)`;
+        if (btn) btn.classList.toggle('hidden', !ready);
+      }
+    }
+
+    function claimCardEvolution() {
+      if (!inspectedPlayerId) return;
+      ensureEvoState();
+      const key = getCardKey(inspectedPlayerId, inspectedVariant);
+      const tier = state.cardEvo[key] || 0;
+      if (tier >= 3) return;
+      const prog = state.cardEvoProg[key] || { tds: 0, yds: 0 };
+      const req = getEvoRequirements(tier);
+      if (prog.tds < req.tds && prog.yds < req.yds) return;
+
+      state.cardEvo[key] = tier + 1;
+      state.cardEvoProg[key] = { tds: 0, yds: 0 };
+      saveState();
+      sfxStadiumHype();
+      spawnBurst(window.innerWidth / 2, window.innerHeight / 2, ['#34d399', '#fde047', '#38bdf8'], 60);
+      showToast(`🧬 EVOLVED to Prestige Tier ${tier + 1}! +1 OVR bonus!`);
+      refreshInspectEvoUI();
+      openInspectModal(inspectedPlayerId, inspectedVariant);
+      renderBinder();
+      renderLineup();
+    }
+
+    const __origOpenInspect370 = openInspectModal;
+    openInspectModal = function(id, variant = 'normal') {
+      __origOpenInspect370(id, variant);
+      refreshInspectEvoUI();
+    };
+
+    // --- 3. Themed Era & Position Pack Drops ---
+    const THEMED_PACKS = [
+      { id: 'tp_90s', name: '90s LEGENDS', price: 650, desc: 'Boosted Legend & G.O.A.T. icons', filter: p => p.era === 'LEGEND' || p.era === 'G.O.A.T.', color: 'border-amber-400/60 from-amber-950/70 to-slate-900' },
+      { id: 'tp_qb',  name: 'QB VAULT',    price: 450, desc: 'Guaranteed 5 Quarterbacks',        filter: p => p.pos === 'QB', color: 'border-sky-400/60 from-sky-950/70 to-slate-900' },
+      { id: 'tp_def', name: 'ALL-DEFENSE', price: 400, desc: 'Guaranteed 5 Defensive Stars',     filter: p => p.pos === 'DEF', color: 'border-rose-400/60 from-rose-950/70 to-slate-900' },
+      { id: 'tp_skill',name: 'PLAYMAKERS', price: 480, desc: 'Only RB, WR & TE weapons',         filter: p => p.pos === 'RB' || p.pos === 'WR' || p.pos === 'TE', color: 'border-emerald-400/60 from-emerald-950/70 to-slate-900' }
+    ];
+
+    function renderThemedPacks() {
+      const grid = document.getElementById('themedPacksGrid');
+      if (!grid) return;
+      grid.innerHTML = THEMED_PACKS.map(tp => `
+        <div class="rounded-2xl p-3.5 border ${tp.color} bg-gradient-to-br flex flex-col justify-between gap-2.5">
+          <div>
+            <div class="font-display text-2xl text-white leading-none">${tp.name}</div>
+            <div class="text-[11px] text-slate-300 mt-0.5">${tp.desc}</div>
+          </div>
+          <button type="button" onclick="buyThemedPack('${tp.id}')" class="w-full py-2 rounded-xl bg-white/95 hover:bg-white text-slate-950 font-extrabold text-xs transition">Open (${tp.price} 🪙)</button>
+        </div>
+      `).join('');
+    }
+
+    function buyThemedPack(tpId) {
+      const tp = THEMED_PACKS.find(x => x.id === tpId);
+      if (!tp) return;
+      if (state.coins < tp.price) { showToast(`Need ${tp.price} Coins!`); return; }
+      state.coins -= tp.price;
+      let pool = PLAYERS.filter(tp.filter);
+      if (pool.length < 5) pool = PLAYERS;
+
+      const pulled = [];
+      for (let i = 0; i < 5; i++) {
+        const pick = pool[Math.floor(Math.random() * pool.length)];
+        const vPool = ['normal', 'normal', 'normal', 'holo', 'jersey', 'auto'];
+        const variant = (isWeekendDoubleActive() && Math.random() < 0.25) ? 'holo' : vPool[Math.floor(Math.random() * vPool.length)];
+        const key = getCardKey(pick.id, variant);
+        state.collection[key] = (state.collection[key] || 0) + 1;
+        pulled.push(`${pick.name} (${VARIANTS[variant]?.label || variant})`);
+      }
+      state.packsOpened = (state.packsOpened || 0) + 1;
+      saveState();
+      addPassXp(75);
+      sfxStadiumHype();
+      spawnBurst(window.innerWidth / 2, window.innerHeight / 2, ['#38bdf8', '#fde047', '#34d399'], 56);
+      showToast(`📦 ${tp.name}: Pulled ${pulled.slice(0, 3).join(', ')} +2 more!`);
+      renderBinder();
+    }
+
+    // --- 4. Event Variant Completion Rewards ---
+    function renderEventSets() {
+      ensureEvoState();
+      const grid = document.getElementById('eventSetsGrid');
+      if (!grid) return;
+      const evVars = Array.from(EVENT_ONLY_VARIANTS);
+      grid.innerHTML = evVars.map(v => {
+        const owned = Object.entries(state.collection || {}).filter(([k, c]) => c > 0 && parseCardKey(k).variant === v).length;
+        const tiers = [5, 15, 30];
+        const nextGoal = tiers.find(t => !state.claimedEventSets.includes(`${v}_${t}`)) || 30;
+        const ready = owned >= nextGoal && !state.claimedEventSets.includes(`${v}_${nextGoal}`);
+        return `
+          <div class="rounded-xl p-2.5 border ${ready ? 'border-amber-400 bg-amber-950/35' : 'border-slate-700/70 bg-slate-900/90'} text-center space-y-1">
+            <div class="text-[10px] font-extrabold uppercase text-purple-300 truncate">${VARIANTS[v]?.label || v}</div>
+            <div class="font-display text-xl text-white leading-none">${owned}/${nextGoal}</div>
+            ${ready
+              ? `<button type="button" onclick="claimEventSetReward('${v}', ${nextGoal})" class="w-full py-0.5 rounded bg-amber-400 text-slate-950 font-extrabold text-[9px]">CLAIM</button>`
+              : `<div class="text-[9px] text-slate-400">${owned >= 30 ? 'MAXED' : 'Next Goal'}</div>`
+            }
+          </div>
+        `;
+      }).join('');
+    }
+
+    function claimEventSetReward(variant, goal) {
+      ensureEvoState();
+      const k = `${variant}_${goal}`;
+      if (state.claimedEventSets.includes(k)) return;
+      state.claimedEventSets.push(k);
+      const cBonus = goal * 30;
+      const gBonus = goal >= 30 ? 5 : goal >= 15 ? 2 : 1;
+      state.coins += cBonus;
+      state.gems = (state.gems || 0) + gBonus;
+      saveState();
+      sfxStadiumHype();
+      spawnBurst(window.innerWidth / 2, window.innerHeight / 2, ['#c084fc', '#fde047', '#34d399'], 52);
+      showToast(`🌌 ${VARIANTS[variant]?.label || variant} Set (${goal})! +${cBonus} Coins & +${gBonus} Gems!`);
+      renderEventSets();
+    }
+
+    // --- 5. Free Daily Two-Minute Drill Challenge ---
+    function startTwoMinuteDrill() {
+      const ovr = getSquadOvr();
+      if (!ovr) { showToast('Auto-fill your lineup first!'); return; }
+      const today = new Date().toISOString().slice(0, 10);
+      if (state.lastTwoMinDrill === today) {
+        showToast('You already beat today’s Two-Minute Drill! Come back tomorrow.');
+        return;
+      }
+      if (rbRafId) { cancelAnimationFrame(rbRafId); rbRafId = null; }
+      rbLastTime = 0;
+
+      rb = {
+        opp: { name: 'DRILL DEFENSE', aiOvr: 84, reward: 250, bonusPack: false },
+        ovr,
+        isPlayoff: false,
+        isTwoMinDrill: true,
+        qtr: 4,
+        isOT: false,
+        clock: 45,
+        uScore: 17,
+        aScore: 21,
+        los: RB_FIELD.ezLeft + 25,
+        down: 1,
+        firstDown: RB_FIELD.ezLeft + 35,
+        phase: 'pre_snap',
+        cameraX: 8,
+        flashText: '0:45 — NEED A TD!',
+        flashTimer: 1.8,
+        playName: 'TWO-MIN DRILL',
+        particles: [],
+        shake: 0,
+        time: 0
+      };
+
+      const arena = document.getElementById('matchArena');
+      arena.classList.remove('hidden');
+      document.getElementById('matchSquadName').textContent = state.squadName || 'GRIDIRON XI';
+      document.getElementById('matchUserOvr').textContent = `(${ovr})`;
+      document.getElementById('matchAiName').textContent = 'DRILL DEFENSE';
+      document.getElementById('playByPlay').innerHTML = '';
+      document.getElementById('matchResultBanner').classList.add('hidden');
+      rbBindInputs();
+      rbSetupPlay(true);
+      rbLogPlay('⏱️ TWO-MINUTE DRILL: Down 21–17 at OWN 25 with 0:45 left. Score a TD to win +250 🪙 & +100 XP!', true);
+      rbRafId = requestAnimationFrame(rbLoop);
+      setTimeout(() => {
+        const y = arena.getBoundingClientRect().top + window.pageYOffset - 80;
+        window.scrollTo({ top: Math.max(0, y), behavior: IS_TOUCH_DEVICE ? 'auto' : 'smooth' });
+      }, 40);
+    }
+
+    // --- 6. Skill Move Combos: Spin & Stiff-Arm ---
+    function rbActionSpin() {
+      if (!rb || rb.phase !== 'run' || !rb.carrier) return;
+      const c = rb.carrier;
+      if (c.jukeCooldown > 0) return;
+      c.jukeTimer = 0.34;
+      c.jukeCooldown = 1.05;
+      c.x = Math.min(RB_FIELD.ezRight, c.x + 1.8);
+      playTone(620, 0.12, 'triangle', 0.12);
+      rbSpawnParticles(c.x, c.y, '#c084fc', 16, 11);
+      rbShake(0.35);
+      rbShowCallout('SPIN MOVE!', '#c084fc', 0.6);
+    }
+
+    function rbActionStiffArm() {
+      if (!rb || rb.phase !== 'run' || !rb.carrier) return;
+      const c = rb.carrier;
+      if (c.jukeCooldown > 0) return;
+      c.jukeCooldown = 1.1;
+      let pushed = false;
+      rb.defenders.forEach(d => {
+        if (Math.hypot(d.x - c.x, d.y - c.y) < 4.5) {
+          d.stunned = 1.15;
+          d.x += 2.2;
+          pushed = true;
+        }
+      });
+      playTone(210, 0.14, 'sawtooth', 0.12);
+      rbSpawnParticles(c.x + 1.2, c.y, '#fb7185', 14, 10);
+      rbShake(pushed ? 0.65 : 0.25);
+      rbShowCallout(pushed ? 'STIFF-ARM!' : 'BRACE!', '#fb7185', 0.65);
+    }
+
+    const __origRbUpdateHUD370 = rbUpdateHUD;
+    rbUpdateHUD = function() {
+      __origRbUpdateHUD370();
+      if (!rb) return;
+      const inRun = rb.phase === 'run';
+      const sBtn = document.getElementById('rbSpinBtn');
+      const stBtn = document.getElementById('rbStiffBtn');
+      if (sBtn) sBtn.classList.toggle('hidden', !inRun);
+      if (stBtn) stBtn.classList.toggle('hidden', !inRun);
+    };
+
+    // --- 7. Live Replay / Highlight Card ---
+    let lastBigHighlight = null;
+
+    function maybeRecordHighlight(reason, yds, scored) {
+      if (!rb) return;
+      if (scored || yds >= 25) {
+        if (!lastBigHighlight || yds >= (lastBigHighlight.yds || 0)) {
+          lastBigHighlight = {
+            title: scored ? `TOUCHDOWN! ${Math.round(yds)} YDS` : `BIG GAIN • ${Math.round(yds)} YDS`,
+            desc: `${rb.playName || 'Showdown'} — ${reason} (${state.squadName || 'YOU'} ${rb.uScore}–${rb.aScore})`,
+            yds: Math.round(yds)
+          };
+          const hc = document.getElementById('matchHighlightCard');
+          const t = document.getElementById('hlCardTitle');
+          const d = document.getElementById('hlCardDesc');
+          if (hc && t && d) {
+            t.textContent = lastBigHighlight.title;
+            d.textContent = lastBigHighlight.desc;
+            hc.classList.remove('hidden');
+          }
+        }
+      }
+    }
+
+    function postHighlightCardToChat() {
+      if (!lastBigHighlight) { showToast('No highlight yet — score a big TD first!'); return; }
+      if (typeof postMessageToChat === 'function') {
+        postMessageToChat(`⚡ HIGHLIGHT: ${lastBigHighlight.title} — ${lastBigHighlight.desc}`);
+      }
+    }
+
+    const __origRbEndPlay370 = rbEndPlay;
+    rbEndPlay = function(reason, gainedYds, turnover = false, scored = false) {
+      if (rb) {
+        if (scored) recordLineupEvoProgress(1, Math.max(0, gainedYds));
+        else if (!turnover && gainedYds > 0) recordLineupEvoProgress(0, gainedYds);
+        maybeRecordHighlight(reason, Math.max(0, gainedYds), scored);
+      }
+      __origRbEndPlay370(reason, gainedYds, turnover, scored);
+    };
+
+    const __origRbFinish370 = rbFinishMatch;
+    rbFinishMatch = function() {
+      if (rb && rb.isTwoMinDrill) {
+        const won = rb.uScore > rb.aScore;
+        if (won) {
+          state.lastTwoMinDrill = new Date().toISOString().slice(0, 10);
+          state.coins += 250;
+          addPassXp(100);
+          saveState();
+          showToast('⏱️ DRILL COMPLETE! +250 Coins & +100 Pass XP!');
+          const st = document.getElementById('twoMinDrillStatus');
+          if (st) st.textContent = 'Completed Today!';
+        } else {
+          showToast('Almost! Try the Two-Minute Drill again for free.');
+        }
+      }
+      __origRbFinish370();
+    };
+
+    // --- 8. Playable Defense Quick-Time Mini-Game ---
+    let defMgRaf = null;
+    let defMgPos = 0;
+    let defMgDir = 1;
+
+    function openDefMinigame() {
+      const m = document.getElementById('defMinigameModal');
+      if (!m) return;
+      m.classList.remove('hidden');
+      defMgPos = 0;
+      defMgDir = 1;
+      if (defMgRaf) cancelAnimationFrame(defMgRaf);
+      const tick = () => {
+        if (m.classList.contains('hidden')) return;
+        defMgPos += defMgDir * 2.4;
+        if (defMgPos >= 94) { defMgPos = 94; defMgDir = -1; }
+        if (defMgPos <= 0) { defMgPos = 0; defMgDir = 1; }
+        const mk = document.getElementById('defRingMarker');
+        if (mk) mk.style.left = `${defMgPos}%`;
+        defMgRaf = requestAnimationFrame(tick);
+      };
+      defMgRaf = requestAnimationFrame(tick);
+    }
+
+    function triggerDefMinigameTap() {
+      const m = document.getElementById('defMinigameModal');
+      if (m) m.classList.add('hidden');
+      if (defMgRaf) { cancelAnimationFrame(defMgRaf); defMgRaf = null; }
+      const hit = defMgPos >= 36 && defMgPos <= 62;
+      if (hit && rb) {
+        sfxStadiumHype();
+        rb.clock = Math.max(0, rb.clock - 10);
+        rbShowCallout('TURNOVER! PICK!', '#34d399', 1.5);
+        rbLogPlay(`Q${rb.qtr} • CLUTCH DEFENSE! You timed the ring & forced a turnover!`, true);
+        rb.los = RB_FIELD.ezLeft + 40;
+        if (rb.clock <= 0) rbAdvanceQuarter();
+        else rbSetupPlay(true);
+        rbUpdateHUD();
+      } else {
+        rbResolveOpponentDrive();
+      }
+    }
+
+    function skipDefMinigame() {
+      const m = document.getElementById('defMinigameModal');
+      if (m) m.classList.add('hidden');
+      if (defMgRaf) { cancelAnimationFrame(defMgRaf); defMgRaf = null; }
+      rbResolveOpponentDrive();
+    }
+
+    const __origRbStartOpp370 = rbStartOpponentDrive;
+    rbStartOpponentDrive = function() {
+      if (rb && !rb.isLive1v1 && !rb.isTwoMinDrill && Math.random() < 0.6) {
+        rb.phase = 'def_call';
+        rbUpdateHUD();
+        openDefMinigame();
+        return;
+      }
+      __origRbStartOpp370();
+    };
+
+    // --- 9. Raid Boss Weekly Top 10 Leaderboard ---
+    function toggleRaidLeaderboard() {
+      const box = document.getElementById('raidLeaderboardBox');
+      if (!box) return;
+      box.classList.toggle('hidden');
+      if (!box.classList.contains('hidden')) renderRaidLeaderboard();
+    }
+
+    async function renderRaidLeaderboard() {
+      const box = document.getElementById('raidLeaderboardBox');
+      if (!box) return;
+      const myName = `${state.squadCity ? state.squadCity + ' ' : ''}${state.squadName || 'GRIDIRON XI'}`;
+      const myDmg = state.raidDmg || 0;
+      const fb = window.glFirebase;
+      if (!fb) {
+        box.innerHTML = `<div class="col-span-full text-slate-300">Your DMG: <strong>${myDmg.toLocaleString()}</strong></div>`;
+        return;
+      }
+      try {
+        const wk = getCurrentWeeklyRaidInfo();
+        const myId = getPlayerDeviceId();
+        await fb.setDoc(fb.doc(fb.collection(fb.db, 'raid_lb'), `${wk.weekId}_${myId}`), {
+          weekId: wk.weekId,
+          playerId: myId,
+          name: myName,
+          dmg: myDmg,
+          updatedAt: Date.now()
+        }, { merge: true });
+        const snap = await fb.getDocs(fb.query(fb.collection(fb.db, 'raid_lb'), fb.limit(40)));
+        const rows = [];
+        snap.forEach(d => {
+          const x = d.data();
+          if (x.weekId === wk.weekId) rows.push(x);
+        });
+        rows.sort((a, b) => Number(b.dmg || 0) - Number(a.dmg || 0));
+        const top = rows.slice(0, 10);
+        box.innerHTML = top.length ? top.map((r, i) => `
+          <div class="flex items-center justify-between px-2.5 py-1 rounded-lg bg-slate-950/80 border border-slate-800">
+            <span class="truncate"><strong class="text-amber-300">#${i + 1}</strong> ${r.name || 'Player'}</span>
+            <span class="font-mono text-rose-300 font-bold">${Number(r.dmg || 0).toLocaleString()}</span>
+          </div>
+        `).join('') : '<div class="col-span-full text-slate-400">Deal damage to appear on the Top 10!</div>';
+      } catch (_) {
+        box.innerHTML = `<div class="col-span-full text-slate-300">Your DMG this week: <strong>${myDmg.toLocaleString()}</strong></div>`;
+      }
+    }
+
+    // --- 10. League Season Top-4 Playoffs Bracket ---
+    async function renderLeaguePlayoffsBracket() {
+      const grid = document.getElementById('leaguePlayoffBracketGrid');
+      const champBadge = document.getElementById('reigningChampLeagueBadge');
+      if (!grid) return;
+      const fb = window.glFirebase;
+      if (!fb) {
+        grid.innerHTML = '<div class="col-span-full text-slate-400">Connect to Firebase to view live League Playoffs.</div>';
+        return;
+      }
+      try {
+        const snap = await fb.getDocs(fb.query(fb.collection(fb.db, 'leagues'), fb.limit(20)));
+        const leagues = [];
+        snap.forEach(d => {
+          const x = d.data();
+          const mems = Array.isArray(x.members) ? x.members : [];
+          const score = mems.reduce((s, m) => s + Number(m.score || (m.ovr || 80) * 15), 0);
+          leagues.push({ name: x.name || 'League', score, members: mems.length });
+        });
+        leagues.sort((a, b) => b.score - a.score);
+        if (champBadge) champBadge.textContent = leagues[0] ? `👑 Reigning #1: ${leagues[0].name}` : 'No Leagues Yet';
+        const l1 = leagues[0] || { name: 'TBD Seed #1', score: 0 };
+        const l2 = leagues[1] || { name: 'TBD Seed #2', score: 0 };
+        const l3 = leagues[2] || { name: 'TBD Seed #3', score: 0 };
+        const l4 = leagues[3] || { name: 'TBD Seed #4', score: 0 };
+        grid.innerHTML = `
+          <div class="rounded-2xl bg-slate-900/90 border border-amber-400/40 p-3 space-y-1">
+            <div class="text-[10px] font-extrabold text-amber-300">SEMIFINAL A</div>
+            <div class="flex justify-between font-bold text-white"><span>#1 ${l1.name}</span><span class="font-mono text-amber-300">${l1.score.toLocaleString()}</span></div>
+            <div class="flex justify-between text-slate-300"><span>#4 ${l4.name}</span><span class="font-mono">${l4.score.toLocaleString()}</span></div>
+          </div>
+          <div class="rounded-2xl bg-slate-900/90 border border-sky-400/40 p-3 space-y-1">
+            <div class="text-[10px] font-extrabold text-sky-300">SEMIFINAL B</div>
+            <div class="flex justify-between font-bold text-white"><span>#2 ${l2.name}</span><span class="font-mono text-sky-300">${l2.score.toLocaleString()}</span></div>
+            <div class="flex justify-between text-slate-300"><span>#3 ${l3.name}</span><span class="font-mono">${l3.score.toLocaleString()}</span></div>
+          </div>
+        `;
+      } catch (_) {}
+    }
+
+    // --- 11. 3D Showcase Gallery Modal ---
+    function openShowcaseGalleryModal() {
+      const title = document.getElementById('galleryModalTitle');
+      const row = document.getElementById('galleryCardsRow');
+      const otherName = document.getElementById('otherProfileName')?.textContent || 'PLAYER';
+      if (title) title.textContent = `${otherName} — 3D GALLERY`;
+      if (!row) return;
+      const favKeys = (state.favorites || []).filter(k => (state.collection[k] || 0) > 0);
+      const showKeys = favKeys.length ? favKeys : Object.entries(state.collection || {}).filter(([k, c]) => c > 0).slice(0, 5).map(([k]) => k);
+      row.innerHTML = showKeys.length ? showKeys.map(k => {
+        const { playerId, variant } = parseCardKey(k);
+        const p = PLAYERS.find(x => x.id === playerId);
+        return p ? `<div class="gallery-card-slide">${createCardHTML(p, { variant, count: state.collection[k] || 1 })}</div>` : '';
+      }).join('') : '<div class="text-slate-400 py-8 text-sm">No pinned showcase cards yet!</div>';
+      row.querySelectorAll('.card-scene').forEach(attachCardTilt);
+      document.getElementById('showcaseGalleryModal').classList.remove('hidden');
+    }
+
+    // Wire up UI refreshes on existing render hooks
+    const __origRenderStore370 = renderStore;
+    renderStore = function() {
+      __origRenderStore370();
+      renderThemedPacks();
+      updateWeekendBanner();
+    };
+
+    const __origRenderBinder370 = renderBinder;
+    renderBinder = function() {
+      __origRenderBinder370();
+      renderEventSets();
+    };
+
+    const __origRenderLineup370 = renderLineup;
+    renderLineup = function() {
+      __origRenderLineup370();
+      renderDuoChemistryBar();
+    };
+
+    const __origLoadRankings370 = loadFullRankingsPage;
+    loadFullRankingsPage = async function() {
+      await __origLoadRankings370();
+      renderLeaguePlayoffsBracket();
+    };
+
+    // Initial boot calls
+    updateWeekendBanner();
+    renderThemedPacks();
+    renderEventSets();
+    renderDuoChemistryBar();
+    renderLeaguePlayoffsBracket();
 

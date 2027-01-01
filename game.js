@@ -1,5 +1,5 @@
 
-    /* v3.8.2: Safe roundRect polyfill for iPhone / older iOS Safari */
+    /* v3.8.3: Safe roundRect polyfill for iPhone / older iOS Safari */
     if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
       CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
         const rad = Math.min(Array.isArray(r) ? r[0] : (r || 0), w / 2, h / 2);
@@ -1448,7 +1448,7 @@
             </div>
             <div class="cb-bio">${p.bio}</div>
             <div class="cb-footer">
-              <span>GRIDIRON LEGENDS • v3.8.2</span>
+              <span>GRIDIRON LEGENDS • v3.8.3</span>
               <span>${state.wins}W–${state.losses}L</span>
             </div>
           </div>`;
@@ -2411,6 +2411,16 @@
       sel.innerHTML = '<option value="all">All Teams</option>' + teams.map(t => `<option value="${t}">${t}</option>`).join('');
     }
 
+    function getRarityAccent(rarity) {
+      return {
+        common: '#cd7f32',
+        rare:   '#cbd5e1',
+        epic:   '#f5b942',
+        legend: '#38bdf8',
+        goat:   '#ef4444'
+      }[rarity] || '#94a3b8';
+    }
+
     function renderMilestones() {
       const grid = document.getElementById('milestonesGrid');
       if (!grid) return;
@@ -2419,6 +2429,7 @@
         const total = PLAYERS.filter(p => p.rarity === r).length;
         const owned = PLAYERS.filter(p => p.rarity === r && getPlayerTotalOwned(p.id) > 0).length;
         const pct = total ? Math.round((owned / total) * 100) : 0;
+        const col = getRarityAccent(r);
         const nextStep = [25, 50, 75, 100].find(s => !state.claimedMilestones.includes(`${r}_${s}`));
         if (nextStep && pct >= nextStep) {
           state.claimedMilestones.push(`${r}_${nextStep}`);
@@ -2429,10 +2440,15 @@
           setTimeout(() => showToast(`🎯 Milestone! ${r.toUpperCase()} ${nextStep}% complete! +${bonus} Coins`), 300);
         }
         return `
-          <div class="bg-slate-900/90 border border-slate-700/70 rounded-xl p-2 text-center">
-            <div class="font-bold uppercase text-[10px] text-amber-300">${r}</div>
-            <div class="font-display text-xl text-white leading-tight">${pct}%</div>
-            <div class="text-[9px] text-slate-400">${owned}/${total}</div>
+          <div class="ui-tile-refined rounded-xl p-2.5 text-center space-y-1.5" style="border-top: 2px solid ${col};">
+            <div class="flex items-center justify-between text-[10px] font-extrabold uppercase tracking-wider">
+              <span style="color:${col};">${r}</span>
+              <span class="text-slate-400 font-mono">${owned}/${total}</span>
+            </div>
+            <div class="font-display text-2xl text-white leading-none">${pct}%</div>
+            <div class="w-full h-1.5 rounded-full bg-slate-950 overflow-hidden">
+              <div class="h-full rounded-full transition-all duration-500" style="width:${pct}%; background:${col};"></div>
+            </div>
           </div>
         `;
       }).join('');
@@ -4806,38 +4822,58 @@
 
       if (f === 'all' || f === 'tradeup') {
         const commonDupes = getCommonDupeCount();
+        const cPct = Math.min(100, Math.round((commonDupes / 5) * 100));
         cards.push(`
-          <div class="glass rounded-2xl p-4 border border-purple-400/50 flex items-center justify-between gap-3">
-            <div>
-              <div class="font-display text-2xl text-white leading-none">♻️ RECYCLE COMMONS</div>
-              <div class="text-xs text-slate-400 mt-1">5 ANY Common dupes → 1 Random Rare+</div>
-              <div class="text-[11px] ${commonDupes >= 5 ? 'text-emerald-300' : 'text-slate-500'} mt-0.5">Common dupes: ${commonDupes} / 5</div>
+          <div class="ui-tile-refined rounded-2xl p-4 flex flex-col justify-between gap-3" style="border-left: 3px solid #a855f7;">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-display text-2xl text-white leading-none tracking-wide">RECYCLE COMMONS</span>
+                <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-purple-500/15 text-purple-200 border border-purple-400/35">TRADE-UP</span>
+              </div>
+              <div class="text-xs text-slate-300">5 Common dupes → 1 Random Rare+</div>
+              <div class="flex items-center justify-between text-[10px] font-mono ${commonDupes >= 5 ? 'text-emerald-300' : 'text-slate-400'}">
+                <span>Progress</span><span>${Math.min(commonDupes, 5)} / 5</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-slate-950 overflow-hidden">
+                <div class="h-full rounded-full bg-gradient-to-r from-purple-400 to-sky-400 transition-all" style="width:${cPct}%"></div>
+              </div>
             </div>
-            <button type="button" onclick="recycleCommonsToRare()" ${commonDupes < 5 ? 'disabled' : ''} class="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-400 to-sky-400 text-slate-950 font-extrabold text-xs shadow disabled:opacity-40">RECYCLE</button>
+            <button type="button" onclick="recycleCommonsToRare()" ${commonDupes < 5 ? 'disabled' : ''} class="w-full py-2 rounded-xl bg-gradient-to-r from-purple-400 to-sky-400 text-slate-950 font-extrabold text-xs disabled:opacity-40 transition">RECYCLE</button>
           </div>
         `);
         const epicDupes = getEpicDupeCount();
+        const ePct = Math.min(100, Math.round((epicDupes / 3) * 100));
         cards.push(`
-          <div class="glass rounded-2xl p-4 border border-pink-400/50 flex items-center justify-between gap-3">
-            <div>
-              <div class="font-display text-2xl text-white leading-none">🌌 EVENT TRADE-UP</div>
-              <div class="text-xs text-slate-400 mt-1">3 ANY Epic dupes → 1 Random Event Card</div>
-              <div class="text-[11px] ${epicDupes >= 3 ? 'text-emerald-300' : 'text-slate-500'} mt-0.5">Epic dupes: ${epicDupes} / 3</div>
+          <div class="ui-tile-refined rounded-2xl p-4 flex flex-col justify-between gap-3" style="border-left: 3px solid #ec4899;">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-display text-2xl text-white leading-none tracking-wide">EVENT TRADE-UP</span>
+                <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-pink-500/15 text-pink-200 border border-pink-400/35">EVENT</span>
+              </div>
+              <div class="text-xs text-slate-300">3 Epic dupes → 1 Random Event Card</div>
+              <div class="flex items-center justify-between text-[10px] font-mono ${epicDupes >= 3 ? 'text-emerald-300' : 'text-slate-400'}">
+                <span>Progress</span><span>${Math.min(epicDupes, 3)} / 3</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-slate-950 overflow-hidden">
+                <div class="h-full rounded-full bg-gradient-to-r from-pink-400 to-purple-400 transition-all" style="width:${ePct}%"></div>
+              </div>
             </div>
-            <button type="button" onclick="tradeEpicsForEvent()" ${epicDupes < 3 ? 'disabled' : ''} class="px-4 py-2 rounded-xl bg-gradient-to-r from-pink-400 to-purple-400 text-slate-950 font-extrabold text-xs shadow disabled:opacity-40">TRADE</button>
+            <button type="button" onclick="tradeEpicsForEvent()" ${epicDupes < 3 ? 'disabled' : ''} class="w-full py-2 rounded-xl bg-gradient-to-r from-pink-400 to-purple-400 text-slate-950 font-extrabold text-xs disabled:opacity-40 transition">TRADE</button>
           </div>
         `);
       }
 
       if (f === 'all' || f === 'exchange') {
         cards.push(`
-          <div class="glass rounded-2xl p-4 border border-amber-400/55 flex items-center justify-between gap-3">
-            <div>
-              <div class="font-display text-2xl text-white leading-none">🌟 LEGEND MYSTERY DRAFT</div>
-              <div class="text-xs text-slate-400 mt-1">Guaranteed Legend or G.O.A.T. pull!</div>
-              <div class="text-[11px] text-amber-300 mt-0.5">Cost: 1,200 🪙</div>
+          <div class="ui-tile-refined rounded-2xl p-4 flex flex-col justify-between gap-3" style="border-left: 3px solid #f5b942;">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-display text-2xl text-white leading-none tracking-wide">LEGEND MYSTERY DRAFT</span>
+                <span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase bg-amber-400/15 text-amber-200 border border-amber-300/40">1,200 🪙</span>
+              </div>
+              <div class="text-xs text-slate-300">Guaranteed Legend or G.O.A.T. pull directly into your Binder.</div>
             </div>
-            <button type="button" onclick="buyMysteryLegendWithCoins()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 font-extrabold text-xs shadow">DRAFT</button>
+            <button type="button" onclick="buyMysteryLegendWithCoins()" class="w-full py-2 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 font-extrabold text-xs transition">DRAFT LEGEND</button>
           </div>
         `);
       }
@@ -4852,13 +4888,15 @@
             if (dupes >= r.cost) {
               craftCount++;
               cards.push(`
-                <div class="glass rounded-2xl p-4 border border-sky-400/40 flex items-center justify-between gap-3">
+                <div class="ui-tile-refined rounded-2xl p-4 flex flex-col justify-between gap-3" style="border-left: 3px solid ${getRarityAccent(p.rarity)};">
                   <div>
-                    <div class="font-display text-2xl text-white leading-none">${p.name}</div>
-                    <div class="text-xs text-slate-400 mt-1">${r.label}</div>
-                    <div class="text-[11px] text-emerald-300 mt-0.5">Available dupes: ${dupes}</div>
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-display text-2xl text-white leading-none truncate">${p.name}</span>
+                      <span class="text-[10px] font-mono font-bold text-emerald-300 shrink-0">${dupes} dupes</span>
+                    </div>
+                    <div class="text-xs text-slate-300 mt-1">${r.label}</div>
                   </div>
-                  <button type="button" onclick="craftUpgrade('${p.id}', '${r.from}', '${r.to}', ${r.cost})" class="px-4 py-2 rounded-xl bg-gradient-to-r from-sky-400 to-emerald-400 text-slate-950 font-extrabold text-xs shadow">CRAFT</button>
+                  <button type="button" onclick="craftUpgrade('${p.id}', '${r.from}', '${r.to}', ${r.cost})" class="w-full py-2 rounded-xl bg-gradient-to-r from-sky-400 to-emerald-400 text-slate-950 font-extrabold text-xs transition">CRAFT UPGRADE</button>
                 </div>
               `);
             }
@@ -4962,13 +5000,31 @@
       const pGrid = document.getElementById('shieldParticleGrid');
       if (!sGrid || !tGrid || !pGrid) return;
 
+      const texSwatches = {
+        matte:   'linear-gradient(135deg,#475569,#0f172a)',
+        steel:   'linear-gradient(135deg,#f8fafc,#94a3b8,#334155)',
+        carbon:  'repeating-linear-gradient(45deg,#1e293b 0 3px,#020617 3px 6px)',
+        gold:    'linear-gradient(135deg,#fef08a,#f59e0b,#92400e)',
+        holo:    'linear-gradient(135deg,#38bdf8,#a855f7,#f472b6,#fde047)',
+        magma:   'linear-gradient(135deg,#fde047,#ea580c,#450a0a)',
+        glacier: 'linear-gradient(135deg,#ffffff,#7dd3fc,#0c4a6e)',
+        galaxy:  'linear-gradient(135deg,#312e81,#7e22ce,#09090b)'
+      };
+      const partColors = {
+        none: '#475569', sparks: '#fde047', fire: '#f97316', frost: '#38bdf8',
+        lightning: '#22d3ee', cosmic: '#c084fc', royal: '#fbbf24'
+      };
+
       sGrid.innerHTML = SHIELD_SHAPES.map(sh => {
         const owned = state.ownedShapes.includes(sh.id);
         const equipped = state.shieldShape === sh.id;
         return `
-          <button type="button" onclick="selectOrBuyCrestItem('shape', '${sh.id}', ${sh.cost})" class="p-2.5 rounded-xl border text-center transition ${equipped ? 'bg-sky-500/25 border-sky-400 text-white' : owned ? 'bg-slate-900 border-slate-700 text-slate-200 hover:border-sky-400/60' : 'bg-slate-950/90 border-slate-800 text-slate-400 hover:border-amber-400/60'}">
-            <div class="font-bold">${sh.name}</div>
-            <div class="text-[10px] mt-0.5 ${equipped ? 'text-sky-300 font-extrabold' : owned ? 'text-emerald-300' : 'text-amber-300'}">${equipped ? 'EQUIPPED' : owned ? 'Equip' : `🪙 ${sh.cost}`}</div>
+          <button type="button" onclick="selectOrBuyCrestItem('shape', '${sh.id}', ${sh.cost})" class="p-2.5 rounded-xl border text-center transition flex flex-col items-center gap-1.5 ${equipped ? 'bg-sky-500/20 border-sky-400 text-white' : owned ? 'bg-slate-900/90 border-slate-700/80 text-slate-200 hover:border-sky-400/60' : 'bg-slate-950/90 border-slate-800 text-slate-400 hover:border-amber-400/60'}">
+            <svg viewBox="0 0 48 48" class="w-8 h-8">
+              <path d="${sh.path}" fill="${equipped ? 'rgba(56,189,248,0.28)' : 'rgba(30,41,59,0.9)'}" stroke="${equipped ? '#7dd3fc' : '#94a3b8'}" stroke-width="2.4" stroke-linejoin="round"/>
+            </svg>
+            <div class="font-bold leading-none">${sh.name}</div>
+            <div class="text-[10px] leading-none ${equipped ? 'text-sky-300 font-extrabold' : owned ? 'text-emerald-300' : 'text-amber-300'}">${equipped ? 'EQUIPPED' : owned ? 'Equip' : `🪙 ${sh.cost}`}</div>
           </button>
         `;
       }).join('');
@@ -4977,9 +5033,10 @@
         const owned = state.ownedTextures.includes(tx.id);
         const equipped = state.shieldTexture === tx.id;
         return `
-          <button type="button" onclick="selectOrBuyCrestItem('texture', '${tx.id}', ${tx.cost})" class="p-2.5 rounded-xl border text-center transition ${equipped ? 'bg-emerald-500/25 border-emerald-400 text-white' : owned ? 'bg-slate-900 border-slate-700 text-slate-200 hover:border-emerald-400/60' : 'bg-slate-950/90 border-slate-800 text-slate-400 hover:border-amber-400/60'}">
-            <div class="font-bold">${tx.name}</div>
-            <div class="text-[10px] text-slate-400">${tx.desc}</div>
+          <button type="button" onclick="selectOrBuyCrestItem('texture', '${tx.id}', ${tx.cost})" class="p-2.5 rounded-xl border text-center transition flex flex-col items-center gap-1 ${equipped ? 'bg-emerald-500/20 border-emerald-400 text-white' : owned ? 'bg-slate-900/90 border-slate-700/80 text-slate-200 hover:border-emerald-400/60' : 'bg-slate-950/90 border-slate-800 text-slate-400 hover:border-amber-400/60'}">
+            <div class="w-full h-5 rounded-md border border-white/25 mb-0.5" style="background:${texSwatches[tx.id] || '#334155'};"></div>
+            <div class="font-bold leading-tight">${tx.name}</div>
+            <div class="text-[9.5px] text-slate-400 leading-none">${tx.desc}</div>
             <div class="text-[10px] mt-0.5 ${equipped ? 'text-emerald-300 font-extrabold' : owned ? 'text-emerald-300' : 'text-amber-300'}">${equipped ? 'EQUIPPED' : owned ? 'Equip' : `🪙 ${tx.cost}`}</div>
           </button>
         `;
@@ -4988,10 +5045,12 @@
       pGrid.innerHTML = SHIELD_PARTICLES.map(pt => {
         const owned = state.ownedParticles.includes(pt.id);
         const equipped = state.shieldParticle === pt.id;
+        const pCol = partColors[pt.id] || '#94a3b8';
         return `
-          <button type="button" onclick="selectOrBuyCrestItem('particle', '${pt.id}', ${pt.cost})" class="p-2.5 rounded-xl border text-center transition ${equipped ? 'bg-fuchsia-500/25 border-fuchsia-400 text-white' : owned ? 'bg-slate-900 border-slate-700 text-slate-200 hover:border-fuchsia-400/60' : 'bg-slate-950/90 border-slate-800 text-slate-400 hover:border-amber-400/60'}">
-            <div class="font-bold">${pt.name}</div>
-            <div class="text-[10px] mt-0.5 ${equipped ? 'text-fuchsia-300 font-extrabold' : owned ? 'text-emerald-300' : 'text-amber-300'}">${equipped ? 'EQUIPPED' : owned ? 'Equip' : `🪙 ${pt.cost}`}</div>
+          <button type="button" onclick="selectOrBuyCrestItem('particle', '${pt.id}', ${pt.cost})" class="p-2.5 rounded-xl border text-center transition flex flex-col items-center gap-1.5 ${equipped ? 'bg-fuchsia-500/20 border-fuchsia-400 text-white' : owned ? 'bg-slate-900/90 border-slate-700/80 text-slate-200 hover:border-fuchsia-400/60' : 'bg-slate-950/90 border-slate-800 text-slate-400 hover:border-amber-400/60'}">
+            <span class="w-4 h-4 rounded-full border border-white/50" style="background:${pCol}; box-shadow: ${pt.id === 'none' ? 'none' : `0 0 10px ${pCol}`};"></span>
+            <div class="font-bold leading-none">${pt.name}</div>
+            <div class="text-[10px] leading-none ${equipped ? 'text-fuchsia-300 font-extrabold' : owned ? 'text-emerald-300' : 'text-amber-300'}">${equipped ? 'EQUIPPED' : owned ? 'Equip' : `🪙 ${pt.cost}`}</div>
           </button>
         `;
       }).join('');
@@ -5591,7 +5650,6 @@
       const grid = document.getElementById('shopCardsGrid');
       if (!grid) return;
       const q = (document.getElementById('shopCardSearch')?.value || '').trim().toLowerCase();
-      // Feature real NFL stars first, then match search
       const featuredIds = ['brady','rice','mahomes','lt','barry','moss','deion','adonald','raylewis','jjefferson','lamar','jallen','kelce','tyreek','cmc','tjwatt'];
       let pool = q
         ? PLAYERS.filter(p => p.name.toLowerCase().includes(q) || p.team.toLowerCase().includes(q)).slice(0, 16)
@@ -5599,17 +5657,25 @@
       grid.innerHTML = pool.map(p => {
         const pr = getShopCardPrice(p);
         const owned = getPlayerTotalOwned(p.id) > 0;
+        const rCol = getRarityAccent(p.rarity);
         return `
-          <div class="rounded-2xl bg-slate-900/90 border border-slate-700/80 p-3 flex flex-col justify-between gap-2">
-            <div>
-              <div class="flex items-center justify-between">
-                <span class="font-bold text-white truncate">${p.name}</span>
-                <span class="font-display text-xl text-amber-300 leading-none">${p.ovr}</span>
+          <div class="ui-tile-refined rounded-2xl p-3 flex flex-col justify-between gap-2.5" style="border-left: 3.5px solid ${p.c1 || rCol};">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="font-bold text-white truncate">${p.name}</div>
+                <div class="flex flex-wrap items-center gap-1 mt-1 text-[9.5px] font-bold uppercase tracking-wider">
+                  <span class="px-1.5 py-0.5 rounded bg-slate-950 text-sky-300 border border-slate-700">${p.pos}</span>
+                  <span class="text-slate-400">${p.team}</span>
+                  <span style="color:${rCol};">${p.rarity}</span>
+                  ${owned ? '<span class="text-emerald-300">• OWNED</span>' : ''}
+                </div>
               </div>
-              <div class="text-[10px] text-slate-400 uppercase">${p.pos} • ${p.team} • ${p.rarity}${owned ? ' • <span class="text-emerald-300">OWNED</span>' : ''}</div>
+              <div class="w-9 h-9 rounded-lg flex items-center justify-center shrink-0 font-display text-2xl leading-none bg-slate-950 border" style="border-color:${rCol}; color:${rCol};">
+                ${p.ovr}
+              </div>
             </div>
-            <button type="button" onclick="buySpecificCard('${p.id}')" class="w-full py-1.5 rounded-lg ${pr.cur === 'gems' ? 'bg-fuchsia-500/25 hover:bg-fuchsia-500/40 border border-fuchsia-400/60 text-fuchsia-200' : 'bg-amber-400/20 hover:bg-amber-400/35 border border-amber-300/60 text-amber-200'} font-extrabold text-[11px] transition">
-              Buy (${pr.amt.toLocaleString()} ${pr.cur === 'gems' ? '💎' : '🪙'})
+            <button type="button" onclick="buySpecificCard('${p.id}')" class="w-full py-1.5 rounded-lg ${pr.cur === 'gems' ? 'bg-fuchsia-500/20 hover:bg-fuchsia-500/35 border border-fuchsia-400/55 text-fuchsia-100' : 'bg-amber-400/20 hover:bg-amber-400/35 border border-amber-300/55 text-amber-100'} font-extrabold text-[11px] transition">
+              Sign (${pr.amt.toLocaleString()} ${pr.cur === 'gems' ? '💎' : '🪙'})
             </button>
           </div>
         `;
@@ -5679,7 +5745,7 @@
     applyBackgroundTheme();
 
     /* =========================================================================
-       31. v3.8.2: START-TO-COUNT GEM QUESTS & DAILY ROTATING REPLACEMENT
+       31. v3.8.3: START-TO-COUNT GEM QUESTS & DAILY ROTATING REPLACEMENT
        ========================================================================= */
     const GEM_QUEST_POOL = [
       { id: 'gq_wins_5',    title: 'Hot Streak Wins',    desc: 'Win 5 Showdown games',         reward: 4,  stat: 'wins',        goal: 5 },
@@ -5832,7 +5898,7 @@
     };
 
     /* =========================================================================
-       32. v3.8.2: PRO RETRO BOWL-STYLE LIVE FOOTBALL ENGINE (2-MIN QUARTERS)
+       32. v3.8.3: PRO RETRO BOWL-STYLE LIVE FOOTBALL ENGINE (2-MIN QUARTERS)
            - Animated stadium stands & cheering crowd
            - Detailed 3D-feel players, turf particles, pass trails & screen shake
            - 5-play rotating playbook, target-lock slingshot + 1/2/3 quick-pass
@@ -7439,7 +7505,7 @@
 
 
     /* =========================================================================
-       33. v3.8.2: SOCIAL SYSTEM (FOLLOW / MUTUAL FRIENDS / PRIVATE DM / GIFTS),
+       33. v3.8.3: SOCIAL SYSTEM (FOLLOW / MUTUAL FRIENDS / PRIVATE DM / GIFTS),
            PLAYER LOOKUP (NO JOIN CODES), 150-MSG CHAT, CHAT GAME INVITE
            & LIVE 1v1 RETRO BOWL SYNC
        ========================================================================= */
@@ -8152,7 +8218,7 @@
 
 
     /* =========================================================================
-       34. v3.8.2: MASSIVE UPDATE ENGINE
+       34. v3.8.3: MASSIVE UPDATE ENGINE
            - Customizable Stadiums + Gameplay Boosts + Weather + TD Celebrations
            - 12-Game Season Mode & MVP Rewards
            - Gridiron Pass (XP & Tier Rewards)
@@ -8247,10 +8313,15 @@
         tGrid.innerHTML = STADIUM_TURFS.map(tf => {
           const owned = state.stadium.ownedTurfs.includes(tf.id);
           const eq = state.stadium.turf === tf.id;
-          return `<button type="button" onclick="selectOrBuyStadiumPart('turf', '${tf.id}', ${tf.cost})" class="p-3 rounded-xl border text-left transition ${eq ? 'bg-sky-500/25 border-sky-400 text-white' : owned ? 'bg-slate-900 border-slate-700 text-slate-200' : 'bg-slate-950/90 border-slate-800 text-slate-400'}">
-            <div class="font-bold">${tf.name}</div>
-            <div class="text-[10px] text-amber-300 font-semibold">${tf.boostLabel}</div>
-            <div class="text-[10px] mt-1 ${eq ? 'text-sky-300 font-extrabold' : owned ? 'text-emerald-300' : 'text-amber-300'}">${eq ? 'EQUIPPED' : owned ? 'Equip' : `🪙 ${tf.cost}`}</div>
+          return `<button type="button" onclick="selectOrBuyStadiumPart('turf', '${tf.id}', ${tf.cost})" class="p-3 rounded-xl border text-left transition space-y-2 ${eq ? 'bg-sky-500/20 border-sky-400 text-white' : owned ? 'bg-slate-900/90 border-slate-700/80 text-slate-200 hover:border-sky-400/50' : 'bg-slate-950/90 border-slate-800 text-slate-400 hover:border-amber-400/50'}">
+            <div class="h-8 w-full rounded-lg border border-white/25 overflow-hidden relative" style="background: repeating-linear-gradient(90deg, ${tf.turfA} 0 18px, ${tf.turfB} 18px 36px);">
+              <div class="absolute inset-0" style="background: repeating-linear-gradient(90deg, transparent 0 35px, rgba(255,255,255,0.45) 35px 36px);"></div>
+            </div>
+            <div>
+              <div class="font-bold leading-tight">${tf.name}</div>
+              <div class="text-[10px] text-amber-300 font-semibold mt-0.5">${tf.boostLabel}</div>
+              <div class="text-[10px] mt-1 ${eq ? 'text-sky-300 font-extrabold' : owned ? 'text-emerald-300' : 'text-amber-300'}">${eq ? 'EQUIPPED' : owned ? 'Equip' : `🪙 ${tf.cost}`}</div>
+            </div>
           </button>`;
         }).join('');
       }
@@ -8258,9 +8329,16 @@
         thGrid.innerHTML = STADIUM_THEMES.map(th => {
           const owned = state.stadium.ownedThemes.includes(th.id);
           const eq = state.stadium.theme === th.id;
-          return `<button type="button" onclick="selectOrBuyStadiumPart('theme', '${th.id}', ${th.cost})" class="p-3 rounded-xl border text-left transition ${eq ? 'bg-emerald-500/25 border-emerald-400 text-white' : owned ? 'bg-slate-900 border-slate-700 text-slate-200' : 'bg-slate-950/90 border-slate-800 text-slate-400'}">
-            <div class="font-bold">${th.name}</div>
-            <div class="text-[10px] mt-1 ${eq ? 'text-emerald-300 font-extrabold' : owned ? 'text-emerald-300' : 'text-amber-300'}">${eq ? 'EQUIPPED' : owned ? 'Equip' : `🪙 ${th.cost}`}</div>
+          return `<button type="button" onclick="selectOrBuyStadiumPart('theme', '${th.id}', ${th.cost})" class="p-3 rounded-xl border text-left transition space-y-2 ${eq ? 'bg-emerald-500/20 border-emerald-400 text-white' : owned ? 'bg-slate-900/90 border-slate-700/80 text-slate-200 hover:border-emerald-400/50' : 'bg-slate-950/90 border-slate-800 text-slate-400 hover:border-amber-400/50'}">
+            <div class="h-6 w-full rounded-lg border border-white/25 flex overflow-hidden">
+              <div class="w-1/3 h-full" style="background:${th.ezA};"></div>
+              <div class="w-1/3 h-full flex items-center justify-center bg-slate-950"><span class="w-2.5 h-2.5 rounded-full" style="background:${th.crowdTint}; box-shadow:0 0 8px ${th.crowdTint};"></span></div>
+              <div class="w-1/3 h-full" style="background:${th.ezB};"></div>
+            </div>
+            <div>
+              <div class="font-bold leading-tight">${th.name}</div>
+              <div class="text-[10px] mt-1 ${eq ? 'text-emerald-300 font-extrabold' : owned ? 'text-emerald-300' : 'text-amber-300'}">${eq ? 'EQUIPPED' : owned ? 'Equip' : `🪙 ${th.cost}`}</div>
+            </div>
           </button>`;
         }).join('');
       }
@@ -8391,19 +8469,27 @@
       const curTier = GRIDIRON_PASS_TIERS.filter(t => xp >= t.xp).length;
       if (badge) badge.textContent = `Tier ${Math.max(1, curTier)} • ${xp.toLocaleString()} XP`;
 
-      grid.innerHTML = GRIDIRON_PASS_TIERS.map(t => {
+      grid.innerHTML = GRIDIRON_PASS_TIERS.map((t, idx) => {
+        const prevXp = idx > 0 ? GRIDIRON_PASS_TIERS[idx - 1].xp : 0;
         const claimed = state.claimedPassLvls.includes(t.lvl);
         const unlocked = xp >= t.xp;
-        return `<div class="rounded-2xl bg-slate-900/90 border ${claimed ? 'border-emerald-400/50' : unlocked ? 'border-amber-400' : 'border-slate-800'} p-3 flex flex-col justify-between gap-2">
-          <div>
-            <div class="text-[10px] font-extrabold uppercase text-amber-300">LVL ${t.lvl} • ${t.xp} XP</div>
-            <div class="font-bold text-white text-sm mt-0.5">${t.label}</div>
+        const segPct = unlocked ? 100 : Math.max(0, Math.min(100, Math.round(((xp - prevXp) / Math.max(1, t.xp - prevXp)) * 100)));
+        return `<div class="ui-tile-refined rounded-2xl p-3 flex flex-col justify-between gap-2.5 ${claimed ? 'border-emerald-400/50' : unlocked ? 'border-amber-400/80' : ''}" style="border-top: 2px solid ${claimed ? '#34d399' : unlocked ? '#fbbf24' : '#334155'};">
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-[10px] font-extrabold uppercase">
+              <span class="${unlocked ? 'text-amber-300' : 'text-slate-400'}">LVL ${t.lvl}</span>
+              <span class="font-mono text-slate-400">${t.xp} XP</span>
+            </div>
+            <div class="font-bold text-white text-sm leading-snug">${t.label}</div>
+            <div class="w-full h-1.5 rounded-full bg-slate-950 overflow-hidden mt-1.5">
+              <div class="h-full rounded-full transition-all duration-500 ${claimed ? 'bg-emerald-400' : 'bg-gradient-to-r from-amber-400 to-sky-400'}" style="width:${segPct}%"></div>
+            </div>
           </div>
           ${claimed
-            ? '<div class="text-[10px] font-extrabold text-emerald-300 text-center py-1 rounded bg-emerald-500/15">CLAIMED</div>'
+            ? '<div class="text-[10px] font-extrabold text-emerald-300 text-center py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/30">CLAIMED</div>'
             : unlocked
-              ? `<button type="button" onclick="claimPassTier(${t.lvl})" class="w-full py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-[11px]">Claim</button>`
-              : '<div class="text-[10px] text-slate-500 text-center py-1">Locked</div>'
+              ? `<button type="button" onclick="claimPassTier(${t.lvl})" class="w-full py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-[11px] transition">Claim Reward</button>`
+              : `<div class="text-[10px] text-slate-500 text-center py-1 font-mono">${segPct}%</div>`
           }
         </div>`;
       }).join('');
@@ -8592,7 +8678,7 @@
 
 
     /* =========================================================================
-       35. v3.8.2: AUCTION DUPE PICKER MODAL + REAL TURN-BASED LIVE 1v1
+       35. v3.8.3: AUCTION DUPE PICKER MODAL + REAL TURN-BASED LIVE 1v1
            - Watch your opponent's live drive while on defense!
            - 30-second quarters & harder AI defense
            - Safe iPhone canvas sizing & touch handling
@@ -8961,7 +9047,7 @@
 
 
     /* =========================================================================
-       36. v3.8.2: "Chcknlrd presents" -> "Gridiron Legends" INTRO SPLASH
+       36. v3.8.3: "Chcknlrd presents" -> "Gridiron Legends" INTRO SPLASH
            WITH ANIMATED PIXELATED STADIUM BACKGROUND (EVERY RELOAD)
        ========================================================================= */
     let introAnimId = null;
@@ -9287,7 +9373,7 @@
 
 
     /* =========================================================================
-       36. v3.8.2: WEATHER FX/PHYSICS, VARIANT AURAS, HOT STREAK, DEFENSE CALLS,
+       36. v3.8.3: WEATHER FX/PHYSICS, VARIANT AURAS, HOT STREAK, DEFENSE CALLS,
            PAT/2PT, PACK TEASERS, SPIN WHEEL, DRAFT ARENA, TEAM SETS,
            PROMO CODES, EXTRA SFX & REPLAY CHAT CARD
        ========================================================================= */
@@ -9387,17 +9473,24 @@
       const teams = Array.from(new Set(PLAYERS.map(p => p.team))).sort();
       grid.innerHTML = teams.slice(0, 18).map(tm => {
         const all = PLAYERS.filter(p => p.team === tm);
+        const sample = all[0] || { c1: '#38bdf8', c2: '#fde047' };
         const owned = all.filter(p => getPlayerTotalOwned(p.id) > 0).length;
+        const pct = all.length ? Math.round((owned / all.length) * 100) : 0;
         const done = owned >= all.length && all.length > 0;
         const claimed = state.claimedTeamSets.includes(tm);
         return `
-          <div class="rounded-xl p-2 bg-slate-900/90 border ${claimed ? 'border-emerald-400/50' : done ? 'border-amber-400' : 'border-slate-800'} text-center">
-            <div class="font-bold text-white">${tm}</div>
-            <div class="text-[10px] text-slate-400">${owned}/${all.length}</div>
+          <div class="ui-tile-refined rounded-xl p-2.5 text-left space-y-1.5" style="border-left: 3.5px solid ${sample.c1};">
+            <div class="flex items-center justify-between gap-1">
+              <span class="font-extrabold text-white text-xs truncate">${tm}</span>
+              <span class="text-[10px] font-mono ${done ? 'text-emerald-300' : 'text-slate-400'}">${owned}/${all.length}</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-slate-950 overflow-hidden">
+              <div class="h-full rounded-full transition-all" style="width:${pct}%; background: linear-gradient(90deg, ${sample.c1}, ${sample.c2});"></div>
+            </div>
             ${claimed
-              ? '<div class="text-[9px] font-extrabold text-emerald-300 mt-1">CLAIMED</div>'
+              ? '<div class="text-[9px] font-extrabold text-emerald-300 text-center">CLAIMED</div>'
               : done
-                ? `<button type="button" onclick="claimTeamSet('${tm}')" class="mt-1 w-full py-0.5 rounded bg-amber-400 text-slate-950 font-extrabold text-[9px]">Claim</button>`
+                ? `<button type="button" onclick="claimTeamSet('${tm}')" class="w-full py-0.5 rounded bg-amber-400 text-slate-950 font-extrabold text-[9px]">CLAIM</button>`
                 : ''
             }
           </div>
@@ -9444,13 +9537,35 @@
       const body = document.getElementById('draftBody');
       const pool = PLAYERS.filter(p => p.pos === slot).sort(() => Math.random() - 0.5).slice(0, 3);
       document.getElementById('draftTitle').textContent = `PICK ${draftState.step + 1}/5 • CHOOSE ${slot}`;
-      body.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">${pool.map(p => `
-        <div onclick="selectDraftPick('${p.id}')" class="rounded-2xl p-3 bg-slate-900 border border-slate-700 hover:border-sky-400 cursor-pointer text-center space-y-1">
-          <div class="font-display text-3xl text-amber-300 leading-none">${p.ovr}</div>
-          <div class="font-bold text-white">${p.name}</div>
-          <div class="text-[10px] uppercase text-sky-300">${p.pos} • ${p.team} • ${p.rarity}</div>
+      body.innerHTML = `
+        <div class="flex items-center gap-1.5 mb-2">
+          ${SLOTS.map((s, idx) => `<div class="flex-1 py-1 rounded-lg text-center text-[10px] font-extrabold border ${idx < draftState.step ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200' : idx === draftState.step ? 'bg-sky-500/25 border-sky-400 text-white' : 'bg-slate-950 border-slate-800 text-slate-500'}">${s}</div>`).join('')}
         </div>
-      `).join('')}</div>`;
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">${pool.map(p => {
+          const rCol = getRarityAccent(p.rarity);
+          const topStats = (p.stats || []).slice(0, 2).map(([k, v]) => `
+            <div class="flex items-center justify-between text-[10px] bg-slate-950/75 rounded-md px-2 py-1 border border-slate-800">
+              <span class="text-slate-400 font-bold">${k}</span>
+              <span class="text-white font-extrabold font-mono">${v}</span>
+            </div>
+          `).join('');
+          return `
+            <div onclick="selectDraftPick('${p.id}')" role="button" class="ui-tile-refined rounded-2xl overflow-hidden cursor-pointer hover:-translate-y-1 transition flex flex-col justify-between" style="border: 1.5px solid ${rCol};">
+              <div class="p-3 flex items-center justify-between" style="background: linear-gradient(135deg, ${p.c1}cc, #090d18 85%);">
+                <div>
+                  <span class="px-1.5 py-0.5 rounded text-[9px] font-black uppercase tracking-wider bg-black/60 text-white">${p.pos} • #${p.num}</span>
+                  <div class="text-[10px] font-bold text-slate-200 mt-1">${p.team} • ${p.rarity.toUpperCase()}</div>
+                </div>
+                <div class="w-11 h-11 rounded-xl bg-slate-950/90 border flex items-center justify-center font-display text-3xl leading-none" style="border-color:${rCol}; color:${rCol};">${p.ovr}</div>
+              </div>
+              <div class="p-3 space-y-2.5 bg-slate-900/90">
+                <div class="font-display text-2xl text-white leading-none truncate">${p.name}</div>
+                <div class="grid grid-cols-2 gap-1.5">${topStats}</div>
+                <div class="w-full py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/50 text-sky-200 font-extrabold text-[11px] text-center">DRAFT ${p.pos}</div>
+              </div>
+            </div>
+          `;
+        }).join('')}</div>`;
     }
 
     function selectDraftPick(pid) {
@@ -9467,13 +9582,22 @@
       const avg = Math.round(draftState.picks.reduce((s, p) => s + p.ovr, 0) / draftState.picks.length);
       document.getElementById('draftTitle').textContent = `ARENA RUN (${draftState.wins}/3 WINS • ${avg} OVR)`;
       document.getElementById('draftBody').innerHTML = `
-        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center text-xs">${draftState.picks.map(p => `
-          <div class="rounded-xl p-2 bg-slate-900 border border-slate-700">
-            <div class="font-bold text-amber-300">${p.pos}</div>
-            <div class="font-bold text-white truncate">${p.name}</div>
-            <div class="text-[10px] text-sky-300">${p.ovr} OVR</div>
-          </div>
-        `).join('')}</div>
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-center text-xs">${draftState.picks.map(p => {
+          const rCol = getRarityAccent(p.rarity);
+          return `
+            <div class="ui-tile-refined rounded-xl p-2.5 space-y-1" style="border-top: 2.5px solid ${p.c1 || rCol};">
+              <div class="flex items-center justify-between text-[10px]">
+                <span class="font-extrabold text-amber-300">${p.pos}</span>
+                <span class="font-mono font-bold" style="color:${rCol};">${p.ovr}</span>
+              </div>
+              <div class="font-bold text-white truncate">${p.name}</div>
+              <div class="text-[9.5px] text-slate-400">${p.team} • #${p.num}</div>
+            </div>
+          `;
+        }).join('')}</div>
+        <div class="flex items-center gap-2 pt-1">
+          ${[0, 1, 2].map(i => `<div class="flex-1 h-2 rounded-full ${i < draftState.wins ? 'bg-emerald-400' : 'bg-slate-800'}"></div>`).join('')}
+        </div>
         <button type="button" onclick="playDraftArenaGame(${avg})" class="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-400 to-sky-400 text-slate-950 font-extrabold text-sm">
           🏈 Play Arena Match ${draftState.wins + 1}/3
         </button>
@@ -9735,7 +9859,7 @@
 
 
     /* =========================================================================
-       37. v3.8.2: CLEAN ODDS & PITY, CARD LOCK, FLEX SHARE, PROMO DROPS,
+       37. v3.8.3: CLEAN ODDS & PITY, CARD LOCK, FLEX SHARE, PROMO DROPS,
            LOW-COIN SAFETY NET & BEAT-THE-DEV RIVAL
        ========================================================================= */
 
@@ -9756,32 +9880,47 @@
       const dry = state.dryStreak || 0;
       const body = document.getElementById('packOddsBody');
       if (!body) return;
-      const rows = PACKS.map(pk => `
-        <div class="rounded-xl bg-slate-900/90 border border-slate-700/80 p-3 space-y-1">
-          <div class="flex items-center justify-between font-bold text-white">
-            <span>${pk.name}</span>
-            <span class="text-amber-300">🪙 ${pk.price.toLocaleString()}</span>
+      const tiers = [
+        ['common', '#cd7f32', 'Common'],
+        ['rare',   '#cbd5e1', 'Rare'],
+        ['epic',   '#f5b942', 'Epic'],
+        ['legend', '#38bdf8', 'Legend'],
+        ['goat',   '#ef4444', 'G.O.A.T.']
+      ];
+      const legendHTML = `<div class="flex flex-wrap items-center justify-center gap-2.5 text-[10px] font-bold text-slate-300 pb-1">
+        ${tiers.map(([, c, lbl]) => `<span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm" style="background:${c};"></span>${lbl}</span>`).join('')}
+      </div>`;
+      const rows = PACKS.map(pk => {
+        const segs = tiers.map(([k, c]) => {
+          const pct = (pk.odds[k] || 0) * 100;
+          return pct > 0 ? `<div title="${k.toUpperCase()}: ${pct.toFixed(1)}%" style="width:${pct}%; background:${c};" class="h-full"></div>` : '';
+        }).join('');
+        return `
+          <div class="ui-tile-refined rounded-xl p-3 space-y-2" style="border-left: 3px solid ${pk.border};">
+            <div class="flex items-center justify-between font-bold text-white">
+              <span>${pk.name}</span>
+              <span class="text-amber-300 font-mono">🪙 ${pk.price.toLocaleString()}</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full overflow-hidden flex bg-slate-950 border border-slate-800">${segs}</div>
+            <div class="flex flex-wrap items-center justify-between gap-1 text-[10px] text-slate-300">
+              <span>G.O.A.T. <strong class="text-rose-300">${((pk.odds.goat || 0) * 100).toFixed(1)}%</strong> • Legend <strong class="text-sky-300">${((pk.odds.legend || 0) * 100).toFixed(1)}%</strong> • Epic <strong class="text-amber-300">${((pk.odds.epic || 0) * 100).toFixed(1)}%</strong></span>
+              <span class="text-emerald-300 font-bold">Min: ${(pk.guaranteedMin || 'common').toUpperCase()}+</span>
+            </div>
           </div>
-          <div class="text-[11px] text-slate-300">
-            G.O.A.T. <strong>${((pk.odds.goat || 0) * 100).toFixed(1)}%</strong> •
-            Legend <strong>${((pk.odds.legend || 0) * 100).toFixed(1)}%</strong> •
-            Epic <strong>${((pk.odds.epic || 0) * 100).toFixed(1)}%</strong> •
-            Rare <strong>${((pk.odds.rare || 0) * 100).toFixed(1)}%</strong>
-          </div>
-          <div class="text-[10px] text-emerald-300">Guaranteed final card: ${(pk.guaranteedMin || 'rare').toUpperCase()}+</div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
       body.innerHTML = `
-        <div class="rounded-xl bg-fuchsia-950/45 border border-fuchsia-400/50 p-3">
+        <div class="rounded-xl bg-fuchsia-950/40 border border-fuchsia-400/45 p-3">
           <div class="flex items-center justify-between font-bold text-fuchsia-200">
             <span>Dry-Streak Pity Counter</span>
             <span class="font-mono">${dry} / 8</span>
           </div>
-          <div class="w-full h-2 rounded-full bg-slate-900 mt-1.5 overflow-hidden">
-            <div class="h-full bg-gradient-to-r from-fuchsia-400 to-amber-300" style="width:${Math.min(100, Math.round((dry / 8) * 100))}%"></div>
+          <div class="w-full h-2 rounded-full bg-slate-950 mt-1.5 overflow-hidden">
+            <div class="h-full bg-gradient-to-r from-fuchsia-400 to-amber-300 transition-all" style="width:${Math.min(100, Math.round((dry / 8) * 100))}%"></div>
           </div>
-          <div class="text-[11px] text-slate-300 mt-1">At 8 packs without a Legend or G.O.A.T., you earn a guaranteed bonus Legend!</div>
+          <div class="text-[11px] text-slate-300 mt-1.5">At 8 packs without a Legend or G.O.A.T., you earn a guaranteed bonus Legend!</div>
         </div>
+        ${legendHTML}
         ${rows}
       `;
       document.getElementById('packOddsModal').classList.remove('hidden');
@@ -9915,7 +10054,7 @@
 
 
     /* =========================================================================
-       38. v3.8.2:
+       38. v3.8.3:
            - RANDOM FIRST TEAM NAME (City + Animal or Color)
            - LIVE NAME SYNC IN CHAT & LEAGUES
            - LEAGUE OWNER EDIT & KICK MEMBER CONTROLS
@@ -10370,7 +10509,7 @@
       return __origPostMsg320(text, extra);
     };
 
-    // --- 6. One-Time Chest-Up Pixelated Drake Maye Spotlight Tutorial (v3.8.2) ---
+    // --- 6. One-Time Chest-Up Pixelated Drake Maye Spotlight Tutorial (v3.8.3) ---
     function drawPixelDrakeMaye() {
       const cv = document.getElementById('drakeMayePixelCanvas');
       if (!cv) return;
@@ -10608,7 +10747,7 @@
 
 
     /* =========================================================================
-       39. v3.8.2: MANAGER DASHBOARD INTEGRATION
+       39. v3.8.3: MANAGER DASHBOARD INTEGRATION
            - Live Firestore Limited-Time Event Override (`config/active_event`)
            - Temporary Block / Ban Enforcement (`bans/{deviceId}`)
            - Chcknlrd Official Creator Messages in Inbox & Chat
@@ -10790,9 +10929,14 @@
             : (m.senderId
               ? `<button type="button" onclick="openOtherPlayerProfile('${m.senderId}', '${safeName}')" class="text-amber-300 font-bold hover:underline">${displayName}</button>`
               : `<strong class="text-amber-300">${displayName}</strong>`);
+          const isOwnMsg = !isCreator && m.senderId && m.senderId === myId;
+          const timeStr = m.createdAt ? new Date(m.createdAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
           return `
-            <div class="px-3 py-2 rounded-xl border ${isCreator ? 'bg-amber-950/35 border-amber-400/65 shadow-[0_0_16px_rgba(251,191,36,0.12)]' : m.inviteRoomCode ? 'bg-fuchsia-950/25 border-fuchsia-400/55' : 'bg-slate-900/90 border-slate-800/90'}">
-              <div class="text-xs ${isCreator ? 'text-amber-50 font-semibold' : 'text-slate-200'} leading-snug">${senderTag}${isCreator ? '' : ':'} ${m.text}</div>
+            <div class="px-3.5 py-2.5 rounded-xl border transition ${isCreator ? 'bg-amber-950/35 border-amber-400/60' : m.inviteRoomCode ? 'bg-fuchsia-950/25 border-fuchsia-400/55' : isOwnMsg ? 'bg-sky-950/35 border-sky-400/35' : 'bg-slate-900/85 border-slate-800/80'}">
+              <div class="flex items-baseline justify-between gap-2">
+                <div class="text-xs ${isCreator ? 'text-amber-50 font-semibold' : 'text-slate-200'} leading-relaxed break-words">${senderTag}${isCreator ? '' : ':'} ${m.text}</div>
+                ${timeStr ? `<span class="text-[9px] font-mono text-slate-500 shrink-0">${timeStr}</span>` : ''}
+              </div>
               ${inviteBtn}
             </div>
           `;
@@ -10928,7 +11072,7 @@
 
 
     /* =========================================================================
-       41. v3.8.2:
+       41. v3.8.3:
            - Creator Feedback / Bug Report Submission (`feedback` collection)
            - Auction House Anti-Duplicate Listing & Remove Own Listing
            - Fixed Turn-Based Live 1v1 Retro Bowl (Random Coin Flip, Spectator Mode,
@@ -11353,7 +11497,7 @@
 
 
     /* =========================================================================
-       42. v3.8.2: FULL FEATURE UPDATE
+       42. v3.8.3: FULL FEATURE UPDATE
            - Auto-Skip Intro Setting
            - 1v1 Live Defensive Play Call (Blitz / Zone / Man)
            - Custom Playbook Builder + Hail Mary & QB Sneak
@@ -11564,15 +11708,23 @@
                 <button type="button" onclick="buyAuctionListing('${it.id}')" class="flex-1 py-1.5 rounded-lg bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-[10px]">Buy ${Number(it.price || 500).toLocaleString()}</button>
                 <button type="button" onclick="placeAuctionBid('${it.id}', ${Math.max(curBid + 50, Math.round((it.price || 500) * 0.7))})" class="px-2.5 py-1.5 rounded-lg bg-amber-400/20 hover:bg-amber-400/35 border border-amber-300/60 text-amber-200 font-extrabold text-[10px]">Bid</button>
               </div>`;
+          const { playerId: aucPid } = parseCardKey(it.cardKey || '');
+          const aucPl = PLAYERS.find(x => x.id === aucPid);
+          const aucCol = getRarityAccent(aucPl ? aucPl.rarity : 'rare');
           return `
-            <div class="rounded-2xl bg-slate-900/90 border ${isMine ? 'border-amber-400/55' : 'border-slate-700/80'} p-3 flex flex-col justify-between gap-2">
-              <div>
-                <div class="flex items-center justify-between gap-1">
-                  <div class="font-bold text-white truncate">${it.cardName || 'Card'}</div>
-                  <span class="text-[9px] font-mono text-sky-300 shrink-0">${hrsLeft}h left</span>
+            <div class="ui-tile-refined rounded-2xl p-3 flex flex-col justify-between gap-2.5 ${isMine ? 'border-amber-400/60' : ''}" style="border-left: 3.5px solid ${aucCol};">
+              <div class="space-y-1">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="font-bold text-white truncate">${it.cardName || 'Card'}</div>
+                    <div class="text-[10px] text-slate-400 truncate">${it.variantLabel || 'Normal'} • ${it.sellerName || 'Player'}</div>
+                  </div>
+                  <div class="flex flex-col items-end shrink-0 gap-0.5">
+                    <span class="px-1.5 py-0.5 rounded bg-slate-950 border font-display text-lg leading-none" style="border-color:${aucCol}; color:${aucCol};">${it.ovr || 80}</span>
+                    <span class="text-[9px] font-mono text-sky-300">${hrsLeft}h left</span>
+                  </div>
                 </div>
-                <div class="text-[10px] text-slate-300">${it.ovr || 80} OVR • ${it.variantLabel || 'Normal'} • ${it.sellerName || 'Player'}</div>
-                ${curBid > 0 ? `<div class="text-[10px] text-amber-300 font-bold mt-0.5">Highest Bid: ${curBid.toLocaleString()} 🪙 (${it.bidderName || 'Player'})</div>` : ''}
+                ${curBid > 0 ? `<div class="text-[10px] text-amber-300 font-bold bg-amber-400/10 border border-amber-400/25 rounded-lg px-2 py-0.5">Top Bid: ${curBid.toLocaleString()} 🪙 (${it.bidderName || 'Player'})</div>` : ''}
               </div>
               ${buyBtn}
             </div>
@@ -11733,7 +11885,7 @@
 
 
     /* =========================================================================
-       43. v3.8.2:
+       43. v3.8.3:
            - X-Factor / Signature Abilities
            - Two-Point Conversions & Onside Kicks
            - True Weather Gameplay Effects
@@ -11910,7 +12062,7 @@
     }
 
     // --- 43E. Post-TD Conversion (XP vs 2-PT) & Onside Kick ---
-    // v3.8.2 FIX: Removed duplicate rbEndPlay wrapper that fell through to the v3.1.0
+    // v3.8.3 FIX: Removed duplicate rbEndPlay wrapper that fell through to the v3.1.0
     // handler on the next animation frame and double-counted touchdowns (+12 instead of +6).
     let pendingTdConversion = false;
 
@@ -12243,7 +12395,7 @@
 
 
     /* =========================================================================
-       44. v3.8.2:
+       44. v3.8.3:
            - Remove / Delete Inbox Messages (permanently from Firestore)
            - Full-Width Searchable Trade Hub (no dropdown menus!) + Counter-Offers
            - Pinned Status / Trash Talk Line
@@ -12425,12 +12577,13 @@
       box.innerHTML = owned.slice(0, 60).map(o => {
         const sel = tradeSelectedOffer && tradeSelectedOffer.key === o.key;
         const safeLbl = o.label.replace(/'/g, '');
-        return `<button type="button" onclick="selectTradeOffer('${o.key}', '${safeLbl}')" class="trade-pick-item w-full text-left px-3 py-2 rounded-xl bg-slate-900/90 hover:border-emerald-400/70 border border-slate-800 transition flex items-center justify-between gap-2 ${sel ? 'is-selected' : ''}">
+        const rCol = getRarityAccent(o.rarity);
+        return `<button type="button" onclick="selectTradeOffer('${o.key}', '${safeLbl}')" class="trade-pick-item w-full text-left px-3 py-2 rounded-xl bg-slate-900/90 hover:border-emerald-400/70 border border-slate-800 transition flex items-center justify-between gap-2 ${sel ? 'is-selected' : ''}" style="border-left: 3px solid ${rCol};">
           <div class="min-w-0">
             <div class="font-bold text-white truncate">${o.name} <span class="text-[10px] text-amber-300 font-mono">x${o.count}</span></div>
-            <div class="text-[10px] text-slate-400 uppercase">${o.pos} • ${o.rarity} • ${o.vLabel}</div>
+            <div class="text-[10px] text-slate-400 uppercase">${o.pos} • <span style="color:${rCol};">${o.rarity}</span> • ${o.vLabel}</div>
           </div>
-          <span class="font-display text-2xl text-emerald-300 leading-none shrink-0">${o.ovr}</span>
+          <span class="px-2 py-0.5 rounded-lg bg-slate-950 border font-display text-xl leading-none shrink-0" style="border-color:${rCol}55; color:${rCol};">${o.ovr}</span>
         </button>`;
       }).join('');
     }
@@ -12446,12 +12599,13 @@
         const label = `${p.name} (${p.ovr} • ${p.pos})`;
         const sel = tradeSelectedWant && tradeSelectedWant.key === key;
         const safeLbl = label.replace(/'/g, '');
-        return `<button type="button" onclick="selectTradeWant('${key}', '${safeLbl}')" class="trade-pick-item w-full text-left px-3 py-2 rounded-xl bg-slate-900/90 hover:border-amber-400/70 border border-slate-800 transition flex items-center justify-between gap-2 ${sel ? 'is-selected' : ''}">
+        const rCol = getRarityAccent(p.rarity);
+        return `<button type="button" onclick="selectTradeWant('${key}', '${safeLbl}')" class="trade-pick-item w-full text-left px-3 py-2 rounded-xl bg-slate-900/90 hover:border-amber-400/70 border border-slate-800 transition flex items-center justify-between gap-2 ${sel ? 'is-selected' : ''}" style="border-left: 3px solid ${rCol};">
           <div class="min-w-0">
             <div class="font-bold text-white truncate">${p.name}</div>
-            <div class="text-[10px] text-slate-400 uppercase">${p.pos} • ${p.team} • ${p.rarity}</div>
+            <div class="text-[10px] text-slate-400 uppercase">${p.pos} • ${p.team} • <span style="color:${rCol};">${p.rarity}</span></div>
           </div>
-          <span class="font-display text-2xl text-amber-300 leading-none shrink-0">${p.ovr}</span>
+          <span class="px-2 py-0.5 rounded-lg bg-slate-950 border font-display text-xl leading-none shrink-0" style="border-color:${rCol}55; color:${rCol};">${p.ovr}</span>
         </button>`;
       }).join('') || '<div class="text-center py-6 text-slate-400">No cards match your search.</div>';
     }
@@ -12797,7 +12951,7 @@
 
 
     /* =========================================================================
-       45. v3.8.2: HYPE & RIVALS UPDATE
+       45. v3.8.3: HYPE & RIVALS UPDATE
            - Pack Wars (1v1 Live Pack Opening Battles)
            - League vs. League (LvL) Turf Wars
            - Shareable Squad Poster (PNG Download) & Direct Challenge Links
@@ -12856,7 +13010,19 @@
       document.getElementById('pwMyOvrTotal').textContent = `${myTotal} OVR`;
       document.getElementById('pwOppOvrTotal').textContent = `${oppTotal} OVR`;
 
-      const fmtRow = (x) => `<div class="flex justify-between px-2 py-1 rounded bg-slate-950/75 border border-slate-800"><span class="truncate">${x.p.name} <span class="text-[9px] text-amber-300 uppercase">${x.v !== 'normal' ? x.v : ''}</span></span><strong class="text-white ml-1">${x.ovr}</strong></div>`;
+      const fmtRow = (x) => {
+        const rCol = getRarityAccent(x.p.rarity);
+        return `<div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-950/85 border border-slate-800" style="border-left: 3px solid ${rCol};">
+          <span class="truncate text-slate-100 font-medium">${x.p.name} ${x.v !== 'normal' ? `<span class="text-[9px] text-amber-300 uppercase font-bold ml-1">${x.v}</span>` : ''}</span>
+          <span class="font-display text-lg leading-none ml-2 shrink-0" style="color:${rCol};">${x.ovr}</span>
+        </div>`;
+      };
+      const myShare = Math.max(15, Math.min(85, Math.round((myTotal / Math.max(1, myTotal + oppTotal)) * 100)));
+      const pwBar = document.getElementById('pwTugBar');
+      if (pwBar) {
+        pwBar.classList.remove('hidden');
+        pwBar.innerHTML = `<div class="h-full bg-emerald-400 transition-all duration-500" style="width:${myShare}%"></div><div class="h-full bg-rose-500 transition-all duration-500" style="width:${100 - myShare}%"></div>`;
+      }
       document.getElementById('pwMyPulls').innerHTML = mine.map(fmtRow).join('');
       document.getElementById('pwOppPulls').innerHTML = opp.map(fmtRow).join('');
 
@@ -13232,7 +13398,7 @@
       });
     }
 
-    // Boot v3.8.2 live listeners
+    // Boot v3.8.3 live listeners
     const __origFbReady350 = window.onFirebaseReady;
     window.onFirebaseReady = function() {
       if (typeof __origFbReady350 === 'function') __origFbReady350();
@@ -13244,7 +13410,7 @@
 
 
     /* =========================================================================
-       46. v3.8.2: CRITICAL 1v1 MULTIPLAYER FIXES
+       46. v3.8.3: CRITICAL 1v1 MULTIPLAYER FIXES
            - Fixes infinite 1v1 games (pushes status: 'finished' at end of Q4/OT)
            - Fixes opponent leaving not ending the game (forfeit + disconnect)
            - Fixes stale "opponent on offense" overlay leaking into future games
@@ -13449,7 +13615,7 @@
 
 
     /* =========================================================================
-       47. v3.8.2: WEEKLY CYCLING RAID BOSS + LIVE DAMAGE FIX
+       47. v3.8.3: WEEKLY CYCLING RAID BOSS + LIVE DAMAGE FIX
            - Rotates automatically every week (Monday UTC) across 8 named bosses
            - Auto-creates `config/raid_boss` in Firestore if missing (fixes 0 DMG)
            - Deals live damage on every TD, FG, 1st down, and Showdown finish
@@ -13615,7 +13781,7 @@
 
 
     /* =========================================================================
-       48. v3.8.2: BESPOKE SVG OVERLAYS FOR ALL 18 EVENT CARD VARIANTS
+       48. v3.8.3: BESPOKE SVG OVERLAYS FOR ALL 18 EVENT CARD VARIANTS
        ========================================================================= */
     function buildEventOverlayHTML(variant, uid) {
       if (!variant || variant === 'normal' || variant === 'holo' || variant === 'jersey' || variant === 'auto' || variant === 'custom') {
@@ -14059,7 +14225,7 @@
 
 
     /* =========================================================================
-       49. v3.8.2: MEGA UPDATE — ALL 12 COMMUNITY FEATURES
+       49. v3.8.3: MEGA UPDATE — ALL 12 COMMUNITY FEATURES
            1. Chemistry & Famous Duo Boosts
            2. Card Evolution / Prestige Challenges
            3. Themed Era & Position Pack Drops
@@ -14311,18 +14477,34 @@
       const grid = document.getElementById('eventSetsGrid');
       if (!grid) return;
       const evVars = Array.from(EVENT_ONLY_VARIANTS);
+      const evColors = {
+        galaxy:'#c084fc', flames:'#fb923c', iron:'#cbd5e1', neon:'#22d3ee', ice:'#7dd3fc',
+        toxic:'#a3e635', pixel:'#22c55e', rainbow:'#fde047', forest:'#34d399', music:'#a78bfa',
+        underwater:'#38bdf8', rainforest:'#4ade80', desert:'#fbbf24', dark:'#64748b',
+        pink:'#f472b6', candy:'#f9a8d4', blackgreen:'#22c55e', bluegold:'#fbbf24'
+      };
       grid.innerHTML = evVars.map(v => {
         const owned = Object.entries(state.collection || {}).filter(([k, c]) => c > 0 && parseCardKey(k).variant === v).length;
         const tiers = [5, 15, 30];
         const nextGoal = tiers.find(t => !state.claimedEventSets.includes(`${v}_${t}`)) || 30;
         const ready = owned >= nextGoal && !state.claimedEventSets.includes(`${v}_${nextGoal}`);
+        const pct = Math.min(100, Math.round((owned / nextGoal) * 100));
+        const col = evColors[v] || '#c084fc';
         return `
-          <div class="rounded-xl p-2.5 border ${ready ? 'border-amber-400 bg-amber-950/35' : 'border-slate-700/70 bg-slate-900/90'} text-center space-y-1">
-            <div class="text-[10px] font-extrabold uppercase text-purple-300 truncate">${VARIANTS[v]?.label || v}</div>
-            <div class="font-display text-xl text-white leading-none">${owned}/${nextGoal}</div>
+          <div class="ui-tile-refined rounded-xl p-2.5 space-y-1.5 ${ready ? 'border-amber-400/80 bg-amber-950/25' : ''}" style="border-top: 2px solid ${col};">
+            <div class="flex items-center justify-between gap-1">
+              <span class="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase truncate" style="color:${col};">
+                <span class="w-2 h-2 rounded-full shrink-0" style="background:${col};"></span>
+                <span class="truncate">${VARIANTS[v]?.label || v}</span>
+              </span>
+              <span class="text-[10px] font-mono text-white shrink-0">${owned}/${nextGoal}</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-slate-950 overflow-hidden">
+              <div class="h-full rounded-full transition-all" style="width:${pct}%; background:${col};"></div>
+            </div>
             ${ready
               ? `<button type="button" onclick="claimEventSetReward('${v}', ${nextGoal})" class="w-full py-0.5 rounded bg-amber-400 text-slate-950 font-extrabold text-[9px]">CLAIM</button>`
-              : `<div class="text-[9px] text-slate-400">${owned >= 30 ? 'MAXED' : 'Next Goal'}</div>`
+              : `<div class="text-[9px] text-slate-400 text-center">${owned >= 30 ? 'MAXED' : `${pct}% to Tier`}</div>`
             }
           </div>
         `;
@@ -14702,7 +14884,7 @@
 
 
     /* =========================================================================
-       50. v3.8.2: LEAGUE PERSISTENCE & AUTO-DISCOVERY FIX
+       50. v3.8.3: LEAGUE PERSISTENCE & AUTO-DISCOVERY FIX
            - Syncs currentLeagueId into save state (state.leagueId) as backup
            - Never silently wipes gl_league_id on transient/offline snapshots
            - Auto-discovers owned/joined leagues from Firestore on startup

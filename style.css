@@ -2004,7 +2004,7 @@
       animation: starTwinkle 1.4s ease-in-out infinite alternate-reverse;
     }
 
-    /* ========== v3.8.2: SLEEK PRISMATIC AURORA RAINBOW CARD ========== */
+    /* ========== v3.8.3: SLEEK PRISMATIC AURORA RAINBOW CARD ========== */
     .variant-rainbow .variant-badge {
       background: linear-gradient(135deg, #ef4444 0%, #f59e0b 25%, #22c55e 50%, #38bdf8 75%, #a855f7 100%);
       color: #05070e;
@@ -2272,7 +2272,7 @@
       box-shadow: 0 0 12px rgba(232, 121, 249, 0.85);
     }
 
-    /* ========== v3.8.2: RETRO BOWL LIVE GAMEPLAY ========== */
+    /* ========== v3.8.3: RETRO BOWL LIVE GAMEPLAY ========== */
     .rb-scoreboard {
       background: linear-gradient(180deg, rgba(15, 23, 42, 0.96) 0%, rgba(2, 6, 23, 0.98) 100%);
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.12);
@@ -2283,7 +2283,7 @@
       user-select: none;
     }
 
-    /* ========== v3.8.2: DUOLINGO-INSPIRED CLEAN TACTILE UI ========== */
+    /* ========== v3.8.3: DUOLINGO-INSPIRED CLEAN TACTILE UI ========== */
     .glass {
       background: rgba(13, 21, 42, 0.88);
       backdrop-filter: blur(12px);
@@ -2328,7 +2328,7 @@
       transform: translateY(1px);
     }
 
-    /* ========== v3.8.2: IPHONE / IOS SAFARI FIXES ========== */
+    /* ========== v3.8.3: IPHONE / IOS SAFARI FIXES ========== */
     html, body {
       max-width: 100vw;
       overflow-x: hidden;
@@ -2356,7 +2356,7 @@
       }
     }
 
-    /* ========== v3.8.2: GLOBAL 3D PRESS EFFECT ON EVERY BUTTON ========== */
+    /* ========== v3.8.3: GLOBAL 3D PRESS EFFECT ON EVERY BUTTON ========== */
     button:not(.logo-svg-btn):not(#introSkipBtn),
     .nav-btn,
     .qf-pill,
@@ -2386,7 +2386,7 @@
       color: #fef08a !important;
     }
 
-    /* ========== v3.8.2: IPHONE HEADER & MOBILE OVERHAUL ========== */
+    /* ========== v3.8.3: IPHONE HEADER & MOBILE OVERHAUL ========== */
     header.app-header {
       padding-top: env(safe-area-inset-top, 0px);
     }
@@ -2454,7 +2454,7 @@
       }
     }
 
-    /* ========== v3.8.2: TRUE TWO-PIECE PACK TOP TEAR-OFF & FLY-OUT ========== */
+    /* ========== v3.8.3: TRUE TWO-PIECE PACK TOP TEAR-OFF & FLY-OUT ========== */
     #ripPackVisual {
       background: transparent !important;
       border: none !important;
@@ -2630,7 +2630,7 @@
       100% { opacity: 0; transform: translate(var(--fly-x, 0px), -235px) scale(1.1) rotate(var(--fly-r, 0deg)); }
     }
 
-    /* ========== v3.8.2: INTRO SPLASH ("Chcknlrd presents" -> "Gridiron Legends") ========== */
+    /* ========== v3.8.3: INTRO SPLASH ("Chcknlrd presents" -> "Gridiron Legends") ========== */
     .intro-overlay {
       background: #040710;
       transition: opacity 0.45s ease, transform 0.45s ease;
@@ -2715,7 +2715,7 @@
       box-shadow: 0 4px 0 rgba(2, 6, 23, 0.9);
     }
 
-    /* ========== v3.8.2: CLEAN GOLD/WHITE CHCKNLRD INTRO (NO RAINBOW) ========== */
+    /* ========== v3.8.3: CLEAN GOLD/WHITE CHCKNLRD INTRO (NO RAINBOW) ========== */
     .intro-chck-name {
       display: inline-block !important;
       background: linear-gradient(180deg, #ffffff 0%, #fef9c3 48%, #f5b942 100%) !important;
@@ -2726,7 +2726,7 @@
       animation: chckFloat 2s ease-in-out infinite alternate !important;
     }
 
-    /* ========== v3.8.2: PACK WALKOUT GLOW TEASERS ========== */
+    /* ========== v3.8.3: PACK WALKOUT GLOW TEASERS ========== */
     #ripPackVisual.tease-goat .pack-open-mouth,
     #ripPackVisual.tease-goat .pack-burst-glow {
       background: radial-gradient(ellipse at center, #fff7ed 0%, #fde047 28%, #ef4444 62%, transparent 82%) !important;
@@ -2745,7 +2745,7 @@
       transition: transform 2.8s cubic-bezier(0.16, 1, 0.24, 1);
     }
 
-    /* ========== v3.8.2: UPGRADED DAILY SPIN WHEEL ========== */
+    /* ========== v3.8.3: UPGRADED DAILY SPIN WHEEL ========== */
     .spin-wheel-stage {
       position: relative;
       padding-top: 10px;
@@ -2811,7 +2811,7 @@
       image-rendering: pixelated;
     }
 
-    /* ========== v3.8.2: BOTTOM-RIGHT CHEST-UP DRAKE & SPOTLIGHT RING ========== */
+    /* ========== v3.8.3: BOTTOM-RIGHT CHEST-UP DRAKE & SPOTLIGHT RING ========== */
     .drake-spotlight-ring {
       position: fixed;
       z-index: 190;
@@ -2865,7 +2865,7 @@
       }
     }
 
-    /* ========== v3.8.2: HIGH-LEGIBILITY INTRO SPLASH TEXT ========== */
+    /* ========== v3.8.3: HIGH-LEGIBILITY INTRO SPLASH TEXT ========== */
     .intro-vignette {
       background: radial-gradient(ellipse at 50% 50%, rgba(2, 6, 23, 0.56) 0%, rgba(2, 6, 23, 0.84) 100%) !important;
     }
@@ -2895,7 +2895,7 @@
       text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
     }
 
-    /* ========== v3.8.2: FIX BLACK TEXT ON INTRO SPLASH (Chcknlrd & LEGENDS) ========== */
+    /* ========== v3.8.3: FIX BLACK TEXT ON INTRO SPLASH (Chcknlrd & LEGENDS) ========== */
     .intro-chck-name {
       display: inline-block !important;
       background: none !important;
@@ -2918,7 +2918,7 @@
       text-shadow: 0 6px 0 #0f172a, 0 0 22px rgba(56, 189, 248, 0.45) !important;
     }
 
-    /* ========== v3.8.2: ALWAYS-FIXED TOP BAR ON SCROLL ========== */
+    /* ========== v3.8.3: ALWAYS-FIXED TOP BAR ON SCROLL ========== */
     header.app-header {
       position: fixed !important;
       top: 0 !important;
@@ -2951,7 +2951,7 @@
       animation: reactionPop 1.8s ease-out forwards;
     }
 
-    /* ========== v3.8.2: GLOBAL PULL TICKER & SOCIAL POLISH ========== */
+    /* ========== v3.8.3: GLOBAL PULL TICKER & SOCIAL POLISH ========== */
     @keyframes tickerScroll {
       0% { transform: translateX(100%); }
       100% { transform: translateX(-120%); }
@@ -2981,7 +2981,7 @@
       box-shadow: 0 0 14px rgba(52, 211, 153, 0.24);
     }
 
-    /* ========== v3.8.2: HYPE & RIVALS UPDATE ========== */
+    /* ========== v3.8.3: HYPE & RIVALS UPDATE ========== */
     @keyframes raidPulse {
       0%, 100% { box-shadow: 0 0 18px rgba(239, 68, 68, 0.32); }
       50% { box-shadow: 0 0 32px rgba(249, 115, 22, 0.62); }
@@ -3005,7 +3005,7 @@
       min-height: 180px;
     }
 
-    /* ========== v3.8.2: BESPOKE EVENT CARD OVERLAY ANIMATIONS ========== */
+    /* ========== v3.8.3: BESPOKE EVENT CARD OVERLAY ANIMATIONS ========== */
     .ev-card-overlay {
       position: absolute;
       inset: 0;
@@ -3052,7 +3052,7 @@
       animation: evTwinkle 2.2s ease-in-out infinite;
     }
 
-    /* ========== v3.8.2: MEGA UPDATE STYLES ========== */
+    /* ========== v3.8.3: MEGA UPDATE STYLES ========== */
     .duo-pill {
       display: inline-flex;
       align-items: center;
@@ -3090,7 +3090,7 @@
     }
 
     /* ==========================================================================
-       v3.8.2 HD: COMPLETE STUDIO-GRADE SPORTS BROADCAST GRAPHICS OVERHAUL
+       v3.8.3 HD: COMPLETE STUDIO-GRADE SPORTS BROADCAST GRAPHICS OVERHAUL
        ========================================================================== */
 
     /* 1. Architectural Night Stadium Backdrop */
@@ -3295,7 +3295,7 @@
 
 
     /* ==========================================================================
-       v3.8.2 ULTRA-HD STUDIO GRAPHICS UPGRADE
+       v3.8.3 ULTRA-HD STUDIO GRAPHICS UPGRADE
        ========================================================================== */
 
     /* 1. Sweeping Soft Volumetric Stadium Searchlight Beams */
@@ -3438,4 +3438,92 @@
     .showdown-tier-card.tier-emerald::before { background: linear-gradient(90deg, transparent, #34d399, transparent); }
     .showdown-tier-card.tier-sky::before     { background: linear-gradient(90deg, transparent, #38bdf8, transparent); }
     .showdown-tier-card.tier-crimson::before { background: linear-gradient(90deg, transparent, #fbbf24, #ef4444, transparent); }
+
+
+
+    /* ==========================================================================
+       v3.8.3 CRAFT & RESTRAINT — DE-CLUTTER EXISTING VISUALS + WIDE UI COHESION
+       ========================================================================== */
+
+    /* 1. De-clutter Card Surfaces: remove noisy hatching, calm holo glare */
+    .card-front::before {
+      display: none !important;
+    }
+    .card-holo-prism {
+      opacity: 0;
+      background:
+        radial-gradient(circle at var(--mx, 50%) var(--my, 50%),
+          rgba(255, 255, 255, 0.24) 0%,
+          rgba(56, 189, 248, 0.14) 24%,
+          rgba(250, 204, 21, 0.10) 44%,
+          transparent 68%) !important;
+    }
+    .card-scene:hover .card-holo-prism {
+      opacity: 0.72 !important;
+    }
+
+    /* 2. Calm Stadium Light Beams so background supports UI without competing */
+    .stadium-sweep-beam {
+      opacity: 0.09 !important;
+      filter: blur(36px) !important;
+    }
+    @keyframes beamDriftL {
+      0%   { transform: rotate(-9deg); opacity: 0.07; }
+      100% { transform: rotate(7deg);  opacity: 0.12; }
+    }
+    @keyframes beamDriftR {
+      0%   { transform: rotate(8deg);  opacity: 0.07; }
+      100% { transform: rotate(-8deg); opacity: 0.12; }
+    }
+
+    /* 3. Cleaner, Less Chunky Buttons (replace heavy 3px bottom lip everywhere) */
+    button:not(.logo-svg-btn):not(#introSkipBtn):not(.intro-play-btn) {
+      border-bottom-width: 1.5px !important;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+    }
+    button:not(.logo-svg-btn):not(:disabled):active {
+      transform: translateY(1px) scale(0.985) !important;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35) !important;
+    }
+    .nav-btn.active {
+      border-bottom-width: 2px !important;
+      box-shadow: 0 0 16px rgba(250, 204, 21, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;
+    }
+
+    /* 4. Unified Refined Tile Surface (Lab, Shop, Binder Sets, Auctions, Draft) */
+    .ui-tile-refined {
+      background: linear-gradient(180deg, rgba(16, 25, 46, 0.92) 0%, rgba(9, 14, 28, 0.96) 100%);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .ui-tile-refined:hover {
+      border-color: rgba(148, 163, 184, 0.34);
+    }
+
+    /* 5. Cleaner Inputs, Selects & Modals Across All 12 Tabs */
+    input[type="text"],
+    input[type="number"],
+    textarea,
+    select {
+      background-color: rgba(7, 12, 24, 0.92) !important;
+      border-color: rgba(148, 163, 184, 0.22) !important;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    textarea:focus,
+    select:focus {
+      border-color: rgba(56, 189, 248, 0.72) !important;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15) !important;
+      outline: none !important;
+    }
+
+    /* 6. Refined Glass Panels: crisper hairline borders, lighter visual weight */
+    .glass {
+      border: 1px solid rgba(148, 163, 184, 0.20) !important;
+      border-top-color: rgba(255, 255, 255, 0.18) !important;
+      border-bottom: 2px solid rgba(2, 6, 23, 0.75) !important;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.10) !important;
+    }
 

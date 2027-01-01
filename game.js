@@ -8392,135 +8392,158 @@
       const cv = document.getElementById('introPixelCanvas');
       if (!cv) return;
       const ctx = cv.getContext('2d');
-      ctx.imageSmoothingEnabled = false;
-
-      // Render low-res pixel buffer and upscale crisply for true retro pixel-art look
-      const pw = 160;
-      const ph = 96;
-      const buf = document.createElement('canvas');
-      buf.width = pw;
-      buf.height = ph;
-      const b = buf.getContext('2d');
-      b.imageSmoothingEnabled = false;
-
-      const crowdColors = ['#ef4444','#f59e0b','#fde047','#22c55e','#38bdf8','#a855f7','#f472b6','#ffffff'];
-      const stars = Array.from({ length: 28 }, (_, i) => ({
-        x: (i * 23 + 7) % pw,
-        y: (i * 11 + 3) % 34,
-        phase: i * 1.1
+      const stars = Array.from({ length: 70 }, (_, i) => ({
+        x: ((i * 137.5) % 100) / 100,
+        y: ((i * 41.3) % 42) / 100,
+        r: 0.7 + (i % 3) * 0.65,
+        phase: i * 0.9
+      }));
+      const flashes = Array.from({ length: 42 }, (_, i) => ({
+        x: ((i * 89.7 + 11) % 96 + 2) / 100,
+        y: (0.43 + ((i * 19.3) % 16) / 100),
+        phase: i * 1.7
+      }));
+      const sparks = Array.from({ length: 34 }, (_, i) => ({
+        x: Math.random(),
+        y: Math.random(),
+        vy: 0.002 + Math.random() * 0.004,
+        r: 1.2 + Math.random() * 2.4,
+        col: i % 2 === 0 ? '#fde047' : '#38bdf8'
       }));
 
       let t = 0;
       function frame() {
         if (!introActive) return;
-        t += 0.04;
-
+        t += 0.025;
         const rect = cv.getBoundingClientRect();
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
         if (rect.width > 10 && rect.height > 10) {
-          if (cv.width !== Math.round(rect.width) || cv.height !== Math.round(rect.height)) {
-            cv.width = Math.round(rect.width);
-            cv.height = Math.round(rect.height);
-          }
+          const tw = Math.round(rect.width * dpr);
+          const th = Math.round(rect.height * dpr);
+          if (cv.width !== tw || cv.height !== th) { cv.width = tw; cv.height = th; }
         }
+        const W = rect.width || window.innerWidth;
+        const H = rect.height || window.innerHeight;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        // 1. Pixel night sky
-        b.fillStyle = '#070b1a';
-        b.fillRect(0, 0, pw, 42);
-        b.fillStyle = '#0f172a';
-        b.fillRect(0, 22, pw, 20);
+        // 1. Deep Midnight Sky Gradient
+        const sky = ctx.createLinearGradient(0, 0, 0, H * 0.56);
+        sky.addColorStop(0, '#020510');
+        sky.addColorStop(0.55, '#091533');
+        sky.addColorStop(1, '#10224a');
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, W, H);
 
-        // Twinkling pixel stars
+        // Twinkling Stars
         for (const s of stars) {
-          const on = Math.sin(t * 2.2 + s.phase) > -0.2;
-          b.fillStyle = on ? '#fef9c3' : '#475569';
-          b.fillRect(s.x, s.y, 1, 1);
+          ctx.globalAlpha = 0.35 + 0.65 * Math.abs(Math.sin(t * 1.4 + s.phase));
+          ctx.fillStyle = '#fef9c3';
+          ctx.beginPath();
+          ctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        // 2. Sweeping Volumetric Floodlight Cones
+        const sway = Math.sin(t * 0.75) * W * 0.09;
+        for (const [lx, col] of [[W * 0.14, 'rgba(253,224,71,0.16)'], [W * 0.86, 'rgba(56,189,248,0.16)']]) {
+          const beam = ctx.createLinearGradient(lx, H * 0.16, lx + sway, H * 0.72);
+          beam.addColorStop(0, col);
+          beam.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = beam;
+          ctx.beginPath();
+          ctx.moveTo(lx - 14, H * 0.16);
+          ctx.lineTo(lx + 14, H * 0.16);
+          ctx.lineTo(lx + W * 0.22 + sway, H * 0.78);
+          ctx.lineTo(lx - W * 0.22 + sway, H * 0.78);
+          ctx.closePath();
+          ctx.fill();
+
+          // Floodlight tower lamp bank
+          ctx.fillStyle = '#0f172a';
+          ctx.fillRect(lx - 5, H * 0.16, 10, H * 0.26);
+          ctx.fillStyle = '#fef08a';
+          ctx.shadowColor = '#fde047';
+          ctx.shadowBlur = 18;
+          ctx.fillRect(lx - 22, H * 0.14, 44, 10);
+          ctx.shadowBlur = 0;
         }
 
-        // 2. Sweeping pixel floodlight beams
-        const sway = Math.round(Math.sin(t * 0.9) * 6);
-        b.fillStyle = 'rgba(253, 224, 71, 0.14)';
-        b.beginPath();
-        b.moveTo(14, 16); b.lineTo(44 + sway, 68); b.lineTo(20 + sway, 68);
-        b.closePath(); b.fill();
+        // 3. Curved Stadium Bowl Stands
+        ctx.fillStyle = '#090f20';
+        ctx.beginPath();
+        ctx.moveTo(0, H * 0.42);
+        ctx.quadraticCurveTo(W * 0.5, H * 0.34, W, H * 0.42);
+        ctx.lineTo(W, H * 0.64);
+        ctx.lineTo(0, H * 0.64);
+        ctx.closePath();
+        ctx.fill();
 
-        b.fillStyle = 'rgba(56, 189, 248, 0.14)';
-        b.beginPath();
-        b.moveTo(pw - 14, 16); b.lineTo(pw - 20 - sway, 68); b.lineTo(pw - 44 - sway, 68);
-        b.closePath(); b.fill();
+        // Glowing Upper Rim Ribbon
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(0, H * 0.42);
+        ctx.quadraticCurveTo(W * 0.5, H * 0.34, W, H * 0.42);
+        ctx.stroke();
 
-        // Floodlight towers
-        b.fillStyle = '#1e293b';
-        b.fillRect(10, 14, 4, 28);
-        b.fillRect(pw - 14, 14, 4, 28);
-        b.fillStyle = '#fef08a';
-        b.fillRect(7, 11, 10, 5);
-        b.fillRect(pw - 17, 11, 10, 5);
-
-        // 3. Pixel stadium upper tier & roof
-        b.fillStyle = '#111827';
-        b.fillRect(0, 36, pw, 22);
-        b.fillStyle = '#334155';
-        b.fillRect(0, 36, pw, 2);
-
-        // 4. Cheering pixelated crowd
-        for (let row = 0; row < 6; row++) {
-          const y = 39 + row * 3;
-          for (let x = 1; x < pw - 1; x += 2) {
-            const cIdx = (x * 7 + row * 13) % crowdColors.length;
-            const hop = Math.sin(t * 6.5 + x * 0.4 + row) > 0.55 ? -1 : 0;
-            b.fillStyle = crowdColors[cIdx];
-            b.fillRect(x, y + hop, 1, 2);
+        // Camera Flashes Popping in Crowd
+        for (const f of flashes) {
+          const v = Math.sin(t * 7.5 + f.phase);
+          if (v > 0.88) {
+            ctx.globalAlpha = (v - 0.88) * 8;
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(f.x * W, f.y * H, 2.5, 0, Math.PI * 2);
+            ctx.fill();
           }
         }
+        ctx.globalAlpha = 1;
 
-        // Stadium wall / LED ribbon board
-        b.fillStyle = '#0f172a';
-        b.fillRect(0, 57, pw, 4);
-        for (let x = 0; x < pw; x += 6) {
-          const lit = ((Math.floor(t * 6) + x / 6) % 3) === 0;
-          b.fillStyle = lit ? '#fde047' : '#38bdf8';
-          b.fillRect(x, 58, 3, 2);
+        // 4. Illuminated Perspective Football Field
+        const turf = ctx.createLinearGradient(0, H * 0.62, 0, H);
+        turf.addColorStop(0, '#064e3b');
+        turf.addColorStop(0.5, '#047857');
+        turf.addColorStop(1, '#022c22');
+        ctx.fillStyle = turf;
+        ctx.fillRect(0, H * 0.62, W, H * 0.38);
+
+        // Perspective Yard Lines
+        ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+        ctx.lineWidth = 1.6;
+        for (let i = 0; i <= 10; i++) {
+          const u = i / 10;
+          const xTop = W * (0.12 + u * 0.76);
+          const xBot = W * (-0.25 + u * 1.50);
+          ctx.beginPath();
+          ctx.moveTo(xTop, H * 0.62);
+          ctx.lineTo(xBot, H);
+          ctx.stroke();
+        }
+        // Horizontal yard stripes
+        for (let r = 1; r <= 5; r++) {
+          const yy = H * (0.62 + Math.pow(r / 5, 1.45) * 0.38);
+          ctx.beginPath();
+          ctx.moveTo(0, yy);
+          ctx.lineTo(W, yy);
+          ctx.stroke();
         }
 
-        // 5. Perspective pixel football field
-        for (let sy = 61; sy < ph; sy++) {
-          const strip = Math.floor((sy - 61) / 3) % 2 === 0;
-          b.fillStyle = strip ? '#059669' : '#047857';
-          b.fillRect(0, sy, pw, 1);
+        // 5. Rising Golden & Electric Sparks
+        for (const sp of sparks) {
+          sp.y -= sp.vy;
+          if (sp.y < -0.02) { sp.y = 1.02; sp.x = Math.random(); }
+          ctx.globalAlpha = 0.65;
+          ctx.fillStyle = sp.col;
+          ctx.beginPath();
+          ctx.arc(sp.x * W, sp.y * H, sp.r, 0, Math.PI * 2);
+          ctx.fill();
         }
-        // Perspective yard lines
-        b.fillStyle = 'rgba(255,255,255,0.55)';
-        for (let i = -5; i <= 5; i++) {
-          const xTop = pw / 2 + i * 11;
-          const xBot = pw / 2 + i * 22;
-          b.beginPath();
-          b.moveTo(xTop, 61);
-          b.lineTo(xBot, ph);
-          b.lineWidth = 1;
-          b.strokeStyle = 'rgba(255,255,255,0.48)';
-          b.stroke();
-        }
-        // Endzone tint
-        b.fillStyle = '#dc2626';
-        b.fillRect(0, 61, 6, ph - 61);
-        b.fillStyle = '#0284c7';
-        b.fillRect(pw - 6, 61, 6, ph - 61);
-
-        // Pixel yellow goalposts
-        b.fillStyle = '#facc15';
-        b.fillRect(pw / 2 - 1, 55, 2, 7);
-        b.fillRect(pw / 2 - 10, 53, 20, 2);
-        b.fillRect(pw / 2 - 10, 42, 2, 12);
-        b.fillRect(pw / 2 + 8, 42, 2, 12);
-
-        // Upscale crisp pixel buffer to fullscreen canvas
-        ctx.imageSmoothingEnabled = false;
-        ctx.clearRect(0, 0, cv.width, cv.height);
-        ctx.drawImage(buf, 0, 0, cv.width, cv.height);
+        ctx.globalAlpha = 1;
 
         introAnimId = requestAnimationFrame(frame);
       }
-      frame();
+      introAnimId = requestAnimationFrame(frame);
     }
 
     function runIntroSequence() {

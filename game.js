@@ -402,123 +402,223 @@
       const uid = `svg_${p.id}_${Math.random().toString(36).slice(2, 7)}`;
       const isGoat = p.rarity === 'goat';
       const isLegend = p.rarity === 'legend';
+      const isEpic = p.rarity === 'epic';
       const isMythic = isGoat || isLegend;
-      const strokeAccent = isGoat ? '#fde047' : isLegend ? '#38bdf8' : p.c2;
+      const strokeAccent = isGoat ? '#fde047' : isLegend ? '#38bdf8' : isEpic ? '#fbbf24' : p.c2;
+      const pos = (p.pos || 'QB').toUpperCase();
+
+      // Position-specific dynamic sports-illustration arms, football & energy lines
+      let actionLayer = '';
+      if (pos === 'QB') {
+        // Cocked throwing arm gripping pro football + downfield targeting lead arm
+        actionLayer = `
+          <g>
+            <!-- Speed arc behind throwing arm -->
+            <path d="M134 52 Q158 68 156 100" fill="none" stroke="${strokeAccent}" stroke-width="2.4" stroke-linecap="round" opacity="0.55" stroke-dasharray="10 6"/>
+            <!-- Left Lead Arm pointing downfield -->
+            <path d="M36 124 Q18 118 12 96" fill="none" stroke="${p.c1}" stroke-width="18" stroke-linecap="round"/>
+            <path d="M36 124 Q18 118 12 96" fill="none" stroke="#ffffff" stroke-opacity="0.22" stroke-width="4" stroke-linecap="round"/>
+            <circle cx="11" cy="92" r="7.5" fill="#1e293b" stroke="#f8fafc" stroke-width="1.6"/>
+            <!-- Right Cocked Throwing Arm -->
+            <path d="M142 122 Q156 96 146 68" fill="none" stroke="${p.c1}" stroke-width="18" stroke-linecap="round"/>
+            <path d="M142 122 Q156 96 146 68" fill="none" stroke="${p.c2}" stroke-width="4.5" stroke-linecap="round" opacity="0.8"/>
+            <circle cx="145" cy="64" r="7.5" fill="#0f172a" stroke="#f8fafc" stroke-width="1.6"/>
+            <!-- Pro Laced Football in Throwing Hand -->
+            <g transform="translate(150,52) rotate(-28)">
+              <ellipse cx="0" cy="0" rx="16" ry="9.5" fill="url(#fb_${uid})" stroke="#fde68a" stroke-width="1.3"/>
+              <path d="M-7 -7 Q-3 0 -7 7 M7 -7 Q3 0 7 7" fill="none" stroke="#ffffff" stroke-width="1.4" opacity="0.75"/>
+              <path d="M-5 0 L5 0 M-3 -2.5 L-3 2.5 M0 -2.5 L0 2.5 M3 -2.5 L3 2.5" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round"/>
+            </g>
+          </g>`;
+      } else if (pos === 'WR') {
+        // Reaching one-handed high-point catch pose
+        actionLayer = `
+          <g>
+            <path d="M126 30 Q154 38 164 68" fill="none" stroke="${strokeAccent}" stroke-width="2.5" stroke-linecap="round" opacity="0.65"/>
+            <!-- Reaching Catching Arm -->
+            <path d="M138 118 Q154 84 148 44" fill="none" stroke="${p.c1}" stroke-width="17" stroke-linecap="round"/>
+            <path d="M138 118 Q154 84 148 44" fill="none" stroke="${p.c2}" stroke-width="4" stroke-linecap="round" opacity="0.85"/>
+            <!-- Pro Receiver Glove -->
+            <circle cx="147" cy="40" r="8" fill="${p.c2}" stroke="#ffffff" stroke-width="1.8"/>
+            <!-- Spiraling Football caught at fingertips -->
+            <g transform="translate(148,26) rotate(-18)">
+              <ellipse cx="0" cy="0" rx="15" ry="9" fill="url(#fb_${uid})" stroke="#fde68a" stroke-width="1.3"/>
+              <path d="M-5 0 L5 0 M-2.5 -2.2 L-2.5 2.2 M0 -2.2 L0 2.2 M2.5 -2.2 L2.5 2.2" stroke="#ffffff" stroke-width="1.2" stroke-linecap="round"/>
+            </g>
+            <!-- Trailing Balance Arm -->
+            <path d="M36 126 Q18 144 12 162" fill="none" stroke="${p.c1}" stroke-width="16" stroke-linecap="round"/>
+          </g>`;
+      } else if (pos === 'RB') {
+        // Low explosive power charge + stiff-arm + tucked ball
+        actionLayer = `
+          <g>
+            <!-- Horizontal Speed Streaks -->
+            <g stroke="${strokeAccent}" stroke-linecap="round" opacity="0.5">
+              <line x1="8" y1="68" x2="36" y2="68" stroke-width="2.4"/>
+              <line x1="4" y1="92" x2="28" y2="92" stroke-width="2"/>
+              <line x1="12" y1="116" x2="34" y2="116" stroke-width="1.6"/>
+            </g>
+            <!-- Extended Stiff-Arm -->
+            <path d="M142 126 Q162 114 168 98" fill="none" stroke="${p.c1}" stroke-width="17" stroke-linecap="round"/>
+            <circle cx="169" cy="95" r="8" fill="#0f172a" stroke="${strokeAccent}" stroke-width="2"/>
+            <!-- Tucked Football Arm -->
+            <path d="M36 128 Q26 146 48 156" fill="none" stroke="${p.c1}" stroke-width="18" stroke-linecap="round"/>
+            <g transform="translate(46,148) rotate(18)">
+              <ellipse cx="0" cy="0" rx="16" ry="9.5" fill="url(#fb_${uid})" stroke="#fde68a" stroke-width="1.4"/>
+              <path d="M-5 0 L5 0 M-2.5 -2.2 L-2.5 2.2 M0 -2.2 L0 2.2 M2.5 -2.2 L2.5 2.2" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round"/>
+            </g>
+          </g>`;
+      } else if (pos === 'TE') {
+        // Towering power stance cradling ball across frame
+        actionLayer = `
+          <g>
+            <path d="M32 126 Q22 148 48 162" fill="none" stroke="${p.c1}" stroke-width="19" stroke-linecap="round"/>
+            <path d="M148 126 Q158 148 132 162" fill="none" stroke="${p.c1}" stroke-width="19" stroke-linecap="round"/>
+            <g transform="translate(132,146) rotate(-22)">
+              <ellipse cx="0" cy="0" rx="16" ry="9.5" fill="url(#fb_${uid})" stroke="#fde68a" stroke-width="1.4"/>
+              <path d="M-5 0 L5 0 M-2.5 -2.2 L-2.5 2.2 M0 -2.2 L0 2.2 M2.5 -2.2 L2.5 2.2" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round"/>
+            </g>
+          </g>`;
+      } else {
+        // DEF: Ferocious Blitzing Pass-Rusher Crouch with Shockwave Arcs
+        actionLayer = `
+          <g>
+            <path d="M20 72 Q90 14 160 72" fill="none" stroke="${strokeAccent}" stroke-width="2.2" opacity="0.45" stroke-dasharray="14 8"/>
+            <!-- Armored Pass-Rush Arms -->
+            <path d="M32 124 Q14 134 18 158" fill="none" stroke="${p.c1}" stroke-width="19" stroke-linecap="round"/>
+            <path d="M148 124 Q166 134 162 158" fill="none" stroke="${p.c1}" stroke-width="19" stroke-linecap="round"/>
+            <circle cx="19" cy="160" r="8.5" fill="#0f172a" stroke="${strokeAccent}" stroke-width="2"/>
+            <circle cx="161" cy="160" r="8.5" fill="#0f172a" stroke="${strokeAccent}" stroke-width="2"/>
+          </g>`;
+      }
 
       return `
-        <svg viewBox="0 0 180 180" class="w-full h-full drop-shadow-[0_14px_22px_rgba(0,0,0,0.82)]" xmlns="http://www.w3.org/2000/svg">
+        <svg viewBox="0 0 180 180" class="w-full h-full drop-shadow-[0_14px_22px_rgba(0,0,0,0.85)]" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <linearGradient id="j_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22" />
-              <stop offset="18%" stop-color="${p.c1}" />
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28" />
+              <stop offset="16%" stop-color="${p.c1}" />
               <stop offset="68%" stop-color="${p.c1}" />
-              <stop offset="100%" stop-color="#050811" />
+              <stop offset="100%" stop-color="#040710" />
             </linearGradient>
             <linearGradient id="jShade_${uid}" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.16" />
-              <stop offset="45%" stop-color="#000000" stop-opacity="0" />
-              <stop offset="100%" stop-color="#000000" stop-opacity="0.52" />
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.2" />
+              <stop offset="42%" stop-color="#000000" stop-opacity="0" />
+              <stop offset="100%" stop-color="#000000" stop-opacity="0.58" />
             </linearGradient>
-            <radialGradient id="h_${uid}" cx="34%" cy="28%" r="72%">
-              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.78" />
+            <radialGradient id="h_${uid}" cx="32%" cy="24%" r="74%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.88" />
               <stop offset="22%" stop-color="${p.c1}" />
-              <stop offset="76%" stop-color="${p.c1}" />
-              <stop offset="100%" stop-color="#03060d" />
+              <stop offset="74%" stop-color="${p.c1}" />
+              <stop offset="100%" stop-color="#02050c" />
             </radialGradient>
             <linearGradient id="visor_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="${isGoat ? '#fde047' : '#7dd3fc'}" stop-opacity="0.88" />
-              <stop offset="35%" stop-color="#0f172a" />
-              <stop offset="65%" stop-color="#020617" />
-              <stop offset="100%" stop-color="${p.c2}" stop-opacity="0.72" />
+              <stop offset="0%" stop-color="${isGoat ? '#fde047' : pos === 'DEF' ? '#fb7185' : '#7dd3fc'}" stop-opacity="0.92" />
+              <stop offset="36%" stop-color="#0f172a" />
+              <stop offset="68%" stop-color="#020617" />
+              <stop offset="100%" stop-color="${p.c2}" stop-opacity="0.78" />
             </linearGradient>
-            <radialGradient id="glow_${uid}" cx="50%" cy="40%" r="60%">
-              <stop offset="0%" stop-color="${strokeAccent}" stop-opacity="${isMythic ? '0.78' : '0.45'}" />
-              <stop offset="52%" stop-color="${p.c1}" stop-opacity="0.28" />
+            <radialGradient id="fb_${uid}" cx="32%" cy="28%" r="72%">
+              <stop offset="0%" stop-color="#ea580c" />
+              <stop offset="52%" stop-color="#9a3412" />
+              <stop offset="100%" stop-color="#431407" />
+            </radialGradient>
+            <radialGradient id="glow_${uid}" cx="50%" cy="42%" r="60%">
+              <stop offset="0%" stop-color="${strokeAccent}" stop-opacity="${isMythic ? '0.82' : '0.48'}" />
+              <stop offset="50%" stop-color="${p.c1}" stop-opacity="0.30" />
               <stop offset="100%" stop-color="transparent" stop-opacity="0" />
             </radialGradient>
-            <pattern id="mesh_${uid}" width="5" height="5" patternUnits="userSpaceOnUse">
-              <circle cx="2.5" cy="2.5" r="0.8" fill="#000000" fill-opacity="0.22" />
+            <pattern id="mesh_${uid}" width="4.5" height="4.5" patternUnits="userSpaceOnUse">
+              <circle cx="2.2" cy="2.2" r="0.75" fill="#000000" fill-opacity="0.24" />
             </pattern>
             <linearGradient id="numGrad_${uid}" x1="0%" y1="0%" x2="0%" y2="100%">
               <stop offset="0%" stop-color="#ffffff" />
-              <stop offset="65%" stop-color="#f1f5f9" />
+              <stop offset="62%" stop-color="#f1f5f9" />
               <stop offset="100%" stop-color="#cbd5e1" />
             </linearGradient>
           </defs>
 
-          <!-- Dramatic Stadium Floodlight Backdrop & Speed Lines -->
-          <circle cx="90" cy="76" r="82" fill="url(#glow_${uid})" />
-          <g opacity="${isMythic ? '0.18' : '0.10'}" fill="${strokeAccent}">
-            <polygon points="8,180 90,8 172,180" />
-            <polygon points="44,180 90,22 136,180" fill="#ffffff" opacity="0.45" />
+          <!-- Panini Prizm Geometric Refractor Background -->
+          <circle cx="90" cy="76" r="84" fill="url(#glow_${uid})" />
+          <g stroke="${strokeAccent}" stroke-opacity="${isMythic ? '0.28' : '0.16'}" stroke-width="1" fill="none">
+            <polygon points="90,6 168,90 90,174 12,90"/>
+            <polygon points="90,24 150,90 90,156 30,90"/>
+            <line x1="0" y1="180" x2="90" y2="8"/>
+            <line x1="180" y1="180" x2="90" y2="8"/>
           </g>
-          <!-- Stadium Bokeh Light Orbs -->
-          <g fill="#ffffff" opacity="0.22">
-            <circle cx="26" cy="30" r="6" />
-            <circle cx="154" cy="26" r="8" />
-            <circle cx="164" cy="54" r="3.5" fill="${strokeAccent}" opacity="0.65" />
-            <circle cx="18" cy="58" r="4" fill="${p.c2}" opacity="0.55" />
+          <g opacity="${isMythic ? '0.20' : '0.11'}" fill="${strokeAccent}">
+            <polygon points="10,180 90,10 170,180" />
+            <polygon points="48,180 90,26 132,180" fill="#ffffff" opacity="0.48" />
           </g>
+          <!-- Stadium Floodlight Bokeh -->
+          <g fill="#ffffff" opacity="0.26">
+            <circle cx="22" cy="26" r="6" />
+            <circle cx="156" cy="24" r="7.5" />
+            <circle cx="164" cy="54" r="3.2" fill="${strokeAccent}" opacity="0.7" />
+            <circle cx="18" cy="56" r="3.8" fill="${p.c2}" opacity="0.6" />
+          </g>
+
+          <!-- Position-Specific Dynamic Pose Arms & Football -->
+          ${actionLayer}
 
           <!-- Sculpted Athletic Shoulder Pads & Jersey -->
-          <path d="M12 180 L24 122 Q38 100 66 96 L90 93 L114 96 Q142 100 156 122 L168 180 Z"
-                fill="url(#j_${uid})" stroke="${strokeAccent}" stroke-width="2.6" stroke-linejoin="round" />
-          <!-- Breathable Jersey Mesh Texture -->
-          <path d="M16 180 L27 124 Q40 103 66 99 L90 96 L114 99 Q140 103 153 124 L164 180 Z"
+          <path d="M22 180 L30 120 Q44 98 68 95 L90 92 L112 95 Q136 98 150 120 L158 180 Z"
+                fill="url(#j_${uid})" stroke="${strokeAccent}" stroke-width="2.5" stroke-linejoin="round" />
+          <path d="M25 180 L33 122 Q46 101 68 98 L90 95 L112 98 Q134 101 147 122 L155 180 Z"
                 fill="url(#mesh_${uid})" />
-          <path d="M16 180 L27 124 Q40 103 66 99 L90 96 L114 99 Q140 103 153 124 L164 180 Z"
+          <path d="M25 180 L33 122 Q46 101 68 98 L90 95 L112 98 Q134 101 147 122 L155 180 Z"
                 fill="url(#jShade_${uid})" />
 
-          <!-- Shoulder Pad Contours & Pro Sleeve Stripes -->
-          <path d="M22 138 Q38 118 58 104" fill="none" stroke="${p.c2}" stroke-width="10" stroke-linecap="round" />
-          <path d="M158 138 Q142 118 122 104" fill="none" stroke="${p.c2}" stroke-width="10" stroke-linecap="round" />
-          <path d="M25 145 Q40 126 60 112" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" opacity="0.82" />
-          <path d="M155 145 Q140 126 120 112" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" opacity="0.82" />
+          <!-- Pro Shoulder Pad Stripes -->
+          <path d="M28 136 Q42 116 60 103" fill="none" stroke="${p.c2}" stroke-width="9.5" stroke-linecap="round" />
+          <path d="M152 136 Q138 116 120 103" fill="none" stroke="${p.c2}" stroke-width="9.5" stroke-linecap="round" />
+          <path d="M31 143 Q44 124 62 111" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.85" />
+          <path d="M149 143 Q136 124 118 111" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.85" />
 
-          <!-- Pro V-Neck Collar & League Crest Pip -->
-          <path d="M52 102 Q90 126 128 102" fill="none" stroke="#000000" stroke-opacity="0.45" stroke-width="7" />
-          <path d="M62 98 L90 130 L118 98" fill="none" stroke="${p.c2}" stroke-width="6" stroke-linejoin="round" />
-          <path d="M66 97 L90 124 L114 97" fill="none" stroke="#ffffff" stroke-opacity="0.78" stroke-width="1.8" stroke-linejoin="round" />
-          <polygon points="90,118 94,123 90,129 86,123" fill="${strokeAccent}" stroke="#020617" stroke-width="0.9" />
+          <!-- Pro V-Neck Collar & Shield Pip -->
+          <path d="M54 100 Q90 125 126 100" fill="none" stroke="#000000" stroke-opacity="0.48" stroke-width="7" />
+          <path d="M64 97 L90 128 L116 97" fill="none" stroke="${p.c2}" stroke-width="5.8" stroke-linejoin="round" />
+          <path d="M67 96 L90 122 L113 96" fill="none" stroke="#ffffff" stroke-opacity="0.82" stroke-width="1.8" stroke-linejoin="round" />
+          <polygon points="90,116 94,121 90,127 86,121" fill="${strokeAccent}" stroke="#020617" stroke-width="0.9" />
 
-          <!-- Stitched Tackle-Twill Jersey Number -->
-          <text x="90" y="166" text-anchor="middle" fill="#000000" fill-opacity="0.55" font-family="'Teko','Oswald',sans-serif" font-size="50" font-weight="700" letter-spacing="1" transform="translate(0,2.5)">${p.num}</text>
-          <text x="90" y="166" text-anchor="middle" fill="url(#numGrad_${uid})" font-family="'Teko','Oswald',sans-serif" font-size="50" font-weight="700" letter-spacing="1" stroke="#020617" stroke-width="3.6" paint-order="stroke">${p.num}</text>
-          <text x="90" y="166" text-anchor="middle" fill="url(#numGrad_${uid})" font-family="'Teko','Oswald',sans-serif" font-size="50" font-weight="700" letter-spacing="1" stroke="${p.c2}" stroke-width="1.4">${p.num}</text>
+          <!-- Tackle-Twill Jersey Number -->
+          <text x="90" y="166" text-anchor="middle" fill="#000000" fill-opacity="0.6" font-family="'Teko','Oswald',sans-serif" font-size="49" font-weight="700" letter-spacing="1" transform="translate(0,2.5)">${p.num}</text>
+          <text x="90" y="166" text-anchor="middle" fill="url(#numGrad_${uid})" font-family="'Teko','Oswald',sans-serif" font-size="49" font-weight="700" letter-spacing="1" stroke="#020617" stroke-width="3.6" paint-order="stroke">${p.num}</text>
+          <text x="90" y="166" text-anchor="middle" fill="url(#numGrad_${uid})" font-family="'Teko','Oswald',sans-serif" font-size="49" font-weight="700" letter-spacing="1" stroke="${p.c2}" stroke-width="1.4">${p.num}</text>
 
-          <!-- Neck & Compression Under-Collar -->
-          <rect x="73" y="86" width="34" height="16" rx="6" fill="#090d16" stroke="#1e293b" stroke-width="1.2" />
+          <!-- Compression Neck Guard -->
+          <rect x="74" y="85" width="32" height="15" rx="6" fill="#090d16" stroke="#1e293b" stroke-width="1.2" />
 
-          <!-- 3D Sculpted Pro Helmet Shell -->
-          <ellipse cx="90" cy="58" rx="38" ry="34.5" fill="url(#h_${uid})" stroke="${strokeAccent}" stroke-width="2.4" />
-          <!-- Center & Twin Side Helmet Stripes -->
-          <path d="M81 24 Q90 21 99 24 L101 57 Q90 54 79 57 Z" fill="${p.c2}" />
-          <path d="M87.5 23 L92.5 23 L93.5 55 L86.5 55 Z" fill="#ffffff" opacity="0.52" />
-          <!-- Helmet Crown Vent & Earhole Accents -->
-          <path d="M60 44 Q69 29 86 29" fill="none" stroke="#ffffff" stroke-width="4.2" stroke-linecap="round" opacity="0.65" />
-          <path d="M106 31 Q117 35 123 45" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" opacity="0.32" />
-          <circle cx="56.5" cy="65" r="3.4" fill="#020617" stroke="${p.c2}" stroke-width="1.1" />
-          <circle cx="123.5" cy="65" r="3.4" fill="#020617" stroke="${p.c2}" stroke-width="1.1" />
+          <!-- 3D Sculpted Pro Football Helmet -->
+          <path d="M53 60 C53 34 69 22 90 22 C111 22 127 34 127 60 C127 77 116 88 90 90 C64 88 53 77 53 60 Z"
+                fill="url(#h_${uid})" stroke="${strokeAccent}" stroke-width="2.4" />
+          <!-- Center Helmet Stripe -->
+          <path d="M81 23 Q90 20 99 23 L101 56 Q90 53 79 56 Z" fill="${p.c2}" />
+          <path d="M87.5 22 L92.5 22 L93.5 54 L86.5 54 Z" fill="#ffffff" opacity="0.58" />
+          <!-- Specular Glints & Earholes -->
+          <path d="M61 42 Q70 28 86 28" fill="none" stroke="#ffffff" stroke-width="4.2" stroke-linecap="round" opacity="0.72" />
+          <circle cx="57" cy="64" r="3.4" fill="#020617" stroke="${p.c2}" stroke-width="1.1" />
+          <circle cx="123" cy="64" r="3.4" fill="#020617" stroke="${p.c2}" stroke-width="1.1" />
 
-          <!-- Reflective Chrome Visor with Twin Floodlight Glints -->
-          <path d="M58 61 Q90 53 122 61 Q120 85 90 89 Q60 85 58 61 Z" fill="url(#visor_${uid})" stroke="${strokeAccent}" stroke-width="1.9" />
-          <path d="M64 64 Q89 58 114 64" fill="none" stroke="#ffffff" stroke-opacity="0.65" stroke-width="2.2" stroke-linecap="round" />
-          <ellipse cx="74" cy="69" rx="7" ry="2.2" transform="rotate(-10 74 69)" fill="#ffffff" opacity="0.32" />
-          <ellipse cx="106" cy="69" rx="6" ry="1.8" transform="rotate(10 106 69)" fill="#ffffff" opacity="0.24" />
+          <!-- Chrome Reflective Visor -->
+          <path d="M58 60 Q90 52 122 60 Q120 84 90 88 Q60 84 58 60 Z" fill="url(#visor_${uid})" stroke="${strokeAccent}" stroke-width="1.9" />
+          <path d="M64 63 Q89 57 114 63" fill="none" stroke="#ffffff" stroke-opacity="0.72" stroke-width="2.2" stroke-linecap="round" />
+          <ellipse cx="75" cy="68" rx="7" ry="2.1" transform="rotate(-10 75 68)" fill="#ffffff" opacity="0.35" />
+          <ellipse cx="105" cy="68" rx="6" ry="1.8" transform="rotate(10 105 68)" fill="#ffffff" opacity="0.26" />
 
-          <!-- Padded Chinstrap -->
-          <path d="M74 88 Q90 95 106 88" fill="none" stroke="#f8fafc" stroke-width="3.2" stroke-linecap="round" opacity="0.88" />
+          <!-- Chinstrap -->
+          <path d="M74 87 Q90 94 106 87" fill="none" stroke="#f8fafc" stroke-width="3.2" stroke-linecap="round" opacity="0.9" />
 
-          <!-- Heavy-Duty Multi-Bar Steel Facemask & Clips -->
+          <!-- Heavy-Duty Multi-Bar Steel Facemask -->
           <g fill="none" stroke="#e2e8f0" stroke-linecap="round">
-            <path d="M59 68 Q90 77 121 68" stroke-width="3.0" />
-            <path d="M61 77.5 Q90 86.5 119 77.5" stroke-width="2.8" />
-            <path d="M68 85 Q90 92 112 85" stroke-width="2.2" opacity="0.85" />
-            <path d="M73 64 L76 89 M90 63 L90 91 M107 64 L104 89" stroke-width="2.7" />
+            <path d="M59 67 Q90 76 121 67" stroke-width="3.0" />
+            <path d="M61 76.5 Q90 85.5 119 76.5" stroke-width="2.8" />
+            <path d="M68 84 Q90 91 112 84" stroke-width="2.2" opacity="0.88" />
+            <path d="M73 63 L76 88 M90 62 L90 90 M107 63 L104 88" stroke-width="2.7" />
           </g>
           <g fill="#94a3b8" stroke="#020617" stroke-width="0.8">
-            <rect x="55" y="65" width="4.5" height="6" rx="1.5" />
-            <rect x="120.5" y="65" width="4.5" height="6" rx="1.5" />
+            <rect x="55" y="64" width="4.5" height="6" rx="1.5" />
+            <rect x="120.5" y="64" width="4.5" height="6" rx="1.5" />
           </g>
         </svg>
       `;
@@ -669,7 +769,7 @@
         : isNew
         ? '<div class="new-badge">NEW!</div>'
         : showDupeBadge
-          ? `<div class="dupe-badge">DUPE +${getSellValue(p.rarity, variant)} 🪙</div>`
+          ? `<div class="dupe-badge">DUPE +${getSellValue(p.rarity, variant)}</div>`
           : '';
 
       const cardKey = getCardKey(p.id, variant);
@@ -693,7 +793,7 @@
 
               <div class="relative z-10 flex items-start justify-between gap-1">
                 <div class="flex items-center gap-1.5">
-                  <div class="ovr-shield w-9 h-9 sm:w-10 sm:h-10 rounded-xl border flex flex-col items-center justify-center shadow-lg leading-none">
+                  <div class="ovr-shield mut-ovr-cut w-9 h-9 sm:w-10 sm:h-10 border flex flex-col items-center justify-center shadow-lg leading-none">
                     <span class="font-display text-2xl sm:text-3xl font-bold leading-none">${displayOvr}</span>
                   </div>
                   <div class="leading-none">
@@ -704,21 +804,21 @@
                 <div class="text-right leading-none flex flex-col items-end gap-0.5">
                   <span class="rarity-badge px-1.5 py-0.5 rounded text-[8px] font-black uppercase tracking-wider shadow inline-block">${p.rarity}</span>
                   ${variant !== 'normal' ? `<span class="variant-badge">${vMeta.label}</span>` : ''}
-                  <div class="text-[9px] text-slate-300 font-bold">${p.team}</div>
+                  <div class="text-[9px] text-slate-300 font-bold tracking-wider">${p.team}</div>
                 </div>
               </div>
 
-              <div class="relative z-10 flex-1 my-1.5 flex items-center justify-center rounded-xl overflow-hidden"
-                   style="background: radial-gradient(circle at 50% 58%, ${p.c2}48, ${p.c1}88 68%, #040710 100%); border: 1px solid rgba(255,255,255,0.16);">
+              <div class="mut-portrait-frame relative z-10 flex-1 my-1.5 flex items-center justify-center overflow-hidden"
+                   style="background: radial-gradient(circle at 50% 54%, ${p.c2}58, ${p.c1}92 64%, #040710 100%);">
                 ${variant === 'custom' ? '<div class="custom-question-mark">?</div>' : buildPlayerSVG(p)}
                 ${variant === 'jersey' ? `<div class="jersey-swatch" style="background-color:${p.c1};">PATCH</div>` : ''}
                 ${variant === 'auto' ? `<div class="auto-signature">${shortSig} #${p.num}</div>` : ''}
                 ${count > 1 ? `<span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded bg-slate-950/90 border border-amber-400/60 text-amber-300 text-[9px] font-extrabold">x${count}</span>` : ''}
-                ${p.era === 'G.O.A.T.' || p.era === 'LEGEND' ? `<span class="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-black/70 text-[8px] font-extrabold text-amber-200 tracking-wider border border-white/15">${p.era}</span>` : ''}
+                ${p.era === 'G.O.A.T.' || p.era === 'LEGEND' ? `<span class="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-black/75 text-[8px] font-extrabold text-amber-200 tracking-wider border border-amber-300/35">${p.era}</span>` : ''}
               </div>
 
-              <div class="relative z-10 text-center bg-black/45 border border-white/10 rounded-lg py-0.5 px-1 mb-1.5">
-                <div class="font-cond text-sm sm:text-base font-extrabold uppercase tracking-wide leading-tight truncate text-white">${p.name}</div>
+              <div class="mut-nameplate relative z-10 text-center py-0.5 px-1.5 mb-1.5" style="--team-c1:${p.c1}; --team-c2:${p.c2};">
+                <div class="font-cond text-sm sm:text-base font-extrabold uppercase tracking-wider leading-tight truncate text-white">${p.name}</div>
               </div>
 
               <div class="relative z-10 grid grid-cols-2 gap-1">
@@ -727,13 +827,13 @@
             </div>
 
             <div class="card-face card-back p-3 text-center">
-              <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-amber-400 via-orange-500 to-sky-500 flex items-center justify-center shadow-lg mb-3 border border-white/40">
-                <span class="font-display text-3xl text-slate-950 font-bold">GL</span>
+              <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-300 via-amber-500 to-sky-500 flex items-center justify-center shadow-[0_0_24px_rgba(245,185,66,0.5)] mb-3 border-2 border-white/60">
+                <span class="font-display text-4xl text-slate-950 font-bold leading-none">GL</span>
               </div>
-              <div class="px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/70 text-amber-200 text-[10px] sm:text-xs font-extrabold tracking-widest uppercase animate-pulse shadow-lg">
+              <div class="px-3.5 py-1 rounded-full bg-amber-400/20 border border-amber-300/80 text-amber-200 text-[10px] sm:text-xs font-extrabold tracking-widest uppercase animate-pulse shadow-lg">
                 TAP TO REVEAL
               </div>
-              <div class="text-[9px] uppercase tracking-[0.22em] text-slate-400 font-bold mt-2">${p.rarity} • ${vMeta.label}</div>
+              <div class="text-[9px] uppercase tracking-[0.22em] text-slate-300 font-bold mt-2">${p.rarity} • ${vMeta.label}</div>
             </div>
           </div>
         </div>
@@ -884,22 +984,94 @@
     let activePack = null;
     let currentPulledCards = [];
 
+    function buildPackArtSVG(pk) {
+      const id = (pk && pk.id) || 'starter';
+      const border = (pk && pk.border) || '#f5b942';
+      const accent = (pk && pk.accent) || '#fde047';
+      const uid = `pk_${id}_${Math.random().toString(36).slice(2,6)}`;
+
+      let emblem = '';
+      if (id === 'vault') {
+        // Obsidian Crown + Twin Lightning Bolts
+        emblem = `
+          <g stroke="${accent}" stroke-opacity="0.24" stroke-width="1.2">
+            <line x1="10" y1="10" x2="110" y2="110"/><line x1="110" y1="10" x2="10" y2="110"/>
+          </g>
+          <polygon points="60,8 108,34 108,86 60,112 12,86 12,34" fill="url(#pShield_${uid})" stroke="${accent}" stroke-width="2.6"/>
+          <polygon points="60,16 100,38 100,82 60,104 20,82 20,38" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1.1"/>
+          <path d="M32 76 L37 42 L50 56 L60 34 L70 56 L83 42 L88 76 Z" fill="url(#pGold_${uid})" stroke="#ffffff" stroke-width="1.4" stroke-linejoin="round"/>
+          <rect x="33" y="80" width="54" height="6" rx="2" fill="url(#pGold_${uid})"/>
+          <circle cx="60" cy="64" r="5" fill="#ef4444" stroke="#fef08a" stroke-width="1.4"/>`;
+      } else if (id === 'allpro') {
+        // 24K Gold Championship Star Crest
+        emblem = `
+          <g opacity="0.22" fill="#fef08a">
+            <polygon points="60,0 70,60 50,60"/><polygon points="60,120 70,60 50,60"/>
+            <polygon points="0,60 60,50 60,70"/><polygon points="120,60 60,50 60,70"/>
+          </g>
+          <path d="M60 10 L104 28 L96 82 L60 110 L24 82 L16 28 Z" fill="url(#pShield_${uid})" stroke="#fef08a" stroke-width="2.8" stroke-linejoin="round"/>
+          <polygon points="60,26 69,48 93,50 75,66 80,89 60,77 40,89 45,66 27,50 51,48" fill="url(#pGold_${uid})" stroke="#ffffff" stroke-width="1.4" stroke-linejoin="round"/>`;
+      } else if (id === 'pro') {
+        // Chrome Winged Tactical Shield
+        emblem = `
+          <path d="M60 12 L104 26 L100 76 L60 108 L20 76 L16 26 Z" fill="url(#pShield_${uid})" stroke="#e2e8f0" stroke-width="2.6" stroke-linejoin="round"/>
+          <path d="M26 42 H94 L84 53 H36 Z M32 58 H88 L79 69 H41 Z M40 74 H80 L71 84 H49 Z" fill="#f8fafc" opacity="0.92"/>
+          <circle cx="60" cy="34" r="6" fill="#38bdf8" stroke="#ffffff" stroke-width="1.5"/>`;
+      } else if (id.startsWith('event_')) {
+        // Radiant Event Starburst Shield
+        emblem = `
+          <polygon points="60,6 76,26 104,22 96,50 114,70 90,82 84,110 60,96 36,110 30,82 6,70 24,50 16,22 44,26" fill="url(#pShield_${uid})" stroke="${accent}" stroke-width="2.4" stroke-linejoin="round"/>
+          <polygon points="60,28 74,50 96,60 74,70 60,92 46,70 24,60 46,50" fill="${accent}" stroke="#ffffff" stroke-width="1.4"/>`;
+      } else {
+        // Starter Bronze Pro Football Emblem
+        emblem = `
+          <path d="M60 10 L102 26 L94 82 L60 108 L26 82 L18 26 Z" fill="url(#pShield_${uid})" stroke="${border}" stroke-width="2.6" stroke-linejoin="round"/>
+          <g transform="translate(60,58) rotate(-32)">
+            <ellipse cx="0" cy="0" rx="28" ry="17" fill="url(#pBall_${uid})" stroke="#fde68a" stroke-width="2"/>
+            <path d="M-13 -13 Q-6 0 -13 13 M13 -13 Q6 0 13 13" fill="none" stroke="#ffffff" stroke-width="2.2" opacity="0.85"/>
+            <path d="M-10 0 L10 0 M-6 -4.5 L-6 4.5 M0 -4.5 L0 4.5 M6 -4.5 L6 4.5" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+          </g>`;
+      }
+
+      return `
+        <svg viewBox="0 0 120 120" class="w-24 h-24 mx-auto drop-shadow-[0_10px_18px_rgba(0,0,0,0.75)]" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="pShield_${uid}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${border}"/>
+              <stop offset="50%" stop-color="#1e293b"/>
+              <stop offset="100%" stop-color="#020617"/>
+            </linearGradient>
+            <linearGradient id="pGold_${uid}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fef9c3"/>
+              <stop offset="50%" stop-color="#fbbf24"/>
+              <stop offset="100%" stop-color="#b45309"/>
+            </linearGradient>
+            <radialGradient id="pBall_${uid}" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#ea580c"/>
+              <stop offset="60%" stop-color="#9a3412"/>
+              <stop offset="100%" stop-color="#431407"/>
+            </radialGradient>
+          </defs>
+          ${emblem}
+        </svg>`;
+    }
+
     function renderStore() {
+      const coinSvg = `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#f59e0b" stroke="#fef08a" stroke-width="1.6"/><text x="12" y="15.5" text-anchor="middle" fill="#451a03" font-family="Inter,sans-serif" font-size="10" font-weight="900">G</text></svg>`;
       document.getElementById('packsGrid').innerHTML = PACKS.map(pk => `
-        <div onclick="buyPack('${pk.id}')" role="button" tabindex="0" class="pack-wrapper flex flex-col justify-between border-2 cursor-pointer active:scale-95" style="background:${pk.gradient}; border-color:${pk.border}; min-height: 310px;">
+        <div onclick="buyPack('${pk.id}')" role="button" tabindex="0" class="pack-wrapper flex flex-col justify-between border-2 cursor-pointer active:scale-95" style="background:${pk.gradient}; border-color:${pk.border}; min-height: 325px;">
           <div class="pack-teeth-top"></div>
-          <div class="relative z-10 text-center space-y-2.5 px-4 py-5 flex-1 flex flex-col items-center justify-center">
-            <div class="px-2.5 py-0.5 rounded-full bg-black/45 border border-white/25 text-[9px] font-extrabold uppercase tracking-[0.2em]" style="color:${pk.accent};">GRIDIRON VAULT • 2026</div>
-            <div class="pack-crest text-4xl">🏈</div>
+          <div class="relative z-10 text-center space-y-2 px-4 py-4 flex-1 flex flex-col items-center justify-center">
+            <div class="px-2.5 py-0.5 rounded-full bg-black/55 border border-white/25 text-[9px] font-extrabold uppercase tracking-[0.2em]" style="color:${pk.accent};">GRIDIRON VAULT • 2026</div>
+            <div class="my-1">${buildPackArtSVG(pk)}</div>
             <div class="font-display text-4xl text-white leading-none tracking-wide drop-shadow">${pk.name}</div>
             <div class="text-xs font-semibold px-2" style="color:${pk.accent};">${pk.desc}</div>
-            <div class="text-[10px] uppercase tracking-widest text-white/80 font-bold pt-1">Tap Pack to Open</div>
           </div>
           <div class="relative z-10 px-4 pb-3 space-y-1.5">
-            <div class="w-full py-2.5 rounded-xl bg-white/95 text-slate-950 font-extrabold text-sm shadow-lg flex items-center justify-center gap-1.5"><span>🪙</span><span>${pk.price.toLocaleString()}</span></div>
+            <div class="w-full py-2.5 rounded-xl bg-gradient-to-b from-white to-slate-200 text-slate-950 font-extrabold text-sm shadow-lg flex items-center justify-center gap-1.5">${coinSvg}<span>${pk.price.toLocaleString()}</span></div>
             <div class="flex gap-1.5">
-              <button type="button" onclick="event.stopPropagation(); buyMultiPack('${pk.id}', 3)" class="flex-1 py-1 rounded-lg bg-black/55 hover:bg-black/80 border border-white/25 text-white text-[10px] font-bold transition">Open 3x</button>
-              <button type="button" onclick="event.stopPropagation(); buyMultiPack('${pk.id}', 5)" class="flex-1 py-1 rounded-lg bg-black/55 hover:bg-black/80 border border-white/25 text-amber-200 text-[10px] font-bold transition">Open 5x</button>
+              <button type="button" onclick="event.stopPropagation(); buyMultiPack('${pk.id}', 3)" class="flex-1 py-1.5 rounded-lg bg-black/60 hover:bg-black/85 border border-white/25 text-white text-[10px] font-extrabold uppercase tracking-wider transition">Open 3x</button>
+              <button type="button" onclick="event.stopPropagation(); buyMultiPack('${pk.id}', 5)" class="flex-1 py-1.5 rounded-lg bg-black/60 hover:bg-black/85 border border-amber-300/40 text-amber-200 text-[10px] font-extrabold uppercase tracking-wider transition">Open 5x</button>
             </div>
           </div>
           <div class="pack-teeth-bottom"></div>
@@ -945,7 +1117,7 @@
         <div class="pack-body-piece" style="background:${pk.gradient}; border-color:${pk.border};">
           <div class="relative z-10 flex-1 flex flex-col items-center justify-center p-4 gap-2">
             <div class="px-3 py-0.5 rounded-full bg-black/45 border border-white/25 text-[9px] font-extrabold uppercase tracking-[0.22em]" style="color:${pk.accent};">SEALED FOIL PACK</div>
-            <div class="pack-crest text-5xl my-1">🏈</div>
+            <div class="my-1">${buildPackArtSVG(pk)}</div>
             <div class="font-display text-4xl text-white tracking-wider drop-shadow">${pk.name}</div>
             <div class="text-xs font-bold uppercase tracking-widest" style="color:${pk.accent};">${pk.cards} HOLO CARDS</div>
           </div>
@@ -6373,140 +6545,174 @@
       rbUpdateHUD();
     }
 
+    // Procedural grass grain tile cache for realistic stadium turf (zero lag!)
+    let __rbGrassPatternCache = null;
+    function getRbGrassGrainPattern(ctx) {
+      if (__rbGrassPatternCache) return __rbGrassPatternCache;
+      const tc = document.createElement('canvas');
+      tc.width = 96;
+      tc.height = 96;
+      const g = tc.getContext('2d');
+      for (let i = 0; i < 420; i++) {
+        const gx = (i * 37.3) % 96;
+        const gy = (i * 59.7) % 96;
+        g.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.045)' : 'rgba(0,0,0,0.075)';
+        g.fillRect(gx, gy, 1.5, 2.6);
+      }
+      __rbGrassPatternCache = ctx.createPattern(tc, 'repeat');
+      return __rbGrassPatternCache;
+    }
+
     function rbDrawPlayer(ctx, x, y, num, jerseyCol, helmetCol, step, isCarrier, diving, labelTag, isOpen, toSX, toSY, scale) {
       const sx = toSX(x);
       const sy = toSY(y);
-      const r = Math.max(7.5, 1.44 * scale);
+      const r = Math.max(8, 1.48 * scale);
 
-      // Soft multi-layer ground contact shadow
-      ctx.fillStyle = 'rgba(2, 6, 23, 0.52)';
+      // Angled directional stadium ground shadow
+      ctx.fillStyle = 'rgba(2, 6, 23, 0.56)';
       ctx.beginPath();
-      ctx.ellipse(sx, sy + r * 0.84, r * 1.32, r * 0.56, 0, 0, Math.PI * 2);
+      ctx.ellipse(sx + r * 0.22, sy + r * 0.88, r * 1.42, r * 0.58, -0.1, 0, Math.PI * 2);
       ctx.fill();
 
-      // Open receiver broadcast pulse ring
+      // Open receiver broadcast AR pulse ring
       if (isOpen) {
         const pulse = 0.52 + Math.sin((rb.time || 0) * 10) * 0.38;
         ctx.strokeStyle = `rgba(52, 211, 153, ${pulse})`;
         ctx.lineWidth = 2.8;
         ctx.beginPath();
-        ctx.ellipse(sx, sy + r * 0.72, r * 1.85, r * 0.92, 0, 0, Math.PI * 2);
+        ctx.ellipse(sx, sy + r * 0.72, r * 1.92, r * 0.96, 0, 0, Math.PI * 2);
         ctx.stroke();
-        ctx.fillStyle = `rgba(16, 185, 129, ${pulse * 0.22})`;
+        ctx.fillStyle = `rgba(16, 185, 129, ${pulse * 0.24})`;
         ctx.fill();
       }
 
-      // Active ball carrier broadcast gold halo
+      // Active ball carrier broadcast golden halo
       if (isCarrier) {
-        const halo = 0.75 + Math.sin((rb.time || 0) * 8) * 0.22;
+        const halo = 0.76 + Math.sin((rb.time || 0) * 8) * 0.22;
         ctx.strokeStyle = `rgba(253, 224, 71, ${halo})`;
-        ctx.lineWidth = 3;
+        ctx.lineWidth = 3.1;
         ctx.beginPath();
-        ctx.ellipse(sx, sy + r * 0.72, r * 1.68, r * 0.84, 0, 0, Math.PI * 2);
+        ctx.ellipse(sx, sy + r * 0.72, r * 1.72, r * 0.86, 0, 0, Math.PI * 2);
         ctx.stroke();
-        ctx.fillStyle = 'rgba(250, 204, 21, 0.16)';
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.17)';
         ctx.fill();
       }
 
       ctx.save();
       ctx.translate(sx, sy);
-      if (diving) ctx.rotate(0.55);
-      const bob = Math.sin(step) * (r * 0.18);
+      if (diving) ctx.rotate(0.58);
+      else if (isCarrier && rb && rb.phase === 'run') ctx.rotate(0.10); // dynamic forward sprint lean
+      const bob = Math.sin(step) * (r * 0.19);
       ctx.translate(0, bob);
 
-      // Animated legs, team pants & cleats
-      const legSwing = Math.sin(step) * (r * 0.42);
+      // Animated football pants, team socks & cleats
+      const legSwing = Math.sin(step) * (r * 0.45);
       ctx.lineCap = 'round';
-      ctx.strokeStyle = '#e2e8f0';
-      ctx.lineWidth = Math.max(2.6, r * 0.36);
+      ctx.strokeStyle = '#f1f5f9';
+      ctx.lineWidth = Math.max(2.9, r * 0.38);
       ctx.beginPath();
-      ctx.moveTo(-r * 0.26, r * 0.30);
+      ctx.moveTo(-r * 0.26, r * 0.28);
       ctx.lineTo(-r * 0.28 - legSwing, r * 0.84);
-      ctx.moveTo(r * 0.26, r * 0.30);
+      ctx.moveTo(r * 0.26, r * 0.28);
       ctx.lineTo(r * 0.28 + legSwing, r * 0.84);
       ctx.stroke();
 
-      // Cleat tips
-      ctx.fillStyle = '#0f172a';
+      // Team sock bands + dark cleats
+      ctx.fillStyle = jerseyCol;
       ctx.beginPath();
-      ctx.arc(-r * 0.28 - legSwing, r * 0.90, Math.max(1.8, r * 0.2), 0, Math.PI * 2);
-      ctx.arc(r * 0.28 + legSwing, r * 0.90, Math.max(1.8, r * 0.2), 0, Math.PI * 2);
+      ctx.arc(-r * 0.28 - legSwing * 0.8, r * 0.74, Math.max(1.8, r * 0.19), 0, Math.PI * 2);
+      ctx.arc(r * 0.28 + legSwing * 0.8, r * 0.74, Math.max(1.8, r * 0.19), 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#090d16';
+      ctx.beginPath();
+      ctx.ellipse(-r * 0.26 - legSwing, r * 0.90, Math.max(2.4, r * 0.26), Math.max(1.5, r * 0.16), 0, 0, Math.PI * 2);
+      ctx.ellipse(r * 0.30 + legSwing, r * 0.90, Math.max(2.4, r * 0.26), Math.max(1.5, r * 0.16), 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Pumping arms with white wristbands
+      // Articulated arms & gloves
       ctx.strokeStyle = jerseyCol;
-      ctx.lineWidth = Math.max(2.2, r * 0.30);
+      ctx.lineWidth = Math.max(2.4, r * 0.32);
       ctx.beginPath();
-      ctx.moveTo(-r * 0.80, -r * 0.14);
-      ctx.lineTo(-r * 0.98, r * 0.26 + legSwing * 0.45);
-      ctx.moveTo(r * 0.80, -r * 0.14);
-      ctx.lineTo(r * 0.98, r * 0.26 - legSwing * 0.45);
+      ctx.moveTo(-r * 0.84, -r * 0.14);
+      ctx.lineTo(-r * 1.02, r * 0.24 + legSwing * 0.45);
+      ctx.moveTo(r * 0.84, -r * 0.14);
+      ctx.lineTo(r * 1.02, r * 0.24 - legSwing * 0.45);
       ctx.stroke();
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.arc(-r * 1.02, r * 0.26 + legSwing * 0.45, Math.max(1.6, r * 0.18), 0, Math.PI * 2);
+      ctx.arc(r * 1.02, r * 0.26 - legSwing * 0.45, Math.max(1.6, r * 0.18), 0, Math.PI * 2);
+      ctx.fill();
 
-      // Sculpted shoulder pads & jersey torso with 3D vertical shading
-      const torsoGrad = ctx.createLinearGradient(0, -r * 0.55, 0, r * 0.55);
+      // Sculpted 3D Shoulder Pads & Jersey Torso
+      const torsoGrad = ctx.createLinearGradient(-r * 0.4, -r * 0.58, r * 0.4, r * 0.58);
       torsoGrad.addColorStop(0, jerseyCol);
-      torsoGrad.addColorStop(1, '#090d16');
+      torsoGrad.addColorStop(0.65, jerseyCol);
+      torsoGrad.addColorStop(1, '#060a14');
       ctx.fillStyle = torsoGrad;
-      ctx.strokeStyle = 'rgba(255,255,255,0.88)';
+      ctx.strokeStyle = 'rgba(255,255,255,0.92)';
       ctx.lineWidth = 1.4;
       ctx.beginPath();
-      ctx.roundRect(-r * 0.88, -r * 0.52, r * 1.76, r * 0.98, r * 0.38);
+      ctx.roundRect(-r * 0.92, -r * 0.54, r * 1.84, r * 0.98, r * 0.40);
       ctx.fill();
       ctx.stroke();
 
-      // Shoulder stripe accent
-      ctx.fillStyle = 'rgba(255,255,255,0.34)';
-      ctx.fillRect(-r * 0.82, -r * 0.44, r * 0.22, r * 0.34);
-      ctx.fillRect(r * 0.60, -r * 0.44, r * 0.22, r * 0.34);
+      // Pro sleeve stripes & top shoulder highlight
+      ctx.fillStyle = 'rgba(255,255,255,0.38)';
+      ctx.fillRect(-r * 0.86, -r * 0.46, r * 0.24, r * 0.34);
+      ctx.fillRect(r * 0.62, -r * 0.46, r * 0.24, r * 0.34);
 
-      // Bold stitched jersey number
+      // Bold Stitched Jersey Number
       ctx.fillStyle = '#020617';
       ctx.font = `900 ${Math.max(8, Math.round(r * 0.7))}px Inter, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(String(num), 0.7, r * 0.10);
+      ctx.fillText(String(num), 0.8, r * 0.10);
       ctx.fillStyle = '#ffffff';
       ctx.fillText(String(num), 0, r * 0.04);
 
-      // 3D Glossy Pro Helmet
-      const helmGrad = ctx.createRadialGradient(-r * 0.18, -r * 0.82, r * 0.08, 0, -r * 0.62, r * 0.64);
+      // 3D Glossy Pro Helmet with Visor & Metallic Facemask
+      const helmGrad = ctx.createRadialGradient(-r * 0.2, -r * 0.86, r * 0.08, 0, -r * 0.64, r * 0.66);
       helmGrad.addColorStop(0, '#ffffff');
       helmGrad.addColorStop(0.28, helmetCol);
-      helmGrad.addColorStop(1, '#0f172a');
+      helmGrad.addColorStop(1, '#090d16');
       ctx.fillStyle = helmGrad;
       ctx.beginPath();
-      ctx.arc(0, -r * 0.64, r * 0.60, 0, Math.PI * 2);
+      ctx.arc(0, -r * 0.65, r * 0.62, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.82)';
+      ctx.strokeStyle = 'rgba(255,255,255,0.88)';
       ctx.lineWidth = 1.1;
       ctx.stroke();
 
-      // Helmet center stripe
-      ctx.fillStyle = 'rgba(255,255,255,0.75)';
-      ctx.fillRect(-r * 0.1, -r * 1.22, r * 0.2, r * 0.56);
+      // Center helmet stripe
+      ctx.fillStyle = 'rgba(255,255,255,0.82)';
+      ctx.fillRect(-r * 0.1, -r * 1.25, r * 0.2, r * 0.56);
 
-      // Metallic facemask cage
-      ctx.strokeStyle = '#e2e8f0';
-      ctx.lineWidth = 1.6;
+      // Dark tinted visor + steel facemask
+      ctx.fillStyle = '#020617';
       ctx.beginPath();
-      ctx.moveTo(r * 0.40, -r * 0.76);
-      ctx.lineTo(r * 0.72, -r * 0.56);
-      ctx.lineTo(r * 0.40, -r * 0.38);
+      ctx.roundRect(r * 0.18, -r * 0.80, r * 0.34, r * 0.28, 2);
+      ctx.fill();
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1.65;
+      ctx.beginPath();
+      ctx.moveTo(r * 0.42, -r * 0.78);
+      ctx.lineTo(r * 0.76, -r * 0.58);
+      ctx.lineTo(r * 0.42, -r * 0.38);
       ctx.stroke();
 
-      // Broadcast receiver key badge
+      // Broadcast receiver key pill
       if (labelTag) {
-        ctx.fillStyle = isOpen ? '#10b981' : 'rgba(15, 23, 42, 0.94)';
+        ctx.fillStyle = isOpen ? '#10b981' : 'rgba(15, 23, 42, 0.96)';
         ctx.strokeStyle = isOpen ? '#ecfdf5' : '#fde047';
-        ctx.lineWidth = 1.4;
+        ctx.lineWidth = 1.5;
         ctx.beginPath();
-        ctx.roundRect(-r * 0.84, -r * 2.12, r * 1.68, r * 0.84, 5);
+        ctx.roundRect(-r * 0.88, -r * 2.18, r * 1.76, r * 0.86, 5);
         ctx.fill();
         ctx.stroke();
         ctx.fillStyle = isOpen ? '#022c22' : '#fde047';
         ctx.font = `900 ${Math.max(8.5, Math.round(r * 0.54))}px Inter, sans-serif`;
-        ctx.fillText(labelTag, 0, -r * 1.70);
+        ctx.fillText(labelTag, 0, -r * 1.74);
       }
 
       ctx.restore();
@@ -6541,61 +6747,63 @@
 
       const toSX = (wx) => (wx - rb.cameraX) * scaleX;
       const toSY = (wy) => wy * scaleY;
-
-      // 1. Multi-Tier Stadium Architecture & Bleachers
-      const standGradTop = ctx.createLinearGradient(0, 0, 0, toSY(RB_FIELD.topPad));
-      standGradTop.addColorStop(0, '#020617');
-      standGradTop.addColorStop(0.75, '#0f172a');
-      standGradTop.addColorStop(1, '#1e293b');
-      ctx.fillStyle = standGradTop;
-      ctx.fillRect(0, 0, W, H);
+      const tNow = rb.time || 0;
 
       const topY = toSY(RB_FIELD.topPad);
       const botY = toSY(RB_FIELD.worldH - RB_FIELD.botPad);
       const ezH = botY - topY;
 
-      // Concrete tier steps in stands
-      ctx.fillStyle = 'rgba(255,255,255,0.05)';
-      ctx.fillRect(0, topY * 0.35, W, 1.5);
-      ctx.fillRect(0, topY * 0.72, W, 1.5);
-      ctx.fillRect(0, botY + (H - botY) * 0.28, W, 1.5);
-      ctx.fillRect(0, botY + (H - botY) * 0.65, W, 1.5);
+      // 1. Stadium Bleachers & Architectural Tier Steps
+      const standTop = ctx.createLinearGradient(0, 0, 0, topY);
+      standTop.addColorStop(0, '#02050e');
+      standTop.addColorStop(0.65, '#0b1426');
+      standTop.addColorStop(1, '#1e293b');
+      ctx.fillStyle = standTop;
+      ctx.fillRect(0, 0, W, H);
 
-      // Animated cheering crowd + live camera flashes in the stands
-      const tNow = rb.time || 0;
-      const hypeSpeed = rb.flashTimer > 0 ? 14 : 3.2;
+      ctx.fillStyle = 'rgba(255,255,255,0.06)';
+      ctx.fillRect(0, topY * 0.34, W, 1.5);
+      ctx.fillRect(0, topY * 0.68, W, 1.5);
+      ctx.fillRect(0, botY + (H - botY) * 0.32, W, 1.5);
+      ctx.fillRect(0, botY + (H - botY) * 0.66, W, 1.5);
+
+      // Animated Cheering Crowd + Realistic Camera Flashes
+      const hypeSpeed = rb.flashTimer > 0 ? 15 : 3.2;
       for (const fan of RB_CROWD) {
         const fx = toSX(fan.x);
         if (fx < -10 || fx > W + 10) continue;
-        const bob = Math.sin(tNow * hypeSpeed + fan.phase) * 1.6;
+        const bob = Math.sin(tNow * hypeSpeed + fan.phase) * 1.7;
         ctx.fillStyle = fan.col;
-        ctx.globalAlpha = 0.82;
+        ctx.globalAlpha = 0.85;
         ctx.beginPath();
-        ctx.arc(fx, toSY(fan.yTop) + bob, 2.5, 0, Math.PI * 2);
-        ctx.arc(fx, toSY(fan.yBot) - bob, 2.5, 0, Math.PI * 2);
+        ctx.arc(fx, toSY(fan.yTop) + bob, 2.6, 0, Math.PI * 2);
+        ctx.arc(fx, toSY(fan.yBot) - bob, 2.6, 0, Math.PI * 2);
         ctx.fill();
-        if (Math.sin(tNow * 9.3 + fan.phase * 17.1) > 0.992) {
-          ctx.globalAlpha = 0.95;
+        if (Math.sin(tNow * 9.7 + fan.phase * 19.3) > 0.991) {
+          ctx.globalAlpha = 0.96;
           ctx.fillStyle = '#ffffff';
           ctx.beginPath();
-          ctx.arc(fx, toSY(fan.yTop) + bob, 4.5, 0, Math.PI * 2);
+          ctx.arc(fx, toSY(fan.yTop) + bob, 4.8, 0, Math.PI * 2);
           ctx.fill();
         }
       }
       ctx.globalAlpha = 1;
 
-      // Illuminated LED Sideline Ribbon Boards
+      // Illuminated Animated LED Sideline Ribbon Boards
       const ribCol = (rb && rb.__v3CrowdTint) || '#38bdf8';
-      ctx.fillStyle = '#090d16';
-      ctx.fillRect(0, topY - 7, W, 6);
-      ctx.fillRect(0, botY + 1, W, 6);
+      ctx.fillStyle = '#070b14';
+      ctx.fillRect(0, topY - 9, W, 8);
+      ctx.fillRect(0, botY + 1, W, 8);
+      const scrollOff = (tNow * 42) % 180;
       ctx.fillStyle = ribCol;
-      ctx.globalAlpha = 0.55;
-      ctx.fillRect(0, topY - 5, W, 2);
-      ctx.fillRect(0, botY + 3, W, 2);
+      ctx.globalAlpha = 0.72;
+      for (let rx = -180; rx < W + 180; rx += 180) {
+        ctx.fillRect(rx - scrollOff, topY - 6.5, 110, 2.6);
+        ctx.fillRect(rx + scrollOff * 0.8, botY + 3.8, 110, 2.6);
+      }
       ctx.globalAlpha = 1;
 
-      // 2. Rich Pro Mowed Turf Stripes + Cross-Mow Sheen
+      // 2. Pro Mowed Turf Stripes + Procedural Organic Grass Texture
       const tA = (rb && rb.__v3TurfA) || '#0e7a52';
       const tB = (rb && rb.__v3TurfB) || '#0a6342';
       for (let yd = 0; yd < RB_FIELD.worldW; yd += 5) {
@@ -6604,15 +6812,24 @@
         ctx.fillStyle = (Math.floor(yd / 5) % 2 === 0) ? tA : tB;
         ctx.fillRect(x1, topY, w, ezH);
       }
+      // Subtle horizontal mowing sheen + organic grass grain pattern
       ctx.fillStyle = 'rgba(255,255,255,0.035)';
-      ctx.fillRect(0, topY + ezH * 0.25, W, ezH * 0.5);
+      ctx.fillRect(0, topY + ezH * 0.24, W, ezH * 0.52);
+      const grassPat = getRbGrassGrainPattern(ctx);
+      if (grassPat) {
+        ctx.save();
+        ctx.translate(-rb.cameraX * scaleX, 0);
+        ctx.fillStyle = grassPat;
+        ctx.fillRect(rb.cameraX * scaleX, topY, W, ezH);
+        ctx.restore();
+      }
 
-      // Crisp white sideline borders
+      // Crisp White Sideline Borders & Team Bench Zone Stripes
       ctx.fillStyle = '#f8fafc';
-      ctx.fillRect(0, topY - 2, W, 3.6);
-      ctx.fillRect(0, botY - 1.4, W, 3.6);
+      ctx.fillRect(0, topY - 2, W, 3.8);
+      ctx.fillRect(0, botY - 1.6, W, 3.8);
 
-      // 3. Painted Endzones with Broadcast Keylines
+      // 3. Painted Endzones with Broadcast Keylines & Diagonal Accent Corners
       const homeCol = (rb && rb.__v3EzA) || state.squadColor || '#0284c7';
       const awayCol = (rb && rb.__v3EzB) || '#dc2626';
       const lEzGrad = ctx.createLinearGradient(toSX(0), topY, toSX(10), botY);
@@ -6627,45 +6844,45 @@
       ctx.fillStyle = rEzGrad;
       ctx.fillRect(toSX(RB_FIELD.ezRight), topY, 10 * scaleX, ezH);
 
-      ctx.strokeStyle = 'rgba(255,255,255,0.55)';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(toSX(0.4), topY + 2, (RB_FIELD.ezLeft - 0.8) * scaleX, ezH - 4);
-      ctx.strokeRect(toSX(RB_FIELD.ezRight + 0.4), topY + 2, 9.2 * scaleX, ezH - 4);
+      ctx.strokeStyle = 'rgba(255,255,255,0.62)';
+      ctx.lineWidth = 2.2;
+      ctx.strokeRect(toSX(0.35), topY + 2.5, (RB_FIELD.ezLeft - 0.7) * scaleX, ezH - 5);
+      ctx.strokeRect(toSX(RB_FIELD.ezRight + 0.35), topY + 2.5, 9.3 * scaleX, ezH - 5);
 
       ctx.save();
-      ctx.font = `900 ${Math.max(19, Math.round(ezH * 0.18))}px Teko, Oswald, sans-serif`;
+      ctx.font = `900 ${Math.max(20, Math.round(ezH * 0.19))}px Teko, Oswald, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.translate(toSX(5), H / 2);
       ctx.rotate(-Math.PI / 2);
-      ctx.strokeStyle = 'rgba(0,0,0,0.65)';
-      ctx.lineWidth = 4;
+      ctx.strokeStyle = 'rgba(0,0,0,0.72)';
+      ctx.lineWidth = 4.5;
       ctx.strokeText((state.squadName || 'GRIDIRON').slice(0, 10), 0, 0);
-      ctx.fillStyle = 'rgba(255,255,255,0.92)';
+      ctx.fillStyle = 'rgba(255,255,255,0.94)';
       ctx.fillText((state.squadName || 'GRIDIRON').slice(0, 10), 0, 0);
       ctx.restore();
 
       ctx.save();
-      ctx.font = `900 ${Math.max(19, Math.round(ezH * 0.18))}px Teko, Oswald, sans-serif`;
+      ctx.font = `900 ${Math.max(20, Math.round(ezH * 0.19))}px Teko, Oswald, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.translate(toSX(115), H / 2);
       ctx.rotate(Math.PI / 2);
-      ctx.strokeStyle = 'rgba(0,0,0,0.65)';
-      ctx.lineWidth = 4;
+      ctx.strokeStyle = 'rgba(0,0,0,0.72)';
+      ctx.lineWidth = 4.5;
       ctx.strokeText(rb.opp.name.slice(0, 10), 0, 0);
-      ctx.fillStyle = 'rgba(255,255,255,0.92)';
+      ctx.fillStyle = 'rgba(255,255,255,0.94)';
       ctx.fillText(rb.opp.name.slice(0, 10), 0, 0);
       ctx.restore();
 
-      // 4. Yard Lines, 1-yard Hash Marks & Broadcast Yard Numbers with Arrows
+      // 4. Yard Lines, 1-yard Hash Marks & Broadcast Yard Numbers
       for (let yd = RB_FIELD.ezLeft; yd <= RB_FIELD.ezRight; yd += 1) {
         const sx = toSX(yd);
         if (sx < -20 || sx > W + 20) continue;
         const rel = yd - RB_FIELD.ezLeft;
         if (rel % 5 === 0) {
           const isTen = rel % 10 === 0;
-          ctx.strokeStyle = isTen ? 'rgba(255,255,255,0.84)' : 'rgba(255,255,255,0.34)';
+          ctx.strokeStyle = isTen ? 'rgba(255,255,255,0.88)' : 'rgba(255,255,255,0.34)';
           ctx.lineWidth = isTen ? 2.2 : 1.1;
           ctx.beginPath();
           ctx.moveTo(sx, topY);
@@ -6675,97 +6892,120 @@
           if (isTen && yd > RB_FIELD.ezLeft && yd < RB_FIELD.ezRight) {
             const val = rel <= 50 ? rel : 100 - rel;
             const arrow = rel < 50 ? `◄ ${val}` : rel > 50 ? `${val} ►` : '50';
-            ctx.fillStyle = 'rgba(255,255,255,0.84)';
+            ctx.fillStyle = 'rgba(255,255,255,0.88)';
             ctx.font = `700 ${Math.max(12, Math.round(scale * 2.5))}px Teko, Oswald, sans-serif`;
             ctx.textAlign = 'center';
             ctx.fillText(arrow, sx, topY + Math.max(16, scale * 3.6));
             ctx.fillText(arrow, sx, botY - Math.max(7, scale * 1.4));
           }
         } else {
-          ctx.strokeStyle = 'rgba(255,255,255,0.42)';
+          ctx.strokeStyle = 'rgba(255,255,255,0.44)';
           ctx.lineWidth = 1.1;
           for (const hy of [22, 38]) {
             ctx.beginPath();
-            ctx.moveTo(sx, toSY(hy) - 2.2);
-            ctx.lineTo(sx, toSY(hy) + 2.2);
+            ctx.moveTo(sx, toSY(hy) - 2.3);
+            ctx.lineTo(sx, toSY(hy) + 2.3);
             ctx.stroke();
           }
         }
       }
 
-      // 5. Embossed Midfield Shield Emblem
+      // 5. Embossed Midfield Crest
       const mx = toSX(60), my = H / 2;
       if (mx > -60 && mx < W + 60) {
-        const mfGrad = ctx.createRadialGradient(mx, my, 2, mx, my, scale * 5.6);
-        mfGrad.addColorStop(0, 'rgba(250, 204, 21, 0.25)');
-        mfGrad.addColorStop(0.7, 'rgba(15, 23, 42, 0.55)');
-        mfGrad.addColorStop(1, 'rgba(15, 23, 42, 0.15)');
+        const mfGrad = ctx.createRadialGradient(mx, my, 2, mx, my, scale * 5.8);
+        mfGrad.addColorStop(0, 'rgba(250, 204, 21, 0.28)');
+        mfGrad.addColorStop(0.68, 'rgba(15, 23, 42, 0.62)');
+        mfGrad.addColorStop(1, 'rgba(15, 23, 42, 0.14)');
         ctx.fillStyle = mfGrad;
         ctx.beginPath();
-        ctx.arc(mx, my, scale * 5.2, 0, Math.PI * 2);
+        ctx.arc(mx, my, scale * 5.4, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = 'rgba(253, 224, 71, 0.78)';
+        ctx.strokeStyle = 'rgba(253, 224, 71, 0.85)';
         ctx.lineWidth = 2.6;
         ctx.stroke();
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.38)';
         ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.arc(mx, my, scale * 4.3, 0, Math.PI * 2);
+        ctx.arc(mx, my, scale * 4.4, 0, Math.PI * 2);
         ctx.stroke();
         ctx.fillStyle = '#fde047';
-        ctx.font = `700 ${Math.max(14, Math.round(scale * 3.3))}px Teko, sans-serif`;
+        ctx.font = `700 ${Math.max(15, Math.round(scale * 3.4))}px Teko, sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('GL', mx, my + 1);
       }
 
-      // 6. 3D-Style Yellow Goalposts with Shadows & Padding
+      // 6. 3D-Style Yellow Goalposts with Ground Shadows & Padding
       for (const gx of [toSX(1.8), toSX(118.2)]) {
         if (gx < -30 || gx > W + 30) continue;
-        ctx.strokeStyle = 'rgba(0,0,0,0.45)';
+        ctx.strokeStyle = 'rgba(0,0,0,0.48)';
         ctx.lineWidth = 6;
         ctx.beginPath();
-        ctx.moveTo(gx + 3, H / 2 - scale * 5.8 + 3);
-        ctx.lineTo(gx + 3, H / 2 + scale * 5.8 + 3);
+        ctx.moveTo(gx + 3.5, H / 2 - scale * 5.9 + 3.5);
+        ctx.lineTo(gx + 3.5, H / 2 + scale * 5.9 + 3.5);
         ctx.stroke();
         ctx.strokeStyle = '#facc15';
-        ctx.lineWidth = 4.2;
+        ctx.lineWidth = 4.4;
         ctx.beginPath();
-        ctx.moveTo(gx, H / 2 - scale * 5.8);
-        ctx.lineTo(gx, H / 2 + scale * 5.8);
+        ctx.moveTo(gx, H / 2 - scale * 5.9);
+        ctx.lineTo(gx, H / 2 + scale * 5.9);
         ctx.stroke();
         ctx.fillStyle = '#0f172a';
-        ctx.fillRect(gx - 3, H / 2 - 4, 6, 8);
+        ctx.fillRect(gx - 3.5, H / 2 - 4.5, 7, 9);
       }
 
-      // 7. Broadcast Laser Lines: Line of Scrimmage (Cyan) & First Down (Gold)
+      // 7. Broadcast Laser Lines + Real Sideline Down Box & First-Down Marker!
+      const losX = toSX(rb.los);
+      const fdX = toSX(rb.firstDown);
       ctx.save();
       ctx.shadowColor = '#38bdf8';
-      ctx.shadowBlur = 8;
+      ctx.shadowBlur = 10;
       ctx.strokeStyle = '#38bdf8';
-      ctx.lineWidth = 3;
+      ctx.lineWidth = 3.2;
       ctx.beginPath();
-      ctx.moveTo(toSX(rb.los), topY);
-      ctx.lineTo(toSX(rb.los), botY);
+      ctx.moveTo(losX, topY);
+      ctx.lineTo(losX, botY);
       ctx.stroke();
 
       ctx.shadowColor = '#facc15';
-      ctx.shadowBlur = 10;
+      ctx.shadowBlur = 12;
       ctx.strokeStyle = '#facc15';
-      ctx.lineWidth = 3.4;
+      ctx.lineWidth = 3.6;
       ctx.beginPath();
-      ctx.moveTo(toSX(rb.firstDown), topY);
-      ctx.lineTo(toSX(rb.firstDown), botY);
+      ctx.moveTo(fdX, topY);
+      ctx.lineTo(fdX, botY);
       ctx.stroke();
       ctx.restore();
+
+      // Sideline Down Marker & 1ST Flag Pill
+      ctx.fillStyle = '#0f172a';
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.roundRect(losX - 11, topY - 13, 22, 11, 3);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#e0f2fe';
+      ctx.font = '900 8px Inter, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(String(rb.down), losX, topY - 7.5);
+
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath();
+      ctx.roundRect(fdX - 13, topY - 13, 26, 11, 3);
+      ctx.fill();
+      ctx.fillStyle = '#0f172a';
+      ctx.fillText('1ST', fdX, topY - 7.5);
 
       // 8. Route Preview Arrows during pre-snap & pocket
       if (rb.phase === 'pre_snap' || rb.phase === 'pocket') {
         rb.receivers.forEach(r => {
           const isOpen = rb.phase === 'pocket' && rbIsReceiverOpen(r);
-          ctx.strokeStyle = isOpen ? 'rgba(52, 211, 153, 0.92)' : 'rgba(253, 224, 71, 0.68)';
-          ctx.lineWidth = isOpen ? 3 : 2.2;
-          ctx.setLineDash([6, 5]);
+          ctx.strokeStyle = isOpen ? 'rgba(52, 211, 153, 0.94)' : 'rgba(253, 224, 71, 0.72)';
+          ctx.lineWidth = isOpen ? 3.2 : 2.3;
+          ctx.setLineDash([7, 5]);
           ctx.beginPath();
           ctx.moveTo(toSX(r.x), toSY(r.y));
           let lastX = toSX(r.x), lastY = toSY(r.y);
@@ -6778,7 +7018,7 @@
           ctx.setLineDash([]);
           ctx.fillStyle = isOpen ? '#34d399' : '#fde047';
           ctx.beginPath();
-          ctx.arc(lastX, lastY, 3.2, 0, Math.PI * 2);
+          ctx.arc(lastX, lastY, 3.6, 0, Math.PI * 2);
           ctx.fill();
         });
       }
@@ -6795,20 +7035,20 @@
             const py = rb.qb.y + (aim.ty - rb.qb.y) * u;
             const pz = Math.sin(u * Math.PI) * 3.8;
             ctx.beginPath();
-            ctx.arc(toSX(px), toSY(py - pz), Math.max(2.6, 5.2 - i * 0.18), 0, Math.PI * 2);
+            ctx.arc(toSX(px), toSY(py - pz), Math.max(2.6, 5.4 - i * 0.18), 0, Math.PI * 2);
             ctx.fill();
           }
           ctx.strokeStyle = col;
           ctx.lineWidth = 2.8;
           ctx.beginPath();
-          ctx.ellipse(toSX(aim.tx), toSY(aim.ty), scale * 2.2, scale * 1.2, 0, 0, Math.PI * 2);
+          ctx.ellipse(toSX(aim.tx), toSY(aim.ty), scale * 2.3, scale * 1.25, 0, 0, Math.PI * 2);
           ctx.stroke();
-          ctx.fillStyle = aim.lockedRec ? 'rgba(52,211,153,0.18)' : 'rgba(253,224,71,0.16)';
+          ctx.fillStyle = aim.lockedRec ? 'rgba(52,211,153,0.20)' : 'rgba(253,224,71,0.18)';
           ctx.fill();
         }
       }
 
-      // 10. Turf / Impact Particles
+      // 10. Turf / Chalk / Impact Particles
       if (rb.particles) {
         for (const p of rb.particles) {
           ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
@@ -6820,15 +7060,18 @@
         ctx.globalAlpha = 1;
       }
 
-      // 11. Draw Players
-      rb.ol.forEach((o, i) => rbDrawPlayer(ctx, o.x, o.y, 70 + i, homeCol, '#fde047', o.step || 0, false, false, '', false, toSX, toSY, scale));
-      rb.defenders.forEach(d => rbDrawPlayer(ctx, d.x, d.y, d.num || 52, d.stunned > 0 ? '#64748b' : '#dc2626', '#f8fafc', d.step, false, d.stunned > 0, '', false, toSX, toSY, scale));
+      // 11. Draw Articulated 2.5D Players (sorted by Y for authentic 2.5D depth!)
+      const renderQueue = [];
+      rb.ol.forEach((o, i) => renderQueue.push({ y: o.y, fn: () => rbDrawPlayer(ctx, o.x, o.y, 70 + i, homeCol, '#fde047', o.step || 0, false, false, '', false, toSX, toSY, scale) }));
+      rb.defenders.forEach(d => renderQueue.push({ y: d.y, fn: () => rbDrawPlayer(ctx, d.x, d.y, d.num || 52, d.stunned > 0 ? '#64748b' : '#dc2626', '#f8fafc', d.step, false, d.stunned > 0, '', false, toSX, toSY, scale) }));
       rb.receivers.forEach(r => {
         const open = rb.phase === 'pocket' && rbIsReceiverOpen(r);
         const tag = rb.phase === 'pocket' ? `${r.key}:${r.id.toUpperCase()}` : '';
-        rbDrawPlayer(ctx, r.x, r.y, r.num, homeCol, '#fde047', r.step, rb.carrier === r, r.diving, tag, open, toSX, toSY, scale);
+        renderQueue.push({ y: r.y, fn: () => rbDrawPlayer(ctx, r.x, r.y, r.num, homeCol, '#fde047', r.step, rb.carrier === r, r.diving, tag, open, toSX, toSY, scale) });
       });
-      rbDrawPlayer(ctx, rb.qb.x, rb.qb.y, rb.qb.num, homeCol, '#fde047', rb.qb.step, rb.carrier === rb.qb, rb.qb.diving, '', false, toSX, toSY, scale);
+      renderQueue.push({ y: rb.qb.y, fn: () => rbDrawPlayer(ctx, rb.qb.x, rb.qb.y, rb.qb.num, homeCol, '#fde047', rb.qb.step, rb.carrier === rb.qb, rb.qb.diving, '', false, toSX, toSY, scale) });
+      renderQueue.sort((a, b) => a.y - b.y);
+      renderQueue.forEach(item => item.fn());
 
       // 12. Glowing Spiral Pass Trail & Stitched Leather Football
       if (rb.phase === 'air' && rb.ball.trail && rb.ball.trail.length > 1) {
@@ -6837,9 +7080,9 @@
           toSX(rb.ball.x), toSY(rb.ball.y)
         );
         trGrad.addColorStop(0, 'rgba(253, 224, 71, 0)');
-        trGrad.addColorStop(1, 'rgba(253, 224, 71, 0.85)');
+        trGrad.addColorStop(1, 'rgba(253, 224, 71, 0.90)');
         ctx.strokeStyle = trGrad;
-        ctx.lineWidth = 4;
+        ctx.lineWidth = 4.2;
         ctx.lineCap = 'round';
         ctx.beginPath();
         rb.ball.trail.forEach((pt, idx) => {
@@ -6855,10 +7098,10 @@
       const by = toSY(rb.ball.y);
       const lift = rb.ball.z * scaleY * 0.65;
       if (rb.phase === 'air') {
-        const shScale = Math.max(0.42, 1 - rb.ball.z * 0.03);
-        ctx.fillStyle = 'rgba(0,0,0,0.48)';
+        const shScale = Math.max(0.4, 1 - rb.ball.z * 0.03);
+        ctx.fillStyle = 'rgba(0,0,0,0.52)';
         ctx.beginPath();
-        ctx.ellipse(bx, by, 8.2 * shScale, 4.0 * shScale, 0, 0, Math.PI * 2);
+        ctx.ellipse(bx, by, 8.6 * shScale, 4.2 * shScale, 0, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.save();
@@ -6866,49 +7109,52 @@
       ctx.rotate(rb.phase === 'air' ? rb.ball.spin : -0.35);
       const fbScale = 1 + rb.ball.z * 0.04;
       ctx.scale(fbScale, fbScale);
-      const ballGrad = ctx.createRadialGradient(-2, -1.5, 0.5, 0, 0, 8.5);
-      ballGrad.addColorStop(0, '#c2410c');
-      ballGrad.addColorStop(0.6, '#7c2d12');
+      const ballGrad = ctx.createRadialGradient(-2, -1.5, 0.5, 0, 0, 8.8);
+      ballGrad.addColorStop(0, '#ea580c');
+      ballGrad.addColorStop(0.55, '#9a3412');
       ballGrad.addColorStop(1, '#431407');
       ctx.fillStyle = ballGrad;
       ctx.strokeStyle = '#fde68a';
-      ctx.lineWidth = 1.2;
+      ctx.lineWidth = 1.25;
       ctx.beginPath();
-      ctx.ellipse(0, 0, 8.2, 4.8, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, 8.4, 4.9, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
       ctx.strokeStyle = '#ffffff';
       ctx.lineWidth = 1.3;
       ctx.beginPath();
-      ctx.moveTo(-3.0, 0); ctx.lineTo(3.0, 0);
-      ctx.moveTo(-1.5, -1.4); ctx.lineTo(-1.5, 1.4);
-      ctx.moveTo(0, -1.4); ctx.lineTo(0, 1.4);
-      ctx.moveTo(1.5, -1.4); ctx.lineTo(1.5, 1.4);
+      ctx.moveTo(-3.2, 0); ctx.lineTo(3.2, 0);
+      ctx.moveTo(-1.6, -1.5); ctx.lineTo(-1.6, 1.5);
+      ctx.moveTo(0, -1.5); ctx.lineTo(0, 1.5);
+      ctx.moveTo(1.6, -1.5); ctx.lineTo(1.6, 1.5);
       ctx.stroke();
       ctx.restore();
 
       // 13. Dual Stadium Floodlight Volumetric Glow & Subtle Broadcast Vignette
-      const sheen = ctx.createRadialGradient(W * 0.5, -H * 0.12, 12, W * 0.5, H * 0.42, H * 1.15);
+      const sheen = ctx.createRadialGradient(W * 0.5, -H * 0.14, 14, W * 0.5, H * 0.42, H * 1.18);
       sheen.addColorStop(0, 'rgba(255,255,255,0.16)');
       sheen.addColorStop(0.45, 'rgba(255,255,255,0.03)');
-      sheen.addColorStop(1, 'rgba(2,6,23,0.34)');
+      sheen.addColorStop(1, 'rgba(2,6,23,0.36)');
       ctx.fillStyle = sheen;
       ctx.fillRect(0, 0, W, H);
 
-      // 14. Broadcast Skewed Callout Graphic Banner
+      // 14. Broadcast Skewed Metallic Callout Banner
       if (rb.flashTimer > 0 && rb.flashText) {
         ctx.save();
         ctx.globalAlpha = Math.min(1, rb.flashTimer * 2.1);
-        const fSize = Math.max(28, Math.round(H * 0.14));
+        const fSize = Math.max(28, Math.round(H * 0.145));
         ctx.font = `900 ${fSize}px Teko, Oswald, sans-serif`;
         const tw = ctx.measureText(rb.flashText).width;
-        const bw = tw + 46;
-        const bh = fSize * 1.05;
+        const bw = tw + 52;
+        const bh = fSize * 1.08;
         ctx.translate(W / 2, H / 2);
-        ctx.transform(1, 0, -0.16, 1, 0, 0);
-        ctx.fillStyle = 'rgba(2, 6, 23, 0.84)';
+        ctx.transform(1, 0, -0.18, 1, 0, 0);
+        const bgGrad = ctx.createLinearGradient(0, -bh / 2, 0, bh / 2);
+        bgGrad.addColorStop(0, 'rgba(15, 23, 42, 0.94)');
+        bgGrad.addColorStop(1, 'rgba(2, 6, 23, 0.96)');
+        ctx.fillStyle = bgGrad;
         ctx.strokeStyle = rb.flashColor || '#fde047';
-        ctx.lineWidth = 2.8;
+        ctx.lineWidth = 3;
         ctx.beginPath();
         ctx.roundRect(-bw / 2, -bh / 2, bw, bh, 10);
         ctx.fill();
@@ -6916,7 +7162,7 @@
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillStyle = '#000000';
-        ctx.fillText(rb.flashText, 2, 4);
+        ctx.fillText(rb.flashText, 2.5, 4.5);
         ctx.fillStyle = rb.flashColor || '#fde047';
         ctx.fillText(rb.flashText, 0, 2);
         ctx.restore();
@@ -8586,29 +8832,60 @@
       const cv = document.getElementById('introPixelCanvas');
       if (!cv) return;
       const ctx = cv.getContext('2d');
-      const stars = Array.from({ length: 70 }, (_, i) => ({
-        x: ((i * 137.5) % 100) / 100,
-        y: ((i * 41.3) % 42) / 100,
-        r: 0.7 + (i % 3) * 0.65,
-        phase: i * 0.9
+
+      const stars = Array.from({ length: 85 }, (_, i) => ({
+        x: ((i * 137.508) % 100) / 100,
+        y: ((i * 31.7) % 34) / 100,
+        r: 0.6 + (i % 3) * 0.5,
+        phase: i * 0.85
       }));
-      const flashes = Array.from({ length: 42 }, (_, i) => ({
-        x: ((i * 89.7 + 11) % 96 + 2) / 100,
-        y: (0.43 + ((i * 19.3) % 16) / 100),
-        phase: i * 1.7
-      }));
-      const sparks = Array.from({ length: 34 }, (_, i) => ({
+
+      // Dense crowd bokeh + organic camera flashes across the curved bowl
+      const crowdLights = Array.from({ length: 240 }, (_, i) => {
+        const u = ((i * 41.3 + 7) % 100) / 100;
+        const tier = i % 3;
+        const arch = Math.sin(u * Math.PI) * 0.055;
+        return {
+          u,
+          yBase: 0.44 + tier * 0.052 - arch + ((i * 13) % 10) * 0.0035,
+          col: ['#e2e8f0','#fde047','#38bdf8','#f87171','#34d399','#c084fc'][i % 6],
+          phase: i * 1.37
+        };
+      });
+
+      const embers = Array.from({ length: 42 }, (_, i) => ({
         x: Math.random(),
         y: Math.random(),
-        vy: 0.002 + Math.random() * 0.004,
-        r: 1.2 + Math.random() * 2.4,
-        col: i % 2 === 0 ? '#fde047' : '#38bdf8'
+        vx: (Math.random() - 0.5) * 0.0008,
+        vy: 0.0014 + Math.random() * 0.0028,
+        r: 1.0 + Math.random() * 2.1,
+        col: i % 3 === 0 ? '#fde047' : i % 3 === 1 ? '#38bdf8' : '#ffffff'
       }));
 
       let t = 0;
+      function drawAnamorphicLight(x, y, colCore, colHalo, intensity) {
+        const g = ctx.createRadialGradient(x, y, 1, x, y, 110 * intensity);
+        g.addColorStop(0, 'rgba(255,255,255,0.95)');
+        g.addColorStop(0.16, colCore);
+        g.addColorStop(0.45, colHalo);
+        g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(x, y, 110 * intensity, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Crisp horizontal optical lens flare streak
+        const fg = ctx.createLinearGradient(x - 160 * intensity, y, x + 160 * intensity, y);
+        fg.addColorStop(0, 'rgba(255,255,255,0)');
+        fg.addColorStop(0.5, 'rgba(255,255,255,0.72)');
+        fg.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = fg;
+        ctx.fillRect(x - 160 * intensity, y - 1.3, 320 * intensity, 2.6);
+      }
+
       function frame() {
         if (!introActive) return;
-        t += 0.025;
+        t += 0.018;
         const rect = cv.getBoundingClientRect();
         const dpr = Math.min(2, window.devicePixelRatio || 1);
         if (rect.width > 10 && rect.height > 10) {
@@ -8620,117 +8897,184 @@
         const H = rect.height || window.innerHeight;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        // 1. Deep Midnight Sky Gradient
-        const sky = ctx.createLinearGradient(0, 0, 0, H * 0.56);
-        sky.addColorStop(0, '#020510');
-        sky.addColorStop(0.55, '#091533');
-        sky.addColorStop(1, '#10224a');
+        // 1. Deep Atmospheric Twilight-to-Midnight Sky
+        const sky = ctx.createLinearGradient(0, 0, 0, H * 0.65);
+        sky.addColorStop(0, '#02040a');
+        sky.addColorStop(0.45, '#07132c');
+        sky.addColorStop(0.85, '#0d2248');
+        sky.addColorStop(1, '#040914');
         ctx.fillStyle = sky;
         ctx.fillRect(0, 0, W, H);
 
-        // Twinkling Stars
+        // Horizon Stadium Atmosphere Bloom
+        const atm = ctx.createRadialGradient(W * 0.5, H * 0.56, 20, W * 0.5, H * 0.56, W * 0.62);
+        atm.addColorStop(0, 'rgba(56, 189, 248, 0.24)');
+        atm.addColorStop(0.5, 'rgba(29, 78, 216, 0.10)');
+        atm.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = atm;
+        ctx.fillRect(0, 0, W, H);
+
+        // Subtle Night Stars
         for (const s of stars) {
-          ctx.globalAlpha = 0.35 + 0.65 * Math.abs(Math.sin(t * 1.4 + s.phase));
-          ctx.fillStyle = '#fef9c3';
+          ctx.globalAlpha = 0.25 + 0.65 * Math.abs(Math.sin(t * 1.1 + s.phase));
+          ctx.fillStyle = '#e0f2fe';
           ctx.beginPath();
           ctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2);
           ctx.fill();
         }
         ctx.globalAlpha = 1;
 
-        // 2. Sweeping Volumetric Floodlight Cones
-        const sway = Math.sin(t * 0.75) * W * 0.09;
-        for (const [lx, col] of [[W * 0.14, 'rgba(253,224,71,0.16)'], [W * 0.86, 'rgba(56,189,248,0.16)']]) {
-          const beam = ctx.createLinearGradient(lx, H * 0.16, lx + sway, H * 0.72);
-          beam.addColorStop(0, col);
-          beam.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.fillStyle = beam;
-          ctx.beginPath();
-          ctx.moveTo(lx - 14, H * 0.16);
-          ctx.lineTo(lx + 14, H * 0.16);
-          ctx.lineTo(lx + W * 0.22 + sway, H * 0.78);
-          ctx.lineTo(lx - W * 0.22 + sway, H * 0.78);
-          ctx.closePath();
-          ctx.fill();
-
-          // Floodlight tower lamp bank
-          ctx.fillStyle = '#0f172a';
-          ctx.fillRect(lx - 5, H * 0.16, 10, H * 0.26);
-          ctx.fillStyle = '#fef08a';
-          ctx.shadowColor = '#fde047';
-          ctx.shadowBlur = 18;
-          ctx.fillRect(lx - 22, H * 0.14, 44, 10);
-          ctx.shadowBlur = 0;
-        }
-
-        // 3. Curved Stadium Bowl Stands
-        ctx.fillStyle = '#090f20';
+        // 2. Architectural Curved Stadium Cantilever Roof & Steel Truss
+        const roofGrad = ctx.createLinearGradient(0, H * 0.14, 0, H * 0.42);
+        roofGrad.addColorStop(0, '#0c162b');
+        roofGrad.addColorStop(1, '#030712');
+        ctx.fillStyle = roofGrad;
         ctx.beginPath();
-        ctx.moveTo(0, H * 0.42);
-        ctx.quadraticCurveTo(W * 0.5, H * 0.34, W, H * 0.42);
-        ctx.lineTo(W, H * 0.64);
-        ctx.lineTo(0, H * 0.64);
+        ctx.moveTo(-20, H * 0.34);
+        ctx.quadraticCurveTo(W * 0.5, H * 0.12, W + 20, H * 0.34);
+        ctx.lineTo(W + 20, H * 0.44);
+        ctx.quadraticCurveTo(W * 0.5, H * 0.26, -20, H * 0.44);
         ctx.closePath();
         ctx.fill();
 
-        // Glowing Upper Rim Ribbon
-        ctx.strokeStyle = 'rgba(56, 189, 248, 0.55)';
-        ctx.lineWidth = 2.5;
+        // Steel Roof Truss Ribs
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
+        ctx.lineWidth = 1.4;
+        for (let i = 1; i <= 11; i++) {
+          const u = i / 12;
+          const x = u * W;
+          const yTop = H * (0.34 - Math.sin(u * Math.PI) * 0.11);
+          const yBot = H * (0.44 - Math.sin(u * Math.PI) * 0.09);
+          ctx.beginPath();
+          ctx.moveTo(x, yTop);
+          ctx.lineTo(x + (0.5 - u) * 28, yBot);
+          ctx.stroke();
+        }
+        // Roof Neon Edge Trim
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.42)';
+        ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.moveTo(0, H * 0.42);
-        ctx.quadraticCurveTo(W * 0.5, H * 0.34, W, H * 0.42);
+        ctx.moveTo(-20, H * 0.34);
+        ctx.quadraticCurveTo(W * 0.5, H * 0.12, W + 20, H * 0.34);
         ctx.stroke();
 
-        // Camera Flashes Popping in Crowd
-        for (const f of flashes) {
-          const v = Math.sin(t * 7.5 + f.phase);
-          if (v > 0.88) {
-            ctx.globalAlpha = (v - 0.88) * 8;
+        // 3. Curved Multi-Tier Stadium Bowl & Glowing LED Ribbon
+        ctx.fillStyle = '#050a16';
+        ctx.beginPath();
+        ctx.moveTo(-20, H * 0.44);
+        ctx.quadraticCurveTo(W * 0.5, H * 0.30, W + 20, H * 0.44);
+        ctx.lineTo(W + 20, H * 0.68);
+        ctx.lineTo(-20, H * 0.68);
+        ctx.closePath();
+        ctx.fill();
+
+        // Illuminated Amber Club-Level Ribbon Board
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        ctx.moveTo(-20, H * 0.53);
+        ctx.quadraticCurveTo(W * 0.5, H * 0.42, W + 20, H * 0.53);
+        ctx.stroke();
+
+        // Dense Crowd Bokeh + Live Camera Flash Pops
+        for (const c of crowdLights) {
+          const cx = c.u * W;
+          const cy = c.yBase * H;
+          ctx.globalAlpha = 0.28 + 0.15 * Math.sin(t * 2.5 + c.phase);
+          ctx.fillStyle = c.col;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 1.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          const flash = Math.sin(t * 7.8 + c.phase * 5.3);
+          if (flash > 0.965) {
+            ctx.globalAlpha = (flash - 0.965) * 26;
             ctx.fillStyle = '#ffffff';
             ctx.beginPath();
-            ctx.arc(f.x * W, f.y * H, 2.5, 0, Math.PI * 2);
+            ctx.arc(cx, cy, 3.8, 0, Math.PI * 2);
             ctx.fill();
           }
         }
         ctx.globalAlpha = 1;
 
-        // 4. Illuminated Perspective Football Field
-        const turf = ctx.createLinearGradient(0, H * 0.62, 0, H);
-        turf.addColorStop(0, '#064e3b');
-        turf.addColorStop(0.5, '#047857');
-        turf.addColorStop(1, '#022c22');
-        ctx.fillStyle = turf;
-        ctx.fillRect(0, H * 0.62, W, H * 0.38);
-
-        // Perspective Yard Lines
-        ctx.strokeStyle = 'rgba(255,255,255,0.28)';
-        ctx.lineWidth = 1.6;
-        for (let i = 0; i <= 10; i++) {
-          const u = i / 10;
-          const xTop = W * (0.12 + u * 0.76);
-          const xBot = W * (-0.25 + u * 1.50);
+        // 4. Recessed Multi-Bank Stadium Floodlights with Soft Volumetric Cones
+        const sway = Math.sin(t * 0.65) * W * 0.04;
+        const lightPoints = [
+          [W * 0.16, H * 0.31, 'rgba(186,230,253,0.48)', 'rgba(56,189,248,0.16)', 1.15],
+          [W * 0.35, H * 0.24, 'rgba(254,240,138,0.42)', 'rgba(245,158,11,0.12)', 0.9],
+          [W * 0.65, H * 0.24, 'rgba(186,230,253,0.42)', 'rgba(56,189,248,0.12)', 0.9],
+          [W * 0.84, H * 0.31, 'rgba(254,240,138,0.48)', 'rgba(245,158,11,0.16)', 1.15]
+        ];
+        for (const [lx, ly, cCore, cHalo, sc] of lightPoints) {
+          // Soft diffused light cone down to the turf
+          const cone = ctx.createLinearGradient(lx, ly, lx + sway, H * 0.82);
+          cone.addColorStop(0, cHalo);
+          cone.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = cone;
           ctx.beginPath();
-          ctx.moveTo(xTop, H * 0.62);
+          ctx.moveTo(lx - 18, ly);
+          ctx.lineTo(lx + 18, ly);
+          ctx.lineTo(lx + W * 0.18 + sway, H * 0.86);
+          ctx.lineTo(lx - W * 0.18 + sway, H * 0.86);
+          ctx.closePath();
+          ctx.fill();
+          drawAnamorphicLight(lx, ly, cCore, cHalo, sc);
+        }
+
+        // 5. Lush 3D-Perspective Illuminated Football Field
+        const fTop = H * 0.64;
+        const turfGrad = ctx.createLinearGradient(0, fTop, 0, H);
+        turfGrad.addColorStop(0, '#043828');
+        turfGrad.addColorStop(0.42, '#066646');
+        turfGrad.addColorStop(1, '#03291d');
+        ctx.fillStyle = turfGrad;
+        ctx.fillRect(0, fTop, W, H - fTop);
+
+        // Alternating perspective mowed turf bands
+        for (let r = 0; r < 6; r++) {
+          const y1 = fTop + Math.pow(r / 6, 1.38) * (H - fTop);
+          const y2 = fTop + Math.pow((r + 1) / 6, 1.38) * (H - fTop);
+          if (r % 2 === 0) {
+            ctx.fillStyle = 'rgba(255,255,255,0.035)';
+            ctx.fillRect(0, y1, W, y2 - y1);
+          }
+          ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+          ctx.lineWidth = 1.2 + r * 0.25;
+          ctx.beginPath();
+          ctx.moveTo(0, y1);
+          ctx.lineTo(W, y1);
+          ctx.stroke();
+        }
+        // Perspective yard lines converging to vanishing point
+        ctx.strokeStyle = 'rgba(255,255,255,0.20)';
+        ctx.lineWidth = 1.5;
+        for (let i = -2; i <= 12; i++) {
+          const u = i / 10;
+          const xTop = W * (0.14 + u * 0.72);
+          const xBot = W * (-0.38 + u * 1.76);
+          ctx.beginPath();
+          ctx.moveTo(xTop, fTop);
           ctx.lineTo(xBot, H);
           ctx.stroke();
         }
-        // Horizontal yard stripes
-        for (let r = 1; r <= 5; r++) {
-          const yy = H * (0.62 + Math.pow(r / 5, 1.45) * 0.38);
-          ctx.beginPath();
-          ctx.moveTo(0, yy);
-          ctx.lineTo(W, yy);
-          ctx.stroke();
-        }
 
-        // 5. Rising Golden & Electric Sparks
-        for (const sp of sparks) {
-          sp.y -= sp.vy;
-          if (sp.y < -0.02) { sp.y = 1.02; sp.x = Math.random(); }
-          ctx.globalAlpha = 0.65;
-          ctx.fillStyle = sp.col;
+        // Midfield Spotlight Halo on Grass
+        const mf = ctx.createRadialGradient(W * 0.5, H * 0.80, 10, W * 0.5, H * 0.80, W * 0.24);
+        mf.addColorStop(0, 'rgba(253, 224, 71, 0.18)');
+        mf.addColorStop(0.5, 'rgba(56, 189, 248, 0.08)');
+        mf.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = mf;
+        ctx.fillRect(0, fTop, W, H - fTop);
+
+        // 6. Floating Stadium Embers / Atmospheric Dust
+        for (const e of embers) {
+          e.y -= e.vy;
+          e.x += e.vx;
+          if (e.y < -0.02) { e.y = 1.02; e.x = Math.random(); }
+          ctx.globalAlpha = 0.55;
+          ctx.fillStyle = e.col;
           ctx.beginPath();
-          ctx.arc(sp.x * W, sp.y * H, sp.r, 0, Math.PI * 2);
+          ctx.arc(e.x * W, e.y * H, e.r, 0, Math.PI * 2);
           ctx.fill();
         }
         ctx.globalAlpha = 1;

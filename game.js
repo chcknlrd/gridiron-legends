@@ -1,5 +1,5 @@
 
-    /* v3.8.0: Safe roundRect polyfill for iPhone / older iOS Safari */
+    /* v3.8.2: Safe roundRect polyfill for iPhone / older iOS Safari */
     if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
       CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
         const rad = Math.min(Array.isArray(r) ? r[0] : (r || 0), w / 2, h / 2);
@@ -407,218 +407,250 @@
       const strokeAccent = isGoat ? '#fde047' : isLegend ? '#38bdf8' : isEpic ? '#fbbf24' : p.c2;
       const pos = (p.pos || 'QB').toUpperCase();
 
-      // Position-specific dynamic sports-illustration arms, football & energy lines
+      // Captain 'C' Championship Patch on Legend & G.O.A.T. Jerseys
+      const captainPatch = isMythic ? `
+        <g transform="translate(55,113)">
+          <rect x="0" y="0" width="12" height="12" rx="2" fill="#090d16" stroke="#fde047" stroke-width="1.1"/>
+          <text x="6" y="9.5" text-anchor="middle" fill="#fde047" font-family="Inter,sans-serif" font-size="8.5" font-weight="900">C</text>
+        </g>` : '';
+
+      // Position-specific dynamic sports-illustration poses, sleeves, gloves, football & VFX
       let actionLayer = '';
       if (pos === 'QB') {
-        // Cocked throwing arm gripping pro football + downfield targeting lead arm
         actionLayer = `
           <g>
-            <!-- Speed arc behind throwing arm -->
-            <path d="M134 52 Q158 68 156 100" fill="none" stroke="${strokeAccent}" stroke-width="2.4" stroke-linecap="round" opacity="0.55" stroke-dasharray="10 6"/>
-            <!-- Left Lead Arm pointing downfield -->
-            <path d="M36 124 Q18 118 12 96" fill="none" stroke="${p.c1}" stroke-width="18" stroke-linecap="round"/>
-            <path d="M36 124 Q18 118 12 96" fill="none" stroke="#ffffff" stroke-opacity="0.22" stroke-width="4" stroke-linecap="round"/>
-            <circle cx="11" cy="92" r="7.5" fill="#1e293b" stroke="#f8fafc" stroke-width="1.6"/>
+            <!-- Laser Pass Energy Arc & Downfield Reticle -->
+            <path d="M132 48 Q162 66 158 106" fill="none" stroke="${strokeAccent}" stroke-width="2.6" stroke-linecap="round" opacity="0.72" stroke-dasharray="11 5"/>
+            <circle cx="16" cy="84" r="11" fill="none" stroke="${strokeAccent}" stroke-width="1.1" opacity="0.45" stroke-dasharray="4 3"/>
+            <!-- Left Lead Arm (Compression Sleeve + Glove) -->
+            <path d="M36 124 Q19 116 14 94" fill="none" stroke="${p.c1}" stroke-width="19" stroke-linecap="round"/>
+            <path d="M27 118 Q18 110 14 94" fill="none" stroke="#1e293b" stroke-width="13" stroke-linecap="round"/>
+            <path d="M34 123 Q19 115 15 95" fill="none" stroke="#ffffff" stroke-opacity="0.28" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="13" cy="90" r="7.5" fill="${p.c2}" stroke="#ffffff" stroke-width="1.6"/>
             <!-- Right Cocked Throwing Arm -->
-            <path d="M142 122 Q156 96 146 68" fill="none" stroke="${p.c1}" stroke-width="18" stroke-linecap="round"/>
-            <path d="M142 122 Q156 96 146 68" fill="none" stroke="${p.c2}" stroke-width="4.5" stroke-linecap="round" opacity="0.8"/>
-            <circle cx="145" cy="64" r="7.5" fill="#0f172a" stroke="#f8fafc" stroke-width="1.6"/>
+            <path d="M142 122 Q158 95 147 66" fill="none" stroke="${p.c1}" stroke-width="19" stroke-linecap="round"/>
+            <path d="M150 100 Q154 84 147 66" fill="none" stroke="#0f172a" stroke-width="13" stroke-linecap="round"/>
+            <path d="M142 122 Q158 95 147 66" fill="none" stroke="${p.c2}" stroke-width="4" stroke-linecap="round" opacity="0.88"/>
+            <!-- White QB Wristband -->
+            <rect x="140" y="69" width="12" height="5" rx="2" transform="rotate(-18 146 71)" fill="#f8fafc" stroke="#0f172a" stroke-width="0.7"/>
+            <circle cx="146" cy="61" r="7.5" fill="#1e293b" stroke="#f8fafc" stroke-width="1.6"/>
             <!-- Pro Laced Football in Throwing Hand -->
-            <g transform="translate(150,52) rotate(-28)">
-              <ellipse cx="0" cy="0" rx="16" ry="9.5" fill="url(#fb_${uid})" stroke="#fde68a" stroke-width="1.3"/>
-              <path d="M-7 -7 Q-3 0 -7 7 M7 -7 Q3 0 7 7" fill="none" stroke="#ffffff" stroke-width="1.4" opacity="0.75"/>
-              <path d="M-5 0 L5 0 M-3 -2.5 L-3 2.5 M0 -2.5 L0 2.5 M3 -2.5 L3 2.5" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round"/>
+            <g transform="translate(151,48) rotate(-28)">
+              <ellipse cx="0" cy="0" rx="17" ry="10" fill="url(#fb_${uid})" stroke="#fde68a" stroke-width="1.4"/>
+              <path d="M-8 -7.5 Q-3.5 0 -8 7.5 M8 -7.5 Q3.5 0 8 7.5" fill="none" stroke="#ffffff" stroke-width="1.5" opacity="0.82"/>
+              <path d="M-5.5 0 L5.5 0 M-3 -2.6 L-3 2.6 M0 -2.6 L0 2.6 M3 -2.6 L3 2.6" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round"/>
             </g>
           </g>`;
       } else if (pos === 'WR') {
-        // Reaching one-handed high-point catch pose
         actionLayer = `
           <g>
-            <path d="M126 30 Q154 38 164 68" fill="none" stroke="${strokeAccent}" stroke-width="2.5" stroke-linecap="round" opacity="0.65"/>
-            <!-- Reaching Catching Arm -->
-            <path d="M138 118 Q154 84 148 44" fill="none" stroke="${p.c1}" stroke-width="17" stroke-linecap="round"/>
-            <path d="M138 118 Q154 84 148 44" fill="none" stroke="${p.c2}" stroke-width="4" stroke-linecap="round" opacity="0.85"/>
-            <!-- Pro Receiver Glove -->
-            <circle cx="147" cy="40" r="8" fill="${p.c2}" stroke="#ffffff" stroke-width="1.8"/>
-            <!-- Spiraling Football caught at fingertips -->
-            <g transform="translate(148,26) rotate(-18)">
-              <ellipse cx="0" cy="0" rx="15" ry="9" fill="url(#fb_${uid})" stroke="#fde68a" stroke-width="1.3"/>
-              <path d="M-5 0 L5 0 M-2.5 -2.2 L-2.5 2.2 M0 -2.2 L0 2.2 M2.5 -2.2 L2.5 2.2" stroke="#ffffff" stroke-width="1.2" stroke-linecap="round"/>
+            <!-- High-Point Catch Energy Burst & Upward Speed Streaks -->
+            <g stroke="${strokeAccent}" stroke-linecap="round" opacity="0.65">
+              <line x1="164" y1="16" x2="173" y2="10" stroke-width="2"/>
+              <line x1="166" y1="32" x2="176" y2="33" stroke-width="2"/>
+              <line x1="130" y1="14" x2="124" y2="6" stroke-width="1.8"/>
+            </g>
+            <path d="M126 28 Q158 38 166 72" fill="none" stroke="${strokeAccent}" stroke-width="2.4" stroke-linecap="round" opacity="0.7"/>
+            <!-- Extended High-Point Catching Arm + Compression Sleeve -->
+            <path d="M138 118 Q155 82 148 42" fill="none" stroke="${p.c1}" stroke-width="18" stroke-linecap="round"/>
+            <path d="M148 80 Q152 60 148 42" fill="none" stroke="#0f172a" stroke-width="12.5" stroke-linecap="round"/>
+            <path d="M138 118 Q155 82 148 42" fill="none" stroke="${p.c2}" stroke-width="3.8" stroke-linecap="round" opacity="0.88"/>
+            <!-- High-Grip Pro Receiver Glove -->
+            <circle cx="147" cy="38" r="8.2" fill="${p.c2}" stroke="#ffffff" stroke-width="1.8"/>
+            <circle cx="147" cy="38" r="3.4" fill="#ffffff" opacity="0.5"/>
+            <!-- Spiraling Football Snagged at Fingertips -->
+            <g transform="translate(149,23) rotate(-18)">
+              <ellipse cx="0" cy="0" rx="16" ry="9.5" fill="url(#fb_${uid})" stroke="#fde68a" stroke-width="1.4"/>
+              <path d="M-7.5 -7 Q-3 0 -7.5 7 M7.5 -7 Q3 0 7.5 7" fill="none" stroke="#ffffff" stroke-width="1.4" opacity="0.8"/>
+              <path d="M-5 0 L5 0 M-2.5 -2.4 L-2.5 2.4 M0 -2.4 L0 2.4 M2.5 -2.4 L2.5 2.4" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round"/>
             </g>
             <!-- Trailing Balance Arm -->
-            <path d="M36 126 Q18 144 12 162" fill="none" stroke="${p.c1}" stroke-width="16" stroke-linecap="round"/>
+            <path d="M36 126 Q18 144 12 162" fill="none" stroke="${p.c1}" stroke-width="17" stroke-linecap="round"/>
+            <path d="M22 142 Q15 152 12 162" fill="none" stroke="#0f172a" stroke-width="11" stroke-linecap="round"/>
           </g>`;
       } else if (pos === 'RB') {
-        // Low explosive power charge + stiff-arm + tucked ball
         actionLayer = `
           <g>
-            <!-- Horizontal Speed Streaks -->
-            <g stroke="${strokeAccent}" stroke-linecap="round" opacity="0.5">
-              <line x1="8" y1="68" x2="36" y2="68" stroke-width="2.4"/>
-              <line x1="4" y1="92" x2="28" y2="92" stroke-width="2"/>
-              <line x1="12" y1="116" x2="34" y2="116" stroke-width="1.6"/>
+            <!-- Explosive Horizontal Turbo Streaks -->
+            <g stroke="${strokeAccent}" stroke-linecap="round" opacity="0.62">
+              <line x1="6" y1="62" x2="40" y2="62" stroke-width="2.6"/>
+              <line x1="2" y1="86" x2="30" y2="86" stroke-width="2.2"/>
+              <line x1="10" y1="112" x2="36" y2="112" stroke-width="1.8"/>
             </g>
-            <!-- Extended Stiff-Arm -->
-            <path d="M142 126 Q162 114 168 98" fill="none" stroke="${p.c1}" stroke-width="17" stroke-linecap="round"/>
-            <circle cx="169" cy="95" r="8" fill="#0f172a" stroke="${strokeAccent}" stroke-width="2"/>
-            <!-- Tucked Football Arm -->
-            <path d="M36 128 Q26 146 48 156" fill="none" stroke="${p.c1}" stroke-width="18" stroke-linecap="round"/>
-            <g transform="translate(46,148) rotate(18)">
-              <ellipse cx="0" cy="0" rx="16" ry="9.5" fill="url(#fb_${uid})" stroke="#fde68a" stroke-width="1.4"/>
-              <path d="M-5 0 L5 0 M-2.5 -2.2 L-2.5 2.2 M0 -2.2 L0 2.2 M2.5 -2.2 L2.5 2.2" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round"/>
+            <!-- Extended Stiff-Arm + Shockwave Ring -->
+            <circle cx="169" cy="95" r="12" fill="none" stroke="${strokeAccent}" stroke-width="1.5" opacity="0.55"/>
+            <path d="M142 126 Q162 114 168 98" fill="none" stroke="${p.c1}" stroke-width="18" stroke-linecap="round"/>
+            <path d="M155 116 Q163 108 168 98" fill="none" stroke="#0f172a" stroke-width="12" stroke-linecap="round"/>
+            <circle cx="169" cy="95" r="8.2" fill="${p.c2}" stroke="#ffffff" stroke-width="1.8"/>
+            <!-- Tucked Ball-Security Arm -->
+            <path d="M36 128 Q24 148 48 158" fill="none" stroke="${p.c1}" stroke-width="19" stroke-linecap="round"/>
+            <g transform="translate(47,149) rotate(16)">
+              <ellipse cx="0" cy="0" rx="16.5" ry="9.8" fill="url(#fb_${uid})" stroke="#fde68a" stroke-width="1.4"/>
+              <path d="M-7.5 -7 Q-3 0 -7.5 7 M7.5 -7 Q3 0 7.5 7" fill="none" stroke="#ffffff" stroke-width="1.4" opacity="0.8"/>
+              <path d="M-5 0 L5 0 M-2.5 -2.4 L-2.5 2.4 M0 -2.4 L0 2.4 M2.5 -2.4 L2.5 2.4" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round"/>
             </g>
           </g>`;
       } else if (pos === 'TE') {
-        // Towering power stance cradling ball across frame
         actionLayer = `
           <g>
-            <path d="M32 126 Q22 148 48 162" fill="none" stroke="${p.c1}" stroke-width="19" stroke-linecap="round"/>
-            <path d="M148 126 Q158 148 132 162" fill="none" stroke="${p.c1}" stroke-width="19" stroke-linecap="round"/>
-            <g transform="translate(132,146) rotate(-22)">
-              <ellipse cx="0" cy="0" rx="16" ry="9.5" fill="url(#fb_${uid})" stroke="#fde68a" stroke-width="1.4"/>
-              <path d="M-5 0 L5 0 M-2.5 -2.2 L-2.5 2.2 M0 -2.2 L0 2.2 M2.5 -2.2 L2.5 2.2" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round"/>
+            <path d="M16 106 L32 92 M164 106 L148 92" stroke="${strokeAccent}" stroke-width="2.4" stroke-linecap="round" opacity="0.55"/>
+            <path d="M32 126 Q20 148 48 162" fill="none" stroke="${p.c1}" stroke-width="20" stroke-linecap="round"/>
+            <path d="M148 126 Q160 148 132 162" fill="none" stroke="${p.c1}" stroke-width="20" stroke-linecap="round"/>
+            <g transform="translate(132,147) rotate(-22)">
+              <ellipse cx="0" cy="0" rx="16.5" ry="9.8" fill="url(#fb_${uid})" stroke="#fde68a" stroke-width="1.4"/>
+              <path d="M-7.5 -7 Q-3 0 -7.5 7 M7.5 -7 Q3 0 7.5 7" fill="none" stroke="#ffffff" stroke-width="1.4" opacity="0.8"/>
+              <path d="M-5 0 L5 0 M-2.5 -2.4 L-2.5 2.4 M0 -2.4 L0 2.4 M2.5 -2.4 L2.5 2.4" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round"/>
             </g>
           </g>`;
       } else {
-        // DEF: Ferocious Blitzing Pass-Rusher Crouch with Shockwave Arcs
+        // DEF: Ferocious Blitzing Pass-Rusher with Electric Shockwave Arcs & Padded Gauntlets
         actionLayer = `
           <g>
-            <path d="M20 72 Q90 14 160 72" fill="none" stroke="${strokeAccent}" stroke-width="2.2" opacity="0.45" stroke-dasharray="14 8"/>
-            <!-- Armored Pass-Rush Arms -->
-            <path d="M32 124 Q14 134 18 158" fill="none" stroke="${p.c1}" stroke-width="19" stroke-linecap="round"/>
-            <path d="M148 124 Q166 134 162 158" fill="none" stroke="${p.c1}" stroke-width="19" stroke-linecap="round"/>
-            <circle cx="19" cy="160" r="8.5" fill="#0f172a" stroke="${strokeAccent}" stroke-width="2"/>
-            <circle cx="161" cy="160" r="8.5" fill="#0f172a" stroke="${strokeAccent}" stroke-width="2"/>
+            <path d="M16 70 Q90 10 164 70" fill="none" stroke="${strokeAccent}" stroke-width="2.4" opacity="0.6" stroke-dasharray="14 7"/>
+            <path d="M12 42 L26 52 L19 58 L32 68" fill="none" stroke="${strokeAccent}" stroke-width="2" stroke-linecap="round" opacity="0.72"/>
+            <path d="M168 42 L154 52 L161 58 L148 68" fill="none" stroke="${strokeAccent}" stroke-width="2" stroke-linecap="round" opacity="0.72"/>
+            <path d="M32 124 Q14 134 18 158" fill="none" stroke="${p.c1}" stroke-width="20" stroke-linecap="round"/>
+            <path d="M148 124 Q166 134 162 158" fill="none" stroke="${p.c1}" stroke-width="20" stroke-linecap="round"/>
+            <circle cx="19" cy="160" r="8.8" fill="#0f172a" stroke="${strokeAccent}" stroke-width="2.2"/>
+            <circle cx="161" cy="160" r="8.8" fill="#0f172a" stroke="${strokeAccent}" stroke-width="2.2"/>
           </g>`;
       }
 
       return `
-        <svg viewBox="0 0 180 180" class="w-full h-full drop-shadow-[0_14px_22px_rgba(0,0,0,0.85)]" xmlns="http://www.w3.org/2000/svg">
+        <svg viewBox="0 0 180 180" class="w-full h-full drop-shadow-[0_14px_24px_rgba(0,0,0,0.88)]" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <linearGradient id="j_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28" />
-              <stop offset="16%" stop-color="${p.c1}" />
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.34" />
+              <stop offset="15%" stop-color="${p.c1}" />
               <stop offset="68%" stop-color="${p.c1}" />
               <stop offset="100%" stop-color="#040710" />
             </linearGradient>
             <linearGradient id="jShade_${uid}" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.2" />
-              <stop offset="42%" stop-color="#000000" stop-opacity="0" />
-              <stop offset="100%" stop-color="#000000" stop-opacity="0.58" />
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.24" />
+              <stop offset="40%" stop-color="#000000" stop-opacity="0" />
+              <stop offset="100%" stop-color="#000000" stop-opacity="0.62" />
             </linearGradient>
-            <radialGradient id="h_${uid}" cx="32%" cy="24%" r="74%">
-              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.88" />
-              <stop offset="22%" stop-color="${p.c1}" />
-              <stop offset="74%" stop-color="${p.c1}" />
+            <radialGradient id="h_${uid}" cx="30%" cy="22%" r="76%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.92" />
+              <stop offset="20%" stop-color="${p.c1}" />
+              <stop offset="72%" stop-color="${p.c1}" />
               <stop offset="100%" stop-color="#02050c" />
             </radialGradient>
             <linearGradient id="visor_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="${isGoat ? '#fde047' : pos === 'DEF' ? '#fb7185' : '#7dd3fc'}" stop-opacity="0.92" />
-              <stop offset="36%" stop-color="#0f172a" />
-              <stop offset="68%" stop-color="#020617" />
-              <stop offset="100%" stop-color="${p.c2}" stop-opacity="0.78" />
+              <stop offset="0%" stop-color="${isGoat ? '#fef08a' : isLegend ? '#38bdf8' : pos === 'DEF' ? '#fb7185' : '#7dd3fc'}" stop-opacity="0.95" />
+              <stop offset="32%" stop-color="#0f172a" />
+              <stop offset="64%" stop-color="#020617" />
+              <stop offset="100%" stop-color="${isGoat ? '#f59e0b' : p.c2}" stop-opacity="0.85" />
             </linearGradient>
-            <radialGradient id="fb_${uid}" cx="32%" cy="28%" r="72%">
-              <stop offset="0%" stop-color="#ea580c" />
-              <stop offset="52%" stop-color="#9a3412" />
+            <radialGradient id="fb_${uid}" cx="30%" cy="25%" r="75%">
+              <stop offset="0%" stop-color="#f97316" />
+              <stop offset="50%" stop-color="#9a3412" />
               <stop offset="100%" stop-color="#431407" />
             </radialGradient>
-            <radialGradient id="glow_${uid}" cx="50%" cy="42%" r="60%">
-              <stop offset="0%" stop-color="${strokeAccent}" stop-opacity="${isMythic ? '0.82' : '0.48'}" />
-              <stop offset="50%" stop-color="${p.c1}" stop-opacity="0.30" />
+            <radialGradient id="glow_${uid}" cx="50%" cy="40%" r="62%">
+              <stop offset="0%" stop-color="${strokeAccent}" stop-opacity="${isMythic ? '0.88' : '0.54'}" />
+              <stop offset="48%" stop-color="${p.c1}" stop-opacity="0.34" />
               <stop offset="100%" stop-color="transparent" stop-opacity="0" />
             </radialGradient>
-            <pattern id="mesh_${uid}" width="4.5" height="4.5" patternUnits="userSpaceOnUse">
-              <circle cx="2.2" cy="2.2" r="0.75" fill="#000000" fill-opacity="0.24" />
+            <pattern id="mesh_${uid}" width="4" height="4" patternUnits="userSpaceOnUse">
+              <circle cx="2" cy="2" r="0.7" fill="#000000" fill-opacity="0.26" />
             </pattern>
             <linearGradient id="numGrad_${uid}" x1="0%" y1="0%" x2="0%" y2="100%">
               <stop offset="0%" stop-color="#ffffff" />
-              <stop offset="62%" stop-color="#f1f5f9" />
-              <stop offset="100%" stop-color="#cbd5e1" />
+              <stop offset="58%" stop-color="#f1f5f9" />
+              <stop offset="100%" stop-color="#94a3b8" />
             </linearGradient>
           </defs>
 
-          <!-- Panini Prizm Geometric Refractor Background -->
-          <circle cx="90" cy="76" r="84" fill="url(#glow_${uid})" />
-          <g stroke="${strokeAccent}" stroke-opacity="${isMythic ? '0.28' : '0.16'}" stroke-width="1" fill="none">
-            <polygon points="90,6 168,90 90,174 12,90"/>
-            <polygon points="90,24 150,90 90,156 30,90"/>
-            <line x1="0" y1="180" x2="90" y2="8"/>
-            <line x1="180" y1="180" x2="90" y2="8"/>
+          <!-- Panini Prizm Multi-Facet Refractor Halo -->
+          <circle cx="90" cy="76" r="86" fill="url(#glow_${uid})" />
+          <g stroke="${strokeAccent}" stroke-opacity="${isMythic ? '0.36' : '0.20'}" stroke-width="1" fill="none">
+            <polygon points="90,4 170,90 90,176 10,90"/>
+            <polygon points="90,22 152,90 90,158 28,90"/>
+            <polygon points="90,40 134,90 90,140 46,90" stroke-opacity="0.4"/>
+            <line x1="0" y1="180" x2="90" y2="6"/>
+            <line x1="180" y1="180" x2="90" y2="6"/>
           </g>
-          <g opacity="${isMythic ? '0.20' : '0.11'}" fill="${strokeAccent}">
-            <polygon points="10,180 90,10 170,180" />
-            <polygon points="48,180 90,26 132,180" fill="#ffffff" opacity="0.48" />
+          <g opacity="${isMythic ? '0.24' : '0.12'}" fill="${strokeAccent}">
+            <polygon points="8,180 90,8 172,180" />
+            <polygon points="48,180 90,24 132,180" fill="#ffffff" opacity="0.52" />
           </g>
-          <!-- Stadium Floodlight Bokeh -->
-          <g fill="#ffffff" opacity="0.26">
-            <circle cx="22" cy="26" r="6" />
-            <circle cx="156" cy="24" r="7.5" />
-            <circle cx="164" cy="54" r="3.2" fill="${strokeAccent}" opacity="0.7" />
-            <circle cx="18" cy="56" r="3.8" fill="${p.c2}" opacity="0.6" />
+          <!-- Stadium Light Bokeh Orbs & Anamorphic Glint -->
+          <g fill="#ffffff" opacity="0.32">
+            <circle cx="20" cy="24" r="6.5" />
+            <circle cx="158" cy="22" r="8" />
+            <circle cx="165" cy="54" r="3.4" fill="${strokeAccent}" opacity="0.8" />
+            <circle cx="16" cy="54" r="4" fill="${p.c2}" opacity="0.7" />
           </g>
 
-          <!-- Position-Specific Dynamic Pose Arms & Football -->
+          <!-- Position-Specific Dynamic Action Layer -->
           ${actionLayer}
 
           <!-- Sculpted Athletic Shoulder Pads & Jersey -->
-          <path d="M22 180 L30 120 Q44 98 68 95 L90 92 L112 95 Q136 98 150 120 L158 180 Z"
-                fill="url(#j_${uid})" stroke="${strokeAccent}" stroke-width="2.5" stroke-linejoin="round" />
-          <path d="M25 180 L33 122 Q46 101 68 98 L90 95 L112 98 Q134 101 147 122 L155 180 Z"
+          <path d="M22 180 L30 119 Q44 97 68 94 L90 91 L112 94 Q136 97 150 119 L158 180 Z"
+                fill="url(#j_${uid})" stroke="${strokeAccent}" stroke-width="2.6" stroke-linejoin="round" />
+          <path d="M25 180 L33 121 Q46 100 68 97 L90 94 L112 97 Q134 100 147 121 L155 180 Z"
                 fill="url(#mesh_${uid})" />
-          <path d="M25 180 L33 122 Q46 101 68 98 L90 95 L112 98 Q134 101 147 122 L155 180 Z"
+          <path d="M25 180 L33 121 Q46 100 68 97 L90 94 L112 97 Q134 100 147 121 L155 180 Z"
                 fill="url(#jShade_${uid})" />
+
+          <!-- Heroic Rim Highlight on Upper Shoulders -->
+          <path d="M32 117 Q46 98 67 95" fill="none" stroke="#ffffff" stroke-opacity="0.65" stroke-width="2" stroke-linecap="round"/>
+          <path d="M148 117 Q134 98 113 95" fill="none" stroke="#ffffff" stroke-opacity="0.65" stroke-width="2" stroke-linecap="round"/>
 
           <!-- Pro Shoulder Pad Stripes -->
           <path d="M28 136 Q42 116 60 103" fill="none" stroke="${p.c2}" stroke-width="9.5" stroke-linecap="round" />
           <path d="M152 136 Q138 116 120 103" fill="none" stroke="${p.c2}" stroke-width="9.5" stroke-linecap="round" />
-          <path d="M31 143 Q44 124 62 111" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.85" />
-          <path d="M149 143 Q136 124 118 111" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.85" />
+          <path d="M31 143 Q44 124 62 111" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.88" />
+          <path d="M149 143 Q136 124 118 111" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.88" />
 
-          <!-- Pro V-Neck Collar & Shield Pip -->
-          <path d="M54 100 Q90 125 126 100" fill="none" stroke="#000000" stroke-opacity="0.48" stroke-width="7" />
-          <path d="M64 97 L90 128 L116 97" fill="none" stroke="${p.c2}" stroke-width="5.8" stroke-linejoin="round" />
-          <path d="M67 96 L90 122 L113 96" fill="none" stroke="#ffffff" stroke-opacity="0.82" stroke-width="1.8" stroke-linejoin="round" />
-          <polygon points="90,116 94,121 90,127 86,121" fill="${strokeAccent}" stroke="#020617" stroke-width="0.9" />
+          <!-- Pro V-Neck Collar, Captain Patch & League Crest -->
+          <path d="M54 100 Q90 125 126 100" fill="none" stroke="#000000" stroke-opacity="0.5" stroke-width="7" />
+          <path d="M64 96 L90 128 L116 96" fill="none" stroke="${p.c2}" stroke-width="5.8" stroke-linejoin="round" />
+          <path d="M67 95 L90 122 L113 95" fill="none" stroke="#ffffff" stroke-opacity="0.86" stroke-width="1.8" stroke-linejoin="round" />
+          <polygon points="90,115 94.5,121 90,127 85.5,121" fill="${strokeAccent}" stroke="#020617" stroke-width="0.9" />
+          ${captainPatch}
 
           <!-- Tackle-Twill Jersey Number -->
-          <text x="90" y="166" text-anchor="middle" fill="#000000" fill-opacity="0.6" font-family="'Teko','Oswald',sans-serif" font-size="49" font-weight="700" letter-spacing="1" transform="translate(0,2.5)">${p.num}</text>
-          <text x="90" y="166" text-anchor="middle" fill="url(#numGrad_${uid})" font-family="'Teko','Oswald',sans-serif" font-size="49" font-weight="700" letter-spacing="1" stroke="#020617" stroke-width="3.6" paint-order="stroke">${p.num}</text>
-          <text x="90" y="166" text-anchor="middle" fill="url(#numGrad_${uid})" font-family="'Teko','Oswald',sans-serif" font-size="49" font-weight="700" letter-spacing="1" stroke="${p.c2}" stroke-width="1.4">${p.num}</text>
+          <text x="90" y="167" text-anchor="middle" fill="#000000" fill-opacity="0.65" font-family="'Teko','Oswald',sans-serif" font-size="50" font-weight="700" letter-spacing="1" transform="translate(0,2.5)">${p.num}</text>
+          <text x="90" y="167" text-anchor="middle" fill="url(#numGrad_${uid})" font-family="'Teko','Oswald',sans-serif" font-size="50" font-weight="700" letter-spacing="1" stroke="#020617" stroke-width="3.8" paint-order="stroke">${p.num}</text>
+          <text x="90" y="167" text-anchor="middle" fill="url(#numGrad_${uid})" font-family="'Teko','Oswald',sans-serif" font-size="50" font-weight="700" letter-spacing="1" stroke="${p.c2}" stroke-width="1.5">${p.num}</text>
 
           <!-- Compression Neck Guard -->
-          <rect x="74" y="85" width="32" height="15" rx="6" fill="#090d16" stroke="#1e293b" stroke-width="1.2" />
+          <rect x="74" y="84" width="32" height="15" rx="6" fill="#090d16" stroke="#1e293b" stroke-width="1.2" />
 
           <!-- 3D Sculpted Pro Football Helmet -->
-          <path d="M53 60 C53 34 69 22 90 22 C111 22 127 34 127 60 C127 77 116 88 90 90 C64 88 53 77 53 60 Z"
-                fill="url(#h_${uid})" stroke="${strokeAccent}" stroke-width="2.4" />
-          <!-- Center Helmet Stripe -->
-          <path d="M81 23 Q90 20 99 23 L101 56 Q90 53 79 56 Z" fill="${p.c2}" />
-          <path d="M87.5 22 L92.5 22 L93.5 54 L86.5 54 Z" fill="#ffffff" opacity="0.58" />
-          <!-- Specular Glints & Earholes -->
-          <path d="M61 42 Q70 28 86 28" fill="none" stroke="#ffffff" stroke-width="4.2" stroke-linecap="round" opacity="0.72" />
-          <circle cx="57" cy="64" r="3.4" fill="#020617" stroke="${p.c2}" stroke-width="1.1" />
-          <circle cx="123" cy="64" r="3.4" fill="#020617" stroke="${p.c2}" stroke-width="1.1" />
+          <path d="M52 60 C52 33 69 21 90 21 C111 21 128 33 128 60 C128 77 116 89 90 91 C64 89 52 77 52 60 Z"
+                fill="url(#h_${uid})" stroke="${strokeAccent}" stroke-width="2.5" />
+          <!-- Center Metallic Helmet Stripe + Side Wing Decals -->
+          <path d="M80.5 22 Q90 19 99.5 22 L101.5 55 Q90 52 78.5 55 Z" fill="${p.c2}" />
+          <path d="M87.5 21 L92.5 21 L93.5 53 L86.5 53 Z" fill="#ffffff" opacity="0.68" />
+          <path d="M56 54 Q61 42 70 39" fill="none" stroke="${p.c2}" stroke-width="3" stroke-linecap="round" opacity="0.72"/>
+          <path d="M124 54 Q119 42 110 39" fill="none" stroke="${p.c2}" stroke-width="3" stroke-linecap="round" opacity="0.72"/>
+          <!-- Specular Shell Highlights & Earholes -->
+          <path d="M61 41 Q70 27 86 27" fill="none" stroke="#ffffff" stroke-width="4.4" stroke-linecap="round" opacity="0.78" />
+          <circle cx="56.5" cy="64" r="3.5" fill="#020617" stroke="${p.c2}" stroke-width="1.2" />
+          <circle cx="123.5" cy="64" r="3.5" fill="#020617" stroke="${p.c2}" stroke-width="1.2" />
 
-          <!-- Chrome Reflective Visor -->
-          <path d="M58 60 Q90 52 122 60 Q120 84 90 88 Q60 84 58 60 Z" fill="url(#visor_${uid})" stroke="${strokeAccent}" stroke-width="1.9" />
-          <path d="M64 63 Q89 57 114 63" fill="none" stroke="#ffffff" stroke-opacity="0.72" stroke-width="2.2" stroke-linecap="round" />
-          <ellipse cx="75" cy="68" rx="7" ry="2.1" transform="rotate(-10 75 68)" fill="#ffffff" opacity="0.35" />
-          <ellipse cx="105" cy="68" rx="6" ry="1.8" transform="rotate(10 105 68)" fill="#ffffff" opacity="0.26" />
+          <!-- Iridescent Oakley-Style Reflective Visor -->
+          <path d="M57 60 Q90 51 123 60 Q121 85 90 89 Q59 85 57 60 Z" fill="url(#visor_${uid})" stroke="${strokeAccent}" stroke-width="2" />
+          <path d="M63 63 Q89 56.5 115 63" fill="none" stroke="#ffffff" stroke-opacity="0.80" stroke-width="2.3" stroke-linecap="round" />
+          <ellipse cx="74" cy="68" rx="7.5" ry="2.2" transform="rotate(-10 74 68)" fill="#ffffff" opacity="0.42" />
+          <ellipse cx="106" cy="68" rx="6.5" ry="1.9" transform="rotate(10 106 68)" fill="#ffffff" opacity="0.32" />
 
-          <!-- Chinstrap -->
-          <path d="M74 87 Q90 94 106 87" fill="none" stroke="#f8fafc" stroke-width="3.2" stroke-linecap="round" opacity="0.9" />
+          <!-- Padded Chinstrap -->
+          <path d="M73 88 Q90 95 107 88" fill="none" stroke="#f8fafc" stroke-width="3.4" stroke-linecap="round" opacity="0.92" />
 
-          <!-- Heavy-Duty Multi-Bar Steel Facemask -->
+          <!-- Heavy-Duty Multi-Bar Titanium Facemask -->
           <g fill="none" stroke="#e2e8f0" stroke-linecap="round">
-            <path d="M59 67 Q90 76 121 67" stroke-width="3.0" />
-            <path d="M61 76.5 Q90 85.5 119 76.5" stroke-width="2.8" />
-            <path d="M68 84 Q90 91 112 84" stroke-width="2.2" opacity="0.88" />
-            <path d="M73 63 L76 88 M90 62 L90 90 M107 63 L104 88" stroke-width="2.7" />
+            <path d="M58 67 Q90 76.5 122 67" stroke-width="3.1" />
+            <path d="M60.5 76.5 Q90 86 119.5 76.5" stroke-width="2.9" />
+            <path d="M67.5 84.5 Q90 91.5 112.5 84.5" stroke-width="2.3" opacity="0.9" />
+            <path d="M73 63 L76 89 M90 62 L90 91 M107 63 L104 89" stroke-width="2.7" />
           </g>
-          <g fill="#94a3b8" stroke="#020617" stroke-width="0.8">
-            <rect x="55" y="64" width="4.5" height="6" rx="1.5" />
-            <rect x="120.5" y="64" width="4.5" height="6" rx="1.5" />
+          <g fill="#cbd5e1" stroke="#020617" stroke-width="0.8">
+            <rect x="54.5" y="64" width="4.8" height="6.2" rx="1.5" />
+            <rect x="120.7" y="64" width="4.8" height="6.2" rx="1.5" />
           </g>
         </svg>
       `;
@@ -789,11 +821,11 @@
               ${topBadge}
               ${eventOverlayHTML}
               ${(p.rarity === 'epic' || p.rarity === 'legend' || p.rarity === 'goat' || ['holo','auto','galaxy','flames','iron','neon','ice','toxic','pixel','rainbow','forest','music','underwater','rainforest','desert','dark','pink','candy','blackgreen','bluegold'].includes(variant)) ? '<div class="foil-sweep"></div>' : ''}
-              <div class="card-glare"></div>
+              <div class="card-holo-prism"></div><div class="card-glare"></div>
 
               <div class="relative z-10 flex items-start justify-between gap-1">
                 <div class="flex items-center gap-1.5">
-                  <div class="ovr-shield mut-ovr-cut w-9 h-9 sm:w-10 sm:h-10 border flex flex-col items-center justify-center shadow-lg leading-none">
+                  <div class="ovr-shield mut-ovr-cut ${displayOvr > 99 ? 'over-99-shield' : ''} w-9 h-9 sm:w-10 sm:h-10 border flex flex-col items-center justify-center shadow-lg leading-none">
                     <span class="font-display text-2xl sm:text-3xl font-bold leading-none">${displayOvr}</span>
                   </div>
                   <div class="leading-none">
@@ -1058,25 +1090,32 @@
 
     function renderStore() {
       const coinSvg = `<svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#f59e0b" stroke="#fef08a" stroke-width="1.6"/><text x="12" y="15.5" text-anchor="middle" fill="#451a03" font-family="Inter,sans-serif" font-size="10" font-weight="900">G</text></svg>`;
-      document.getElementById('packsGrid').innerHTML = PACKS.map(pk => `
-        <div onclick="buyPack('${pk.id}')" role="button" tabindex="0" class="pack-wrapper flex flex-col justify-between border-2 cursor-pointer active:scale-95" style="background:${pk.gradient}; border-color:${pk.border}; min-height: 325px;">
+      document.getElementById('packsGrid').innerHTML = PACKS.map(pk => {
+        const guaranteeTag = pk.guaranteedMin ? `1x GUARANTEED ${pk.guaranteedMin.toUpperCase()}+` : '5 PRO FOIL CARDS';
+        return `
+        <div onclick="buyPack('${pk.id}')" role="button" tabindex="0" class="pack-wrapper pack-retail-sleeve flex flex-col justify-between border-2 cursor-pointer active:scale-95" style="background:${pk.gradient}; border-color:${pk.border}; min-height: 335px;">
           <div class="pack-teeth-top"></div>
-          <div class="relative z-10 text-center space-y-2 px-4 py-4 flex-1 flex flex-col items-center justify-center">
-            <div class="px-2.5 py-0.5 rounded-full bg-black/55 border border-white/25 text-[9px] font-extrabold uppercase tracking-[0.2em]" style="color:${pk.accent};">GRIDIRON VAULT • 2026</div>
-            <div class="my-1">${buildPackArtSVG(pk)}</div>
-            <div class="font-display text-4xl text-white leading-none tracking-wide drop-shadow">${pk.name}</div>
-            <div class="text-xs font-semibold px-2" style="color:${pk.accent};">${pk.desc}</div>
+          <div class="relative z-10 text-center space-y-2 px-4 py-3.5 flex-1 flex flex-col items-center justify-center">
+            <div class="w-full flex items-center justify-between text-[8px] font-black uppercase tracking-[0.18em] px-1">
+              <span class="px-2 py-0.5 rounded bg-black/60 border border-white/25" style="color:${pk.accent};">2026 SERIES</span>
+              <span class="px-2 py-0.5 rounded bg-white/15 border border-white/30 text-white">HOLO SEAL</span>
+            </div>
+            <div class="my-1.5 transform transition-transform duration-300 group-hover:scale-105">${buildPackArtSVG(pk)}</div>
+            <div class="font-display text-4xl text-white leading-none tracking-wide drop-shadow-[0_3px_6px_rgba(0,0,0,0.85)]">${pk.name}</div>
+            <div class="px-2.5 py-0.5 rounded-full bg-black/55 border border-white/20 text-[9.5px] font-extrabold tracking-wider uppercase" style="color:${pk.accent};">${guaranteeTag}</div>
+            <div class="text-[11px] font-medium text-white/80 px-1">${pk.desc}</div>
           </div>
           <div class="relative z-10 px-4 pb-3 space-y-1.5">
-            <div class="w-full py-2.5 rounded-xl bg-gradient-to-b from-white to-slate-200 text-slate-950 font-extrabold text-sm shadow-lg flex items-center justify-center gap-1.5">${coinSvg}<span>${pk.price.toLocaleString()}</span></div>
+            <div class="w-full py-2.5 rounded-xl bg-gradient-to-b from-white via-slate-100 to-slate-200 text-slate-950 font-extrabold text-sm shadow-lg flex items-center justify-center gap-1.5 border border-white">${coinSvg}<span>${pk.price.toLocaleString()}</span></div>
             <div class="flex gap-1.5">
-              <button type="button" onclick="event.stopPropagation(); buyMultiPack('${pk.id}', 3)" class="flex-1 py-1.5 rounded-lg bg-black/60 hover:bg-black/85 border border-white/25 text-white text-[10px] font-extrabold uppercase tracking-wider transition">Open 3x</button>
-              <button type="button" onclick="event.stopPropagation(); buyMultiPack('${pk.id}', 5)" class="flex-1 py-1.5 rounded-lg bg-black/60 hover:bg-black/85 border border-amber-300/40 text-amber-200 text-[10px] font-extrabold uppercase tracking-wider transition">Open 5x</button>
+              <button type="button" onclick="event.stopPropagation(); buyMultiPack('${pk.id}', 3)" class="flex-1 py-1.5 rounded-lg bg-black/65 hover:bg-black/85 border border-white/25 text-white text-[10px] font-extrabold uppercase tracking-wider transition">Open 3x</button>
+              <button type="button" onclick="event.stopPropagation(); buyMultiPack('${pk.id}', 5)" class="flex-1 py-1.5 rounded-lg bg-black/65 hover:bg-black/85 border border-amber-300/45 text-amber-200 text-[10px] font-extrabold uppercase tracking-wider transition">Open 5x</button>
             </div>
           </div>
           <div class="pack-teeth-bottom"></div>
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
 
     function openFreePack() {
@@ -1409,7 +1448,7 @@
             </div>
             <div class="cb-bio">${p.bio}</div>
             <div class="cb-footer">
-              <span>GRIDIRON LEGENDS • v3.8.0</span>
+              <span>GRIDIRON LEGENDS • v3.8.2</span>
               <span>${state.wins}W–${state.losses}L</span>
             </div>
           </div>`;
@@ -5640,7 +5679,7 @@
     applyBackgroundTheme();
 
     /* =========================================================================
-       31. v3.8.0: START-TO-COUNT GEM QUESTS & DAILY ROTATING REPLACEMENT
+       31. v3.8.2: START-TO-COUNT GEM QUESTS & DAILY ROTATING REPLACEMENT
        ========================================================================= */
     const GEM_QUEST_POOL = [
       { id: 'gq_wins_5',    title: 'Hot Streak Wins',    desc: 'Win 5 Showdown games',         reward: 4,  stat: 'wins',        goal: 5 },
@@ -5793,7 +5832,7 @@
     };
 
     /* =========================================================================
-       32. v3.8.0: PRO RETRO BOWL-STYLE LIVE FOOTBALL ENGINE (2-MIN QUARTERS)
+       32. v3.8.2: PRO RETRO BOWL-STYLE LIVE FOOTBALL ENGINE (2-MIN QUARTERS)
            - Animated stadium stands & cheering crowd
            - Detailed 3D-feel players, turf particles, pass trails & screen shake
            - 5-play rotating playbook, target-lock slingshot + 1/2/3 quick-pass
@@ -6566,58 +6605,72 @@
     function rbDrawPlayer(ctx, x, y, num, jerseyCol, helmetCol, step, isCarrier, diving, labelTag, isOpen, toSX, toSY, scale) {
       const sx = toSX(x);
       const sy = toSY(y);
-      const r = Math.max(8, 1.48 * scale);
+      const r = Math.max(8, 1.50 * scale);
+
+      // Juke / Turbo speed ghost afterimage behind ball carrier!
+      if (isCarrier && rb && rb.carrier && (rb.carrier.jukeTimer > 0 || rb.phase === 'run')) {
+        const ghostCount = rb.carrier.jukeTimer > 0 ? 2 : 1;
+        for (let g = 1; g <= ghostCount; g++) {
+          ctx.save();
+          ctx.globalAlpha = rb.carrier.jukeTimer > 0 ? (0.30 / g) : 0.14;
+          ctx.fillStyle = rb.carrier.jukeTimer > 0 ? '#fde047' : jerseyCol;
+          ctx.beginPath();
+          ctx.roundRect(sx - r * (0.9 + g * 0.9), sy - r * 0.55, r * 1.7, r * 1.1, r * 0.4);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
 
       // Angled directional stadium ground shadow
-      ctx.fillStyle = 'rgba(2, 6, 23, 0.56)';
+      ctx.fillStyle = 'rgba(2, 6, 23, 0.58)';
       ctx.beginPath();
-      ctx.ellipse(sx + r * 0.22, sy + r * 0.88, r * 1.42, r * 0.58, -0.1, 0, Math.PI * 2);
+      ctx.ellipse(sx + r * 0.24, sy + r * 0.88, r * 1.46, r * 0.58, -0.1, 0, Math.PI * 2);
       ctx.fill();
 
-      // Open receiver broadcast AR pulse ring
+      // Open receiver broadcast AR target ring
       if (isOpen) {
         const pulse = 0.52 + Math.sin((rb.time || 0) * 10) * 0.38;
         ctx.strokeStyle = `rgba(52, 211, 153, ${pulse})`;
         ctx.lineWidth = 2.8;
         ctx.beginPath();
-        ctx.ellipse(sx, sy + r * 0.72, r * 1.92, r * 0.96, 0, 0, Math.PI * 2);
+        ctx.ellipse(sx, sy + r * 0.72, r * 1.95, r * 0.98, 0, 0, Math.PI * 2);
         ctx.stroke();
         ctx.fillStyle = `rgba(16, 185, 129, ${pulse * 0.24})`;
         ctx.fill();
       }
 
-      // Active ball carrier broadcast golden halo
+      // Active ball carrier golden broadcast halo
       if (isCarrier) {
         const halo = 0.76 + Math.sin((rb.time || 0) * 8) * 0.22;
         ctx.strokeStyle = `rgba(253, 224, 71, ${halo})`;
-        ctx.lineWidth = 3.1;
+        ctx.lineWidth = 3.2;
         ctx.beginPath();
-        ctx.ellipse(sx, sy + r * 0.72, r * 1.72, r * 0.86, 0, 0, Math.PI * 2);
+        ctx.ellipse(sx, sy + r * 0.72, r * 1.76, r * 0.88, 0, 0, Math.PI * 2);
         ctx.stroke();
-        ctx.fillStyle = 'rgba(250, 204, 21, 0.17)';
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.18)';
         ctx.fill();
       }
 
       ctx.save();
       ctx.translate(sx, sy);
       if (diving) ctx.rotate(0.58);
-      else if (isCarrier && rb && rb.phase === 'run') ctx.rotate(0.10); // dynamic forward sprint lean
+      else if (isCarrier && rb && rb.phase === 'run') ctx.rotate(0.11);
       const bob = Math.sin(step) * (r * 0.19);
       ctx.translate(0, bob);
 
       // Animated football pants, team socks & cleats
-      const legSwing = Math.sin(step) * (r * 0.45);
+      const legSwing = Math.sin(step) * (r * 0.46);
       ctx.lineCap = 'round';
-      ctx.strokeStyle = '#f1f5f9';
-      ctx.lineWidth = Math.max(2.9, r * 0.38);
+      ctx.strokeStyle = '#f8fafc';
+      ctx.lineWidth = Math.max(3.0, r * 0.39);
       ctx.beginPath();
       ctx.moveTo(-r * 0.26, r * 0.28);
-      ctx.lineTo(-r * 0.28 - legSwing, r * 0.84);
+      ctx.lineTo(-r * 0.28 - legSwing, r * 0.85);
       ctx.moveTo(r * 0.26, r * 0.28);
-      ctx.lineTo(r * 0.28 + legSwing, r * 0.84);
+      ctx.lineTo(r * 0.28 + legSwing, r * 0.85);
       ctx.stroke();
 
-      // Team sock bands + dark cleats
+      // Team socks + black pro cleats
       ctx.fillStyle = jerseyCol;
       ctx.beginPath();
       ctx.arc(-r * 0.28 - legSwing * 0.8, r * 0.74, Math.max(1.8, r * 0.19), 0, Math.PI * 2);
@@ -6625,42 +6678,62 @@
       ctx.fill();
       ctx.fillStyle = '#090d16';
       ctx.beginPath();
-      ctx.ellipse(-r * 0.26 - legSwing, r * 0.90, Math.max(2.4, r * 0.26), Math.max(1.5, r * 0.16), 0, 0, Math.PI * 2);
-      ctx.ellipse(r * 0.30 + legSwing, r * 0.90, Math.max(2.4, r * 0.26), Math.max(1.5, r * 0.16), 0, 0, Math.PI * 2);
+      ctx.ellipse(-r * 0.26 - legSwing, r * 0.91, Math.max(2.5, r * 0.27), Math.max(1.5, r * 0.16), 0, 0, Math.PI * 2);
+      ctx.ellipse(r * 0.30 + legSwing, r * 0.91, Math.max(2.5, r * 0.27), Math.max(1.5, r * 0.16), 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Articulated arms & gloves
+      // Articulated arms & receiver gloves
       ctx.strokeStyle = jerseyCol;
-      ctx.lineWidth = Math.max(2.4, r * 0.32);
+      ctx.lineWidth = Math.max(2.5, r * 0.32);
       ctx.beginPath();
-      ctx.moveTo(-r * 0.84, -r * 0.14);
-      ctx.lineTo(-r * 1.02, r * 0.24 + legSwing * 0.45);
-      ctx.moveTo(r * 0.84, -r * 0.14);
-      ctx.lineTo(r * 1.02, r * 0.24 - legSwing * 0.45);
+      ctx.moveTo(-r * 0.86, -r * 0.14);
+      ctx.lineTo(-r * 1.04, r * 0.24 + legSwing * 0.45);
+      ctx.moveTo(r * 0.86, -r * 0.14);
+      ctx.lineTo(r * 1.04, r * 0.24 - legSwing * 0.45);
       ctx.stroke();
       ctx.fillStyle = '#f8fafc';
       ctx.beginPath();
-      ctx.arc(-r * 1.02, r * 0.26 + legSwing * 0.45, Math.max(1.6, r * 0.18), 0, Math.PI * 2);
-      ctx.arc(r * 1.02, r * 0.26 - legSwing * 0.45, Math.max(1.6, r * 0.18), 0, Math.PI * 2);
+      ctx.arc(-r * 1.04, r * 0.26 + legSwing * 0.45, Math.max(1.7, r * 0.18), 0, Math.PI * 2);
+      ctx.arc(r * 1.04, r * 0.26 - legSwing * 0.45, Math.max(1.7, r * 0.18), 0, Math.PI * 2);
       ctx.fill();
 
       // Sculpted 3D Shoulder Pads & Jersey Torso
       const torsoGrad = ctx.createLinearGradient(-r * 0.4, -r * 0.58, r * 0.4, r * 0.58);
       torsoGrad.addColorStop(0, jerseyCol);
-      torsoGrad.addColorStop(0.65, jerseyCol);
-      torsoGrad.addColorStop(1, '#060a14');
+      torsoGrad.addColorStop(0.62, jerseyCol);
+      torsoGrad.addColorStop(1, '#050912');
       ctx.fillStyle = torsoGrad;
       ctx.strokeStyle = 'rgba(255,255,255,0.92)';
-      ctx.lineWidth = 1.4;
+      ctx.lineWidth = 1.45;
       ctx.beginPath();
-      ctx.roundRect(-r * 0.92, -r * 0.54, r * 1.84, r * 0.98, r * 0.40);
+      ctx.roundRect(-r * 0.94, -r * 0.54, r * 1.88, r * 0.99, r * 0.40);
       ctx.fill();
       ctx.stroke();
 
-      // Pro sleeve stripes & top shoulder highlight
-      ctx.fillStyle = 'rgba(255,255,255,0.38)';
-      ctx.fillRect(-r * 0.86, -r * 0.46, r * 0.24, r * 0.34);
-      ctx.fillRect(r * 0.62, -r * 0.46, r * 0.24, r * 0.34);
+      // Pro shoulder stripes & top collar specular
+      ctx.fillStyle = 'rgba(255,255,255,0.40)';
+      ctx.fillRect(-r * 0.88, -r * 0.46, r * 0.25, r * 0.34);
+      ctx.fillRect(r * 0.63, -r * 0.46, r * 0.25, r * 0.34);
+
+      // Tucked Leather Football Under Ball Carrier's Right Arm!
+      if (isCarrier && rb && rb.phase !== 'air') {
+        ctx.save();
+        ctx.translate(r * 0.78, r * 0.06);
+        ctx.rotate(-0.22);
+        ctx.fillStyle = '#9a3412';
+        ctx.strokeStyle = '#fde68a';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, r * 0.44, r * 0.26, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.16, 0); ctx.lineTo(r * 0.16, 0);
+        ctx.stroke();
+        ctx.restore();
+      }
 
       // Bold Stitched Jersey Number
       ctx.fillStyle = '#020617';
@@ -6671,48 +6744,48 @@
       ctx.fillStyle = '#ffffff';
       ctx.fillText(String(num), 0, r * 0.04);
 
-      // 3D Glossy Pro Helmet with Visor & Metallic Facemask
-      const helmGrad = ctx.createRadialGradient(-r * 0.2, -r * 0.86, r * 0.08, 0, -r * 0.64, r * 0.66);
+      // 3D Glossy Pro Helmet with Iridescent Visor & Metallic Facemask
+      const helmGrad = ctx.createRadialGradient(-r * 0.22, -r * 0.88, r * 0.08, 0, -r * 0.65, r * 0.68);
       helmGrad.addColorStop(0, '#ffffff');
-      helmGrad.addColorStop(0.28, helmetCol);
+      helmGrad.addColorStop(0.26, helmetCol);
       helmGrad.addColorStop(1, '#090d16');
       ctx.fillStyle = helmGrad;
       ctx.beginPath();
-      ctx.arc(0, -r * 0.65, r * 0.62, 0, Math.PI * 2);
+      ctx.arc(0, -r * 0.66, r * 0.63, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.88)';
-      ctx.lineWidth = 1.1;
+      ctx.strokeStyle = 'rgba(255,255,255,0.90)';
+      ctx.lineWidth = 1.15;
       ctx.stroke();
 
       // Center helmet stripe
-      ctx.fillStyle = 'rgba(255,255,255,0.82)';
-      ctx.fillRect(-r * 0.1, -r * 1.25, r * 0.2, r * 0.56);
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      ctx.fillRect(-r * 0.1, -r * 1.26, r * 0.2, r * 0.56);
 
-      // Dark tinted visor + steel facemask
-      ctx.fillStyle = '#020617';
+      // Iridescent tinted visor + steel facemask
+      ctx.fillStyle = isCarrier ? '#38bdf8' : '#020617';
       ctx.beginPath();
-      ctx.roundRect(r * 0.18, -r * 0.80, r * 0.34, r * 0.28, 2);
+      ctx.roundRect(r * 0.18, -r * 0.81, r * 0.35, r * 0.28, 2);
       ctx.fill();
       ctx.strokeStyle = '#e2e8f0';
       ctx.lineWidth = 1.65;
       ctx.beginPath();
-      ctx.moveTo(r * 0.42, -r * 0.78);
-      ctx.lineTo(r * 0.76, -r * 0.58);
+      ctx.moveTo(r * 0.42, -r * 0.79);
+      ctx.lineTo(r * 0.78, -r * 0.58);
       ctx.lineTo(r * 0.42, -r * 0.38);
       ctx.stroke();
 
-      // Broadcast receiver key pill
+      // Broadcast receiver key badge
       if (labelTag) {
         ctx.fillStyle = isOpen ? '#10b981' : 'rgba(15, 23, 42, 0.96)';
         ctx.strokeStyle = isOpen ? '#ecfdf5' : '#fde047';
         ctx.lineWidth = 1.5;
         ctx.beginPath();
-        ctx.roundRect(-r * 0.88, -r * 2.18, r * 1.76, r * 0.86, 5);
+        ctx.roundRect(-r * 0.88, -r * 2.20, r * 1.76, r * 0.86, 5);
         ctx.fill();
         ctx.stroke();
         ctx.fillStyle = isOpen ? '#022c22' : '#fde047';
         ctx.font = `900 ${Math.max(8.5, Math.round(r * 0.54))}px Inter, sans-serif`;
-        ctx.fillText(labelTag, 0, -r * 1.74);
+        ctx.fillText(labelTag, 0, -r * 1.76);
       }
 
       ctx.restore();
@@ -6756,7 +6829,7 @@
       // 1. Stadium Bleachers & Architectural Tier Steps
       const standTop = ctx.createLinearGradient(0, 0, 0, topY);
       standTop.addColorStop(0, '#02050e');
-      standTop.addColorStop(0.65, '#0b1426');
+      standTop.addColorStop(0.62, '#0b1426');
       standTop.addColorStop(1, '#1e293b');
       ctx.fillStyle = standTop;
       ctx.fillRect(0, 0, W, H);
@@ -6767,7 +6840,7 @@
       ctx.fillRect(0, botY + (H - botY) * 0.32, W, 1.5);
       ctx.fillRect(0, botY + (H - botY) * 0.66, W, 1.5);
 
-      // Animated Cheering Crowd + Realistic Camera Flashes
+      // Animated Cheering Crowd + Live Camera Flashes
       const hypeSpeed = rb.flashTimer > 0 ? 15 : 3.2;
       for (const fan of RB_CROWD) {
         const fx = toSX(fan.x);
@@ -6783,7 +6856,7 @@
           ctx.globalAlpha = 0.96;
           ctx.fillStyle = '#ffffff';
           ctx.beginPath();
-          ctx.arc(fx, toSY(fan.yTop) + bob, 4.8, 0, Math.PI * 2);
+          ctx.arc(fx, toSY(fan.yTop) + bob, 5, 0, Math.PI * 2);
           ctx.fill();
         }
       }
@@ -6792,16 +6865,37 @@
       // Illuminated Animated LED Sideline Ribbon Boards
       const ribCol = (rb && rb.__v3CrowdTint) || '#38bdf8';
       ctx.fillStyle = '#070b14';
-      ctx.fillRect(0, topY - 9, W, 8);
-      ctx.fillRect(0, botY + 1, W, 8);
-      const scrollOff = (tNow * 42) % 180;
+      ctx.fillRect(0, topY - 10, W, 9);
+      ctx.fillRect(0, botY + 1, W, 9);
+      const scrollOff = (tNow * 46) % 180;
       ctx.fillStyle = ribCol;
-      ctx.globalAlpha = 0.72;
+      ctx.globalAlpha = 0.78;
       for (let rx = -180; rx < W + 180; rx += 180) {
-        ctx.fillRect(rx - scrollOff, topY - 6.5, 110, 2.6);
-        ctx.fillRect(rx + scrollOff * 0.8, botY + 3.8, 110, 2.6);
+        ctx.fillRect(rx - scrollOff, topY - 7, 110, 2.8);
+        ctx.fillRect(rx + scrollOff * 0.8, botY + 4, 110, 2.8);
       }
       ctx.globalAlpha = 1;
+
+      // Sideline Team Bench Shelters & Gatorade Coolers (Midfield 45-75 yd)
+      const benchHomeX = toSX(46);
+      const benchW = 28 * scaleX;
+      if (benchHomeX + benchW > -20 && benchHomeX < W + 20) {
+        // Home team bench (top sideline)
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+        ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+        ctx.lineWidth = 1;
+        ctx.fillRect(benchHomeX, topY - 15, benchW, 5);
+        ctx.strokeRect(benchHomeX, topY - 15, benchW, 5);
+        // Orange Gatorade Cooler
+        ctx.fillStyle = '#f97316';
+        ctx.fillRect(benchHomeX + benchW + 6, topY - 15, 7, 6);
+        // Away team bench (bottom sideline)
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+        ctx.fillRect(benchHomeX, botY + 10, benchW, 5);
+        ctx.strokeRect(benchHomeX, botY + 10, benchW, 5);
+        ctx.fillStyle = '#f97316';
+        ctx.fillRect(benchHomeX + benchW + 6, botY + 10, 7, 6);
+      }
 
       // 2. Pro Mowed Turf Stripes + Procedural Organic Grass Texture
       const tA = (rb && rb.__v3TurfA) || '#0e7a52';
@@ -6812,8 +6906,7 @@
         ctx.fillStyle = (Math.floor(yd / 5) % 2 === 0) ? tA : tB;
         ctx.fillRect(x1, topY, w, ezH);
       }
-      // Subtle horizontal mowing sheen + organic grass grain pattern
-      ctx.fillStyle = 'rgba(255,255,255,0.035)';
+      ctx.fillStyle = 'rgba(255,255,255,0.038)';
       ctx.fillRect(0, topY + ezH * 0.24, W, ezH * 0.52);
       const grassPat = getRbGrassGrainPattern(ctx);
       if (grassPat) {
@@ -6824,12 +6917,23 @@
         ctx.restore();
       }
 
-      // Crisp White Sideline Borders & Team Bench Zone Stripes
+      // Overhead Stadium Floodlight Reflection Pools on Turf
+      for (const poolYd of [30, 60, 90]) {
+        const px = toSX(poolYd);
+        if (px < -W * 0.4 || px > W * 1.4) continue;
+        const pg = ctx.createRadialGradient(px, H * 0.5, 4, px, H * 0.5, scale * 18);
+        pg.addColorStop(0, 'rgba(255,255,255,0.075)');
+        pg.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = pg;
+        ctx.fillRect(px - scale * 18, topY, scale * 36, ezH);
+      }
+
+      // Crisp White Sideline Borders
       ctx.fillStyle = '#f8fafc';
       ctx.fillRect(0, topY - 2, W, 3.8);
       ctx.fillRect(0, botY - 1.6, W, 3.8);
 
-      // 3. Painted Endzones with Broadcast Keylines & Diagonal Accent Corners
+      // 3. Painted Endzones with Diagonal Championship Stripes & Orange Corner Pylons!
       const homeCol = (rb && rb.__v3EzA) || state.squadColor || '#0284c7';
       const awayCol = (rb && rb.__v3EzB) || '#dc2626';
       const lEzGrad = ctx.createLinearGradient(toSX(0), topY, toSX(10), botY);
@@ -6844,10 +6948,36 @@
       ctx.fillStyle = rEzGrad;
       ctx.fillRect(toSX(RB_FIELD.ezRight), topY, 10 * scaleX, ezH);
 
-      ctx.strokeStyle = 'rgba(255,255,255,0.62)';
+      // Diagonal endzone accent bands
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+      ctx.lineWidth = 4;
+      for (let d = 0; d < ezH; d += 22) {
+        ctx.beginPath();
+        ctx.moveTo(toSX(0), topY + d);
+        ctx.lineTo(toSX(10), topY + d - 18);
+        ctx.moveTo(toSX(110), topY + d);
+        ctx.lineTo(toSX(120), topY + d + 18);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      ctx.strokeStyle = 'rgba(255,255,255,0.65)';
       ctx.lineWidth = 2.2;
       ctx.strokeRect(toSX(0.35), topY + 2.5, (RB_FIELD.ezLeft - 0.7) * scaleX, ezH - 5);
       ctx.strokeRect(toSX(RB_FIELD.ezRight + 0.35), topY + 2.5, 9.3 * scaleX, ezH - 5);
+
+      // 4 Bright Neon-Orange Endzone Corner Pylons
+      for (const pyX of [toSX(10), toSX(110)]) {
+        if (pyX < -10 || pyX > W + 10) continue;
+        ctx.fillStyle = '#fb923c';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 0.8;
+        ctx.fillRect(pyX - 2.5, topY - 4, 5, 7);
+        ctx.strokeRect(pyX - 2.5, topY - 4, 5, 7);
+        ctx.fillRect(pyX - 2.5, botY - 3, 5, 7);
+        ctx.strokeRect(pyX - 2.5, botY - 3, 5, 7);
+      }
 
       ctx.save();
       ctx.font = `900 ${Math.max(20, Math.round(ezH * 0.19))}px Teko, Oswald, sans-serif`;
@@ -6855,10 +6985,10 @@
       ctx.textBaseline = 'middle';
       ctx.translate(toSX(5), H / 2);
       ctx.rotate(-Math.PI / 2);
-      ctx.strokeStyle = 'rgba(0,0,0,0.72)';
+      ctx.strokeStyle = 'rgba(0,0,0,0.75)';
       ctx.lineWidth = 4.5;
       ctx.strokeText((state.squadName || 'GRIDIRON').slice(0, 10), 0, 0);
-      ctx.fillStyle = 'rgba(255,255,255,0.94)';
+      ctx.fillStyle = 'rgba(255,255,255,0.95)';
       ctx.fillText((state.squadName || 'GRIDIRON').slice(0, 10), 0, 0);
       ctx.restore();
 
@@ -6868,14 +6998,14 @@
       ctx.textBaseline = 'middle';
       ctx.translate(toSX(115), H / 2);
       ctx.rotate(Math.PI / 2);
-      ctx.strokeStyle = 'rgba(0,0,0,0.72)';
+      ctx.strokeStyle = 'rgba(0,0,0,0.75)';
       ctx.lineWidth = 4.5;
       ctx.strokeText(rb.opp.name.slice(0, 10), 0, 0);
-      ctx.fillStyle = 'rgba(255,255,255,0.94)';
+      ctx.fillStyle = 'rgba(255,255,255,0.95)';
       ctx.fillText(rb.opp.name.slice(0, 10), 0, 0);
       ctx.restore();
 
-      // 4. Yard Lines, 1-yard Hash Marks & Broadcast Yard Numbers
+      // 4. Yard Lines, 1-Yard Hash Marks & Broadcast Yard Numbers
       for (let yd = RB_FIELD.ezLeft; yd <= RB_FIELD.ezRight; yd += 1) {
         const sx = toSX(yd);
         if (sx < -20 || sx > W + 20) continue;
@@ -6914,17 +7044,17 @@
       const mx = toSX(60), my = H / 2;
       if (mx > -60 && mx < W + 60) {
         const mfGrad = ctx.createRadialGradient(mx, my, 2, mx, my, scale * 5.8);
-        mfGrad.addColorStop(0, 'rgba(250, 204, 21, 0.28)');
-        mfGrad.addColorStop(0.68, 'rgba(15, 23, 42, 0.62)');
+        mfGrad.addColorStop(0, 'rgba(250, 204, 21, 0.32)');
+        mfGrad.addColorStop(0.68, 'rgba(15, 23, 42, 0.65)');
         mfGrad.addColorStop(1, 'rgba(15, 23, 42, 0.14)');
         ctx.fillStyle = mfGrad;
         ctx.beginPath();
-        ctx.arc(mx, my, scale * 5.4, 0, Math.PI * 2);
+        ctx.arc(mx, my, scale * 5.5, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = 'rgba(253, 224, 71, 0.85)';
+        ctx.strokeStyle = 'rgba(253, 224, 71, 0.88)';
         ctx.lineWidth = 2.6;
         ctx.stroke();
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.38)';
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.40)';
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.arc(mx, my, scale * 4.4, 0, Math.PI * 2);
@@ -6999,12 +7129,19 @@
       ctx.fillStyle = '#0f172a';
       ctx.fillText('1ST', fdX, topY - 7.5);
 
+      // Red Zone Broadcast Alert Tint when inside opponent's 20-yard line!
+      if (rb.los >= RB_FIELD.ezRight - 20) {
+        const rzPulse = 0.08 + Math.sin(tNow * 5) * 0.04;
+        ctx.fillStyle = `rgba(239, 68, 68, ${rzPulse})`;
+        ctx.fillRect(toSX(RB_FIELD.ezRight - 20), topY, 20 * scaleX, ezH);
+      }
+
       // 8. Route Preview Arrows during pre-snap & pocket
       if (rb.phase === 'pre_snap' || rb.phase === 'pocket') {
         rb.receivers.forEach(r => {
           const isOpen = rb.phase === 'pocket' && rbIsReceiverOpen(r);
-          ctx.strokeStyle = isOpen ? 'rgba(52, 211, 153, 0.94)' : 'rgba(253, 224, 71, 0.72)';
-          ctx.lineWidth = isOpen ? 3.2 : 2.3;
+          ctx.strokeStyle = isOpen ? 'rgba(52, 211, 153, 0.96)' : 'rgba(253, 224, 71, 0.74)';
+          ctx.lineWidth = isOpen ? 3.3 : 2.4;
           ctx.setLineDash([7, 5]);
           ctx.beginPath();
           ctx.moveTo(toSX(r.x), toSY(r.y));
@@ -7018,7 +7155,7 @@
           ctx.setLineDash([]);
           ctx.fillStyle = isOpen ? '#34d399' : '#fde047';
           ctx.beginPath();
-          ctx.arc(lastX, lastY, 3.6, 0, Math.PI * 2);
+          ctx.arc(lastX, lastY, 3.8, 0, Math.PI * 2);
           ctx.fill();
         });
       }
@@ -7043,7 +7180,7 @@
           ctx.beginPath();
           ctx.ellipse(toSX(aim.tx), toSY(aim.ty), scale * 2.3, scale * 1.25, 0, 0, Math.PI * 2);
           ctx.stroke();
-          ctx.fillStyle = aim.lockedRec ? 'rgba(52,211,153,0.20)' : 'rgba(253,224,71,0.18)';
+          ctx.fillStyle = aim.lockedRec ? 'rgba(52,211,153,0.22)' : 'rgba(253,224,71,0.18)';
           ctx.fill();
         }
       }
@@ -7073,16 +7210,16 @@
       renderQueue.sort((a, b) => a.y - b.y);
       renderQueue.forEach(item => item.fn());
 
-      // 12. Glowing Spiral Pass Trail & Stitched Leather Football
+      // 12. Glowing Spiral Pass Trail & Stitched Leather Football (drawn in air or pre-snap)
       if (rb.phase === 'air' && rb.ball.trail && rb.ball.trail.length > 1) {
         const trGrad = ctx.createLinearGradient(
           toSX(rb.ball.trail[0].x), toSY(rb.ball.trail[0].y),
           toSX(rb.ball.x), toSY(rb.ball.y)
         );
         trGrad.addColorStop(0, 'rgba(253, 224, 71, 0)');
-        trGrad.addColorStop(1, 'rgba(253, 224, 71, 0.90)');
+        trGrad.addColorStop(1, 'rgba(253, 224, 71, 0.92)');
         ctx.strokeStyle = trGrad;
-        ctx.lineWidth = 4.2;
+        ctx.lineWidth = 4.4;
         ctx.lineCap = 'round';
         ctx.beginPath();
         rb.ball.trail.forEach((pt, idx) => {
@@ -7094,43 +7231,45 @@
         ctx.stroke();
       }
 
-      const bx = toSX(rb.ball.x);
-      const by = toSY(rb.ball.y);
-      const lift = rb.ball.z * scaleY * 0.65;
-      if (rb.phase === 'air') {
-        const shScale = Math.max(0.4, 1 - rb.ball.z * 0.03);
-        ctx.fillStyle = 'rgba(0,0,0,0.52)';
+      if (rb.phase === 'air' || rb.phase === 'pre_snap') {
+        const bx = toSX(rb.ball.x);
+        const by = toSY(rb.ball.y);
+        const lift = rb.ball.z * scaleY * 0.65;
+        if (rb.phase === 'air') {
+          const shScale = Math.max(0.4, 1 - rb.ball.z * 0.03);
+          ctx.fillStyle = 'rgba(0,0,0,0.52)';
+          ctx.beginPath();
+          ctx.ellipse(bx, by, 8.8 * shScale, 4.3 * shScale, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.save();
+        ctx.translate(bx, by - lift);
+        ctx.rotate(rb.phase === 'air' ? rb.ball.spin : -0.35);
+        const fbScale = 1 + rb.ball.z * 0.04;
+        ctx.scale(fbScale, fbScale);
+        const ballGrad = ctx.createRadialGradient(-2, -1.5, 0.5, 0, 0, 8.8);
+        ballGrad.addColorStop(0, '#f97316');
+        ballGrad.addColorStop(0.55, '#9a3412');
+        ballGrad.addColorStop(1, '#431407');
+        ctx.fillStyle = ballGrad;
+        ctx.strokeStyle = '#fde68a';
+        ctx.lineWidth = 1.25;
         ctx.beginPath();
-        ctx.ellipse(bx, by, 8.6 * shScale, 4.2 * shScale, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, 0, 8.5, 5.0, 0, 0, Math.PI * 2);
         ctx.fill();
+        ctx.stroke();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(-3.2, 0); ctx.lineTo(3.2, 0);
+        ctx.moveTo(-1.6, -1.5); ctx.lineTo(-1.6, 1.5);
+        ctx.moveTo(0, -1.5); ctx.lineTo(0, 1.5);
+        ctx.moveTo(1.6, -1.5); ctx.lineTo(1.6, 1.5);
+        ctx.stroke();
+        ctx.restore();
       }
-      ctx.save();
-      ctx.translate(bx, by - lift);
-      ctx.rotate(rb.phase === 'air' ? rb.ball.spin : -0.35);
-      const fbScale = 1 + rb.ball.z * 0.04;
-      ctx.scale(fbScale, fbScale);
-      const ballGrad = ctx.createRadialGradient(-2, -1.5, 0.5, 0, 0, 8.8);
-      ballGrad.addColorStop(0, '#ea580c');
-      ballGrad.addColorStop(0.55, '#9a3412');
-      ballGrad.addColorStop(1, '#431407');
-      ctx.fillStyle = ballGrad;
-      ctx.strokeStyle = '#fde68a';
-      ctx.lineWidth = 1.25;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 8.4, 4.9, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 1.3;
-      ctx.beginPath();
-      ctx.moveTo(-3.2, 0); ctx.lineTo(3.2, 0);
-      ctx.moveTo(-1.6, -1.5); ctx.lineTo(-1.6, 1.5);
-      ctx.moveTo(0, -1.5); ctx.lineTo(0, 1.5);
-      ctx.moveTo(1.6, -1.5); ctx.lineTo(1.6, 1.5);
-      ctx.stroke();
-      ctx.restore();
 
-      // 13. Dual Stadium Floodlight Volumetric Glow & Subtle Broadcast Vignette
+      // 13. Dual Stadium Floodlight Volumetric Glow & Broadcast Vignette
       const sheen = ctx.createRadialGradient(W * 0.5, -H * 0.14, 14, W * 0.5, H * 0.42, H * 1.18);
       sheen.addColorStop(0, 'rgba(255,255,255,0.16)');
       sheen.addColorStop(0.45, 'rgba(255,255,255,0.03)');
@@ -7145,16 +7284,16 @@
         const fSize = Math.max(28, Math.round(H * 0.145));
         ctx.font = `900 ${fSize}px Teko, Oswald, sans-serif`;
         const tw = ctx.measureText(rb.flashText).width;
-        const bw = tw + 52;
-        const bh = fSize * 1.08;
+        const bw = tw + 54;
+        const bh = fSize * 1.10;
         ctx.translate(W / 2, H / 2);
         ctx.transform(1, 0, -0.18, 1, 0, 0);
         const bgGrad = ctx.createLinearGradient(0, -bh / 2, 0, bh / 2);
-        bgGrad.addColorStop(0, 'rgba(15, 23, 42, 0.94)');
-        bgGrad.addColorStop(1, 'rgba(2, 6, 23, 0.96)');
+        bgGrad.addColorStop(0, 'rgba(18, 28, 54, 0.95)');
+        bgGrad.addColorStop(1, 'rgba(2, 6, 23, 0.97)');
         ctx.fillStyle = bgGrad;
         ctx.strokeStyle = rb.flashColor || '#fde047';
-        ctx.lineWidth = 3;
+        ctx.lineWidth = 3.2;
         ctx.beginPath();
         ctx.roundRect(-bw / 2, -bh / 2, bw, bh, 10);
         ctx.fill();
@@ -7300,7 +7439,7 @@
 
 
     /* =========================================================================
-       33. v3.8.0: SOCIAL SYSTEM (FOLLOW / MUTUAL FRIENDS / PRIVATE DM / GIFTS),
+       33. v3.8.2: SOCIAL SYSTEM (FOLLOW / MUTUAL FRIENDS / PRIVATE DM / GIFTS),
            PLAYER LOOKUP (NO JOIN CODES), 150-MSG CHAT, CHAT GAME INVITE
            & LIVE 1v1 RETRO BOWL SYNC
        ========================================================================= */
@@ -8013,7 +8152,7 @@
 
 
     /* =========================================================================
-       34. v3.8.0: MASSIVE UPDATE ENGINE
+       34. v3.8.2: MASSIVE UPDATE ENGINE
            - Customizable Stadiums + Gameplay Boosts + Weather + TD Celebrations
            - 12-Game Season Mode & MVP Rewards
            - Gridiron Pass (XP & Tier Rewards)
@@ -8453,7 +8592,7 @@
 
 
     /* =========================================================================
-       35. v3.8.0: AUCTION DUPE PICKER MODAL + REAL TURN-BASED LIVE 1v1
+       35. v3.8.2: AUCTION DUPE PICKER MODAL + REAL TURN-BASED LIVE 1v1
            - Watch your opponent's live drive while on defense!
            - 30-second quarters & harder AI defense
            - Safe iPhone canvas sizing & touch handling
@@ -8822,7 +8961,7 @@
 
 
     /* =========================================================================
-       36. v3.8.0: "Chcknlrd presents" -> "Gridiron Legends" INTRO SPLASH
+       36. v3.8.2: "Chcknlrd presents" -> "Gridiron Legends" INTRO SPLASH
            WITH ANIMATED PIXELATED STADIUM BACKGROUND (EVERY RELOAD)
        ========================================================================= */
     let introAnimId = null;
@@ -8833,54 +8972,52 @@
       if (!cv) return;
       const ctx = cv.getContext('2d');
 
-      const stars = Array.from({ length: 85 }, (_, i) => ({
+      const stars = Array.from({ length: 95 }, (_, i) => ({
         x: ((i * 137.508) % 100) / 100,
         y: ((i * 31.7) % 34) / 100,
         r: 0.6 + (i % 3) * 0.5,
         phase: i * 0.85
       }));
 
-      // Dense crowd bokeh + organic camera flashes across the curved bowl
-      const crowdLights = Array.from({ length: 240 }, (_, i) => {
+      const crowdLights = Array.from({ length: 280 }, (_, i) => {
         const u = ((i * 41.3 + 7) % 100) / 100;
         const tier = i % 3;
         const arch = Math.sin(u * Math.PI) * 0.055;
         return {
           u,
-          yBase: 0.44 + tier * 0.052 - arch + ((i * 13) % 10) * 0.0035,
+          yBase: 0.43 + tier * 0.050 - arch + ((i * 13) % 10) * 0.0035,
           col: ['#e2e8f0','#fde047','#38bdf8','#f87171','#34d399','#c084fc'][i % 6],
           phase: i * 1.37
         };
       });
 
-      const embers = Array.from({ length: 42 }, (_, i) => ({
+      const sparks = Array.from({ length: 56 }, (_, i) => ({
         x: Math.random(),
         y: Math.random(),
-        vx: (Math.random() - 0.5) * 0.0008,
-        vy: 0.0014 + Math.random() * 0.0028,
-        r: 1.0 + Math.random() * 2.1,
+        vx: (Math.random() - 0.5) * 0.0009,
+        vy: 0.0014 + Math.random() * 0.0032,
+        r: 1.0 + Math.random() * 2.2,
         col: i % 3 === 0 ? '#fde047' : i % 3 === 1 ? '#38bdf8' : '#ffffff'
       }));
 
       let t = 0;
       function drawAnamorphicLight(x, y, colCore, colHalo, intensity) {
-        const g = ctx.createRadialGradient(x, y, 1, x, y, 110 * intensity);
-        g.addColorStop(0, 'rgba(255,255,255,0.95)');
-        g.addColorStop(0.16, colCore);
+        const g = ctx.createRadialGradient(x, y, 1, x, y, 120 * intensity);
+        g.addColorStop(0, 'rgba(255,255,255,0.98)');
+        g.addColorStop(0.15, colCore);
         g.addColorStop(0.45, colHalo);
         g.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.fillStyle = g;
         ctx.beginPath();
-        ctx.arc(x, y, 110 * intensity, 0, Math.PI * 2);
+        ctx.arc(x, y, 120 * intensity, 0, Math.PI * 2);
         ctx.fill();
 
-        // Crisp horizontal optical lens flare streak
-        const fg = ctx.createLinearGradient(x - 160 * intensity, y, x + 160 * intensity, y);
+        const fg = ctx.createLinearGradient(x - 180 * intensity, y, x + 180 * intensity, y);
         fg.addColorStop(0, 'rgba(255,255,255,0)');
-        fg.addColorStop(0.5, 'rgba(255,255,255,0.72)');
+        fg.addColorStop(0.5, 'rgba(255,255,255,0.78)');
         fg.addColorStop(1, 'rgba(255,255,255,0)');
         ctx.fillStyle = fg;
-        ctx.fillRect(x - 160 * intensity, y - 1.3, 320 * intensity, 2.6);
+        ctx.fillRect(x - 180 * intensity, y - 1.4, 360 * intensity, 2.8);
       }
 
       function frame() {
@@ -8897,26 +9034,32 @@
         const H = rect.height || window.innerHeight;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        // 1. Deep Atmospheric Twilight-to-Midnight Sky
+        // Gentle cinematic broadcast camera zoom-in
+        const camZoom = 1 + Math.sin(Math.min(Math.PI / 2, t * 0.25)) * 0.045;
+        ctx.save();
+        ctx.translate(W / 2, H / 2);
+        ctx.scale(camZoom, camZoom);
+        ctx.translate(-W / 2, -H / 2);
+
+        // 1. Deep Atmospheric Midnight Sky + Horizon Dome Glow
         const sky = ctx.createLinearGradient(0, 0, 0, H * 0.65);
         sky.addColorStop(0, '#02040a');
         sky.addColorStop(0.45, '#07132c');
-        sky.addColorStop(0.85, '#0d2248');
+        sky.addColorStop(0.84, '#0f2752');
         sky.addColorStop(1, '#040914');
         ctx.fillStyle = sky;
         ctx.fillRect(0, 0, W, H);
 
-        // Horizon Stadium Atmosphere Bloom
-        const atm = ctx.createRadialGradient(W * 0.5, H * 0.56, 20, W * 0.5, H * 0.56, W * 0.62);
-        atm.addColorStop(0, 'rgba(56, 189, 248, 0.24)');
-        atm.addColorStop(0.5, 'rgba(29, 78, 216, 0.10)');
+        const atm = ctx.createRadialGradient(W * 0.5, H * 0.54, 24, W * 0.5, H * 0.54, W * 0.64);
+        atm.addColorStop(0, 'rgba(56, 189, 248, 0.28)');
+        atm.addColorStop(0.48, 'rgba(29, 78, 216, 0.12)');
         atm.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.fillStyle = atm;
         ctx.fillRect(0, 0, W, H);
 
-        // Subtle Night Stars
+        // Night Stars
         for (const s of stars) {
-          ctx.globalAlpha = 0.25 + 0.65 * Math.abs(Math.sin(t * 1.1 + s.phase));
+          ctx.globalAlpha = 0.25 + 0.68 * Math.abs(Math.sin(t * 1.15 + s.phase));
           ctx.fillStyle = '#e0f2fe';
           ctx.beginPath();
           ctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2);
@@ -8924,130 +9067,152 @@
         }
         ctx.globalAlpha = 1;
 
-        // 2. Architectural Curved Stadium Cantilever Roof & Steel Truss
-        const roofGrad = ctx.createLinearGradient(0, H * 0.14, 0, H * 0.42);
-        roofGrad.addColorStop(0, '#0c162b');
+        // Distant City Skyline Behind Open Arch
+        ctx.fillStyle = 'rgba(5, 11, 24, 0.78)';
+        const towers = [[0.34,0.16,0.025],[0.37,0.13,0.032],[0.41,0.18,0.024],[0.44,0.12,0.035],[0.54,0.13,0.034],[0.58,0.17,0.025],[0.62,0.14,0.032],[0.66,0.18,0.024]];
+        for (const [bx, by, bw] of towers) {
+          ctx.fillRect(bx * W, by * H, bw * W, H * 0.26);
+        }
+
+        // 2. Curved Cantilever Stadium Roof & Steel Truss
+        const roofGrad = ctx.createLinearGradient(0, H * 0.12, 0, H * 0.42);
+        roofGrad.addColorStop(0, '#13203d');
         roofGrad.addColorStop(1, '#030712');
         ctx.fillStyle = roofGrad;
         ctx.beginPath();
-        ctx.moveTo(-20, H * 0.34);
-        ctx.quadraticCurveTo(W * 0.5, H * 0.12, W + 20, H * 0.34);
-        ctx.lineTo(W + 20, H * 0.44);
-        ctx.quadraticCurveTo(W * 0.5, H * 0.26, -20, H * 0.44);
+        ctx.moveTo(-30, H * 0.34);
+        ctx.quadraticCurveTo(W * 0.5, H * 0.10, W + 30, H * 0.34);
+        ctx.lineTo(W + 30, H * 0.44);
+        ctx.quadraticCurveTo(W * 0.5, H * 0.24, -30, H * 0.44);
         ctx.closePath();
         ctx.fill();
 
-        // Steel Roof Truss Ribs
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.18)';
-        ctx.lineWidth = 1.4;
-        for (let i = 1; i <= 11; i++) {
-          const u = i / 12;
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.20)';
+        ctx.lineWidth = 1.5;
+        for (let i = 1; i <= 13; i++) {
+          const u = i / 14;
           const x = u * W;
-          const yTop = H * (0.34 - Math.sin(u * Math.PI) * 0.11);
-          const yBot = H * (0.44 - Math.sin(u * Math.PI) * 0.09);
+          const yTop = H * (0.34 - Math.sin(u * Math.PI) * 0.12);
+          const yBot = H * (0.44 - Math.sin(u * Math.PI) * 0.10);
           ctx.beginPath();
           ctx.moveTo(x, yTop);
-          ctx.lineTo(x + (0.5 - u) * 28, yBot);
+          ctx.lineTo(x + (0.5 - u) * 32, yBot);
           ctx.stroke();
         }
-        // Roof Neon Edge Trim
-        ctx.strokeStyle = 'rgba(56, 189, 248, 0.42)';
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.48)';
+        ctx.lineWidth = 2.2;
         ctx.beginPath();
-        ctx.moveTo(-20, H * 0.34);
-        ctx.quadraticCurveTo(W * 0.5, H * 0.12, W + 20, H * 0.34);
+        ctx.moveTo(-30, H * 0.34);
+        ctx.quadraticCurveTo(W * 0.5, H * 0.10, W + 30, H * 0.34);
         ctx.stroke();
 
-        // 3. Curved Multi-Tier Stadium Bowl & Glowing LED Ribbon
-        ctx.fillStyle = '#050a16';
+        // 3. Multi-Tier Bowl, Twin Glowing Jumbotrons & Club Suite Ribbon
+        ctx.fillStyle = '#040915';
         ctx.beginPath();
-        ctx.moveTo(-20, H * 0.44);
-        ctx.quadraticCurveTo(W * 0.5, H * 0.30, W + 20, H * 0.44);
-        ctx.lineTo(W + 20, H * 0.68);
-        ctx.lineTo(-20, H * 0.68);
+        ctx.moveTo(-30, H * 0.43);
+        ctx.quadraticCurveTo(W * 0.5, H * 0.29, W + 30, H * 0.43);
+        ctx.lineTo(W + 30, H * 0.68);
+        ctx.lineTo(-30, H * 0.68);
         ctx.closePath();
         ctx.fill();
 
-        // Illuminated Amber Club-Level Ribbon Board
-        ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+        // Twin Animated Video Jumbotrons
+        const jPulse = 0.55 + Math.sin(t * 2.2) * 0.15;
+        for (const side of [-1, 1]) {
+          const jx = side < 0 ? W * 0.06 : W * 0.80;
+          const jy = H * 0.39;
+          const jw = W * 0.14;
+          const jh = H * 0.085;
+          ctx.fillStyle = '#020617';
+          ctx.strokeStyle = side < 0 ? `rgba(56,189,248,${jPulse})` : `rgba(250,204,21,${jPulse})`;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(jx, jy, jw, jh, 6);
+          ctx.fill();
+          ctx.stroke();
+          const jg = ctx.createLinearGradient(jx, jy, jx + jw, jy + jh);
+          jg.addColorStop(0, side < 0 ? 'rgba(56,189,248,0.35)' : 'rgba(245,158,11,0.35)');
+          jg.addColorStop(1, 'rgba(30,27,75,0.65)');
+          ctx.fillStyle = jg;
+          ctx.fillRect(jx + 4, jy + 4, jw - 8, jh - 8);
+        }
+
+        // Glowing Amber LED Ribbon Board
+        ctx.strokeStyle = 'rgba(251, 191, 36, 0.62)';
         ctx.lineWidth = 3.2;
         ctx.beginPath();
-        ctx.moveTo(-20, H * 0.53);
-        ctx.quadraticCurveTo(W * 0.5, H * 0.42, W + 20, H * 0.53);
+        ctx.moveTo(-30, H * 0.53);
+        ctx.quadraticCurveTo(W * 0.5, H * 0.42, W + 30, H * 0.53);
         ctx.stroke();
 
         // Dense Crowd Bokeh + Live Camera Flash Pops
         for (const c of crowdLights) {
           const cx = c.u * W;
           const cy = c.yBase * H;
-          ctx.globalAlpha = 0.28 + 0.15 * Math.sin(t * 2.5 + c.phase);
+          ctx.globalAlpha = 0.30 + 0.16 * Math.sin(t * 2.6 + c.phase);
           ctx.fillStyle = c.col;
           ctx.beginPath();
           ctx.arc(cx, cy, 1.5, 0, Math.PI * 2);
           ctx.fill();
-
-          const flash = Math.sin(t * 7.8 + c.phase * 5.3);
-          if (flash > 0.965) {
-            ctx.globalAlpha = (flash - 0.965) * 26;
+          const flash = Math.sin(t * 8.2 + c.phase * 5.7);
+          if (flash > 0.962) {
+            ctx.globalAlpha = (flash - 0.962) * 25;
             ctx.fillStyle = '#ffffff';
             ctx.beginPath();
-            ctx.arc(cx, cy, 3.8, 0, Math.PI * 2);
+            ctx.arc(cx, cy, 4.2, 0, Math.PI * 2);
             ctx.fill();
           }
         }
         ctx.globalAlpha = 1;
 
-        // 4. Recessed Multi-Bank Stadium Floodlights with Soft Volumetric Cones
-        const sway = Math.sin(t * 0.65) * W * 0.04;
+        // 4. Sweeping Volumetric Floodlight Cones + Optical Anamorphic Flares
+        const sway = Math.sin(t * 0.72) * W * 0.05;
         const lightPoints = [
-          [W * 0.16, H * 0.31, 'rgba(186,230,253,0.48)', 'rgba(56,189,248,0.16)', 1.15],
-          [W * 0.35, H * 0.24, 'rgba(254,240,138,0.42)', 'rgba(245,158,11,0.12)', 0.9],
-          [W * 0.65, H * 0.24, 'rgba(186,230,253,0.42)', 'rgba(56,189,248,0.12)', 0.9],
-          [W * 0.84, H * 0.31, 'rgba(254,240,138,0.48)', 'rgba(245,158,11,0.16)', 1.15]
+          [W * 0.15, H * 0.30, 'rgba(186,230,253,0.52)', 'rgba(56,189,248,0.18)', 1.2],
+          [W * 0.35, H * 0.22, 'rgba(254,240,138,0.46)', 'rgba(245,158,11,0.14)', 0.95],
+          [W * 0.65, H * 0.22, 'rgba(186,230,253,0.46)', 'rgba(56,189,248,0.14)', 0.95],
+          [W * 0.85, H * 0.30, 'rgba(254,240,138,0.52)', 'rgba(245,158,11,0.18)', 1.2]
         ];
         for (const [lx, ly, cCore, cHalo, sc] of lightPoints) {
-          // Soft diffused light cone down to the turf
-          const cone = ctx.createLinearGradient(lx, ly, lx + sway, H * 0.82);
+          const cone = ctx.createLinearGradient(lx, ly, lx + sway, H * 0.86);
           cone.addColorStop(0, cHalo);
           cone.addColorStop(1, 'rgba(0,0,0,0)');
           ctx.fillStyle = cone;
           ctx.beginPath();
-          ctx.moveTo(lx - 18, ly);
-          ctx.lineTo(lx + 18, ly);
-          ctx.lineTo(lx + W * 0.18 + sway, H * 0.86);
-          ctx.lineTo(lx - W * 0.18 + sway, H * 0.86);
+          ctx.moveTo(lx - 20, ly);
+          ctx.lineTo(lx + 20, ly);
+          ctx.lineTo(lx + W * 0.19 + sway, H * 0.88);
+          ctx.lineTo(lx - W * 0.19 + sway, H * 0.88);
           ctx.closePath();
           ctx.fill();
           drawAnamorphicLight(lx, ly, cCore, cHalo, sc);
         }
 
-        // 5. Lush 3D-Perspective Illuminated Football Field
+        // 5. Lush 3D-Perspective Illuminated Stadium Turf
         const fTop = H * 0.64;
         const turfGrad = ctx.createLinearGradient(0, fTop, 0, H);
-        turfGrad.addColorStop(0, '#043828');
-        turfGrad.addColorStop(0.42, '#066646');
-        turfGrad.addColorStop(1, '#03291d');
+        turfGrad.addColorStop(0, '#043d2c');
+        turfGrad.addColorStop(0.45, '#07704d');
+        turfGrad.addColorStop(1, '#02261a');
         ctx.fillStyle = turfGrad;
         ctx.fillRect(0, fTop, W, H - fTop);
 
-        // Alternating perspective mowed turf bands
         for (let r = 0; r < 6; r++) {
           const y1 = fTop + Math.pow(r / 6, 1.38) * (H - fTop);
           const y2 = fTop + Math.pow((r + 1) / 6, 1.38) * (H - fTop);
           if (r % 2 === 0) {
-            ctx.fillStyle = 'rgba(255,255,255,0.035)';
+            ctx.fillStyle = 'rgba(255,255,255,0.04)';
             ctx.fillRect(0, y1, W, y2 - y1);
           }
-          ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+          ctx.strokeStyle = 'rgba(255,255,255,0.24)';
           ctx.lineWidth = 1.2 + r * 0.25;
           ctx.beginPath();
           ctx.moveTo(0, y1);
           ctx.lineTo(W, y1);
           ctx.stroke();
         }
-        // Perspective yard lines converging to vanishing point
-        ctx.strokeStyle = 'rgba(255,255,255,0.20)';
-        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+        ctx.lineWidth = 1.6;
         for (let i = -2; i <= 12; i++) {
           const u = i / 10;
           const xTop = W * (0.14 + u * 0.72);
@@ -9058,26 +9223,26 @@
           ctx.stroke();
         }
 
-        // Midfield Spotlight Halo on Grass
-        const mf = ctx.createRadialGradient(W * 0.5, H * 0.80, 10, W * 0.5, H * 0.80, W * 0.24);
-        mf.addColorStop(0, 'rgba(253, 224, 71, 0.18)');
-        mf.addColorStop(0.5, 'rgba(56, 189, 248, 0.08)');
+        const mf = ctx.createRadialGradient(W * 0.5, H * 0.80, 10, W * 0.5, H * 0.80, W * 0.26);
+        mf.addColorStop(0, 'rgba(253, 224, 71, 0.22)');
+        mf.addColorStop(0.5, 'rgba(56, 189, 248, 0.10)');
         mf.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.fillStyle = mf;
         ctx.fillRect(0, fTop, W, H - fTop);
 
-        // 6. Floating Stadium Embers / Atmospheric Dust
-        for (const e of embers) {
+        // 6. Rising Championship Gold & Cyan Sparks
+        for (const e of sparks) {
           e.y -= e.vy;
           e.x += e.vx;
           if (e.y < -0.02) { e.y = 1.02; e.x = Math.random(); }
-          ctx.globalAlpha = 0.55;
+          ctx.globalAlpha = 0.62;
           ctx.fillStyle = e.col;
           ctx.beginPath();
           ctx.arc(e.x * W, e.y * H, e.r, 0, Math.PI * 2);
           ctx.fill();
         }
         ctx.globalAlpha = 1;
+        ctx.restore();
 
         introAnimId = requestAnimationFrame(frame);
       }
@@ -9122,7 +9287,7 @@
 
 
     /* =========================================================================
-       36. v3.8.0: WEATHER FX/PHYSICS, VARIANT AURAS, HOT STREAK, DEFENSE CALLS,
+       36. v3.8.2: WEATHER FX/PHYSICS, VARIANT AURAS, HOT STREAK, DEFENSE CALLS,
            PAT/2PT, PACK TEASERS, SPIN WHEEL, DRAFT ARENA, TEAM SETS,
            PROMO CODES, EXTRA SFX & REPLAY CHAT CARD
        ========================================================================= */
@@ -9570,7 +9735,7 @@
 
 
     /* =========================================================================
-       37. v3.8.0: CLEAN ODDS & PITY, CARD LOCK, FLEX SHARE, PROMO DROPS,
+       37. v3.8.2: CLEAN ODDS & PITY, CARD LOCK, FLEX SHARE, PROMO DROPS,
            LOW-COIN SAFETY NET & BEAT-THE-DEV RIVAL
        ========================================================================= */
 
@@ -9750,7 +9915,7 @@
 
 
     /* =========================================================================
-       38. v3.8.0:
+       38. v3.8.2:
            - RANDOM FIRST TEAM NAME (City + Animal or Color)
            - LIVE NAME SYNC IN CHAT & LEAGUES
            - LEAGUE OWNER EDIT & KICK MEMBER CONTROLS
@@ -10205,7 +10370,7 @@
       return __origPostMsg320(text, extra);
     };
 
-    // --- 6. One-Time Chest-Up Pixelated Drake Maye Spotlight Tutorial (v3.8.0) ---
+    // --- 6. One-Time Chest-Up Pixelated Drake Maye Spotlight Tutorial (v3.8.2) ---
     function drawPixelDrakeMaye() {
       const cv = document.getElementById('drakeMayePixelCanvas');
       if (!cv) return;
@@ -10443,7 +10608,7 @@
 
 
     /* =========================================================================
-       39. v3.8.0: MANAGER DASHBOARD INTEGRATION
+       39. v3.8.2: MANAGER DASHBOARD INTEGRATION
            - Live Firestore Limited-Time Event Override (`config/active_event`)
            - Temporary Block / Ban Enforcement (`bans/{deviceId}`)
            - Chcknlrd Official Creator Messages in Inbox & Chat
@@ -10763,7 +10928,7 @@
 
 
     /* =========================================================================
-       41. v3.8.0:
+       41. v3.8.2:
            - Creator Feedback / Bug Report Submission (`feedback` collection)
            - Auction House Anti-Duplicate Listing & Remove Own Listing
            - Fixed Turn-Based Live 1v1 Retro Bowl (Random Coin Flip, Spectator Mode,
@@ -11188,7 +11353,7 @@
 
 
     /* =========================================================================
-       42. v3.8.0: FULL FEATURE UPDATE
+       42. v3.8.2: FULL FEATURE UPDATE
            - Auto-Skip Intro Setting
            - 1v1 Live Defensive Play Call (Blitz / Zone / Man)
            - Custom Playbook Builder + Hail Mary & QB Sneak
@@ -11568,7 +11733,7 @@
 
 
     /* =========================================================================
-       43. v3.8.0:
+       43. v3.8.2:
            - X-Factor / Signature Abilities
            - Two-Point Conversions & Onside Kicks
            - True Weather Gameplay Effects
@@ -11745,7 +11910,7 @@
     }
 
     // --- 43E. Post-TD Conversion (XP vs 2-PT) & Onside Kick ---
-    // v3.8.0 FIX: Removed duplicate rbEndPlay wrapper that fell through to the v3.1.0
+    // v3.8.2 FIX: Removed duplicate rbEndPlay wrapper that fell through to the v3.1.0
     // handler on the next animation frame and double-counted touchdowns (+12 instead of +6).
     let pendingTdConversion = false;
 
@@ -12078,7 +12243,7 @@
 
 
     /* =========================================================================
-       44. v3.8.0:
+       44. v3.8.2:
            - Remove / Delete Inbox Messages (permanently from Firestore)
            - Full-Width Searchable Trade Hub (no dropdown menus!) + Counter-Offers
            - Pinned Status / Trash Talk Line
@@ -12632,7 +12797,7 @@
 
 
     /* =========================================================================
-       45. v3.8.0: HYPE & RIVALS UPDATE
+       45. v3.8.2: HYPE & RIVALS UPDATE
            - Pack Wars (1v1 Live Pack Opening Battles)
            - League vs. League (LvL) Turf Wars
            - Shareable Squad Poster (PNG Download) & Direct Challenge Links
@@ -13067,7 +13232,7 @@
       });
     }
 
-    // Boot v3.8.0 live listeners
+    // Boot v3.8.2 live listeners
     const __origFbReady350 = window.onFirebaseReady;
     window.onFirebaseReady = function() {
       if (typeof __origFbReady350 === 'function') __origFbReady350();
@@ -13079,7 +13244,7 @@
 
 
     /* =========================================================================
-       46. v3.8.0: CRITICAL 1v1 MULTIPLAYER FIXES
+       46. v3.8.2: CRITICAL 1v1 MULTIPLAYER FIXES
            - Fixes infinite 1v1 games (pushes status: 'finished' at end of Q4/OT)
            - Fixes opponent leaving not ending the game (forfeit + disconnect)
            - Fixes stale "opponent on offense" overlay leaking into future games
@@ -13284,7 +13449,7 @@
 
 
     /* =========================================================================
-       47. v3.8.0: WEEKLY CYCLING RAID BOSS + LIVE DAMAGE FIX
+       47. v3.8.2: WEEKLY CYCLING RAID BOSS + LIVE DAMAGE FIX
            - Rotates automatically every week (Monday UTC) across 8 named bosses
            - Auto-creates `config/raid_boss` in Firestore if missing (fixes 0 DMG)
            - Deals live damage on every TD, FG, 1st down, and Showdown finish
@@ -13450,7 +13615,7 @@
 
 
     /* =========================================================================
-       48. v3.8.0: BESPOKE SVG OVERLAYS FOR ALL 18 EVENT CARD VARIANTS
+       48. v3.8.2: BESPOKE SVG OVERLAYS FOR ALL 18 EVENT CARD VARIANTS
        ========================================================================= */
     function buildEventOverlayHTML(variant, uid) {
       if (!variant || variant === 'normal' || variant === 'holo' || variant === 'jersey' || variant === 'auto' || variant === 'custom') {
@@ -13894,7 +14059,7 @@
 
 
     /* =========================================================================
-       49. v3.8.0: MEGA UPDATE — ALL 12 COMMUNITY FEATURES
+       49. v3.8.2: MEGA UPDATE — ALL 12 COMMUNITY FEATURES
            1. Chemistry & Famous Duo Boosts
            2. Card Evolution / Prestige Challenges
            3. Themed Era & Position Pack Drops
@@ -14084,16 +14249,32 @@
       { id: 'tp_skill',name: 'PLAYMAKERS', price: 480, desc: 'Only RB, WR & TE weapons',         filter: p => p.pos === 'RB' || p.pos === 'WR' || p.pos === 'TE', color: 'border-emerald-400/60 from-emerald-950/70 to-slate-900' }
     ];
 
+    function buildThemedPackBadgeSVG(tpId) {
+      if (tpId === 'tp_90s') {
+        return `<svg class="w-10 h-10 shrink-0" viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="#451a03" stroke="#fde047" stroke-width="2"/><polygon points="24,8 28,18 39,19 31,26 33,37 24,31 15,37 17,26 9,19 20,18" fill="#fbbf24" stroke="#fff" stroke-width="1"/></svg>`;
+      }
+      if (tpId === 'tp_qb') {
+        return `<svg class="w-10 h-10 shrink-0" viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="#082f49" stroke="#38bdf8" stroke-width="2"/><g transform="translate(24,24) rotate(-32)"><ellipse cx="0" cy="0" rx="13" ry="8" fill="#c2410c" stroke="#fde68a" stroke-width="1.4"/><path d="M-5 0 L5 0 M-2.5 -2.5 L-2.5 2.5 M0 -2.5 L0 2.5 M2.5 -2.5 L2.5 2.5" stroke="#fff" stroke-width="1.3"/></g></svg>`;
+      }
+      if (tpId === 'tp_def') {
+        return `<svg class="w-10 h-10 shrink-0" viewBox="0 0 48 48"><path d="M24 4 L42 12 L38 32 L24 44 L10 32 L6 12 Z" fill="#4c0519" stroke="#fb7185" stroke-width="2"/><path d="M26 12 L16 25 H23 L21 36 L33 22 H25 Z" fill="#fde047"/></svg>`;
+      }
+      return `<svg class="w-10 h-10 shrink-0" viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="#064e3b" stroke="#34d399" stroke-width="2"/><path d="M13 30 L24 14 L35 30 L29 30 L24 22 L19 30 Z" fill="#6ee7b7"/><circle cx="24" cy="33" r="3" fill="#fde047"/></svg>`;
+    }
+
     function renderThemedPacks() {
       const grid = document.getElementById('themedPacksGrid');
       if (!grid) return;
       grid.innerHTML = THEMED_PACKS.map(tp => `
-        <div class="rounded-2xl p-3.5 border ${tp.color} bg-gradient-to-br flex flex-col justify-between gap-2.5">
-          <div>
-            <div class="font-display text-2xl text-white leading-none">${tp.name}</div>
-            <div class="text-[11px] text-slate-300 mt-0.5">${tp.desc}</div>
+        <div onclick="buyThemedPack('${tp.id}')" role="button" class="themed-pack-sleeve rounded-2xl p-4 border-2 ${tp.color} bg-gradient-to-br flex flex-col justify-between gap-3 cursor-pointer relative overflow-hidden transition hover:-translate-y-1">
+          <div class="flex items-center gap-3 relative z-10">
+            ${buildThemedPackBadgeSVG(tp.id)}
+            <div class="min-w-0">
+              <div class="font-display text-2xl sm:text-3xl text-white leading-none truncate">${tp.name}</div>
+              <div class="text-[11px] text-slate-200/85 mt-0.5 leading-snug">${tp.desc}</div>
+            </div>
           </div>
-          <button type="button" onclick="buyThemedPack('${tp.id}')" class="w-full py-2 rounded-xl bg-white/95 hover:bg-white text-slate-950 font-extrabold text-xs transition">Open (${tp.price} 🪙)</button>
+          <button type="button" onclick="event.stopPropagation(); buyThemedPack('${tp.id}')" class="relative z-10 w-full py-2 rounded-xl bg-gradient-to-b from-white to-slate-200 hover:brightness-105 text-slate-950 font-extrabold text-xs shadow transition">Open Pack (${tp.price} 🪙)</button>
         </div>
       `).join('');
     }
@@ -14521,7 +14702,7 @@
 
 
     /* =========================================================================
-       50. v3.8.0: LEAGUE PERSISTENCE & AUTO-DISCOVERY FIX
+       50. v3.8.2: LEAGUE PERSISTENCE & AUTO-DISCOVERY FIX
            - Syncs currentLeagueId into save state (state.leagueId) as backup
            - Never silently wipes gl_league_id on transient/offline snapshots
            - Auto-discovers owned/joined leagues from Firestore on startup

@@ -3,154 +3,227 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>Gridiron Legends v3.8.0 — Ultimate Card Collector</title>
+  <title>Gridiron Legends v3.8.2 — Ultimate Card Collector</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700&family=Inter:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&family=Teko:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=3.8.0hd" />
+  <link rel="stylesheet" href="style.css?v=3.8.2" />
 </head>
 <body class="pb-20">
-  <!-- ==================== INTRO SPLASH SCREEN (v3.8.0) ==================== -->
+  <!-- ==================== INTRO SPLASH SCREEN (v3.8.2) ==================== -->
   <div id="introOverlay" class="intro-overlay fixed inset-0 z-[200] flex flex-col items-center justify-center overflow-hidden select-none">
     <canvas id="introPixelCanvas" class="absolute inset-0 w-full h-full block"></canvas>
-    <div class="intro-scanlines pointer-events-none absolute inset-0"></div>
     <div class="intro-vignette pointer-events-none absolute inset-0"></div>
 
     <!-- Phase 1: Chcknlrd presents -->
-    <div id="introPhase1" class="intro-scrim-card relative z-10 text-center px-8 py-6 space-y-2 intro-chck-wrap">
-      <div class="intro-pixel-badge inline-block px-3 py-1 mb-2 text-[10px] sm:text-xs font-mono font-black tracking-[0.28em] uppercase text-amber-300 border-2 border-amber-400/80 bg-slate-950/80">
-        ★ ORIGINAL RELEASE ★
+    <div id="introPhase1" class="intro-scrim-card relative z-10 text-center px-8 sm:px-12 py-7 space-y-2.5 intro-chck-wrap">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 mb-1 rounded-full text-[10px] sm:text-xs font-extrabold tracking-[0.26em] uppercase text-amber-200 border border-amber-400/65 bg-amber-500/15 shadow-[0_0_18px_rgba(251,191,36,0.28)]">
+        <span class="w-1.5 h-1.5 rounded-full bg-amber-300"></span>
+        <span>ORIGINAL EDITION</span>
+        <span class="w-1.5 h-1.5 rounded-full bg-amber-300"></span>
       </div>
       <h1 class="intro-chck-title font-display text-6xl sm:text-8xl font-extrabold tracking-wider text-white">
         <span class="intro-chck-name">Chcknlrd</span>
       </h1>
-      <div class="intro-presents-text font-cond text-xl sm:text-3xl font-bold uppercase tracking-[0.42em] text-sky-300">
+      <div class="intro-presents-text font-cond text-xl sm:text-3xl font-bold uppercase tracking-[0.44em] text-sky-200">
         presents
       </div>
       <div class="intro-spark-bar mx-auto mt-3"></div>
     </div>
 
-    <!-- Phase 2: Gridiron Legends + PLAY button -->
-    <div id="introPhase2" class="hidden intro-scrim-card relative z-10 text-center px-7 py-6 sm:px-10 sm:py-8 flex flex-col items-center gap-4">
+    <!-- Phase 2: Gridiron Legends Broadcast Crest + PLAY button -->
+    <div id="introPhase2" class="hidden intro-scrim-card relative z-10 text-center px-7 py-7 sm:px-12 sm:py-9 flex flex-col items-center gap-4">
       <div class="intro-logo-rays"></div>
-      <div class="intro-pixel-badge px-3 py-1 text-[10px] sm:text-xs font-mono font-black tracking-[0.24em] uppercase text-emerald-300 border-2 border-emerald-400/80 bg-slate-950/85">
-        v3.8.0 • 2,145+ CARDS
+      <!-- Metallic Shield League Emblem -->
+      <svg class="w-14 h-14 sm:w-16 sm:h-16 drop-shadow-[0_0_24px_rgba(251,191,36,0.65)]" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="inShG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef08a"/><stop offset="50%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#78350f"/></linearGradient>
+          <linearGradient id="inInG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1e293b"/><stop offset="100%" stop-color="#020617"/></linearGradient>
+        </defs>
+        <path d="M40 4 L72 16 L66 54 L40 76 L14 54 L8 16 Z" fill="url(#inShG)" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M40 10 L65 20 L60 51 L40 69 L20 51 L15 20 Z" fill="url(#inInG)" stroke="#fde047" stroke-opacity="0.7" stroke-width="1.2"/>
+        <g transform="translate(40,39) rotate(-32)">
+          <ellipse cx="0" cy="0" rx="17" ry="10.5" fill="#b45309" stroke="#fef08a" stroke-width="1.5"/>
+          <path d="M-7 0 L7 0 M-4 -3 L-4 3 M0 -3 L0 3 M4 -3 L4 3" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>
+        </g>
+      </svg>
+      <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-[10px] sm:text-xs font-extrabold tracking-[0.22em] uppercase text-emerald-200 border border-emerald-400/65 bg-emerald-500/15 shadow-[0_0_16px_rgba(16,185,129,0.28)]">
+        <span>v3.8.2 ULTRA HD</span>
+        <span class="opacity-50">•</span>
+        <span>2,145+ CARDS</span>
       </div>
-      <h1 class="intro-main-title font-display text-6xl sm:text-8xl md:text-9xl font-extrabold leading-[0.88] tracking-wide uppercase">
-        <span class="block text-white drop-shadow-[0_6px_0_#0f172a]">GRIDIRON</span>
+      <h1 class="intro-main-title font-display text-6xl sm:text-8xl md:text-9xl font-extrabold leading-[0.86] tracking-wide uppercase">
+        <span class="block text-white">GRIDIRON</span>
         <span class="intro-legends-word block">LEGENDS</span>
       </h1>
-      <p class="text-xs sm:text-sm text-sky-100/90 font-semibold max-w-sm bg-slate-950/65 px-3.5 py-1.5 rounded-xl border border-white/15">
-        Rip packs • Build your dream squad • Play live 1v1
+      <p class="text-xs sm:text-sm text-sky-100/95 font-semibold max-w-md bg-slate-950/75 px-4 py-1.5 rounded-full border border-white/20">
+        Rip Foil Packs • Build Your Dynasty • Play Live 1v1
       </p>
-      <button type="button" id="introPlayBtn" onclick="dismissIntroOverlay()" class="intro-play-btn mt-2 px-10 py-3.5 rounded-2xl bg-gradient-to-b from-emerald-400 to-emerald-500 hover:brightness-110 text-slate-950 font-display text-4xl sm:text-5xl tracking-wider leading-none shadow-[0_6px_0_#047857,0_14px_30px_rgba(16,185,129,0.5)]">
-        ▶ PLAY
+      <button type="button" id="introPlayBtn" onclick="dismissIntroOverlay()" class="intro-play-btn mt-1 px-11 py-3.5 rounded-2xl bg-gradient-to-b from-emerald-300 via-emerald-400 to-emerald-500 hover:brightness-110 text-slate-950 font-display text-4xl sm:text-5xl tracking-wider leading-none shadow-[0_6px_0_#047857,0_16px_36px_rgba(16,185,129,0.55)]">
+        ▶ PLAY NOW
       </button>
     </div>
 
-    <button type="button" id="introSkipBtn" onclick="dismissIntroOverlay()" class="absolute bottom-6 right-5 z-20 px-3 py-1.5 rounded-xl bg-slate-950/75 border border-slate-600/70 text-[11px] font-bold text-slate-300 hover:text-white">
+    <button type="button" id="introSkipBtn" onclick="dismissIntroOverlay()" class="absolute bottom-6 right-5 z-20 px-3.5 py-1.5 rounded-xl bg-slate-950/80 border border-slate-600/70 text-[11px] font-bold text-slate-300 hover:text-white">
       Skip ›
     </button>
   </div>
 
-
   <div class="stadium-bg">
     <svg class="stadium-arch-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <defs>
-        <linearGradient id="stSky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#02050e"/>
-          <stop offset="48%" stop-color="#07122a"/>
-          <stop offset="100%" stop-color="#030712"/>
+        <linearGradient id="stSky2" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#02040b"/>
+          <stop offset="38%" stop-color="#06122a"/>
+          <stop offset="72%" stop-color="#0a1c3f"/>
+          <stop offset="100%" stop-color="#020612"/>
         </linearGradient>
-        <radialGradient id="stHorizonGlow" cx="50%" cy="62%" r="58%">
-          <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.22"/>
-          <stop offset="42%" stop-color="#1d4ed8" stop-opacity="0.11"/>
-          <stop offset="100%" stop-color="#02050e" stop-opacity="0"/>
+        <radialGradient id="stCoreAtm" cx="50%" cy="54%" r="55%">
+          <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28"/>
+          <stop offset="40%" stop-color="#1d4ed8" stop-opacity="0.14"/>
+          <stop offset="78%" stop-color="#0f172a" stop-opacity="0.04"/>
+          <stop offset="100%" stop-color="#02040b" stop-opacity="0"/>
         </radialGradient>
-        <radialGradient id="stTurfGlow" cx="50%" cy="100%" r="56%">
-          <stop offset="0%" stop-color="#10b981" stop-opacity="0.22"/>
-          <stop offset="55%" stop-color="#065f46" stop-opacity="0.08"/>
+        <radialGradient id="stTurfReflect" cx="50%" cy="100%" r="58%">
+          <stop offset="0%" stop-color="#10b981" stop-opacity="0.26"/>
+          <stop offset="48%" stop-color="#047857" stop-opacity="0.11"/>
           <stop offset="100%" stop-color="transparent"/>
         </radialGradient>
-        <radialGradient id="stLampL" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
-          <stop offset="22%" stop-color="#bae6fd" stop-opacity="0.48"/>
-          <stop offset="55%" stop-color="#38bdf8" stop-opacity="0.12"/>
+        <radialGradient id="stLampCyan" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="1"/>
+          <stop offset="16%" stop-color="#e0f2fe" stop-opacity="0.62"/>
+          <stop offset="45%" stop-color="#38bdf8" stop-opacity="0.18"/>
           <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
         </radialGradient>
-        <radialGradient id="stLampR" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
-          <stop offset="22%" stop-color="#fef08a" stop-opacity="0.45"/>
-          <stop offset="55%" stop-color="#f59e0b" stop-opacity="0.12"/>
+        <radialGradient id="stLampAmber" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="1"/>
+          <stop offset="16%" stop-color="#fef9c3" stop-opacity="0.58"/>
+          <stop offset="45%" stop-color="#f59e0b" stop-opacity="0.16"/>
           <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
         </radialGradient>
-        <linearGradient id="stRoof" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#0f172a"/>
+        <linearGradient id="stRoofMetal" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#162442"/>
+          <stop offset="55%" stop-color="#0a1224"/>
           <stop offset="100%" stop-color="#030712"/>
         </linearGradient>
-        <linearGradient id="stFlareL" x1="0" y1="0" x2="1" y2="0">
+        <linearGradient id="stFlareC" x1="0" y1="0" x2="1" y2="0">
           <stop offset="0%" stop-color="#38bdf8" stop-opacity="0"/>
-          <stop offset="50%" stop-color="#e0f2fe" stop-opacity="0.72"/>
+          <stop offset="50%" stop-color="#e0f2fe" stop-opacity="0.82"/>
           <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
         </linearGradient>
-        <linearGradient id="stFlareR" x1="0" y1="0" x2="1" y2="0">
+        <linearGradient id="stFlareA" x1="0" y1="0" x2="1" y2="0">
           <stop offset="0%" stop-color="#f59e0b" stop-opacity="0"/>
-          <stop offset="50%" stop-color="#fef9c3" stop-opacity="0.68"/>
+          <stop offset="50%" stop-color="#fef08a" stop-opacity="0.78"/>
           <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
         </linearGradient>
+        <linearGradient id="stJumboScreen" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#0284c7" stop-opacity="0.58"/>
+          <stop offset="50%" stop-color="#1e1b4b" stop-opacity="0.72"/>
+          <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.45"/>
+        </linearGradient>
       </defs>
-      <rect width="1440" height="900" fill="url(#stSky)"/>
-      <rect width="1440" height="900" fill="url(#stHorizonGlow)"/>
-      <rect width="1440" height="900" fill="url(#stTurfGlow)"/>
 
-      <!-- Curved Architectural Cantilever Stadium Roof Silhouette -->
-      <path d="M-40,260 Q720,90 1480,260 L1480,350 Q720,210 -40,350 Z" fill="url(#stRoof)" opacity="0.82"/>
-      <path d="M-40,260 Q720,90 1480,260" fill="none" stroke="#38bdf8" stroke-opacity="0.24" stroke-width="2"/>
-      <path d="M-40,348 Q720,208 1480,348" fill="none" stroke="#94a3b8" stroke-opacity="0.14" stroke-width="1.5"/>
+      <!-- Deep Atmospheric Night Sky + Horizon Glow -->
+      <rect width="1440" height="900" fill="url(#stSky2)"/>
+      <rect width="1440" height="900" fill="url(#stCoreAtm)"/>
+      <rect width="1440" height="900" fill="url(#stTurfReflect)"/>
 
-      <!-- Architectural Steel Roof Truss Ribs -->
-      <g stroke="#64748b" stroke-opacity="0.14" stroke-width="1.4">
-        <line x1="120" y1="222" x2="170" y2="316"/>
-        <line x1="280" y1="184" x2="315" y2="282"/>
-        <line x1="450" y1="156" x2="472" y2="255"/>
-        <line x1="630" y1="140" x2="638" y2="242"/>
-        <line x1="810" y1="140" x2="802" y2="242"/>
-        <line x1="990" y1="156" x2="968" y2="255"/>
-        <line x1="1160" y1="184" x2="1125" y2="282"/>
-        <line x1="1320" y1="222" x2="1270" y2="316"/>
+      <!-- Distant Night City Skyline Silhouette Behind Open Roof Arch -->
+      <g fill="#050b18" opacity="0.78">
+        <rect x="470" y="192" width="24" height="110"/>
+        <rect x="502" y="164" width="32" height="138"/>
+        <rect x="542" y="206" width="28" height="96"/>
+        <rect x="580" y="152" width="38" height="150"/>
+        <rect x="628" y="178" width="26" height="124"/>
+        <rect x="786" y="180" width="26" height="122"/>
+        <rect x="822" y="148" width="40" height="154"/>
+        <rect x="870" y="195" width="28" height="107"/>
+        <rect x="906" y="168" width="34" height="134"/>
+        <rect x="948" y="204" width="24" height="98"/>
+      </g>
+      <!-- Tiny Distant Skyline Spire Lights -->
+      <g fill="#bae6fd" opacity="0.45">
+        <circle cx="518" cy="176" r="1.2"/><circle cx="599" cy="166" r="1.4"/><circle cx="842" cy="160" r="1.4"/><circle cx="922" cy="180" r="1.2"/>
       </g>
 
-      <!-- Multi-Tier Stadium Bowl & Glowing Suite Ribbon -->
-      <path d="M-40,565 Q720,468 1480,565 L1480,900 L-40,900 Z" fill="#040814" opacity="0.72"/>
-      <path d="M-40,565 Q720,468 1480,565" fill="none" stroke="#38bdf8" stroke-opacity="0.22" stroke-width="2"/>
-      <path d="M-40,625 Q720,540 1480,625" fill="none" stroke="#f5b942" stroke-opacity="0.18" stroke-width="3"/>
-      <path d="M-40,695 Q720,620 1480,695" fill="none" stroke="#ffffff" stroke-opacity="0.06" stroke-width="1.5"/>
+      <!-- Curved Architectural Steel Cantilever Mega-Roof -->
+      <path d="M-40,256 Q720,76 1480,256 L1480,348 Q720,196 -40,348 Z" fill="url(#stRoofMetal)" opacity="0.90"/>
+      <path d="M-40,256 Q720,76 1480,256" fill="none" stroke="#38bdf8" stroke-opacity="0.34" stroke-width="2.2"/>
+      <path d="M-40,346 Q720,194 1480,346" fill="none" stroke="#94a3b8" stroke-opacity="0.22" stroke-width="1.6"/>
 
-      <!-- Recessed Optical Stadium Light Banks + Anamorphic Flares -->
+      <!-- Cantilever Steel Truss Ribs & Tension Cables -->
+      <g stroke="#64748b" stroke-opacity="0.18" stroke-width="1.5">
+        <line x1="90" y1="226" x2="145" y2="322"/>
+        <line x1="220" y1="196" x2="265" y2="294"/>
+        <line x1="360" y1="168" x2="395" y2="268"/>
+        <line x1="510" y1="146" x2="532" y2="246"/>
+        <line x1="655" y1="132" x2="664" y2="234"/>
+        <line x1="785" y1="132" x2="776" y2="234"/>
+        <line x1="930" y1="146" x2="908" y2="246"/>
+        <line x1="1080" y1="168" x2="1045" y2="268"/>
+        <line x1="1220" y1="196" x2="1175" y2="294"/>
+        <line x1="1350" y1="226" x2="1295" y2="322"/>
+      </g>
+
+      <!-- Twin Glowing Upper-Deck Jumbotron Video Scoreboards -->
+      <g opacity="0.72">
+        <g transform="translate(86, 354) skewY(6)">
+          <rect x="0" y="0" width="176" height="72" rx="6" fill="#020617" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="2"/>
+          <rect x="6" y="6" width="164" height="60" rx="3" fill="url(#stJumboScreen)"/>
+          <line x1="16" y1="24" x2="120" y2="24" stroke="#ffffff" stroke-opacity="0.45" stroke-width="3" stroke-linecap="round"/>
+          <line x1="16" y1="38" x2="88" y2="38" stroke="#fde047" stroke-opacity="0.55" stroke-width="2.5" stroke-linecap="round"/>
+          <rect x="130" y="16" width="28" height="38" rx="3" fill="#0f172a" stroke="#38bdf8" stroke-opacity="0.6"/>
+        </g>
+        <g transform="translate(1178, 372) skewY(-6)">
+          <rect x="0" y="0" width="176" height="72" rx="6" fill="#020617" stroke="#f5b942" stroke-opacity="0.55" stroke-width="2"/>
+          <rect x="6" y="6" width="164" height="60" rx="3" fill="url(#stJumboScreen)"/>
+          <line x1="16" y1="24" x2="120" y2="24" stroke="#ffffff" stroke-opacity="0.45" stroke-width="3" stroke-linecap="round"/>
+          <line x1="16" y1="38" x2="88" y2="38" stroke="#38bdf8" stroke-opacity="0.55" stroke-width="2.5" stroke-linecap="round"/>
+          <rect x="130" y="16" width="28" height="38" rx="3" fill="#0f172a" stroke="#f5b942" stroke-opacity="0.6"/>
+        </g>
+      </g>
+
+      <!-- Multi-Tier Architectural Stadium Bowl, Luxury Club Suites & Tunnels -->
+      <path d="M-40,545 Q720,444 1480,545 L1480,900 L-40,900 Z" fill="#030713" opacity="0.82"/>
+      <path d="M-40,545 Q720,444 1480,545" fill="none" stroke="#38bdf8" stroke-opacity="0.30" stroke-width="2"/>
+      <!-- Glowing Luxury Suite Windows Ribbon -->
+      <path d="M-40,586 Q720,492 1480,586" fill="none" stroke="#fef08a" stroke-opacity="0.22" stroke-width="6" stroke-dasharray="14 8"/>
+      <!-- Illuminated Gold LED Fascia Ribbon -->
+      <path d="M-40,624 Q720,536 1480,624" fill="none" stroke="#f5b942" stroke-opacity="0.28" stroke-width="3.2"/>
+      <!-- Lower Bowl Wall -->
+      <path d="M-40,688 Q720,612 1480,688" fill="none" stroke="#34d399" stroke-opacity="0.16" stroke-width="2"/>
+
+      <!-- Recessed Optical Stadium Floodlight Clusters + Anamorphic Flares -->
       <g>
-        <circle cx="265" cy="242" r="175" fill="url(#stLampL)"/>
-        <rect x="65" y="240.5" width="400" height="3" fill="url(#stFlareL)"/>
-        <circle cx="1175" cy="242" r="175" fill="url(#stLampR)"/>
-        <rect x="975" y="240.5" width="400" height="3" fill="url(#stFlareR)"/>
+        <circle cx="250" cy="238" r="195" fill="url(#stLampCyan)"/>
+        <rect x="30" y="236.5" width="440" height="3" fill="url(#stFlareC)"/>
+        <circle cx="1190" cy="238" r="195" fill="url(#stLampAmber)"/>
+        <rect x="970" y="236.5" width="440" height="3" fill="url(#stFlareA)"/>
 
-        <circle cx="535" cy="196" r="115" fill="url(#stLampL)" opacity="0.7"/>
-        <rect x="405" y="195" width="260" height="2" fill="url(#stFlareL)" opacity="0.7"/>
-        <circle cx="905" cy="196" r="115" fill="url(#stLampR)" opacity="0.7"/>
-        <rect x="775" y="195" width="260" height="2" fill="url(#stFlareR)" opacity="0.7"/>
+        <circle cx="515" cy="186" r="128" fill="url(#stLampCyan)" opacity="0.78"/>
+        <rect x="375" y="185" width="280" height="2" fill="url(#stFlareC)" opacity="0.78"/>
+        <circle cx="925" cy="186" r="128" fill="url(#stLampAmber)" opacity="0.78"/>
+        <rect x="785" y="185" width="280" height="2" fill="url(#stFlareA)" opacity="0.78"/>
+
+        <circle cx="720" cy="158" r="95" fill="url(#stLampCyan)" opacity="0.52"/>
       </g>
 
-      <!-- Subtle Perspective Turf Yard Lines at Lower Horizon -->
-      <g stroke="#34d399" stroke-opacity="0.11" stroke-width="1.2">
-        <line x1="720" y1="680" x2="720" y2="900"/>
-        <line x1="600" y1="686" x2="460" y2="900"/>
-        <line x1="840" y1="686" x2="980" y2="900"/>
-        <line x1="480" y1="696" x2="180" y2="900"/>
-        <line x1="960" y1="696" x2="1260" y2="900"/>
-        <line x1="0" y1="760" x2="1440" y2="760"/>
-        <line x1="0" y1="828" x2="1440" y2="828"/>
+      <!-- Subtle Perspective Turf Grid & 50-Yard Reflection at Lower Horizon -->
+      <g stroke="#34d399" stroke-opacity="0.14" stroke-width="1.3">
+        <line x1="720" y1="670" x2="720" y2="900"/>
+        <line x1="600" y1="676" x2="450" y2="900"/>
+        <line x1="840" y1="676" x2="990" y2="900"/>
+        <line x1="480" y1="686" x2="170" y2="900"/>
+        <line x1="960" y1="686" x2="1270" y2="900"/>
+        <line x1="360" y1="698" x2="-90" y2="900"/>
+        <line x1="1080" y1="698" x2="1530" y2="900"/>
+        <line x1="0" y1="752" x2="1440" y2="752"/>
+        <line x1="0" y1="824" x2="1440" y2="824"/>
       </g>
     </svg>
+    <div class="stadium-sweep-beam stadium-sweep-left"></div>
+    <div class="stadium-sweep-beam stadium-sweep-right"></div>
     <div class="stadium-vignette"></div>
   </div>
   <canvas id="ambientCanvas"></canvas>
@@ -240,7 +313,7 @@
     <main class="max-w-7xl mx-auto px-3 sm:px-6 pt-5 sm:pt-7">
       <!-- ==================== TAB 1: PACK SHOP ==================== -->
       <section id="tab-store" class="space-y-6">
-        <!-- Global Pull Ticker (v3.8.0) -->
+        <!-- Global Pull Ticker (v3.8.2) -->
         <div id="globalPullTicker" class="glass rounded-2xl px-4 py-2 border border-amber-400/35 overflow-hidden flex items-center gap-3 text-xs">
           <span class="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/60 text-amber-200 font-black text-[9px] uppercase tracking-wider shrink-0">🔥 LIVE PULLS</span>
           <div class="overflow-hidden flex-1">
@@ -248,7 +321,7 @@
           </div>
         </div>
 
-        <!-- v3.8.0: Automatic Weekend Double Pull & 2x Hype Banner -->
+        <!-- v3.8.2: Automatic Weekend Double Pull & 2x Hype Banner -->
         <div id="weekendBonusBanner" class="hidden glass rounded-2xl px-4 py-3 border-2 border-yellow-400/70 bg-gradient-to-r from-amber-950/75 via-purple-950/70 to-emerald-950/70 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div class="flex items-center gap-2.5">
             <span class="text-2xl animate-bounce">🎉</span>
@@ -265,7 +338,7 @@
           <div class="relative flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <div>
               <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-500/15 border border-red-400/40 text-red-300 text-xs font-bold uppercase tracking-wider mb-2">
-                2026 Vault Edition • 2,145+ NFL Stars &amp; Legends • v3.8.0
+                2026 Vault Edition • 2,145+ NFL Stars &amp; Legends • v3.8.2
               </div>
               <h1 class="font-display text-4xl sm:text-6xl font-bold leading-none text-white">
                 RIP PACKS. PULL <span class="bg-gradient-to-r from-amber-300 via-yellow-200 to-red-400 bg-clip-text text-transparent">G.O.A.T.</span> CARDS.
@@ -296,7 +369,7 @@
           </div>
         </div>
 
-        <!-- Daily Mini-Missions Strip (v3.8.0) -->
+        <!-- Daily Mini-Missions Strip (v3.8.2) -->
         <div id="dailyMissionsCard" class="glass rounded-2xl p-4 sm:p-5 border border-emerald-400/35 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -308,7 +381,7 @@
           <div id="dailyMissionsGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs"></div>
         </div>
 
-        <!-- Global Community Goal & Live Poll (v3.8.0) -->
+        <!-- Global Community Goal & Live Poll (v3.8.2) -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div id="communityGoalCard" class="glass rounded-2xl p-4 border border-sky-400/40 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
@@ -331,7 +404,7 @@
           </div>
         </div>
 
-        <!-- Daily Spin & Draft Arena (v3.8.0) -->
+        <!-- Daily Spin & Draft Arena (v3.8.2) -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="glass rounded-2xl p-4 border border-amber-400/40 flex items-center justify-between gap-3">
             <div>
@@ -355,7 +428,7 @@
           </div>
         </div>
 
-                <!-- v3.8.0: Live Pack-Drop "Happy Hour" / Flash Vault (Limited Stock) -->
+                <!-- v3.8.2: Live Pack-Drop "Happy Hour" / Flash Vault (Limited Stock) -->
         <div id="flashVaultBanner" class="hidden flash-vault-live glass rounded-2xl p-4 sm:p-5 border-2 border-amber-400/75 bg-gradient-to-r from-amber-950/75 via-slate-900/90 to-rose-950/70 flex flex-col md:flex-row items-center justify-between gap-4">
           <div class="flex items-center gap-3.5">
             <div class="text-4xl animate-pulse">⚡</div>
@@ -373,7 +446,7 @@
           </button>
         </div>
 
-        <!-- v3.8.0: Global Server Raid Boss Event -->
+        <!-- v3.8.2: Global Server Raid Boss Event -->
         <div id="raidBossBanner" class="raid-boss-card glass rounded-2xl p-4 sm:p-5 border border-rose-500/60 bg-gradient-to-r from-rose-950/70 via-slate-900/90 to-orange-950/60 space-y-3">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
@@ -400,7 +473,7 @@
           <div id="raidLeaderboardBox" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px] pt-1"></div>
         </div>
 
-        <!-- v3.8.0: Pack Wars (1v1 Live Pack Opening Battles) -->
+        <!-- v3.8.2: Pack Wars (1v1 Live Pack Opening Battles) -->
         <div class="glass rounded-2xl p-4 sm:p-5 border border-cyan-400/50 bg-gradient-to-r from-cyan-950/60 via-slate-900/90 to-indigo-950/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <div class="flex flex-wrap items-center gap-2">
@@ -451,7 +524,7 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5" id="packsGrid"></div>
 
-        <!-- v3.8.0: Themed Era & Position Pack Drops -->
+        <!-- v3.8.2: Themed Era & Position Pack Drops -->
         <div class="glass rounded-3xl p-4 sm:p-5 border border-sky-400/40 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -571,7 +644,7 @@
           </div>
           <div id="milestonesGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs"></div>
         </div>
-        <!-- Team Sets Completion (v3.8.0) -->
+        <!-- Team Sets Completion (v3.8.2) -->
         <div class="glass rounded-2xl p-4 border border-emerald-400/35 space-y-2">
           <div class="flex items-center justify-between">
             <div class="font-display text-2xl text-emerald-300 leading-none">🏈 TEAM SETS</div>
@@ -580,7 +653,7 @@
           <div id="teamSetsGrid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-2 text-xs"></div>
         </div>
 
-        <!-- v3.8.0: Event Variant Completion Rewards -->
+        <!-- v3.8.2: Event Variant Completion Rewards -->
         <div class="glass rounded-2xl p-4 border border-purple-400/35 space-y-2">
           <div class="flex items-center justify-between">
             <div class="font-display text-2xl text-purple-300 leading-none">🌌 EVENT VARIANT SETS</div>
@@ -609,7 +682,7 @@
             ⚖️ Compare (<span id="compareCountBadge">0</span>/2)
           </button>
         </div>
-        <!-- Pull History Log (v3.8.0) -->
+        <!-- Pull History Log (v3.8.2) -->
         <details class="glass rounded-2xl p-4 border border-slate-700/70 text-xs">
           <summary class="cursor-pointer font-display text-2xl text-amber-300 leading-none select-none">📜 PULL HISTORY LOG (LAST 20)</summary>
           <div id="pullHistoryList" class="mt-3 space-y-1.5 max-h-48 overflow-y-auto pr-1 text-xs"></div>
@@ -657,9 +730,9 @@
         </div>
 
         
-        <!-- v3.8.0: Active Chemistry & Famous Duo Links -->
+        <!-- v3.8.2: Active Chemistry & Famous Duo Links -->
         <div id="duoChemistryBar" class="hidden glass rounded-2xl px-4 py-3 border border-emerald-400/50 bg-gradient-to-r from-emerald-950/60 via-slate-900/90 to-amber-950/45 flex flex-wrap items-center justify-between gap-2 text-xs"></div>
-        <!-- v3.8.0: Free Daily Two-Minute Drill Challenge -->
+        <!-- v3.8.2: Free Daily Two-Minute Drill Challenge -->
         <div class="glass rounded-2xl p-4 border border-amber-400/45 bg-gradient-to-r from-amber-950/55 via-slate-900/90 to-sky-950/55 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <div class="flex flex-wrap items-center gap-2">
@@ -673,7 +746,7 @@
         </div>
 <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4" id="lineupSlots"></div>
 
-        <!-- Madden-Style Franchise Leagues Banner (v3.8.0) -->
+        <!-- Madden-Style Franchise Leagues Banner (v3.8.2) -->
         <div id="franchiseLeaguesBanner" class="glass rounded-2xl p-4 sm:p-5 border border-amber-400/45 bg-gradient-to-r from-slate-900/90 via-indigo-950/65 to-amber-950/50 space-y-3.5">
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div class="flex items-center gap-3">
@@ -742,7 +815,7 @@
           </div>
         </div>
 
-                <!-- Live 1v1 Retro Bowl Multiplayer Banner (v3.8.0) -->
+                <!-- Live 1v1 Retro Bowl Multiplayer Banner (v3.8.2) -->
         <div id="live1v1Banner" class="glass rounded-2xl p-4 sm:p-5 border border-fuchsia-400/50 bg-gradient-to-r from-fuchsia-950/65 via-slate-900/85 to-sky-950/60 space-y-3">
           <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
             <div>
@@ -812,33 +885,63 @@
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div class="glass rounded-2xl p-5 border border-emerald-400/30 flex flex-col justify-between gap-3">
-            <div>
-              <div class="text-xs font-bold uppercase tracking-wider text-emerald-400">Tier 1 • Warmup</div>
-              <div class="font-display text-3xl text-white">ROOKIE SQUAD</div>
-              <div class="text-xs text-slate-400">Target OVR: ~77 • Entry: 100 🪙 • Reward: <span class="text-amber-300 font-semibold">300 Coins</span></div>
+          <div class="showdown-tier-card tier-emerald glass rounded-2xl p-5 border border-emerald-400/40 flex flex-col justify-between gap-3.5 relative overflow-hidden">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <div class="text-[10px] font-black uppercase tracking-[0.18em] text-emerald-300">TIER 1 • WARMUP</div>
+                <div class="font-display text-3xl text-white leading-tight mt-0.5">ROOKIE SQUAD</div>
+                <div class="text-xs text-slate-300 mt-1">Entry: 100 🪙 • Reward: <span class="text-amber-300 font-bold">300 Coins</span></div>
+              </div>
+              <div class="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-400/50 flex flex-col items-center justify-center shrink-0">
+                <span class="text-[8px] font-black text-emerald-300 leading-none">OVR</span>
+                <span class="font-display text-2xl text-white leading-none">77</span>
+              </div>
             </div>
-            <button type="button" onclick="startShowdown('rookie')" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm transition active:scale-95">PLAY ROOKIE (100 🪙)</button>
+            <div class="space-y-1">
+              <div class="flex justify-between text-[9px] font-bold uppercase tracking-wider text-slate-400"><span>Difficulty</span><span class="text-emerald-300">Warmup</span></div>
+              <div class="w-full h-1.5 rounded-full bg-slate-900 overflow-hidden"><div class="h-full w-1/3 rounded-full bg-gradient-to-r from-emerald-500 to-emerald-300"></div></div>
+            </div>
+            <button type="button" onclick="startShowdown('rookie')" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-400 hover:brightness-110 text-slate-950 font-extrabold text-sm transition active:scale-95">PLAY ROOKIE (100 🪙)</button>
           </div>
-          <div class="glass rounded-2xl p-5 border border-sky-400/35 flex flex-col justify-between gap-3">
-            <div>
-              <div class="text-xs font-bold uppercase tracking-wider text-sky-400">Tier 2 • Competitive</div>
-              <div class="font-display text-3xl text-white">PRO BOWLERS</div>
-              <div class="text-xs text-slate-400">Target OVR: ~87 • Entry: 100 🪙 • Reward: <span class="text-amber-300 font-semibold">650 Coins</span></div>
+          <div class="showdown-tier-card tier-sky glass rounded-2xl p-5 border border-sky-400/45 flex flex-col justify-between gap-3.5 relative overflow-hidden">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <div class="text-[10px] font-black uppercase tracking-[0.18em] text-sky-300">TIER 2 • COMPETITIVE</div>
+                <div class="font-display text-3xl text-white leading-tight mt-0.5">PRO BOWLERS</div>
+                <div class="text-xs text-slate-300 mt-1">Entry: 100 🪙 • Reward: <span class="text-amber-300 font-bold">650 Coins</span></div>
+              </div>
+              <div class="w-11 h-11 rounded-xl bg-sky-500/15 border border-sky-400/55 flex flex-col items-center justify-center shrink-0">
+                <span class="text-[8px] font-black text-sky-300 leading-none">OVR</span>
+                <span class="font-display text-2xl text-white leading-none">87</span>
+              </div>
             </div>
-            <button type="button" onclick="startShowdown('pro')" class="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-sm transition active:scale-95">PLAY PRO (100 🪙)</button>
+            <div class="space-y-1">
+              <div class="flex justify-between text-[9px] font-bold uppercase tracking-wider text-slate-400"><span>Difficulty</span><span class="text-sky-300">All-Pro</span></div>
+              <div class="w-full h-1.5 rounded-full bg-slate-900 overflow-hidden"><div class="h-full w-2/3 rounded-full bg-gradient-to-r from-sky-500 to-cyan-300"></div></div>
+            </div>
+            <button type="button" onclick="startShowdown('pro')" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-sky-400 to-blue-500 hover:brightness-110 text-slate-950 font-extrabold text-sm transition active:scale-95">PLAY PRO (100 🪙)</button>
           </div>
-          <div class="glass rounded-2xl p-5 border border-red-400/45 flex flex-col justify-between gap-3">
-            <div>
-              <div class="text-xs font-bold uppercase tracking-wider text-red-400">Tier 3 • Championship</div>
-              <div class="font-display text-3xl text-white">ALL-MADDEN G.O.A.T.S</div>
-              <div class="text-xs text-slate-400">Target OVR: ~95 • Entry: 100 🪙 • Reward: <span class="text-amber-300 font-semibold">1,250 Coins + Free Pack</span></div>
+          <div class="showdown-tier-card tier-crimson glass rounded-2xl p-5 border border-red-400/55 flex flex-col justify-between gap-3.5 relative overflow-hidden">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <div class="text-[10px] font-black uppercase tracking-[0.18em] text-rose-300">TIER 3 • CHAMPIONSHIP</div>
+                <div class="font-display text-3xl text-white leading-tight mt-0.5">ALL-MADDEN G.O.A.T.S</div>
+                <div class="text-xs text-slate-300 mt-1">Entry: 100 🪙 • <span class="text-amber-300 font-bold">1,250 Coins + Free Pack</span></div>
+              </div>
+              <div class="w-11 h-11 rounded-xl bg-rose-500/20 border border-amber-400/65 flex flex-col items-center justify-center shrink-0">
+                <span class="text-[8px] font-black text-amber-300 leading-none">OVR</span>
+                <span class="font-display text-2xl text-amber-200 leading-none">95</span>
+              </div>
             </div>
-            <button type="button" onclick="startShowdown('madden')" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-red-500 hover:brightness-110 text-white font-extrabold text-sm transition active:scale-95">PLAY ALL-MADDEN (100 🪙)</button>
+            <div class="space-y-1">
+              <div class="flex justify-between text-[9px] font-bold uppercase tracking-wider text-slate-400"><span>Difficulty</span><span class="text-rose-300">G.O.A.T.</span></div>
+              <div class="w-full h-1.5 rounded-full bg-slate-900 overflow-hidden"><div class="h-full w-full rounded-full bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500"></div></div>
+            </div>
+            <button type="button" onclick="startShowdown('madden')" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 via-orange-500 to-red-500 hover:brightness-110 text-white font-extrabold text-sm transition active:scale-95 shadow-lg">PLAY ALL-MADDEN (100 🪙)</button>
           </div>
         </div>
 
-        <!-- v3.8.0: FULL 12-GAME SEASON, PLAYBOOK & CUSTOM STADIUM BOOSTS -->
+        <!-- v3.8.2: FULL 12-GAME SEASON, PLAYBOOK & CUSTOM STADIUM BOOSTS -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <!-- 12-Game Season & Playoff Run -->
           <div class="glass rounded-2xl p-4 sm:p-5 border border-emerald-400/45 space-y-3">
@@ -940,7 +1043,7 @@
           <div class="relative rounded-2xl overflow-hidden border-2 border-emerald-500/50 shadow-[0_12px_40px_rgba(0,0,0,0.75)] bg-emerald-950 select-none">
             <canvas id="rbCanvas" class="w-full block touch-none cursor-crosshair" style="aspect-ratio: 16 / 8.2; min-height: 250px; max-height: 520px;"></canvas>
             <!-- Subtle overlay prompt bar -->
-            <!-- Live 1v1 Spectator / Defense Overlay (v3.8.0) -->
+            <!-- Live 1v1 Spectator / Defense Overlay (v3.8.2) -->
             <div id="mpSpectatorOverlay" class="hidden absolute inset-0 z-20 bg-slate-950/80 backdrop-blur-[2px] flex flex-col items-center justify-center p-4 text-center space-y-2.5">
               <div class="px-3 py-1 rounded-full bg-fuchsia-500/25 border border-fuchsia-400/70 text-fuchsia-200 text-[10px] font-extrabold uppercase tracking-widest animate-pulse">
                 👀 WATCHING OPPONENT'S DRIVE
@@ -1020,7 +1123,7 @@
             <button type="button" onclick="requestPostGameRematch()" class="px-5 py-2 rounded-xl bg-gradient-to-r from-emerald-400 to-sky-400 hover:brightness-110 text-slate-950 font-extrabold text-xs sm:text-sm shadow transition">🔄 Rematch</button>
           </div>
           
-          <!-- v3.8.0: Highlight Card Snapshot -->
+          <!-- v3.8.2: Highlight Card Snapshot -->
           <div id="matchHighlightCard" class="hidden rounded-2xl bg-gradient-to-r from-amber-950/75 via-slate-900/95 to-sky-950/75 border-2 border-amber-400/65 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
             <div>
               <span class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[9px] font-black uppercase tracking-wider">⚡ PLAY OF THE GAME</span>
@@ -1039,7 +1142,7 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 4: FUSION LAB (v3.8.0 UPGRADE) ==================== -->
+      <!-- ==================== TAB 4: FUSION LAB (v3.8.2 UPGRADE) ==================== -->
       <section id="tab-lab" class="hidden space-y-5">
         <div class="glass rounded-3xl p-5 sm:p-6 border border-purple-400/40 space-y-3">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -1104,7 +1207,7 @@
         <div id="trophyGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </section>
 
-      <!-- ==================== TAB 6: TEAM PROFILE & CUSTOMIZATION PAGE (v3.8.0) ==================== -->
+      <!-- ==================== TAB 6: TEAM PROFILE & CUSTOMIZATION PAGE (v3.8.2) ==================== -->
       <section id="tab-profile" class="hidden space-y-5">
         <div class="glass rounded-3xl p-5 sm:p-7 border border-amber-400/45 flex flex-col md:flex-row items-center justify-between gap-5">
           <div class="flex items-center gap-4">
@@ -1148,7 +1251,7 @@
           </div>
 
 
-          <!-- Crest Forge: Buy & Equip Shield Shapes, Textures & Particles (v3.8.0) -->
+          <!-- Crest Forge: Buy & Equip Shield Shapes, Textures & Particles (v3.8.2) -->
           <div class="rounded-2xl bg-slate-950/80 border border-amber-400/40 p-4 sm:p-5 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -1173,7 +1276,7 @@
               <div id="shieldParticleGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs"></div>
             </div>
           </div>
-                    <!-- Team Motto, Completion Badges & Top Highlights (v3.8.0) -->
+                    <!-- Team Motto, Completion Badges & Top Highlights (v3.8.2) -->
           <div class="space-y-2 pb-2">
             <label class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Pinned Status / Trash Talk Line (Shown in Rankings &amp; Chat)</label>
             <input id="profileStatusInput" type="text" maxlength="48" placeholder="e.g. Looking for a Holo WR trade!" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-fuchsia-400" />
@@ -1232,7 +1335,7 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 7: FULL-PAGE GLOBAL RANKINGS (v3.8.0) ==================== -->
+      <!-- ==================== TAB 7: FULL-PAGE GLOBAL RANKINGS (v3.8.2) ==================== -->
       <section id="tab-rankings" class="hidden space-y-5">
         <div class="glass rounded-3xl p-5 sm:p-6 border border-sky-400/45 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
@@ -1274,7 +1377,7 @@
         </div>
 
         
-        <!-- v3.8.0: Top 4 League Season Playoffs Bracket -->
+        <!-- v3.8.2: Top 4 League Season Playoffs Bracket -->
         <div id="leaguePlayoffsPanel" class="glass rounded-3xl p-4 sm:p-5 border border-amber-400/45 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -1293,7 +1396,7 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 8: FULL-PAGE TRADE MARKET (v3.8.0) ==================== -->
+      <!-- ==================== TAB 8: FULL-PAGE TRADE MARKET (v3.8.2) ==================== -->
       <section id="tab-trade" class="hidden space-y-5">
         <div class="glass rounded-3xl p-5 sm:p-6 border border-emerald-400/45 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
@@ -1361,7 +1464,7 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 9: FULL-PAGE GLOBAL & LEAGUE CHAT (v3.8.0) ==================== -->
+      <!-- ==================== TAB 9: FULL-PAGE GLOBAL & LEAGUE CHAT (v3.8.2) ==================== -->
       <section id="tab-chat" class="hidden space-y-5">
         <div class="glass rounded-3xl p-5 sm:p-6 border border-fuchsia-400/45 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
@@ -1409,7 +1512,7 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 10: INSPECT OTHER PLAYER PROFILE (v3.8.0) ==================== -->
+      <!-- ==================== TAB 10: INSPECT OTHER PLAYER PROFILE (v3.8.2) ==================== -->
       <section id="tab-player-profile" class="hidden space-y-5">
         <div class="glass rounded-3xl p-5 sm:p-7 border border-sky-400/45 flex flex-col md:flex-row items-center justify-between gap-5">
           <div class="flex items-center gap-4">
@@ -1454,7 +1557,7 @@
         </div>
       </section>
 
-      <!-- ==================== TAB 11: GEM & EXCLUSIVES SHOP (v3.8.0) ==================== -->
+      <!-- ==================== TAB 11: GEM & EXCLUSIVES SHOP (v3.8.2) ==================== -->
       <section id="tab-shop" class="hidden space-y-6">
         <div class="glass rounded-3xl p-5 sm:p-6 border border-fuchsia-400/50 bg-gradient-to-r from-fuchsia-950/60 via-slate-900/90 to-sky-950/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
@@ -1474,7 +1577,7 @@
           </div>
         </div>
 
-        <!-- Hourly Flash Deal (v3.8.0) -->
+        <!-- Hourly Flash Deal (v3.8.2) -->
         <div id="hourlyFlashDealCard" class="glass rounded-2xl p-4 sm:p-5 border border-amber-400/55 bg-gradient-to-r from-amber-950/60 via-slate-900/90 to-rose-950/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <div class="flex items-center gap-2">
@@ -1570,7 +1673,7 @@
           <div id="shopBackgroundsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 text-xs"></div>
         </div>
       
-        <!-- Section 5: Gridiron Pass (v3.8.0) -->
+        <!-- Section 5: Gridiron Pass (v3.8.2) -->
         <div class="glass rounded-3xl p-5 sm:p-6 border border-amber-400/45 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -1583,7 +1686,7 @@
           <div id="gridironPassGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 text-xs"></div>
         </div>
 
-        <!-- Section 6: Live Auction House (v3.8.0) -->
+        <!-- Section 6: Live Auction House (v3.8.2) -->
         <div class="glass rounded-3xl p-5 sm:p-6 border border-emerald-400/45 space-y-3">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
@@ -1623,7 +1726,7 @@
         </div>
 </section>
 
-      <!-- ==================== TAB 12: BUGS, GLITCHES & IDEAS (v3.8.0) ==================== -->
+      <!-- ==================== TAB 12: BUGS, GLITCHES & IDEAS (v3.8.2) ==================== -->
       <section id="tab-feedback" class="hidden space-y-5">
         <div class="glass rounded-3xl p-5 sm:p-6 border border-amber-400/45 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
@@ -1660,7 +1763,7 @@
     </main>
 
     <footer class="max-w-7xl mx-auto px-3 sm:px-6 pt-8 pb-4 text-center text-[11px] text-slate-500 font-mono">
-      Gridiron Legends — Ultimate Card Collector • <span class="text-sky-400">v3.8.0</span> • GitHub Pages Release
+      Gridiron Legends — Ultimate Card Collector • <span class="text-sky-400">v3.8.2</span> • GitHub Pages Release
     </footer>
   </div>
 
@@ -1735,7 +1838,7 @@
           </div>
           <!-- Gem Overclock Upgrade Panel (Above 99 OVR!) -->
           
-          <!-- v3.8.0: Card Evolution / Prestige Challenge -->
+          <!-- v3.8.2: Card Evolution / Prestige Challenge -->
           <div id="inspectEvoBox" class="rounded-2xl bg-emerald-950/40 border border-emerald-400/45 p-3 space-y-2">
             <div class="flex items-center justify-between text-[11px]">
               <span class="font-extrabold uppercase tracking-wider text-emerald-200">🧬 Card Evolution</span>
@@ -1890,7 +1993,7 @@
   </div>
 
 
-  <!-- ==================== CUSTOM CARD BUILDER MODAL (v3.8.0) ==================== -->
+  <!-- ==================== CUSTOM CARD BUILDER MODAL (v3.8.2) ==================== -->
   <div id="customCardModal" class="hidden fixed inset-0 z-[125] bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass rounded-3xl p-5 sm:p-6 max-w-md w-full border border-yellow-400/60 space-y-4">
       <div class="flex items-center justify-between">
@@ -1938,7 +2041,7 @@
   </div>
 
 
-  <!-- ==================== CARD COMPARISON MODAL (v3.8.0) ==================== -->
+  <!-- ==================== CARD COMPARISON MODAL (v3.8.2) ==================== -->
   <div id="compareModal" class="hidden fixed inset-0 z-[126] bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass rounded-3xl p-5 sm:p-6 max-w-3xl w-full border border-emerald-400/50 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
@@ -1960,7 +2063,7 @@
   
 
 
-  <!-- ==================== APPLE-CLEAN MORE MENU MODAL (v3.8.0) ==================== -->
+  <!-- ==================== APPLE-CLEAN MORE MENU MODAL (v3.8.2) ==================== -->
   <div id="moreMenuModal" class="hidden fixed inset-0 z-[122] bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass rounded-3xl p-5 sm:p-6 max-w-sm w-full border border-slate-600/60 space-y-4">
       <div class="flex items-center justify-between">
@@ -2000,7 +2103,7 @@
           <span>↺</span>
         </button>
       </div>
-      <!-- Promo Code Box (v3.8.0) -->
+      <!-- Promo Code Box (v3.8.2) -->
       <div class="rounded-2xl bg-slate-900/90 border border-amber-400/35 p-3 space-y-2">
         <div class="text-[10px] font-bold uppercase tracking-wider text-amber-300">Redeem Promo Code</div>
         <div class="flex gap-2">
@@ -2015,7 +2118,7 @@
   </div>
 
 
-  <!-- ==================== CREATE / BROWSE FRANCHISE LEAGUE MODAL (v3.8.0) ==================== -->
+  <!-- ==================== CREATE / BROWSE FRANCHISE LEAGUE MODAL (v3.8.2) ==================== -->
   <div id="leagueModal" class="hidden fixed inset-0 z-[128] bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass rounded-3xl p-5 sm:p-6 max-w-xl w-full max-h-[88vh] overflow-y-auto border border-amber-400/50 space-y-4">
       <div class="flex items-center justify-between">
@@ -2064,7 +2167,7 @@
   
 
 
-  <!-- ==================== BOTTOM-RIGHT CHALLENGE / TRADE POPUP (v3.8.0) ==================== -->
+  <!-- ==================== BOTTOM-RIGHT CHALLENGE / TRADE POPUP (v3.8.2) ==================== -->
   <div id="livePopupContainer" class="fixed bottom-4 right-4 z-[140] flex flex-col gap-2.5 max-w-xs w-[calc(100vw-2rem)] pointer-events-none"></div>
 
   <!-- ==================== INBOX MODAL (CHALLENGES & TRADES, 3-MIN TTL) ==================== -->
@@ -2085,7 +2188,7 @@
   
 
 
-  <!-- ==================== PLAYER LOOKUP MODAL (v3.8.0) ==================== -->
+  <!-- ==================== PLAYER LOOKUP MODAL (v3.8.2) ==================== -->
   <div id="playerLookupModal" class="hidden fixed inset-0 z-[135] bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass rounded-3xl p-5 sm:p-6 max-w-lg w-full max-h-[85vh] flex flex-col border border-sky-400/50 space-y-4">
       <div class="flex items-center justify-between">
@@ -2101,7 +2204,7 @@
     </div>
   </div>
 
-  <!-- ==================== SEND GIFT TO FRIEND MODAL (v3.8.0) ==================== -->
+  <!-- ==================== SEND GIFT TO FRIEND MODAL (v3.8.2) ==================== -->
   <div id="giftModal" class="hidden fixed inset-0 z-[136] bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass rounded-3xl p-5 sm:p-6 max-w-sm w-full border border-amber-400/55 space-y-4 text-center">
       <div class="flex items-center justify-between">
@@ -2122,7 +2225,7 @@
   </div>
 
 
-  <!-- ==================== CUSTOM STADIUM BUILDER MODAL (v3.8.0) ==================== -->
+  <!-- ==================== CUSTOM STADIUM BUILDER MODAL (v3.8.2) ==================== -->
   <div id="stadiumModal" class="hidden fixed inset-0 z-[137] bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass rounded-3xl p-5 sm:p-6 max-w-xl w-full max-h-[88vh] overflow-y-auto border border-sky-400/55 space-y-4">
       <div class="flex items-center justify-between">
@@ -2151,7 +2254,7 @@
   </div>
 
 
-  <!-- ==================== AUCTION DUPE PICKER MODAL (v3.8.0) ==================== -->
+  <!-- ==================== AUCTION DUPE PICKER MODAL (v3.8.2) ==================== -->
   <div id="auctionDupesModal" class="hidden fixed inset-0 z-[138] bg-slate-950/92 flex items-center justify-center p-4">
     <div class="glass rounded-3xl p-5 sm:p-6 max-w-lg w-full max-h-[85vh] flex flex-col border border-emerald-400/55 space-y-4">
       <div class="flex items-center justify-between">
@@ -2171,7 +2274,7 @@
   </div>
 
 
-  <!-- Daily Spin Modal (v3.8.0 Upgraded SVG Wheel) -->
+  <!-- Daily Spin Modal (v3.8.2 Upgraded SVG Wheel) -->
   <div id="spinModal" class="hidden fixed inset-0 z-[142] bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass rounded-3xl p-6 max-w-sm w-full border border-amber-400/55 text-center space-y-4 shadow-[0_0_50px_rgba(245,185,66,0.22)]">
       <div>
@@ -2234,7 +2337,7 @@
     </div>
   </div>
 
-  <!-- Defense Call / PAT Modal (v3.8.0) -->
+  <!-- Defense Call / PAT Modal (v3.8.2) -->
   <div id="defCallModal" class="hidden fixed inset-0 z-[143] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass rounded-3xl p-5 max-w-md w-full border border-sky-400/55 text-center space-y-3">
       <div id="defCallTitle" class="font-display text-3xl text-white leading-none">CALL YOUR DEFENSE</div>
@@ -2243,7 +2346,7 @@
     </div>
   </div>
 
-  <!-- Draft Arena Modal (v3.8.0) -->
+  <!-- Draft Arena Modal (v3.8.2) -->
   <div id="draftModal" class="hidden fixed inset-0 z-[144] bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass rounded-3xl p-5 max-w-3xl w-full max-h-[88vh] overflow-y-auto border border-sky-400/55 space-y-4">
       <div class="flex items-center justify-between">
@@ -2258,7 +2361,7 @@
   </div>
 
 
-  <!-- Pack Odds & Pity Modal (v3.8.0) -->
+  <!-- Pack Odds & Pity Modal (v3.8.2) -->
   <div id="packOddsModal" class="hidden fixed inset-0 z-[145] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass rounded-3xl p-5 max-w-md w-full border border-sky-400/50 space-y-3">
       <div class="flex items-center justify-between">
@@ -2274,7 +2377,7 @@
   </div>
 
 
-  <!-- ==================== EDIT LEAGUE MODAL (OWNER ONLY, v3.8.0) ==================== -->
+  <!-- ==================== EDIT LEAGUE MODAL (OWNER ONLY, v3.8.2) ==================== -->
   <div id="editLeagueModal" class="hidden fixed inset-0 z-[146] bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass rounded-3xl p-5 sm:p-6 max-w-xl w-full max-h-[88vh] overflow-y-auto border border-sky-400/55 space-y-4">
       <div class="flex items-center justify-between">
@@ -2312,7 +2415,7 @@
     </div>
   </div>
 
-  <!-- ==================== ONE-TIME CHEST-UP DRAKE MAYE SPOTLIGHT TUTORIAL (v3.8.0) ==================== -->
+  <!-- ==================== ONE-TIME CHEST-UP DRAKE MAYE SPOTLIGHT TUTORIAL (v3.8.2) ==================== -->
   <div id="drakeSpotlightRing" class="hidden drake-spotlight-ring pointer-events-none" aria-hidden="true"></div>
 
   <div id="drakeTutorialOverlay" class="hidden fixed bottom-3 right-3 sm:bottom-5 sm:right-5 z-[195] drake-corner-widget pointer-events-none">
@@ -2343,7 +2446,7 @@
     </div>
   </div>
 
-  <!-- ==================== REPRIMANDING POPUP FOR FLAGGED CHAT (v3.8.0) ==================== -->
+  <!-- ==================== REPRIMANDING POPUP FOR FLAGGED CHAT (v3.8.2) ==================== -->
   <div id="chatReprimandModal" class="hidden fixed inset-0 z-[198] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass rounded-3xl p-6 max-w-sm w-full border-2 border-rose-500/80 text-center space-y-4 shadow-[0_0_45px_rgba(244,63,94,0.35)]">
       <div class="w-16 h-16 mx-auto rounded-2xl bg-rose-500/20 border border-rose-400/70 flex items-center justify-center text-4xl">🚫</div>
@@ -2361,7 +2464,7 @@
   </div>
 
 
-  <!-- ==================== TEMP BLOCK / SUSPENSION MODAL (v3.8.0) ==================== -->
+  <!-- ==================== TEMP BLOCK / SUSPENSION MODAL (v3.8.2) ==================== -->
   <div id="adminBanModal" class="hidden fixed inset-0 z-[210] bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass rounded-3xl p-6 max-w-md w-full border-2 border-rose-500/80 text-center space-y-4 shadow-[0_0_50px_rgba(244,63,94,0.35)]">
       <div class="w-16 h-16 mx-auto rounded-2xl bg-rose-500/20 border border-rose-400/70 flex items-center justify-center text-4xl">⛔</div>
@@ -2377,8 +2480,8 @@
     </div>
   </div>
 
-  <script src="data.js?v=3.8.0hd"></script>
-  <script src="game.js?v=3.8.0hd"></script>
+  <script src="data.js?v=3.8.2"></script>
+  <script src="game.js?v=3.8.2"></script>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
     import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
@@ -2450,7 +2553,7 @@
     🛡️ Manager
   </a>
 
-  <!-- ==================== CUSTOM PLAYBOOK MODAL (v3.8.0) ==================== -->
+  <!-- ==================== CUSTOM PLAYBOOK MODAL (v3.8.2) ==================== -->
   <div id="playbookModal" class="hidden fixed inset-0 z-[150] bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass rounded-3xl p-5 sm:p-6 max-w-md w-full border border-sky-400/55 space-y-4">
       <div class="flex items-center justify-between">
@@ -2467,7 +2570,7 @@
   </div>
 
 
-  <!-- ==================== POST-TD CONVERSION MODAL (v3.8.0) ==================== -->
+  <!-- ==================== POST-TD CONVERSION MODAL (v3.8.2) ==================== -->
   <div id="tdConvModal" class="hidden fixed inset-0 z-[155] bg-slate-950/88 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass rounded-3xl p-6 max-w-sm w-full border border-amber-400/60 text-center space-y-4">
       <div class="text-xs font-extrabold uppercase tracking-widest text-amber-300">TOUCHDOWN! (+6)</div>
@@ -2480,7 +2583,7 @@
   </div>
 
 
-  <!-- ==================== PACK WARS 1v1 MODAL (v3.8.0) ==================== -->
+  <!-- ==================== PACK WARS 1v1 MODAL (v3.8.2) ==================== -->
   <div id="packWarsModal" class="hidden fixed inset-0 z-[156] bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass rounded-3xl p-5 sm:p-6 max-w-2xl w-full max-h-[90vh] overflow-y-auto border border-cyan-400/60 space-y-4">
       <div class="flex items-center justify-between">
@@ -2524,7 +2627,7 @@
     </div>
   </div>
 
-  <!-- ==================== DIRECT CHALLENGE LINK BANNER (v3.8.0) ==================== -->
+  <!-- ==================== DIRECT CHALLENGE LINK BANNER (v3.8.2) ==================== -->
   <div id="directChallengeModal" class="hidden fixed inset-0 z-[157] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass rounded-3xl p-6 max-w-sm w-full border-2 border-amber-400/70 text-center space-y-4">
       <div class="text-4xl">⚔️</div>
@@ -2541,7 +2644,7 @@
   </div>
 
 
-  <!-- ==================== v3.8.0: PLAYABLE DEFENSE QUICK-TIME MINI-GAME ==================== -->
+  <!-- ==================== v3.8.2: PLAYABLE DEFENSE QUICK-TIME MINI-GAME ==================== -->
   <div id="defMinigameModal" class="hidden fixed inset-0 z-[190] bg-slate-950/88 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass rounded-3xl p-6 max-w-sm w-full border-2 border-rose-400/75 text-center space-y-4">
       <div class="text-[10px] font-extrabold uppercase tracking-widest text-rose-300">DEFENSE SHOWDOWN</div>
@@ -2556,7 +2659,7 @@
     </div>
   </div>
 
-  <!-- ==================== v3.8.0: 3D SHOWCASE GALLERY MODAL ==================== -->
+  <!-- ==================== v3.8.2: 3D SHOWCASE GALLERY MODAL ==================== -->
   <div id="showcaseGalleryModal" class="hidden fixed inset-0 z-[191] bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-4">
     <div class="glass rounded-3xl p-5 sm:p-6 max-w-4xl w-full border border-purple-400/60 space-y-4 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">

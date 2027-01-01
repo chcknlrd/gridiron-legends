@@ -1,5 +1,5 @@
 
-    /* v3.7.1: Safe roundRect polyfill for iPhone / older iOS Safari */
+    /* v3.8.0: Safe roundRect polyfill for iPhone / older iOS Safari */
     if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
       CanvasRenderingContext2D.prototype.roundRect = function(x, y, w, h, r) {
         const rad = Math.min(Array.isArray(r) ? r[0] : (r || 0), w / 2, h / 2);
@@ -400,62 +400,126 @@
        ========================================================================= */
     function buildPlayerSVG(p) {
       const uid = `svg_${p.id}_${Math.random().toString(36).slice(2, 7)}`;
-      const isMythic = p.rarity === 'goat' || p.rarity === 'legend';
-      const strokeAccent = p.rarity === 'goat' ? '#fde047' : p.rarity === 'legend' ? '#38bdf8' : p.c2;
+      const isGoat = p.rarity === 'goat';
+      const isLegend = p.rarity === 'legend';
+      const isMythic = isGoat || isLegend;
+      const strokeAccent = isGoat ? '#fde047' : isLegend ? '#38bdf8' : p.c2;
 
       return `
-        <svg viewBox="0 0 180 180" class="w-full h-full drop-shadow-[0_12px_20px_rgba(0,0,0,0.72)]" xmlns="http://www.w3.org/2000/svg">
+        <svg viewBox="0 0 180 180" class="w-full h-full drop-shadow-[0_14px_22px_rgba(0,0,0,0.82)]" xmlns="http://www.w3.org/2000/svg">
           <defs>
             <linearGradient id="j_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="${p.c1}" />
-              <stop offset="55%" stop-color="${p.c1}" />
-              <stop offset="100%" stop-color="#060912" />
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22" />
+              <stop offset="18%" stop-color="${p.c1}" />
+              <stop offset="68%" stop-color="${p.c1}" />
+              <stop offset="100%" stop-color="#050811" />
             </linearGradient>
-            <linearGradient id="h_${uid}" x1="15%" y1="0%" x2="85%" y2="100%">
-              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.6" />
-              <stop offset="28%" stop-color="${p.c1}" />
-              <stop offset="100%" stop-color="#04070e" />
+            <linearGradient id="jShade_${uid}" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.16" />
+              <stop offset="45%" stop-color="#000000" stop-opacity="0" />
+              <stop offset="100%" stop-color="#000000" stop-opacity="0.52" />
             </linearGradient>
+            <radialGradient id="h_${uid}" cx="34%" cy="28%" r="72%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.78" />
+              <stop offset="22%" stop-color="${p.c1}" />
+              <stop offset="76%" stop-color="${p.c1}" />
+              <stop offset="100%" stop-color="#03060d" />
+            </radialGradient>
             <linearGradient id="visor_${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.72" />
-              <stop offset="45%" stop-color="#090d16" />
-              <stop offset="100%" stop-color="${p.c2}" stop-opacity="0.55" />
+              <stop offset="0%" stop-color="${isGoat ? '#fde047' : '#7dd3fc'}" stop-opacity="0.88" />
+              <stop offset="35%" stop-color="#0f172a" />
+              <stop offset="65%" stop-color="#020617" />
+              <stop offset="100%" stop-color="${p.c2}" stop-opacity="0.72" />
             </linearGradient>
-            <radialGradient id="glow_${uid}" cx="50%" cy="38%" r="58%">
-              <stop offset="0%" stop-color="${strokeAccent}" stop-opacity="${isMythic ? '0.68' : '0.36'}" />
-              <stop offset="65%" stop-color="${p.c1}" stop-opacity="0.2" />
+            <radialGradient id="glow_${uid}" cx="50%" cy="40%" r="60%">
+              <stop offset="0%" stop-color="${strokeAccent}" stop-opacity="${isMythic ? '0.78' : '0.45'}" />
+              <stop offset="52%" stop-color="${p.c1}" stop-opacity="0.28" />
               <stop offset="100%" stop-color="transparent" stop-opacity="0" />
             </radialGradient>
+            <pattern id="mesh_${uid}" width="5" height="5" patternUnits="userSpaceOnUse">
+              <circle cx="2.5" cy="2.5" r="0.8" fill="#000000" fill-opacity="0.22" />
+            </pattern>
+            <linearGradient id="numGrad_${uid}" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#ffffff" />
+              <stop offset="65%" stop-color="#f1f5f9" />
+              <stop offset="100%" stop-color="#cbd5e1" />
+            </linearGradient>
           </defs>
-          <!-- Stadium Spotlight Burst -->
-          <circle cx="90" cy="78" r="78" fill="url(#glow_${uid})" />
-          <polygon points="10,180 90,12 170,180" fill="${strokeAccent}" fill-opacity="${isMythic ? '0.09' : '0.05'}" />
-          <!-- Athletic Shoulder Pads & Jersey -->
-          <path d="M18 180 L30 122 Q44 102 68 99 L90 96 L112 99 Q136 102 150 122 L162 180 Z" fill="url(#j_${uid})" stroke="${strokeAccent}" stroke-width="2.5" stroke-linejoin="round" />
-          <!-- Chest depth & collar shadow -->
-          <path d="M52 104 Q90 126 128 104" fill="none" stroke="#000000" stroke-opacity="0.38" stroke-width="6" />
-          <path d="M64 100 L90 128 L116 100" fill="none" stroke="${p.c2}" stroke-width="5" stroke-linejoin="round" />
-          <path d="M68 99 L90 122 L112 99" fill="none" stroke="#ffffff" stroke-opacity="0.55" stroke-width="1.6" stroke-linejoin="round" />
-          <!-- Shoulder stripes -->
-          <path d="M27 136 L54 108 M153 136 L126 108" stroke="${p.c2}" stroke-width="9" stroke-linecap="round" />
-          <path d="M30 144 L58 116 M150 144 L122 116" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.72" />
-          <!-- Bold Jersey Number with outer keyline -->
-          <text x="90" y="162" text-anchor="middle" fill="#ffffff" font-family="'Teko','Oswald',sans-serif" font-size="48" font-weight="700" letter-spacing="1" stroke="#000000" stroke-width="3.2" paint-order="stroke">${p.num}</text>
-          <text x="90" y="162" text-anchor="middle" fill="#ffffff" font-family="'Teko','Oswald',sans-serif" font-size="48" font-weight="700" letter-spacing="1" stroke="${p.c2}" stroke-width="1.2">${p.num}</text>
-          <!-- Neck & chin guard -->
-          <rect x="74" y="88" width="32" height="14" rx="5" fill="#090d16" />
-          <!-- Sculpted Helmet Shell -->
-          <ellipse cx="90" cy="60" rx="36" ry="33" fill="url(#h_${uid})" stroke="${strokeAccent}" stroke-width="2.2" />
-          <!-- Center Helmet Stripe -->
-          <path d="M82 28 Q90 25 98 28 L100 58 Q90 55 80 58 Z" fill="${p.c2}" />
-          <path d="M88 27 L92 27 L93 56 L87 56 Z" fill="#ffffff" opacity="0.4" />
-          <!-- Specular Helmet Glint -->
-          <path d="M62 48 Q70 33 85 33" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round" opacity="0.55" />
-          <!-- Tinted Pro Visor -->
-          <path d="M60 63 Q90 56 120 63 Q118 85 90 88 Q62 85 60 63 Z" fill="url(#visor_${uid})" stroke="${strokeAccent}" stroke-width="1.8" />
-          <path d="M66 66 Q88 61 112 66" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="1.8" stroke-linecap="round" />
-          <!-- Pro Facemask Cage -->
-          <path d="M61 70 Q90 78 119 70 M63 79 Q90 87 117 79 M75 66 L77 88 M90 66 L90 90 M105 66 L103 88" fill="none" stroke="#e2e8f0" stroke-width="2.7" stroke-linecap="round" />
+
+          <!-- Dramatic Stadium Floodlight Backdrop & Speed Lines -->
+          <circle cx="90" cy="76" r="82" fill="url(#glow_${uid})" />
+          <g opacity="${isMythic ? '0.18' : '0.10'}" fill="${strokeAccent}">
+            <polygon points="8,180 90,8 172,180" />
+            <polygon points="44,180 90,22 136,180" fill="#ffffff" opacity="0.45" />
+          </g>
+          <!-- Stadium Bokeh Light Orbs -->
+          <g fill="#ffffff" opacity="0.22">
+            <circle cx="26" cy="30" r="6" />
+            <circle cx="154" cy="26" r="8" />
+            <circle cx="164" cy="54" r="3.5" fill="${strokeAccent}" opacity="0.65" />
+            <circle cx="18" cy="58" r="4" fill="${p.c2}" opacity="0.55" />
+          </g>
+
+          <!-- Sculpted Athletic Shoulder Pads & Jersey -->
+          <path d="M12 180 L24 122 Q38 100 66 96 L90 93 L114 96 Q142 100 156 122 L168 180 Z"
+                fill="url(#j_${uid})" stroke="${strokeAccent}" stroke-width="2.6" stroke-linejoin="round" />
+          <!-- Breathable Jersey Mesh Texture -->
+          <path d="M16 180 L27 124 Q40 103 66 99 L90 96 L114 99 Q140 103 153 124 L164 180 Z"
+                fill="url(#mesh_${uid})" />
+          <path d="M16 180 L27 124 Q40 103 66 99 L90 96 L114 99 Q140 103 153 124 L164 180 Z"
+                fill="url(#jShade_${uid})" />
+
+          <!-- Shoulder Pad Contours & Pro Sleeve Stripes -->
+          <path d="M22 138 Q38 118 58 104" fill="none" stroke="${p.c2}" stroke-width="10" stroke-linecap="round" />
+          <path d="M158 138 Q142 118 122 104" fill="none" stroke="${p.c2}" stroke-width="10" stroke-linecap="round" />
+          <path d="M25 145 Q40 126 60 112" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" opacity="0.82" />
+          <path d="M155 145 Q140 126 120 112" fill="none" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" opacity="0.82" />
+
+          <!-- Pro V-Neck Collar & League Crest Pip -->
+          <path d="M52 102 Q90 126 128 102" fill="none" stroke="#000000" stroke-opacity="0.45" stroke-width="7" />
+          <path d="M62 98 L90 130 L118 98" fill="none" stroke="${p.c2}" stroke-width="6" stroke-linejoin="round" />
+          <path d="M66 97 L90 124 L114 97" fill="none" stroke="#ffffff" stroke-opacity="0.78" stroke-width="1.8" stroke-linejoin="round" />
+          <polygon points="90,118 94,123 90,129 86,123" fill="${strokeAccent}" stroke="#020617" stroke-width="0.9" />
+
+          <!-- Stitched Tackle-Twill Jersey Number -->
+          <text x="90" y="166" text-anchor="middle" fill="#000000" fill-opacity="0.55" font-family="'Teko','Oswald',sans-serif" font-size="50" font-weight="700" letter-spacing="1" transform="translate(0,2.5)">${p.num}</text>
+          <text x="90" y="166" text-anchor="middle" fill="url(#numGrad_${uid})" font-family="'Teko','Oswald',sans-serif" font-size="50" font-weight="700" letter-spacing="1" stroke="#020617" stroke-width="3.6" paint-order="stroke">${p.num}</text>
+          <text x="90" y="166" text-anchor="middle" fill="url(#numGrad_${uid})" font-family="'Teko','Oswald',sans-serif" font-size="50" font-weight="700" letter-spacing="1" stroke="${p.c2}" stroke-width="1.4">${p.num}</text>
+
+          <!-- Neck & Compression Under-Collar -->
+          <rect x="73" y="86" width="34" height="16" rx="6" fill="#090d16" stroke="#1e293b" stroke-width="1.2" />
+
+          <!-- 3D Sculpted Pro Helmet Shell -->
+          <ellipse cx="90" cy="58" rx="38" ry="34.5" fill="url(#h_${uid})" stroke="${strokeAccent}" stroke-width="2.4" />
+          <!-- Center & Twin Side Helmet Stripes -->
+          <path d="M81 24 Q90 21 99 24 L101 57 Q90 54 79 57 Z" fill="${p.c2}" />
+          <path d="M87.5 23 L92.5 23 L93.5 55 L86.5 55 Z" fill="#ffffff" opacity="0.52" />
+          <!-- Helmet Crown Vent & Earhole Accents -->
+          <path d="M60 44 Q69 29 86 29" fill="none" stroke="#ffffff" stroke-width="4.2" stroke-linecap="round" opacity="0.65" />
+          <path d="M106 31 Q117 35 123 45" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" opacity="0.32" />
+          <circle cx="56.5" cy="65" r="3.4" fill="#020617" stroke="${p.c2}" stroke-width="1.1" />
+          <circle cx="123.5" cy="65" r="3.4" fill="#020617" stroke="${p.c2}" stroke-width="1.1" />
+
+          <!-- Reflective Chrome Visor with Twin Floodlight Glints -->
+          <path d="M58 61 Q90 53 122 61 Q120 85 90 89 Q60 85 58 61 Z" fill="url(#visor_${uid})" stroke="${strokeAccent}" stroke-width="1.9" />
+          <path d="M64 64 Q89 58 114 64" fill="none" stroke="#ffffff" stroke-opacity="0.65" stroke-width="2.2" stroke-linecap="round" />
+          <ellipse cx="74" cy="69" rx="7" ry="2.2" transform="rotate(-10 74 69)" fill="#ffffff" opacity="0.32" />
+          <ellipse cx="106" cy="69" rx="6" ry="1.8" transform="rotate(10 106 69)" fill="#ffffff" opacity="0.24" />
+
+          <!-- Padded Chinstrap -->
+          <path d="M74 88 Q90 95 106 88" fill="none" stroke="#f8fafc" stroke-width="3.2" stroke-linecap="round" opacity="0.88" />
+
+          <!-- Heavy-Duty Multi-Bar Steel Facemask & Clips -->
+          <g fill="none" stroke="#e2e8f0" stroke-linecap="round">
+            <path d="M59 68 Q90 77 121 68" stroke-width="3.0" />
+            <path d="M61 77.5 Q90 86.5 119 77.5" stroke-width="2.8" />
+            <path d="M68 85 Q90 92 112 85" stroke-width="2.2" opacity="0.85" />
+            <path d="M73 64 L76 89 M90 63 L90 91 M107 64 L104 89" stroke-width="2.7" />
+          </g>
+          <g fill="#94a3b8" stroke="#020617" stroke-width="0.8">
+            <rect x="55" y="65" width="4.5" height="6" rx="1.5" />
+            <rect x="120.5" y="65" width="4.5" height="6" rx="1.5" />
+          </g>
         </svg>
       `;
     }
@@ -1173,7 +1237,7 @@
             </div>
             <div class="cb-bio">${p.bio}</div>
             <div class="cb-footer">
-              <span>GRIDIRON LEGENDS • v3.7.1</span>
+              <span>GRIDIRON LEGENDS • v3.8.0</span>
               <span>${state.wins}W–${state.losses}L</span>
             </div>
           </div>`;
@@ -5404,7 +5468,7 @@
     applyBackgroundTheme();
 
     /* =========================================================================
-       31. v3.7.1: START-TO-COUNT GEM QUESTS & DAILY ROTATING REPLACEMENT
+       31. v3.8.0: START-TO-COUNT GEM QUESTS & DAILY ROTATING REPLACEMENT
        ========================================================================= */
     const GEM_QUEST_POOL = [
       { id: 'gq_wins_5',    title: 'Hot Streak Wins',    desc: 'Win 5 Showdown games',         reward: 4,  stat: 'wins',        goal: 5 },
@@ -5557,7 +5621,7 @@
     };
 
     /* =========================================================================
-       32. v3.7.1: PRO RETRO BOWL-STYLE LIVE FOOTBALL ENGINE (2-MIN QUARTERS)
+       32. v3.8.0: PRO RETRO BOWL-STYLE LIVE FOOTBALL ENGINE (2-MIN QUARTERS)
            - Animated stadium stands & cheering crowd
            - Detailed 3D-feel players, turf particles, pass trails & screen shake
            - 5-play rotating playbook, target-lock slingshot + 1/2/3 quick-pass
@@ -6312,117 +6376,137 @@
     function rbDrawPlayer(ctx, x, y, num, jerseyCol, helmetCol, step, isCarrier, diving, labelTag, isOpen, toSX, toSY, scale) {
       const sx = toSX(x);
       const sy = toSY(y);
-      const r = Math.max(7, 1.38 * scale);
+      const r = Math.max(7.5, 1.44 * scale);
 
-      // Ground contact shadow
-      ctx.fillStyle = 'rgba(0,0,0,0.45)';
+      // Soft multi-layer ground contact shadow
+      ctx.fillStyle = 'rgba(2, 6, 23, 0.52)';
       ctx.beginPath();
-      ctx.ellipse(sx, sy + r * 0.78, r * 1.18, r * 0.52, 0, 0, Math.PI * 2);
+      ctx.ellipse(sx, sy + r * 0.84, r * 1.32, r * 0.56, 0, 0, Math.PI * 2);
       ctx.fill();
 
-      // Open receiver green pulse ring
+      // Open receiver broadcast pulse ring
       if (isOpen) {
-        const pulse = 0.55 + Math.sin((rb.time || 0) * 9) * 0.35;
+        const pulse = 0.52 + Math.sin((rb.time || 0) * 10) * 0.38;
         ctx.strokeStyle = `rgba(52, 211, 153, ${pulse})`;
-        ctx.lineWidth = 2.4;
-        ctx.beginPath();
-        ctx.ellipse(sx, sy + r * 0.68, r * 1.65, r * 0.82, 0, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-
-      // Active ball carrier golden ring
-      if (isCarrier) {
-        ctx.strokeStyle = '#fde047';
         ctx.lineWidth = 2.8;
         ctx.beginPath();
-        ctx.ellipse(sx, sy + r * 0.68, r * 1.55, r * 0.78, 0, 0, Math.PI * 2);
+        ctx.ellipse(sx, sy + r * 0.72, r * 1.85, r * 0.92, 0, 0, Math.PI * 2);
         ctx.stroke();
+        ctx.fillStyle = `rgba(16, 185, 129, ${pulse * 0.22})`;
+        ctx.fill();
+      }
+
+      // Active ball carrier broadcast gold halo
+      if (isCarrier) {
+        const halo = 0.75 + Math.sin((rb.time || 0) * 8) * 0.22;
+        ctx.strokeStyle = `rgba(253, 224, 71, ${halo})`;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.ellipse(sx, sy + r * 0.72, r * 1.68, r * 0.84, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(250, 204, 21, 0.16)';
+        ctx.fill();
       }
 
       ctx.save();
       ctx.translate(sx, sy);
-      if (diving) ctx.rotate(0.5);
-      const bob = Math.sin(step) * (r * 0.16);
+      if (diving) ctx.rotate(0.55);
+      const bob = Math.sin(step) * (r * 0.18);
       ctx.translate(0, bob);
 
-      // Animated cleats/legs
-      const legSwing = Math.sin(step) * (r * 0.38);
-      ctx.strokeStyle = '#f8fafc';
-      ctx.lineWidth = Math.max(2.2, r * 0.34);
+      // Animated legs, team pants & cleats
+      const legSwing = Math.sin(step) * (r * 0.42);
       ctx.lineCap = 'round';
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = Math.max(2.6, r * 0.36);
       ctx.beginPath();
-      ctx.moveTo(-r * 0.25, r * 0.32);
-      ctx.lineTo(-r * 0.25 - legSwing, r * 0.88);
-      ctx.moveTo(r * 0.25, r * 0.32);
-      ctx.lineTo(r * 0.25 + legSwing, r * 0.88);
+      ctx.moveTo(-r * 0.26, r * 0.30);
+      ctx.lineTo(-r * 0.28 - legSwing, r * 0.84);
+      ctx.moveTo(r * 0.26, r * 0.30);
+      ctx.lineTo(r * 0.28 + legSwing, r * 0.84);
       ctx.stroke();
 
-      // Arms
+      // Cleat tips
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(-r * 0.28 - legSwing, r * 0.90, Math.max(1.8, r * 0.2), 0, Math.PI * 2);
+      ctx.arc(r * 0.28 + legSwing, r * 0.90, Math.max(1.8, r * 0.2), 0, Math.PI * 2);
+      ctx.fill();
+
+      // Pumping arms with white wristbands
       ctx.strokeStyle = jerseyCol;
-      ctx.lineWidth = Math.max(2, r * 0.28);
+      ctx.lineWidth = Math.max(2.2, r * 0.30);
       ctx.beginPath();
-      ctx.moveTo(-r * 0.76, -r * 0.15);
-      ctx.lineTo(-r * 0.92, r * 0.25 + legSwing * 0.4);
-      ctx.moveTo(r * 0.76, -r * 0.15);
-      ctx.lineTo(r * 0.92, r * 0.25 - legSwing * 0.4);
+      ctx.moveTo(-r * 0.80, -r * 0.14);
+      ctx.lineTo(-r * 0.98, r * 0.26 + legSwing * 0.45);
+      ctx.moveTo(r * 0.80, -r * 0.14);
+      ctx.lineTo(r * 0.98, r * 0.26 - legSwing * 0.45);
       ctx.stroke();
 
-      // Shoulder pads & jersey body
-      ctx.fillStyle = jerseyCol;
-      ctx.strokeStyle = '#ffffff';
+      // Sculpted shoulder pads & jersey torso with 3D vertical shading
+      const torsoGrad = ctx.createLinearGradient(0, -r * 0.55, 0, r * 0.55);
+      torsoGrad.addColorStop(0, jerseyCol);
+      torsoGrad.addColorStop(1, '#090d16');
+      ctx.fillStyle = torsoGrad;
+      ctx.strokeStyle = 'rgba(255,255,255,0.88)';
       ctx.lineWidth = 1.4;
       ctx.beginPath();
-      ctx.roundRect(-r * 0.84, -r * 0.5, r * 1.68, r * 0.96, r * 0.36);
+      ctx.roundRect(-r * 0.88, -r * 0.52, r * 1.76, r * 0.98, r * 0.38);
       ctx.fill();
       ctx.stroke();
 
-      // Jersey number
-      ctx.fillStyle = '#ffffff';
-      ctx.font = `900 ${Math.max(7.5, Math.round(r * 0.68))}px Inter, sans-serif`;
+      // Shoulder stripe accent
+      ctx.fillStyle = 'rgba(255,255,255,0.34)';
+      ctx.fillRect(-r * 0.82, -r * 0.44, r * 0.22, r * 0.34);
+      ctx.fillRect(r * 0.60, -r * 0.44, r * 0.22, r * 0.34);
+
+      // Bold stitched jersey number
+      ctx.fillStyle = '#020617';
+      ctx.font = `900 ${Math.max(8, Math.round(r * 0.7))}px Inter, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(String(num), 0, r * 0.06);
+      ctx.fillText(String(num), 0.7, r * 0.10);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(String(num), 0, r * 0.04);
 
-      // Glossy helmet shell
-      ctx.fillStyle = helmetCol;
+      // 3D Glossy Pro Helmet
+      const helmGrad = ctx.createRadialGradient(-r * 0.18, -r * 0.82, r * 0.08, 0, -r * 0.62, r * 0.64);
+      helmGrad.addColorStop(0, '#ffffff');
+      helmGrad.addColorStop(0.28, helmetCol);
+      helmGrad.addColorStop(1, '#0f172a');
+      ctx.fillStyle = helmGrad;
       ctx.beginPath();
-      ctx.arc(0, -r * 0.62, r * 0.58, 0, Math.PI * 2);
+      ctx.arc(0, -r * 0.64, r * 0.60, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.72)';
+      ctx.strokeStyle = 'rgba(255,255,255,0.82)';
       ctx.lineWidth = 1.1;
       ctx.stroke();
 
       // Helmet center stripe
-      ctx.fillStyle = 'rgba(255,255,255,0.65)';
-      ctx.fillRect(-r * 0.1, -r * 1.18, r * 0.2, r * 0.52);
+      ctx.fillStyle = 'rgba(255,255,255,0.75)';
+      ctx.fillRect(-r * 0.1, -r * 1.22, r * 0.2, r * 0.56);
 
-      // Helmet specular glint
-      ctx.fillStyle = 'rgba(255,255,255,0.5)';
-      ctx.beginPath();
-      ctx.arc(-r * 0.2, -r * 0.82, r * 0.17, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Facemask
+      // Metallic facemask cage
       ctx.strokeStyle = '#e2e8f0';
-      ctx.lineWidth = 1.5;
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.moveTo(r * 0.42, -r * 0.72);
-      ctx.lineTo(r * 0.68, -r * 0.54);
-      ctx.lineTo(r * 0.42, -r * 0.4);
+      ctx.moveTo(r * 0.40, -r * 0.76);
+      ctx.lineTo(r * 0.72, -r * 0.56);
+      ctx.lineTo(r * 0.40, -r * 0.38);
       ctx.stroke();
 
-      // Crisp key pill above receiver during pocket phase
+      // Broadcast receiver key badge
       if (labelTag) {
-        ctx.fillStyle = isOpen ? '#10b981' : '#0f172a';
+        ctx.fillStyle = isOpen ? '#10b981' : 'rgba(15, 23, 42, 0.94)';
         ctx.strokeStyle = isOpen ? '#ecfdf5' : '#fde047';
-        ctx.lineWidth = 1.2;
+        ctx.lineWidth = 1.4;
         ctx.beginPath();
-        ctx.roundRect(-r * 0.72, -r * 1.98, r * 1.44, r * 0.78, 4);
+        ctx.roundRect(-r * 0.84, -r * 2.12, r * 1.68, r * 0.84, 5);
         ctx.fill();
         ctx.stroke();
         ctx.fillStyle = isOpen ? '#022c22' : '#fde047';
-        ctx.font = `900 ${Math.max(8, Math.round(r * 0.52))}px Inter, sans-serif`;
-        ctx.fillText(labelTag, 0, -r * 1.58);
+        ctx.font = `900 ${Math.max(8.5, Math.round(r * 0.54))}px Inter, sans-serif`;
+        ctx.fillText(labelTag, 0, -r * 1.70);
       }
 
       ctx.restore();
@@ -6458,161 +6542,244 @@
       const toSX = (wx) => (wx - rb.cameraX) * scaleX;
       const toSY = (wy) => wy * scaleY;
 
-      // 1. Stadium Stands Background
-      ctx.fillStyle = '#070b14';
+      // 1. Multi-Tier Stadium Architecture & Bleachers
+      const standGradTop = ctx.createLinearGradient(0, 0, 0, toSY(RB_FIELD.topPad));
+      standGradTop.addColorStop(0, '#020617');
+      standGradTop.addColorStop(0.75, '#0f172a');
+      standGradTop.addColorStop(1, '#1e293b');
+      ctx.fillStyle = standGradTop;
       ctx.fillRect(0, 0, W, H);
+
       const topY = toSY(RB_FIELD.topPad);
       const botY = toSY(RB_FIELD.worldH - RB_FIELD.botPad);
       const ezH = botY - topY;
 
-      // Animated cheering crowd dots in top & bottom stands
+      // Concrete tier steps in stands
+      ctx.fillStyle = 'rgba(255,255,255,0.05)';
+      ctx.fillRect(0, topY * 0.35, W, 1.5);
+      ctx.fillRect(0, topY * 0.72, W, 1.5);
+      ctx.fillRect(0, botY + (H - botY) * 0.28, W, 1.5);
+      ctx.fillRect(0, botY + (H - botY) * 0.65, W, 1.5);
+
+      // Animated cheering crowd + live camera flashes in the stands
+      const tNow = rb.time || 0;
+      const hypeSpeed = rb.flashTimer > 0 ? 14 : 3.2;
       for (const fan of RB_CROWD) {
         const fx = toSX(fan.x);
-        if (fx < -8 || fx > W + 8) continue;
-        const bob = Math.sin((rb.time || 0) * (rb.flashTimer > 0 ? 12 : 2.5) + fan.phase) * 1.4;
+        if (fx < -10 || fx > W + 10) continue;
+        const bob = Math.sin(tNow * hypeSpeed + fan.phase) * 1.6;
         ctx.fillStyle = fan.col;
-        ctx.globalAlpha = 0.72;
+        ctx.globalAlpha = 0.82;
         ctx.beginPath();
-        ctx.arc(fx, toSY(fan.yTop) + bob, 2.3, 0, Math.PI * 2);
-        ctx.arc(fx, toSY(fan.yBot) - bob, 2.3, 0, Math.PI * 2);
+        ctx.arc(fx, toSY(fan.yTop) + bob, 2.5, 0, Math.PI * 2);
+        ctx.arc(fx, toSY(fan.yBot) - bob, 2.5, 0, Math.PI * 2);
         ctx.fill();
+        if (Math.sin(tNow * 9.3 + fan.phase * 17.1) > 0.992) {
+          ctx.globalAlpha = 0.95;
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(fx, toSY(fan.yTop) + bob, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
       ctx.globalAlpha = 1;
 
-      // 2. Rich Mowed Turf Stripes
-      const tA = (rb && rb.__v3TurfA) || '#10b981';
-      const tB = (rb && rb.__v3TurfB) || '#059669';
+      // Illuminated LED Sideline Ribbon Boards
+      const ribCol = (rb && rb.__v3CrowdTint) || '#38bdf8';
+      ctx.fillStyle = '#090d16';
+      ctx.fillRect(0, topY - 7, W, 6);
+      ctx.fillRect(0, botY + 1, W, 6);
+      ctx.fillStyle = ribCol;
+      ctx.globalAlpha = 0.55;
+      ctx.fillRect(0, topY - 5, W, 2);
+      ctx.fillRect(0, botY + 3, W, 2);
+      ctx.globalAlpha = 1;
+
+      // 2. Rich Pro Mowed Turf Stripes + Cross-Mow Sheen
+      const tA = (rb && rb.__v3TurfA) || '#0e7a52';
+      const tB = (rb && rb.__v3TurfB) || '#0a6342';
       for (let yd = 0; yd < RB_FIELD.worldW; yd += 5) {
         const x1 = toSX(yd);
         const w = 5 * scaleX + 1;
         ctx.fillStyle = (Math.floor(yd / 5) % 2 === 0) ? tA : tB;
         ctx.fillRect(x1, topY, w, ezH);
       }
+      ctx.fillStyle = 'rgba(255,255,255,0.035)';
+      ctx.fillRect(0, topY + ezH * 0.25, W, ezH * 0.5);
 
       // Crisp white sideline borders
       ctx.fillStyle = '#f8fafc';
-      ctx.fillRect(0, topY - 2, W, 3.2);
-      ctx.fillRect(0, botY - 1.2, W, 3.2);
+      ctx.fillRect(0, topY - 2, W, 3.6);
+      ctx.fillRect(0, botY - 1.4, W, 3.6);
 
-      // 3. Painted Endzones
-      const homeCol = state.squadColor || '#0284c7';
+      // 3. Painted Endzones with Broadcast Keylines
+      const homeCol = (rb && rb.__v3EzA) || state.squadColor || '#0284c7';
+      const awayCol = (rb && rb.__v3EzB) || '#dc2626';
       const lEzGrad = ctx.createLinearGradient(toSX(0), topY, toSX(10), botY);
       lEzGrad.addColorStop(0, homeCol);
-      lEzGrad.addColorStop(1, '#0f172a');
+      lEzGrad.addColorStop(1, '#090d16');
       ctx.fillStyle = lEzGrad;
       ctx.fillRect(toSX(0), topY, RB_FIELD.ezLeft * scaleX, ezH);
 
       const rEzGrad = ctx.createLinearGradient(toSX(110), topY, toSX(120), botY);
-      rEzGrad.addColorStop(0, '#dc2626');
-      rEzGrad.addColorStop(1, '#450a0a');
+      rEzGrad.addColorStop(0, awayCol);
+      rEzGrad.addColorStop(1, '#2a060c');
       ctx.fillStyle = rEzGrad;
       ctx.fillRect(toSX(RB_FIELD.ezRight), topY, 10 * scaleX, ezH);
 
+      ctx.strokeStyle = 'rgba(255,255,255,0.55)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(toSX(0.4), topY + 2, (RB_FIELD.ezLeft - 0.8) * scaleX, ezH - 4);
+      ctx.strokeRect(toSX(RB_FIELD.ezRight + 0.4), topY + 2, 9.2 * scaleX, ezH - 4);
+
       ctx.save();
-      ctx.font = `900 ${Math.max(18, Math.round(ezH * 0.17))}px Teko, Oswald, sans-serif`;
-      ctx.fillStyle = 'rgba(255,255,255,0.88)';
+      ctx.font = `900 ${Math.max(19, Math.round(ezH * 0.18))}px Teko, Oswald, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.translate(toSX(5), H / 2);
       ctx.rotate(-Math.PI / 2);
+      ctx.strokeStyle = 'rgba(0,0,0,0.65)';
+      ctx.lineWidth = 4;
+      ctx.strokeText((state.squadName || 'GRIDIRON').slice(0, 10), 0, 0);
+      ctx.fillStyle = 'rgba(255,255,255,0.92)';
       ctx.fillText((state.squadName || 'GRIDIRON').slice(0, 10), 0, 0);
       ctx.restore();
 
       ctx.save();
-      ctx.font = `900 ${Math.max(18, Math.round(ezH * 0.17))}px Teko, Oswald, sans-serif`;
-      ctx.fillStyle = 'rgba(255,255,255,0.88)';
+      ctx.font = `900 ${Math.max(19, Math.round(ezH * 0.18))}px Teko, Oswald, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.translate(toSX(115), H / 2);
       ctx.rotate(Math.PI / 2);
+      ctx.strokeStyle = 'rgba(0,0,0,0.65)';
+      ctx.lineWidth = 4;
+      ctx.strokeText(rb.opp.name.slice(0, 10), 0, 0);
+      ctx.fillStyle = 'rgba(255,255,255,0.92)';
       ctx.fillText(rb.opp.name.slice(0, 10), 0, 0);
       ctx.restore();
 
-      // 4. Yard Lines, 1-yard Hash Marks & Bold Numbers
-      for (let yd = RB_FIELD.ezLeft; yd <= RB_FIELD.ezRight; yd += 5) {
+      // 4. Yard Lines, 1-yard Hash Marks & Broadcast Yard Numbers with Arrows
+      for (let yd = RB_FIELD.ezLeft; yd <= RB_FIELD.ezRight; yd += 1) {
         const sx = toSX(yd);
-        const isTen = (yd - RB_FIELD.ezLeft) % 10 === 0;
-        ctx.strokeStyle = isTen ? 'rgba(255,255,255,0.78)' : 'rgba(255,255,255,0.32)';
-        ctx.lineWidth = isTen ? 2 : 1;
-        ctx.beginPath();
-        ctx.moveTo(sx, topY);
-        ctx.lineTo(sx, botY);
-        ctx.stroke();
-
-        ctx.strokeStyle = 'rgba(255,255,255,0.48)';
-        ctx.lineWidth = 1.2;
-        for (const hy of [20, 40]) {
+        if (sx < -20 || sx > W + 20) continue;
+        const rel = yd - RB_FIELD.ezLeft;
+        if (rel % 5 === 0) {
+          const isTen = rel % 10 === 0;
+          ctx.strokeStyle = isTen ? 'rgba(255,255,255,0.84)' : 'rgba(255,255,255,0.34)';
+          ctx.lineWidth = isTen ? 2.2 : 1.1;
           ctx.beginPath();
-          ctx.moveTo(sx - 3, toSY(hy));
-          ctx.lineTo(sx + 3, toSY(hy));
+          ctx.moveTo(sx, topY);
+          ctx.lineTo(sx, botY);
           ctx.stroke();
-        }
 
-        if (isTen && yd > RB_FIELD.ezLeft && yd < RB_FIELD.ezRight) {
-          const val = yd - RB_FIELD.ezLeft;
-          const lbl = val <= 50 ? val : 100 - val;
-          ctx.fillStyle = 'rgba(255,255,255,0.78)';
-          ctx.font = `700 ${Math.max(12, Math.round(scale * 2.5))}px Teko, Oswald, sans-serif`;
-          ctx.textAlign = 'center';
-          ctx.fillText(String(lbl), sx, topY + Math.max(15, scale * 3.4));
-          ctx.fillText(String(lbl), sx, botY - Math.max(8, scale * 1.4));
+          if (isTen && yd > RB_FIELD.ezLeft && yd < RB_FIELD.ezRight) {
+            const val = rel <= 50 ? rel : 100 - rel;
+            const arrow = rel < 50 ? `◄ ${val}` : rel > 50 ? `${val} ►` : '50';
+            ctx.fillStyle = 'rgba(255,255,255,0.84)';
+            ctx.font = `700 ${Math.max(12, Math.round(scale * 2.5))}px Teko, Oswald, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.fillText(arrow, sx, topY + Math.max(16, scale * 3.6));
+            ctx.fillText(arrow, sx, botY - Math.max(7, scale * 1.4));
+          }
+        } else {
+          ctx.strokeStyle = 'rgba(255,255,255,0.42)';
+          ctx.lineWidth = 1.1;
+          for (const hy of [22, 38]) {
+            ctx.beginPath();
+            ctx.moveTo(sx, toSY(hy) - 2.2);
+            ctx.lineTo(sx, toSY(hy) + 2.2);
+            ctx.stroke();
+          }
         }
       }
 
-      // 5. Midfield Logo Ring
+      // 5. Embossed Midfield Shield Emblem
       const mx = toSX(60), my = H / 2;
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.42)';
-      ctx.beginPath();
-      ctx.arc(mx, my, scale * 4.8, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = 'rgba(253, 224, 71, 0.65)';
-      ctx.lineWidth = 2.4;
-      ctx.stroke();
-      ctx.fillStyle = '#fde047';
-      ctx.font = `700 ${Math.max(13, Math.round(scale * 3.1))}px Teko, sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('GL', mx, my + 1);
-
-      // 6. Yellow Goalposts
-      for (const gx of [toSX(1.8), toSX(118.2)]) {
-        ctx.strokeStyle = '#facc15';
-        ctx.lineWidth = 4;
+      if (mx > -60 && mx < W + 60) {
+        const mfGrad = ctx.createRadialGradient(mx, my, 2, mx, my, scale * 5.6);
+        mfGrad.addColorStop(0, 'rgba(250, 204, 21, 0.25)');
+        mfGrad.addColorStop(0.7, 'rgba(15, 23, 42, 0.55)');
+        mfGrad.addColorStop(1, 'rgba(15, 23, 42, 0.15)');
+        ctx.fillStyle = mfGrad;
         ctx.beginPath();
-        ctx.moveTo(gx, H / 2 - scale * 5.6);
-        ctx.lineTo(gx, H / 2 + scale * 5.6);
+        ctx.arc(mx, my, scale * 5.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(253, 224, 71, 0.78)';
+        ctx.lineWidth = 2.6;
         ctx.stroke();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(mx, my, scale * 4.3, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = '#fde047';
+        ctx.font = `700 ${Math.max(14, Math.round(scale * 3.3))}px Teko, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('GL', mx, my + 1);
       }
 
-      // 7. Line of Scrimmage (blue) & First Down (bright yellow)
+      // 6. 3D-Style Yellow Goalposts with Shadows & Padding
+      for (const gx of [toSX(1.8), toSX(118.2)]) {
+        if (gx < -30 || gx > W + 30) continue;
+        ctx.strokeStyle = 'rgba(0,0,0,0.45)';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.moveTo(gx + 3, H / 2 - scale * 5.8 + 3);
+        ctx.lineTo(gx + 3, H / 2 + scale * 5.8 + 3);
+        ctx.stroke();
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 4.2;
+        ctx.beginPath();
+        ctx.moveTo(gx, H / 2 - scale * 5.8);
+        ctx.lineTo(gx, H / 2 + scale * 5.8);
+        ctx.stroke();
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(gx - 3, H / 2 - 4, 6, 8);
+      }
+
+      // 7. Broadcast Laser Lines: Line of Scrimmage (Cyan) & First Down (Gold)
+      ctx.save();
+      ctx.shadowColor = '#38bdf8';
+      ctx.shadowBlur = 8;
       ctx.strokeStyle = '#38bdf8';
-      ctx.lineWidth = 2.8;
+      ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.moveTo(toSX(rb.los), topY);
       ctx.lineTo(toSX(rb.los), botY);
       ctx.stroke();
 
+      ctx.shadowColor = '#facc15';
+      ctx.shadowBlur = 10;
       ctx.strokeStyle = '#facc15';
-      ctx.lineWidth = 3.2;
+      ctx.lineWidth = 3.4;
       ctx.beginPath();
       ctx.moveTo(toSX(rb.firstDown), topY);
       ctx.lineTo(toSX(rb.firstDown), botY);
       ctx.stroke();
+      ctx.restore();
 
       // 8. Route Preview Arrows during pre-snap & pocket
       if (rb.phase === 'pre_snap' || rb.phase === 'pocket') {
         rb.receivers.forEach(r => {
           const isOpen = rb.phase === 'pocket' && rbIsReceiverOpen(r);
-          ctx.strokeStyle = isOpen ? 'rgba(52, 211, 153, 0.9)' : 'rgba(253, 224, 71, 0.65)';
-          ctx.lineWidth = isOpen ? 2.8 : 2.1;
-          ctx.setLineDash([5, 5]);
+          ctx.strokeStyle = isOpen ? 'rgba(52, 211, 153, 0.92)' : 'rgba(253, 224, 71, 0.68)';
+          ctx.lineWidth = isOpen ? 3 : 2.2;
+          ctx.setLineDash([6, 5]);
           ctx.beginPath();
           ctx.moveTo(toSX(r.x), toSY(r.y));
+          let lastX = toSX(r.x), lastY = toSY(r.y);
           r.route.forEach(pt => {
-            ctx.lineTo(toSX(rb.los + pt[0]), toSY(Math.max(RB_FIELD.topPad + 1.5, Math.min(RB_FIELD.worldH - RB_FIELD.botPad - 1.5, r.baseY + pt[1]))));
+            lastX = toSX(rb.los + pt[0]);
+            lastY = toSY(Math.max(RB_FIELD.topPad + 1.5, Math.min(RB_FIELD.worldH - RB_FIELD.botPad - 1.5, r.baseY + pt[1])));
+            ctx.lineTo(lastX, lastY);
           });
           ctx.stroke();
           ctx.setLineDash([]);
+          ctx.fillStyle = isOpen ? '#34d399' : '#fde047';
+          ctx.beginPath();
+          ctx.arc(lastX, lastY, 3.2, 0, Math.PI * 2);
+          ctx.fill();
         });
       }
 
@@ -6626,16 +6793,18 @@
             const u = i / 13;
             const px = rb.qb.x + (aim.tx - rb.qb.x) * u;
             const py = rb.qb.y + (aim.ty - rb.qb.y) * u;
-            const pz = Math.sin(u * Math.PI) * 3.5;
+            const pz = Math.sin(u * Math.PI) * 3.8;
             ctx.beginPath();
-            ctx.arc(toSX(px), toSY(py - pz), Math.max(2.6, 4.8 - i * 0.16), 0, Math.PI * 2);
+            ctx.arc(toSX(px), toSY(py - pz), Math.max(2.6, 5.2 - i * 0.18), 0, Math.PI * 2);
             ctx.fill();
           }
           ctx.strokeStyle = col;
           ctx.lineWidth = 2.8;
           ctx.beginPath();
-          ctx.ellipse(toSX(aim.tx), toSY(aim.ty), scale * 2.1, scale * 1.15, 0, 0, Math.PI * 2);
+          ctx.ellipse(toSX(aim.tx), toSY(aim.ty), scale * 2.2, scale * 1.2, 0, 0, Math.PI * 2);
           ctx.stroke();
+          ctx.fillStyle = aim.lockedRec ? 'rgba(52,211,153,0.18)' : 'rgba(253,224,71,0.16)';
+          ctx.fill();
         }
       }
 
@@ -6645,7 +6814,7 @@
           ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
           ctx.fillStyle = p.col;
           ctx.beginPath();
-          ctx.arc(toSX(p.x), toSY(p.y), Math.max(1.5, p.r * scale), 0, Math.PI * 2);
+          ctx.arc(toSX(p.x), toSY(p.y), Math.max(1.6, p.r * scale), 0, Math.PI * 2);
           ctx.fill();
         }
         ctx.globalAlpha = 1;
@@ -6661,10 +6830,16 @@
       });
       rbDrawPlayer(ctx, rb.qb.x, rb.qb.y, rb.qb.num, homeCol, '#fde047', rb.qb.step, rb.carrier === rb.qb, rb.qb.diving, '', false, toSX, toSY, scale);
 
-      // 12. Airborne Pass Trail & Football
+      // 12. Glowing Spiral Pass Trail & Stitched Leather Football
       if (rb.phase === 'air' && rb.ball.trail && rb.ball.trail.length > 1) {
-        ctx.strokeStyle = 'rgba(253, 224, 71, 0.55)';
-        ctx.lineWidth = 3;
+        const trGrad = ctx.createLinearGradient(
+          toSX(rb.ball.trail[0].x), toSY(rb.ball.trail[0].y),
+          toSX(rb.ball.x), toSY(rb.ball.y)
+        );
+        trGrad.addColorStop(0, 'rgba(253, 224, 71, 0)');
+        trGrad.addColorStop(1, 'rgba(253, 224, 71, 0.85)');
+        ctx.strokeStyle = trGrad;
+        ctx.lineWidth = 4;
         ctx.lineCap = 'round';
         ctx.beginPath();
         rb.ball.trail.forEach((pt, idx) => {
@@ -6680,10 +6855,10 @@
       const by = toSY(rb.ball.y);
       const lift = rb.ball.z * scaleY * 0.65;
       if (rb.phase === 'air') {
-        const shScale = Math.max(0.45, 1 - rb.ball.z * 0.03);
-        ctx.fillStyle = 'rgba(0,0,0,0.42)';
+        const shScale = Math.max(0.42, 1 - rb.ball.z * 0.03);
+        ctx.fillStyle = 'rgba(0,0,0,0.48)';
         ctx.beginPath();
-        ctx.ellipse(bx, by, 7.5 * shScale, 3.8 * shScale, 0, 0, Math.PI * 2);
+        ctx.ellipse(bx, by, 8.2 * shScale, 4.0 * shScale, 0, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.save();
@@ -6691,40 +6866,59 @@
       ctx.rotate(rb.phase === 'air' ? rb.ball.spin : -0.35);
       const fbScale = 1 + rb.ball.z * 0.04;
       ctx.scale(fbScale, fbScale);
-      ctx.fillStyle = '#92400e';
+      const ballGrad = ctx.createRadialGradient(-2, -1.5, 0.5, 0, 0, 8.5);
+      ballGrad.addColorStop(0, '#c2410c');
+      ballGrad.addColorStop(0.6, '#7c2d12');
+      ballGrad.addColorStop(1, '#431407');
+      ctx.fillStyle = ballGrad;
       ctx.strokeStyle = '#fde68a';
       ctx.lineWidth = 1.2;
       ctx.beginPath();
-      ctx.ellipse(0, 0, 7.8, 4.6, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, 0, 8.2, 4.8, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
       ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 1.2;
+      ctx.lineWidth = 1.3;
       ctx.beginPath();
-      ctx.moveTo(-2.6, 0); ctx.lineTo(2.6, 0);
+      ctx.moveTo(-3.0, 0); ctx.lineTo(3.0, 0);
+      ctx.moveTo(-1.5, -1.4); ctx.lineTo(-1.5, 1.4);
+      ctx.moveTo(0, -1.4); ctx.lineTo(0, 1.4);
+      ctx.moveTo(1.5, -1.4); ctx.lineTo(1.5, 1.4);
       ctx.stroke();
       ctx.restore();
 
-      // 13. Stadium Floodlight Volumetric Glow
-      const sheen = ctx.createRadialGradient(W * 0.5, -H * 0.1, 10, W * 0.5, H * 0.4, H * 1.15);
-      sheen.addColorStop(0, 'rgba(255,255,255,0.14)');
-      sheen.addColorStop(0.5, 'rgba(255,255,255,0.03)');
-      sheen.addColorStop(1, 'rgba(0,0,0,0.28)');
+      // 13. Dual Stadium Floodlight Volumetric Glow & Subtle Broadcast Vignette
+      const sheen = ctx.createRadialGradient(W * 0.5, -H * 0.12, 12, W * 0.5, H * 0.42, H * 1.15);
+      sheen.addColorStop(0, 'rgba(255,255,255,0.16)');
+      sheen.addColorStop(0.45, 'rgba(255,255,255,0.03)');
+      sheen.addColorStop(1, 'rgba(2,6,23,0.34)');
       ctx.fillStyle = sheen;
       ctx.fillRect(0, 0, W, H);
 
-      // 14. On-Field Callout Text
+      // 14. Broadcast Skewed Callout Graphic Banner
       if (rb.flashTimer > 0 && rb.flashText) {
         ctx.save();
-        ctx.globalAlpha = Math.min(1, rb.flashTimer * 1.8);
-        ctx.font = `900 ${Math.max(28, Math.round(H * 0.145))}px Teko, Oswald, sans-serif`;
+        ctx.globalAlpha = Math.min(1, rb.flashTimer * 2.1);
+        const fSize = Math.max(28, Math.round(H * 0.14));
+        ctx.font = `900 ${fSize}px Teko, Oswald, sans-serif`;
+        const tw = ctx.measureText(rb.flashText).width;
+        const bw = tw + 46;
+        const bh = fSize * 1.05;
+        ctx.translate(W / 2, H / 2);
+        ctx.transform(1, 0, -0.16, 1, 0, 0);
+        ctx.fillStyle = 'rgba(2, 6, 23, 0.84)';
+        ctx.strokeStyle = rb.flashColor || '#fde047';
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.roundRect(-bw / 2, -bh / 2, bw, bh, 10);
+        ctx.fill();
+        ctx.stroke();
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.strokeStyle = '#000000';
-        ctx.lineWidth = 7;
-        ctx.strokeText(rb.flashText, W / 2, H / 2);
+        ctx.fillStyle = '#000000';
+        ctx.fillText(rb.flashText, 2, 4);
         ctx.fillStyle = rb.flashColor || '#fde047';
-        ctx.fillText(rb.flashText, W / 2, H / 2);
+        ctx.fillText(rb.flashText, 0, 2);
         ctx.restore();
       }
 
@@ -6860,7 +7054,7 @@
 
 
     /* =========================================================================
-       33. v3.7.1: SOCIAL SYSTEM (FOLLOW / MUTUAL FRIENDS / PRIVATE DM / GIFTS),
+       33. v3.8.0: SOCIAL SYSTEM (FOLLOW / MUTUAL FRIENDS / PRIVATE DM / GIFTS),
            PLAYER LOOKUP (NO JOIN CODES), 150-MSG CHAT, CHAT GAME INVITE
            & LIVE 1v1 RETRO BOWL SYNC
        ========================================================================= */
@@ -7573,7 +7767,7 @@
 
 
     /* =========================================================================
-       34. v3.7.1: MASSIVE UPDATE ENGINE
+       34. v3.8.0: MASSIVE UPDATE ENGINE
            - Customizable Stadiums + Gameplay Boosts + Weather + TD Celebrations
            - 12-Game Season Mode & MVP Rewards
            - Gridiron Pass (XP & Tier Rewards)
@@ -8013,7 +8207,7 @@
 
 
     /* =========================================================================
-       35. v3.7.1: AUCTION DUPE PICKER MODAL + REAL TURN-BASED LIVE 1v1
+       35. v3.8.0: AUCTION DUPE PICKER MODAL + REAL TURN-BASED LIVE 1v1
            - Watch your opponent's live drive while on defense!
            - 30-second quarters & harder AI defense
            - Safe iPhone canvas sizing & touch handling
@@ -8382,7 +8576,7 @@
 
 
     /* =========================================================================
-       36. v3.7.1: "Chcknlrd presents" -> "Gridiron Legends" INTRO SPLASH
+       36. v3.8.0: "Chcknlrd presents" -> "Gridiron Legends" INTRO SPLASH
            WITH ANIMATED PIXELATED STADIUM BACKGROUND (EVERY RELOAD)
        ========================================================================= */
     let introAnimId = null;
@@ -8584,7 +8778,7 @@
 
 
     /* =========================================================================
-       36. v3.7.1: WEATHER FX/PHYSICS, VARIANT AURAS, HOT STREAK, DEFENSE CALLS,
+       36. v3.8.0: WEATHER FX/PHYSICS, VARIANT AURAS, HOT STREAK, DEFENSE CALLS,
            PAT/2PT, PACK TEASERS, SPIN WHEEL, DRAFT ARENA, TEAM SETS,
            PROMO CODES, EXTRA SFX & REPLAY CHAT CARD
        ========================================================================= */
@@ -9032,7 +9226,7 @@
 
 
     /* =========================================================================
-       37. v3.7.1: CLEAN ODDS & PITY, CARD LOCK, FLEX SHARE, PROMO DROPS,
+       37. v3.8.0: CLEAN ODDS & PITY, CARD LOCK, FLEX SHARE, PROMO DROPS,
            LOW-COIN SAFETY NET & BEAT-THE-DEV RIVAL
        ========================================================================= */
 
@@ -9212,7 +9406,7 @@
 
 
     /* =========================================================================
-       38. v3.7.1:
+       38. v3.8.0:
            - RANDOM FIRST TEAM NAME (City + Animal or Color)
            - LIVE NAME SYNC IN CHAT & LEAGUES
            - LEAGUE OWNER EDIT & KICK MEMBER CONTROLS
@@ -9667,7 +9861,7 @@
       return __origPostMsg320(text, extra);
     };
 
-    // --- 6. One-Time Chest-Up Pixelated Drake Maye Spotlight Tutorial (v3.7.1) ---
+    // --- 6. One-Time Chest-Up Pixelated Drake Maye Spotlight Tutorial (v3.8.0) ---
     function drawPixelDrakeMaye() {
       const cv = document.getElementById('drakeMayePixelCanvas');
       if (!cv) return;
@@ -9905,7 +10099,7 @@
 
 
     /* =========================================================================
-       39. v3.7.1: MANAGER DASHBOARD INTEGRATION
+       39. v3.8.0: MANAGER DASHBOARD INTEGRATION
            - Live Firestore Limited-Time Event Override (`config/active_event`)
            - Temporary Block / Ban Enforcement (`bans/{deviceId}`)
            - Chcknlrd Official Creator Messages in Inbox & Chat
@@ -10225,7 +10419,7 @@
 
 
     /* =========================================================================
-       41. v3.7.1:
+       41. v3.8.0:
            - Creator Feedback / Bug Report Submission (`feedback` collection)
            - Auction House Anti-Duplicate Listing & Remove Own Listing
            - Fixed Turn-Based Live 1v1 Retro Bowl (Random Coin Flip, Spectator Mode,
@@ -10650,7 +10844,7 @@
 
 
     /* =========================================================================
-       42. v3.7.1: FULL FEATURE UPDATE
+       42. v3.8.0: FULL FEATURE UPDATE
            - Auto-Skip Intro Setting
            - 1v1 Live Defensive Play Call (Blitz / Zone / Man)
            - Custom Playbook Builder + Hail Mary & QB Sneak
@@ -11030,7 +11224,7 @@
 
 
     /* =========================================================================
-       43. v3.7.1:
+       43. v3.8.0:
            - X-Factor / Signature Abilities
            - Two-Point Conversions & Onside Kicks
            - True Weather Gameplay Effects
@@ -11207,7 +11401,7 @@
     }
 
     // --- 43E. Post-TD Conversion (XP vs 2-PT) & Onside Kick ---
-    // v3.7.1 FIX: Removed duplicate rbEndPlay wrapper that fell through to the v3.1.0
+    // v3.8.0 FIX: Removed duplicate rbEndPlay wrapper that fell through to the v3.1.0
     // handler on the next animation frame and double-counted touchdowns (+12 instead of +6).
     let pendingTdConversion = false;
 
@@ -11540,7 +11734,7 @@
 
 
     /* =========================================================================
-       44. v3.7.1:
+       44. v3.8.0:
            - Remove / Delete Inbox Messages (permanently from Firestore)
            - Full-Width Searchable Trade Hub (no dropdown menus!) + Counter-Offers
            - Pinned Status / Trash Talk Line
@@ -12094,7 +12288,7 @@
 
 
     /* =========================================================================
-       45. v3.7.1: HYPE & RIVALS UPDATE
+       45. v3.8.0: HYPE & RIVALS UPDATE
            - Pack Wars (1v1 Live Pack Opening Battles)
            - League vs. League (LvL) Turf Wars
            - Shareable Squad Poster (PNG Download) & Direct Challenge Links
@@ -12529,7 +12723,7 @@
       });
     }
 
-    // Boot v3.7.1 live listeners
+    // Boot v3.8.0 live listeners
     const __origFbReady350 = window.onFirebaseReady;
     window.onFirebaseReady = function() {
       if (typeof __origFbReady350 === 'function') __origFbReady350();
@@ -12541,7 +12735,7 @@
 
 
     /* =========================================================================
-       46. v3.7.1: CRITICAL 1v1 MULTIPLAYER FIXES
+       46. v3.8.0: CRITICAL 1v1 MULTIPLAYER FIXES
            - Fixes infinite 1v1 games (pushes status: 'finished' at end of Q4/OT)
            - Fixes opponent leaving not ending the game (forfeit + disconnect)
            - Fixes stale "opponent on offense" overlay leaking into future games
@@ -12746,7 +12940,7 @@
 
 
     /* =========================================================================
-       47. v3.7.1: WEEKLY CYCLING RAID BOSS + LIVE DAMAGE FIX
+       47. v3.8.0: WEEKLY CYCLING RAID BOSS + LIVE DAMAGE FIX
            - Rotates automatically every week (Monday UTC) across 8 named bosses
            - Auto-creates `config/raid_boss` in Firestore if missing (fixes 0 DMG)
            - Deals live damage on every TD, FG, 1st down, and Showdown finish
@@ -12912,7 +13106,7 @@
 
 
     /* =========================================================================
-       48. v3.7.1: BESPOKE SVG OVERLAYS FOR ALL 18 EVENT CARD VARIANTS
+       48. v3.8.0: BESPOKE SVG OVERLAYS FOR ALL 18 EVENT CARD VARIANTS
        ========================================================================= */
     function buildEventOverlayHTML(variant, uid) {
       if (!variant || variant === 'normal' || variant === 'holo' || variant === 'jersey' || variant === 'auto' || variant === 'custom') {
@@ -13356,7 +13550,7 @@
 
 
     /* =========================================================================
-       49. v3.7.1: MEGA UPDATE — ALL 12 COMMUNITY FEATURES
+       49. v3.8.0: MEGA UPDATE — ALL 12 COMMUNITY FEATURES
            1. Chemistry & Famous Duo Boosts
            2. Card Evolution / Prestige Challenges
            3. Themed Era & Position Pack Drops
@@ -13983,7 +14177,7 @@
 
 
     /* =========================================================================
-       50. v3.7.1: LEAGUE PERSISTENCE & AUTO-DISCOVERY FIX
+       50. v3.8.0: LEAGUE PERSISTENCE & AUTO-DISCOVERY FIX
            - Syncs currentLeagueId into save state (state.leagueId) as backup
            - Never silently wipes gl_league_id on transient/offline snapshots
            - Auto-discovers owned/joined leagues from Firestore on startup
